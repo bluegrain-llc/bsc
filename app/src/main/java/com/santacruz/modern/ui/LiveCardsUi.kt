@@ -240,28 +240,24 @@ fun UnavailableCardServices(card: LiveCard) {
 private fun CardBankDetails(card: LiveCard) {
     val context = LocalContext.current
     val clipboard = remember(context) { context.getSystemService(android.content.ClipboardManager::class.java) }
+    var copiedMarker by remember(card.identity) { mutableStateOf<String?>(null) }
     var revealed by remember(card.identity) { mutableStateOf(false) }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     fun clearClipboard() {
-        if (clipboard.primaryClipDescription?.label == "santacruz-card") {
+        if (copiedMarker != null && clipboard.primaryClipDescription?.label == copiedMarker) {
             if (android.os.Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
             else clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
         }
     }
     DisposableEffect(card.identity, lifecycle) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) { revealed = false; clearClipboard() }
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) revealed = false
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); clearClipboard() }
     }
-    fun copy(value: String) {
-        val clip = android.content.ClipData.newPlainText("santacruz-card", value)
-        if (android.os.Build.VERSION.SDK_INT >= 33) clip.description.extras = android.os.PersistableBundle().apply {
-            putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
-        }
-        clipboard.setPrimaryClip(clip)
-    }
+    fun copy(value: String) { copiedMarker = copySensitiveCardText(context.applicationContext, value) }
+
     card.holderName?.let { DetailLine(message(R.string.card_holder), it) }
     card.cardIdentifier?.let { identifier ->
         DetailLine(message(R.string.card_identifier), if (revealed) identifier else "••••")
@@ -278,4 +274,24 @@ private fun CardBankDetails(card: LiveCard) {
             OutlinedButton(onClick = { copy(number) }, modifier = Modifier.fillMaxWidth().testTag("live-card-copy-number")) { LocalizedText(message(R.string.card_copy_number)) }
         }
     } ?: LocalizedText(message(R.string.card_number_unavailable), color = Muted)
+}
+
+
+/** Explicit copies remain usable across an app switch; a unique marker protects newer clipboard content. */
+private fun copySensitiveCardText(context: android.content.Context, value: String): String {
+    val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+    val marker = "santacruz-card-${java.util.UUID.randomUUID()}"
+    val clip = android.content.ClipData.newPlainText(marker, value)
+    if (android.os.Build.VERSION.SDK_INT >= 33) clip.description.extras = android.os.PersistableBundle().apply {
+        putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+    }
+    clipboard.setPrimaryClip(clip)
+    // Best effort while the process is alive; platform clipboard retention applies after process death.
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        if (clipboard.primaryClipDescription?.label == marker) {
+            if (android.os.Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+            else clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
+        }
+    }, 60_000)
+    return marker
 }

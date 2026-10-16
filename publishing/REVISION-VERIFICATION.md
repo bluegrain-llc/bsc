@@ -55,3 +55,12 @@ fix changes no bank authentication or financial confirmation boundary.
 After the listener fix, all eight AutomaticOperationCodeTest cases passed again.
 Final signed demo/live and unsigned Play builds/lint and all 281 JVM tests per
 variant passed again; source/debug/Play credential boundaries remain intact.
+
+Final card-copy regression: both card-service/copy and app-switch privacy cases
+passed. Explicit copies now survive switching apps while the screen re-hides card
+data. Own clipboard content is cleared when hiding/leaving or, best effort while
+the process lives, after one minute; unique markers protect later clipboard data.
+
+Final signed APKs were installed and started again on `emulator-5560`, offline,
+and the installed package SHA-256 values exactly match the final demo/live builds.
+Evidence: `/extra/dkropachev/bsc-final-card-signed-smoke/installed-hashes.json`.

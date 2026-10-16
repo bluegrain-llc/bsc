@@ -130,6 +130,26 @@ class LiveCardsScreenTest {
         back(); compose.onNodeWithTag("live-card-details").assertExists()
     }
 
+    @Test fun cardClipboardSurvivesAnAppSwitchWhileDetailsHideAgain() {
+        val bank = FakeBank(); launch(bank)
+        val preview = cardPreviewTag("card:debit-1")
+        scroll(hasTestTag(preview)); compose.onNodeWithTag(preview).performClick()
+        scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
+        scroll(hasTestTag("live-card-copy-number")); compose.onNodeWithTag("live-card-copy-number").performClick()
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        compose.waitForIdle()
+        compose.runOnIdle {
+            val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
+            assertEquals("4111111111111111", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+        }
+        compose.onNodeWithTag("live-card-copy-number").assertDoesNotExist()
+        scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
+        scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
+        compose.runOnIdle { assertNull(compose.activity.getSystemService(android.content.ClipboardManager::class.java).primaryClip) }
+        assertTrue(bank.cardBodies.isEmpty())
+    }
+
     @Test fun generalUsageControlHandoffAppearsOnlyWithoutReturnedControls() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val fallback = context.getString(R.string.msg_usage_controls)

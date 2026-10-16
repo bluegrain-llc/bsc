@@ -40,7 +40,7 @@ due dates and holder name when present. Exact bank card identifiers can be revea
 and copied separately from a full card number. A full card number is shown/copied
 only if explicitly supplied by the bank; masked digits, product IDs and account
 numbers never reconstruct a PAN. Missing data stays unavailable. Copy marks sensitive
-content and clears this app’s card clipboard when leaving/backgrounding. No CVV
+content and clears this app’s card clipboard when hiding/leaving, with best-effort one-minute cleanup while the process lives. No CVV
 or wallet enrollment is offered.
 
 ## Entry Points
@@ -124,6 +124,8 @@ Not covered
 Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 
 #### Test cases
+
+- Explicit card copies remain usable across an app switch while fields hide and explicit hiding clears the app-owned clip: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardClipboardSurvivesAnAppSwitchWhileDetailsHideAgain
 
 - Card services explain unavailability without administrative requests, and exact identifiers can be copied: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardServicesExplainUnavailabilityWithoutAdministrationRequests
 

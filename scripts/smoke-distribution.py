@@ -30,7 +30,7 @@ for edition in ('demo','live'):
  activity='DemoActivity' if edition=='demo' else 'MainActivity'
  shell('am','start','-W','-n',package+'/com.santacruz.modern.'+activity)
  if text('Read terms and conditions'):
-  tap('Read terms and conditions');tap('Return to notice',True)
+  tap('Read terms and conditions');shell('input','keyevent','4');time.sleep(.8)
   nodes=[n for n in tree().iter('node') if n.get('checkable')=='true' and n.get('enabled')=='true']
   assert nodes, 'Terms checkbox must become enabled only after opening terms'
   v=list(map(int,re.findall(r'\d+',nodes[0].get('bounds'))));shell('input','tap',str((v[0]+v[2])//2),str((v[1]+v[3])//2))

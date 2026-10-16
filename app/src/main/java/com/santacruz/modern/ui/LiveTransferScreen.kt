@@ -1,0 +1,573 @@
+package com.santacruz.modern.ui
+
+import com.santacruz.modern.R
+import com.santacruz.modern.i18n.*
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.santacruz.modern.data.Money
+import com.santacruz.modern.network.*
+import java.math.BigDecimal
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.*
+
+/** Real account context only. Bank requests, quotes and receipts never enter the demo ledger. */
+@Composable
+fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted: () -> Unit,
+    paymentMode: Boolean = false, initialSourceAccount: com.santacruz.modern.data.Account? = null,
+    initialKind: LiveTransferKind = LiveTransferKind.OWN,
+    initialCard: LiveCard? = null, initialFundingProduct: LiveAccountProduct? = null,
+    optionsCache: LiveTransferOptionsCache? = null, accountProducts: List<LiveAccountProduct> = emptyList(),
+    balancesHidden: Boolean = false) {
+    val context = LocalContext.current
+    val service = remember(client, paymentMode, optionsCache) { LivePaymentService(client, PersistentSubmissionGuard(context.applicationContext), optionsCache) }
+    val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+    var kind by remember(paymentMode, initialKind) { mutableStateOf(if (paymentMode) LiveTransferKind.CREDIT_CARD else initialKind) }
+    var options by remember { mutableStateOf<LiveTransferOptions?>(null) }
+    var optionsGeneration by remember { mutableStateOf(0) }
+    var optionsLoadJob by remember { mutableStateOf<Job?>(null) }
+    var optionsLoadFailed by remember { mutableStateOf(false) }
+    var sourceKey by remember { mutableStateOf("") }
+    var payeeKey by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var answer by remember { mutableStateOf("") }
+    var result by remember(service) { mutableStateOf(service.snapshot()) }
+    var busy by remember { mutableStateOf(false) }
+    var busyLabel by remember { mutableStateOf<CharSequence>(message(R.string.msg_consulting_the_bank)) }
+    var error by remember { mutableStateOf<CharSequence?>(null) }
+    var requestJob by remember { mutableStateOf<Job?>(null) }
+    var generation by remember { mutableStateOf(0) }
+    var confirmationQuote by remember { mutableStateOf<LivePaymentQuote?>(null) }
+    var confirmingReconciliation by remember { mutableStateOf(false) }
+    var reconciliationChecked by remember { mutableStateOf(false) }
+    var selectedBalance by remember { mutableStateOf<JsonObject?>(null) }
+    var balanceError by remember { mutableStateOf<CharSequence?>(null) }
+    var tokenMedia by remember { mutableStateOf<List<BankTokenMedium>>(emptyList()) }
+    var tokenMediaLoaded by remember { mutableStateOf(false) }
+    var tokenMediaError by remember { mutableStateOf<CharSequence?>(null) }
+    var tokenInfo by remember { mutableStateOf<String?>(null) }
+    val operation = if (paymentMode) message(R.string.msg_payment) else message(R.string.msg_transfer_78bfa)
+    val tagPrefix = if (paymentMode) "live-payment" else "live-transfer"
+
+    fun leave() {
+        if (busy) return
+        if (result is LivePaymentResult.Completed) onCommitted() else onBack()
+    }
+
+    fun request(label: CharSequence = message(R.string.msg_consulting_the_bank), action: suspend () -> Unit) {
+        if (busy) return
+        busyLabel = label
+        busy = true
+        error = null
+        val currentGeneration = ++generation
+        requestJob = scope.launch {
+            try {
+                action()
+                if (generation == currentGeneration) result = service.snapshot()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (failure: BankApiException) {
+                if (generation == currentGeneration) {
+                    error = message(R.string.msg_text_e3ab0dba67b3, failure.displayMessage ?: message(R.string.msg_the_bank_was_unable_to_process_the_request), failure.code)
+                    result = service.snapshot()
+                }
+            } catch (_: Exception) {
+                if (generation == currentGeneration) {
+                    error = message(R.string.msg_the_bank_query_could_not_be_completed_check_your)
+                    result = service.snapshot()
+                }
+            } finally {
+                if (generation == currentGeneration) { busy = false; requestJob = null }
+            }
+        }
+    }
+
+    suspend fun loadOptions() {
+        val loaded = service.options(kind)
+        val selected = if (initialCard != null) cardPaymentOptions(initialCard, loaded) else loaded
+        options = selected
+        sourceKey = if (initialCard != null) eligibleCardFunding(initialFundingProduct, selected)?.toString() ?: ""
+        else selected.accounts.withIndex().filter { (_, party) ->
+            initialSourceAccount != null && party.number == initialSourceAccount.number && party.currency == initialSourceAccount.currency.name
+        }.singleOrNull()?.index?.toString() ?: ""
+        payeeKey = if (initialCard != null && selected.payees.size == 1) "0" else ""
+        selectedBalance = null; balanceError = null; optionsLoadFailed = false; optionsGeneration++
+    }
+
+    fun openPicker() {
+        if (options == null) request(message(R.string.msg_loading_accounts_and_recipients)) {
+            optionsLoadJob?.join()
+            if (options == null) loadOptions()
+        }
+    }
+
+    DisposableEffect(service) {
+        onDispose {
+            generation++
+            requestJob?.cancel()
+            optionsLoadJob?.cancel()
+            service.cancel()
+        }
+    }
+    BackHandler { leave() }
+
+    LaunchedEffect(kind) {
+        if (result is LivePaymentResult.Unknown || result is LivePaymentResult.Completed) return@LaunchedEffect
+        optionsLoadJob = scope.launch {
+            try { loadOptions() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { optionsLoadFailed = true }
+        }
+    }
+
+    LaunchedEffect(result is LivePaymentResult.Contract) {
+        val contract = result as? LivePaymentResult.Contract
+        if (contract != null && contract.termsHtml == null) request(message(R.string.msg_loading_bank_terms)) { service.contractTerms() }
+    }
+
+    LaunchedEffect(kind, payeeKey, options, optionsGeneration) {
+        val payee = options?.payees?.getOrNull(payeeKey.toIntOrNull() ?: -1)
+        if (paymentMode && payee != null && (result is LivePaymentResult.Idle || result is LivePaymentResult.Rejected)) {
+            request(message(R.string.msg_checking_destination_balance)) {
+                try {
+                    selectedBalance = checkedPaymentBalance(kind, payee, service.balance(kind, payee))
+                    balanceError = null
+                }
+                catch (cancellation: CancellationException) { throw cancellation }
+                catch (failure: BankApiException) { balanceError = joinedText(plainBankText(failure.displayMessage), " (${failure.code})") }
+                catch (_: Exception) { balanceError = message(R.string.msg_the_balance_of_this_destination_could_not_be_consulted) }
+            }
+        }
+    }
+
+    val pendingChallenge = result as? LivePaymentResult.Challenge
+    val smsChallenge = pendingChallenge?.takeIf { current ->
+        val type = current.data.liveString("__type").orEmpty()
+        current.supported && !type.contains("QUESTIONS", true) && !type.contains("SII-TOTP", true)
+    }
+    val smsVerification = rememberAutomaticBankCode(smsChallenge?.verificationKey, !busy, tokenMedia, tokenMediaLoaded,
+        directSms = smsChallenge?.data?.liveString("__type") == "SMS", receivedSinceMillis = smsChallenge?.receivedSinceMillis, mediaFailed = tokenMediaError != null,
+        onSend = { medium, complete -> request(message(R.string.msg_requesting_the_code_from_the_bank)) {
+            try {
+                val offered = service.supportedMedia().singleOrNull { it.shortName == medium.shortName && it.supported }
+                    ?: throw BankApiException("TOKEN_MEDIA_UNSUPPORTED", message(R.string.msg_the_bank_does_not_offer_that_channel_for_this))
+                service.requestToken(offered); answer = ""; complete(true)
+            }
+            catch (failure: Exception) { complete(false); throw failure }
+        } },
+        )
+
+    LaunchedEffect(pendingChallenge?.verificationKey, kind) {
+        tokenMedia = emptyList()
+        tokenMediaLoaded = false
+        tokenMediaError = null
+        if (pendingChallenge != null && pendingChallenge.supported) {
+            request(message(R.string.msg_consulting_methods_to_receive_the_code)) {
+                try { tokenMedia = service.supportedMedia() }
+                catch (cancellation: CancellationException) { throw cancellation }
+                catch (failure: BankApiException) { tokenMediaError = joinedText(plainBankText(failure.displayMessage), " (${failure.code})") }
+                catch (_: Exception) { tokenMediaError = message(R.string.msg_the_bank_s_validation_channels_could_not_be_consulted) }
+                tokenMediaLoaded = true
+            }
+        }
+    }
+
+    val uncertain = result as? LivePaymentResult.Unknown
+    val rejected = result as? LivePaymentResult.Rejected
+    val quoteError = (result as? LivePaymentResult.Review)?.quote?.let { quote ->
+        runCatching { LiveQuoteDisplay.from(quote) }.exceptionOrNull()?.let {
+            message(R.string.msg_the_bank_quote_is_incomplete_or_cannot_be_displayed_5c12b)
+        }
+    }
+    BankFeedbackHost(busy, busyLabel, uncertain?.message ?: error ?: balanceError ?: tokenMediaError
+        ?: rejected?.let { joinedText(plainBankText(it.message), " (${it.bankCode})") } ?: quoteError, generation,
+        errorTitle = if (uncertain != null) message(R.string.msg_result_to_be_confirmed) else message(R.string.msg_the_request_could_not_be_completed)) {
+    Column(Modifier.fillMaxSize().background(Ivory)) {
+        when (val current = result) {
+            is LivePaymentResult.Review -> {
+                val quote = current.quote
+                val details = remember(quote) { runCatching { LiveQuoteDisplay.from(quote) } }
+                Page(if (paymentMode) message(R.string.msg_review_payment) else message(R.string.msg_review_transfer), message(R.string.msg_quote_sent_by_the_bank), onBack = {
+                    if (!busy) {
+                        service.cancel()
+                        result = service.snapshot()
+                        request(message(R.string.msg_loading_accounts_and_recipients)) { loadOptions() }
+                    }
+                }) {
+                    Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                            DetailLine(message(R.string.msg_from), partyDescription(quote.draft.source))
+                            DetailLine(message(R.string.msg_towards), quotedDestination(quote))
+                            if (quote.draft.note.isNotBlank()) DetailLine(message(R.string.msg_concept), quote.draft.note)
+                        }
+                    }
+                    if (quote.networks.isNotEmpty()) {
+                        val networkOptions = quote.networks.mapNotNull { network ->
+                            val name = network.liveString("name") ?: return@mapNotNull null
+                            name to (network.liveString("caption") ?: name)
+                        }
+                        ChoiceField(message(R.string.msg_network, operation), quote.selectedNetwork?.liveString("name") ?: "", networkOptions,
+                            { name ->
+                                if (!busy) {
+                                    try { service.selectNetwork(quote.id, name); result = service.snapshot(); error = null }
+                                    catch (failure: BankApiException) { error = joinedText(plainBankText(failure.displayMessage), " (${failure.code})") }
+                                }
+                            }, Modifier.testTag("$tagPrefix-network"))
+                        quote.selectedNetwork?.liveString("transferPolicyMessage")?.takeIf { it.isNotBlank() }?.let { InfoBanner(plainBankText(it)) }
+                    }
+                    details.fold(onSuccess = { display ->
+                        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                                DetailLine(if (quote.raw.containsKey("amountFrom")) message(R.string.msg_source_amount_quoted) else message(R.string.msg_origin_amount_requested), display.money(display.amountFrom, display.currencyFrom))
+                                DetailLine(if (quote.raw.containsKey("amountTo")) message(R.string.msg_quoted_destination_amount) else message(R.string.msg_target_amount_requested), display.money(display.amountTo, display.currencyTo))
+                                DetailLine(message(R.string.msg_source_tax_quoted), display.taxFrom?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_not_reported_by_the_bank))
+                                DetailLine(message(R.string.msg_destination_tax_quoted), display.taxTo?.let { display.money(it, display.currencyTo) } ?: message(R.string.msg_not_reported_by_the_bank))
+                                DetailLine(message(R.string.msg_quoted_exchange_rate), display.exchangeRate?.let { decimalText(it, "") } ?: message(R.string.msg_not_reported_by_the_bank))
+                                DetailLine(message(R.string.msg_electronic_tax), display.electronicTax?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_not_reported_by_the_bank))
+                                DetailLine(message(R.string.msg_percentage_of_electronic_tax), display.electronicTaxPercent?.let { decimalText(it, "") } ?: message(R.string.msg_not_reported_by_the_bank))
+                                DetailLine(message(R.string.msg_commission), display.commission?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_select_the_network_to_know_the_commission))
+                                display.explicitNetCredit?.let { DetailLine(message(R.string.msg_net_to_be_received_reported_by_the_bank), display.money(it, display.currencyTo)) }
+                                HorizontalDivider(color = Border, modifier = Modifier.padding(vertical = 10.dp))
+                                DetailLine(message(R.string.msg_total_to_be_debited), display.totalDebit?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_missing_charges_quoted_by_the_bank))
+                            }
+                        }
+                        ErrorBanner(error)
+                        InfoBanner(message(R.string.msg_review_the_recipient_currencies_and_charges_before_sending_the, if (paymentMode) message(R.string.msg_a_payment) else message(R.string.msg_a_transfer)))
+                        LargeButton(if (paymentMode) message(R.string.msg_confirm_payment) else message(R.string.msg_confirm_transfer), { confirmationQuote = quote }, Modifier.testTag("$tagPrefix-submit"),
+                            enabled = !busy && display.totalDebit != null && (quote.networks.isEmpty() || quote.selectedNetwork != null), loading = busy)
+                    }, onFailure = {
+                        ErrorBanner(message(R.string.msg_the_bank_quote_is_incomplete_or_cannot_be_displayed))
+                    })
+                }
+            }
+            is LivePaymentResult.Challenge -> Page(if (smsVerification.manualEntry) message(R.string.msg_bank_validation) else message(R.string.msg_confirming_with_the_bank), null, onBack = ::leave) {
+                val question = current.data.liveString("__type") in setOf("QUESTIONS", "CHALLENGE-QUESTIONS")
+                if (smsVerification.manualEntry) LocalizedText(plainBankText(current.description), style = MaterialTheme.typography.bodyLarge)
+                if (smsVerification.manualEntry) DetailLine(message(R.string.msg_bank_validation_code), current.code)
+                // Only bank-provided, readable instructions are rendered; opaque challenge IDs stay private.
+                if (question || smsVerification.manualEntry) current.data.liveString("__challengeContent")?.takeIf { it.isNotBlank() }?.let { LocalizedText(plainBankText(it), color = Muted) }
+                if (current.supported) {
+                    if (!question) BankCodeVerificationStatus(smsVerification, tokenMedia, !busy, tagPrefix)
+                    if (smsVerification.manualEntry) {
+                    OutlinedTextField(answer, { answer = it; error = null; smsVerification.useManualCode() }, Modifier.fillMaxWidth().testTag(if (paymentMode) "live-payment-code" else "live-transaction-code").bankSmsAutofill(pendingChallenge?.verificationKey, !busy && !question && smsVerification.selected?.shortName == "SMS", answer) { answer = it },
+                        label = { LocalizedText(if (question) message(R.string.msg_answer_to_the_question) else message(R.string.msg_bank_code_or_response)) }, singleLine = true, enabled = !busy,
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                        shape = RoundedCornerShape(17.dp))
+                    ErrorBanner(error)
+                    LargeButton(message(R.string.msg_send_bank_validation), {
+                        focus.clearFocus()
+                        val submittedAnswer = answer
+                        request(message(R.string.msg_verifying_your_code_or_response)) { service.answerChallenge(submittedAnswer); answer = "" }
+                    }, Modifier.testTag(if (paymentMode) "live-payment-code-submit" else "live-transaction-code-submit"), enabled = !busy && answer.isNotBlank())
+                    }
+                } else {
+                    InfoBanner(message(R.string.msg_this_validation_is_not_available_on_this_client_complete))
+                    LargeButton(message(R.string.msg_back_to_my_accounts), ::leave, enabled = !busy)
+                }
+            }
+            is LivePaymentResult.Contract -> LiveContractScreen(current, busy, error, ::leave,
+                { request(message(R.string.msg_loading_bank_terms)) { service.contractTerms() } }, { request(message(R.string.msg_confirming_acceptance_with_the_bank)) { service.acceptContract() } })
+            is LivePaymentResult.Completed -> {
+                val transactionId = current.receipt.liveString("transactionID") ?: current.receipt.liveString("transactionId")
+                Page(message(R.string.msg_bank_receipt), message(R.string.msg_response_received_from_the_bank), onBack = ::leave) {
+                    LocalizedIcon(Icons.Default.CheckCircle, null, tint = Teal, modifier = Modifier.size(48.dp).align(Alignment.CenterHorizontally))
+                    if (transactionId.isNullOrBlank() || transactionId == "0") {
+                        ErrorBanner(message(R.string.msg_a_valid_bank_reference_is_missing_review_the_movements))
+                    } else {
+                        DetailLine(message(R.string.msg_bank_reference), transactionId)
+                        current.bankCode?.let { DetailLine(message(R.string.msg_response_code_7039c), it) }
+                        receiptFields(current.receipt).forEach { (label, value) -> DetailLine(label, value) }
+                        InfoBanner(message(R.string.msg_keep_the_reference_and_consult_your_movements_to_verify))
+                        LargeButton(message(R.string.msg_share_bank_receipt), {
+                            val text = buildString {
+                                append(message(R.string.msg_bank_response_08f2f).resolve(context)).append(if (paymentMode) message(R.string.msg_payment_273f9).resolve(context) else message(R.string.msg_transfer_27713).resolve(context)).append(message(R.string.msg_reference_65d0b).resolve(context)).append(transactionId)
+                                current.bankCode?.let { append(message(R.string.msg_response_code).resolve(context)).append(it) }
+                                receiptFields(current.receipt).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
+                            }
+                            shareText(context, message(R.string.msg_bank_receipt), text)
+                        })
+                    }
+                    OutlinedButton(onClick = ::leave, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_back_to_my_accounts)) }
+                }
+            }
+            is LivePaymentResult.Unknown -> Page(message(R.string.msg_result_to_be_confirmed), message(R.string.msg_review_your_movements_before_sending_again), onBack = ::leave) {
+                ErrorBanner(current.message)
+                current.bankReceipt?.let { acknowledged ->
+                    val reference = acknowledged.liveString("transactionID") ?: acknowledged.liveString("transactionId")
+                    if (!reference.isNullOrBlank() && reference != "0") {
+                        DetailLine(message(R.string.msg_reference_received_from_bank), reference)
+                        current.bankCode?.let { DetailLine(message(R.string.msg_response_code_received), it) }
+                        receiptFields(acknowledged).forEach { (label, value) -> DetailLine(label, value) }
+                        OutlinedButton(onClick = {
+                            val text = buildString {
+                                append(message(R.string.msg_result_pending_reconciliation_reference_received).resolve(context)).append(reference)
+                                receiptFields(acknowledged).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
+                            }
+                            shareText(context, message(R.string.msg_bank_reference_to_be_confirmed), text)
+                        }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_share_reference_received)) }
+                    }
+                }
+                InfoBanner(message(R.string.msg_the_request_may_have_been_completed_do_not_send))
+                LargeButton(message(R.string.msg_return_to_my_accounts_and_review), ::leave)
+                ErrorBanner(error)
+                OutlinedButton(onClick = { reconciliationChecked = false; confirmingReconciliation = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp), enabled = !busy) {
+                    LocalizedText(message(R.string.msg_i_already_reviewed_the_result_with_the_bank))
+                }
+            }
+            else -> {
+                val source = options?.accounts?.getOrNull(sourceKey.toIntOrNull() ?: -1)
+                val payee = options?.payees?.getOrNull(payeeKey.toIntOrNull() ?: -1)
+                val recipientCurrency = (if (kind == LiveTransferKind.SERVICE) selectedBalance?.liveString("currency")?.takeIf { it.isNotBlank() } ?: payee?.currency else payee?.currency)
+                    ?.let(::normalizeLiveCurrency)
+                Page(if (paymentMode) message(R.string.msg_payment_dcc07) else message(R.string.msg_transfer_bd4f8), if (paymentMode) message(R.string.msg_your_cards_and_services_sent_by_the_bank) else message(R.string.msg_accounts_and_beneficiaries_sent_by_the_bank), onBack = ::leave) {
+                    if (current is LivePaymentResult.Rejected) ErrorBanner(joinedText(plainBankText(current.message), " (${current.bankCode})"))
+                    ErrorBanner(error)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val choices = if (initialCard != null) listOf(LiveTransferKind.CREDIT_CARD to message(R.string.msg_selected_card)) else if (paymentMode) listOf(LiveTransferKind.CREDIT_CARD to message(R.string.msg_my_cards), LiveTransferKind.SERVICE to message(R.string.msg_services))
+                            else listOf(LiveTransferKind.OWN to message(R.string.msg_among_my_accounts), LiveTransferKind.SAME_BANK to "Banco Santa Cruz", LiveTransferKind.OTHER_BANK to message(R.string.msg_other_banks))
+                        choices.forEach { (value, label) ->
+                            FilterChip(selected = kind == value, onClick = {
+                                if (!busy && kind != value) { optionsLoadJob?.cancel(); service.cancel(); result = service.snapshot(); options = null; kind = value; sourceKey = ""; payeeKey = ""; error = null; selectedBalance = null; balanceError = null; optionsLoadFailed = false }
+                            }, label = { LocalizedText(label) }, enabled = !busy)
+                        }
+                    }
+                    key(kind) {
+                        AccountPicker(message(R.string.msg_origin_account), sourceKey, options?.accounts.orEmpty().mapIndexed { index, party ->
+                            liveAccountOption(index.toString(), party, own = true, products = accountProducts, hideBalance = balancesHidden)
+                        }, { if (!busy) { sourceKey = it; error = null } }, Modifier.testTag("$tagPrefix-source"),
+                            ready = options != null, onLoad = ::openPicker, enabled = !busy)
+                        AccountPicker(if (paymentMode) (if (kind == LiveTransferKind.CREDIT_CARD) message(R.string.msg_card) else message(R.string.msg_registered_service)) else message(R.string.msg_destination),
+                            payeeKey, options?.payees.orEmpty().mapIndexed { index, party ->
+                                liveAccountOption(index.toString(), party, own = kind == LiveTransferKind.OWN,
+                                    products = accountProducts, hideBalance = balancesHidden, sameBank = kind == LiveTransferKind.SAME_BANK)
+                            }, { if (!busy) { payeeKey = it; error = null; selectedBalance = null; balanceError = null } },
+                            Modifier.testTag("$tagPrefix-destination"), ready = options != null, onLoad = ::openPicker, enabled = !busy)
+                    }
+                    if (optionsLoadFailed && options == null) LocalizedText(message(R.string.msg_open_a_selector_to_review_accounts_and_destinations_again), color = Muted)
+                    if (options != null) {
+                        if (options!!.accounts.isEmpty() || options!!.payees.isEmpty()) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
+                        if (paymentMode && payee != null) {
+                            LiveBalanceCard(selectedBalance, balanceError, recipientCurrency ?: payee.currency, kind == LiveTransferKind.CREDIT_CARD, !busy,
+                                { request(message(R.string.msg_checking_destination_balance)) { selectedBalance = checkedPaymentBalance(kind, payee, service.balance(kind, payee)); balanceError = null } },
+                                { value -> amount = value; error = null }, loading = busy && busyLabel == message(R.string.msg_checking_destination_balance))
+                        }
+                        AmountField(amount, { amount = it; error = null },
+                            if (paymentMode) message(R.string.msg_amount_to_pay) else message(R.string.msg_amount_to_transfer), recipientCurrency,
+                            Modifier.testTag("$tagPrefix-amount"), enabled = !busy, supportingText = {
+                                LocalizedText(message(R.string.msg_without_thousands_separators_the_bank_quotes_the_debit_before, source?.currency?.let { joinedText(" ", message(R.string.msg_in, it)) } ?: ""))
+                            })
+                        OutlinedTextField(note, { note = it; error = null }, Modifier.fillMaxWidth().testTag("$tagPrefix-note"), label = { LocalizedText(message(R.string.msg_concept_optional)) },
+                            shape = RoundedCornerShape(17.dp), maxLines = 3, enabled = !busy, supportingText = { LocalizedText(message(R.string.msg_if_you_write_a_concept_use_to_characters)) })
+                        InfoBanner(message(R.string.msg_continue_request_a_quote_from_the_bank_review_the))
+                        LargeButton(message(R.string.msg_continue_and_check_quote), {
+                            focus.clearFocus()
+                            if (source == null || payee == null) error = message(R.string.msg_select_a_source_and_destination_account)
+                            else {
+                                try {
+                                    val draft = LiveTransferDraft(kind, source, payee, Money.parseMinor(amount), note)
+                                    request(message(R.string.msg_consulting_amount_charges_and_quote)) { service.preflight(draft); answer = ""; tokenInfo = null }
+                                } catch (failure: Exception) { error = failure.displayMessage ?: message(R.string.msg_check_the_amount_of_the_operation) }
+                            }
+                        }, Modifier.testTag("$tagPrefix-next"), enabled = !busy && (!paymentMode || selectedBalance != null), loading = busy)
+                    }
+                }
+            }
+        }
+    }
+
+    confirmationQuote?.let { quote ->
+        val display = runCatching { LiveQuoteDisplay.from(quote) }.getOrNull()
+        AlertDialog(onDismissRequest = { confirmationQuote = null }, title = { LocalizedText(if (paymentMode) message(R.string.msg_send_this_payment) else message(R.string.msg_send_this_transfer)) },
+            text = { LocalizedText(message(R.string.msg_you_will_send_from_to_funds_will_be_debited, display?.totalDebit?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_the_quoted_amount), partyDescription(quote.draft.source), quotedDestination(quote))) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmationQuote = null
+                    request(if (paymentMode) message(R.string.msg_sending_payment_to_bank) else message(R.string.msg_sending_transfer_to_bank)) { service.submit(quote.id) }
+                }, enabled = !busy && display?.totalDebit != null) { LocalizedText(if (paymentMode) message(R.string.msg_send_payment) else message(R.string.msg_send_transfer)) }
+            }, dismissButton = { TextButton(onClick = { confirmationQuote = null }) { LocalizedText(message(R.string.msg_cancel)) } })
+    }
+    if (confirmingReconciliation) {
+        AlertDialog(onDismissRequest = { confirmingReconciliation = false }, title = { LocalizedText(message(R.string.msg_confirm_result_review)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LocalizedText(message(R.string.msg_confirm_only_after_reviewing_account_transactions_or_receiving_confirmation))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(reconciliationChecked, { reconciliationChecked = it }, modifier = Modifier.testTag("live-reconciliation-checked"))
+                        LocalizedText(message(R.string.msg_i_have_already_verified_the_result_of_the_previous), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    try {
+                        service.acknowledgeReconciled()
+                        result = service.snapshot()
+                        options = null; sourceKey = ""; payeeKey = ""; amount = ""; note = ""; selectedBalance = null; error = null
+                        confirmingReconciliation = false
+                        request(message(R.string.msg_loading_accounts_and_recipients)) { loadOptions() }
+                    } catch (failure: BankApiException) { error = joinedText(plainBankText(failure.displayMessage), " (${failure.code})"); confirmingReconciliation = false }
+                }, enabled = !busy && reconciliationChecked) { LocalizedText(message(R.string.msg_confirm_review)) }
+            }, dismissButton = { TextButton(onClick = { confirmingReconciliation = false }) { LocalizedText(message(R.string.msg_cancel)) } })
+    }
+    }
+}
+
+@Composable
+private fun LiveBalanceCard(balance: JsonObject?, error: CharSequence?, selectedCurrency: String, isCard: Boolean, enabled: Boolean, onReload: () -> Unit, onAmount: (String) -> Unit, loading: Boolean = false) {
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LocalizedText(message(R.string.msg_balance_sent_by_the_bank), style = MaterialTheme.typography.titleMedium)
+            when {
+                loading -> LocalizedText(message(R.string.msg_checking_destination_balance), color = Muted)
+                error != null -> {
+                    ErrorBanner(error)
+                    TextButton(onClick = onReload, enabled = enabled) { LocalizedText(message(R.string.msg_check_balance_again)) }
+                }
+                balance == null -> {
+                    LocalizedText(message(R.string.msg_there_is_no_balance_available_yet), color = Muted)
+                    TextButton(onClick = onReload, enabled = enabled) { LocalizedText(message(R.string.msg_check_balance)) }
+                }
+                else -> {
+                    val currency = balance.liveString("currency")?.takeIf { it.isNotBlank() } ?: selectedCurrency
+                    val fields = listOf("minPayment" to message(R.string.msg_minimum_payment), "currentBalance" to message(R.string.msg_current_balance), "duePayment" to if (isCard) message(R.string.msg_cash_payment) else message(R.string.msg_balance_at_cut_off), "balanceAtCutoff" to message(R.string.msg_balance_at_cut_off))
+                    fields.forEach { (key, label) ->
+                        balance.liveSignedDecimal(key)?.let { value -> DetailLine(label, decimalText(value, currency)) }
+                    }
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        fun allowed(field: String) = !balance.containsKey(field) || (balance[field] as? JsonPrimitive)?.booleanOrNull == true
+                        val minimum = balance.liveDecimal("minPayment")?.takeIf { it.signum() > 0 && allowed(if (isCard) "activateMinPayment" else "activateMinimalPayment") }
+                        val total = balance.liveDecimal("currentBalance")?.takeIf { it.signum() > 0 && allowed("activateCurrentBalance") }
+                            ?: balance.liveDecimal("duePayment")?.takeIf { it.signum() > 0 && allowed("activateDuePayment") }
+                        if (minimum != null) AssistChip(onClick = { onAmount(minimum.toPlainString()) }, label = { LocalizedText(message(R.string.msg_minimum_payment)) }, enabled = enabled)
+                        if (total != null) AssistChip(onClick = { onAmount(total.toPlainString()) }, label = { LocalizedText(message(R.string.msg_total_balance)) }, enabled = enabled)
+                    }
+                    LocalizedText(message(R.string.msg_you_can_also_write_an_amount_the_bank_will), color = Muted, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LiveContractScreen(contract: LivePaymentResult.Contract, busy: Boolean, error: CharSequence?, onBack: () -> Unit, onReload: () -> Unit, onAccept: () -> Unit) {
+    val scroll = rememberScrollState()
+    var accepted by remember(contract.termsHtml) { mutableStateOf(false) }
+    var laidOut by remember(contract.termsHtml) { mutableStateOf(false) }
+    val plainTerms = remember(contract.termsHtml) { contract.termsHtml?.let(::plainBankText)?.takeIf { it.isNotBlank() } }
+    val reachedEnd = laidOut && !scroll.canScrollForward
+    Column(Modifier.fillMaxSize().imePadding().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        TextButton(onClick = onBack, enabled = !busy) { LocalizedText(message(R.string.msg_back)) }
+        LocalizedText(message(R.string.msg_bank_contract), style = MaterialTheme.typography.headlineMedium)
+        LocalizedText(plainBankText(contract.description), style = MaterialTheme.typography.bodyMedium, color = Muted)
+        Card(Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            SelectionContainer {
+                LocalizedText(plainTerms ?: if (busy) message(R.string.msg_loading_terms_sent_by_the_bank) else message(R.string.msg_could_not_obtain_terms_from_bank),
+                    modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(18.dp).onGloballyPositioned { laidOut = true }, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        ErrorBanner(error)
+        if (plainTerms == null && !busy) TextButton(onClick = onReload) { LocalizedText(message(R.string.msg_consult_bank_terms)) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = accepted, onCheckedChange = { accepted = it }, enabled = !busy && plainTerms != null && reachedEnd, modifier = Modifier.testTag("live-contract-accept"))
+            LocalizedText(message(R.string.msg_i_have_read_and_accept_the_terms_sent_by), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        }
+        if (plainTerms != null && !reachedEnd) LocalizedText(message(R.string.msg_read_until_the_end_to_enable_acceptance), color = Muted, style = MaterialTheme.typography.bodySmall)
+        LargeButton(message(R.string.msg_accept_contract_and_continue), onAccept, Modifier.testTag("live-contract-submit"), enabled = !busy && plainTerms != null && reachedEnd && accepted)
+    }
+}
+
+/** Financial arithmetic mirrors the packaged getTotalDebigBalance, deobfuscated.js:189805.
+ * Source/destination taxes are separately displayed; their net-credit semantics were not established.
+ */
+private data class LiveQuoteDisplay(
+    val currencyFrom: String, val currencyTo: String,
+    val amountFrom: BigDecimal, val amountTo: BigDecimal,
+    val taxFrom: BigDecimal?, val taxTo: BigDecimal?, val exchangeRate: BigDecimal?,
+    val electronicTax: BigDecimal?, val electronicTaxPercent: BigDecimal?,
+    val commission: BigDecimal?, val explicitNetCredit: BigDecimal?,
+) {
+    val totalDebit: BigDecimal? get() {
+        val fee = commission ?: return null
+        val tax = electronicTax ?: return null
+        return (if (normalizeLiveCurrency(currencyFrom) == normalizeLiveCurrency(currencyTo)) amountTo else amountFrom).add(fee).add(tax)
+    }
+    fun money(value: BigDecimal, currency: String): CharSequence = decimalText(value, currency)
+    companion object {
+        fun from(quote: LivePaymentQuote): LiveQuoteDisplay {
+            val raw = quote.raw
+            val info = quote.transactionInfo
+            fun principal(key: String): BigDecimal = info.liveDecimal(key) ?: throw IllegalArgumentException("Incomplete quote")
+            val from = raw.liveString("currencyFrom")?.takeIf { it.isNotBlank() } ?: quote.draft.source.currency
+            val to = raw.liveString("currencyTo")?.takeIf { it.isNotBlank() } ?: quote.destinationCurrency
+            return LiveQuoteDisplay(from, to, principal("amountFrom"), principal("amountTo"), info.liveDecimal("taxAmountFrom"), info.liveDecimal("taxAmountTo"),
+                info.liveDecimal("exchangeRate"), info.liveDecimal("electronicTaxAmount"), info.liveDecimal("electronicTaxPercent"), info.liveDecimal("commissionAmount"),
+                raw.liveDecimal("netAmountTo"))
+        }
+    }
+}
+
+private fun JsonObject.liveString(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
+private fun JsonObject.liveDecimal(key: String): BigDecimal? = liveString(key)?.let {
+    try { BigDecimal(it).also { amount -> require(amount.signum() >= 0) } } catch (_: Exception) { null }
+}
+private fun JsonObject.liveSignedDecimal(key: String): BigDecimal? = liveString(key)?.let {
+    try { BigDecimal(it) } catch (_: Exception) { null }
+}
+private fun normalizeLiveCurrency(value: String): String = when (val normalized = value.trim().uppercase(java.util.Locale.ROOT)) { "RD$", "PESOS" -> "DOP"; "US$", "DÓLARES", "DOLARES" -> "USD"; else -> normalized }
+private fun partyDescription(party: LiveParty): String = "${party.label} · ${party.maskedNumber} · ${party.currency}"
+private fun checkedPaymentBalance(kind: LiveTransferKind, payee: LiveParty, balance: JsonObject): JsonObject {
+    val currency = balance.liveString("currency")
+    if (kind == LiveTransferKind.CREDIT_CARD && !currency.isNullOrBlank() && normalizeLiveCurrency(currency) != normalizeLiveCurrency(payee.currency)) {
+        throw BankApiException("BALANCE_CURRENCY_MISMATCH", message(R.string.msg_the_bank_returned_the_card_balance_in_another_currency))
+    }
+    return balance
+}
+private fun quotedDestination(quote: LivePaymentQuote): String {
+    val name = quote.payeeInfo.liveString("name")?.takeIf { it.isNotBlank() }
+        ?: quote.payeeInfo.liveString("alias")?.takeIf { it.isNotBlank() } ?: quote.draft.payee.label
+    val resolvedNumber = quote.payeeInfo.liveString("payeeNumber")
+    val masked = quote.raw.liveString("payeeMaskedNumber")?.takeIf { it.isNotBlank() }
+        ?: if (resolvedNumber != null && resolvedNumber != quote.draft.payee.number) "•••• ${resolvedNumber.takeLast(4)}" else quote.draft.payee.maskedNumber
+    return "${plainBankText(name)} · $masked · ${quote.destinationCurrency}"
+}
+
+/** Explicit whitelist prevents sharing tokens, opaque challenge data or arbitrary server fields. */
+private fun receiptFields(receipt: JsonObject): List<Pair<CharSequence, CharSequence>> {
+    val fields = listOf("transactionDate" to message(R.string.msg_bank_date), "transactionTypeDescription" to message(R.string.msg_operation),
+        "accountMaskedNumber" to message(R.string.msg_origin_account), "payeeMaskedNumber" to message(R.string.msg_destination_account), "payeeAlias" to message(R.string.msg_recipient),
+        "currencyFrom" to message(R.string.msg_currency_of_origin), "amountFrom" to message(R.string.msg_original_amount), "currencyTo" to message(R.string.msg_target_currency), "amountTo" to message(R.string.msg_target_amount),
+        "commissionAmount" to message(R.string.msg_commission), "electronicTaxAmount" to message(R.string.msg_electronic_tax), "statusDescription" to message(R.string.msg_bank_statement), "comment" to message(R.string.msg_concept))
+    return fields.mapNotNull { (field, label) -> receipt.liveString(field)?.takeIf(String::isNotBlank)?.let { label to when (field) {
+            "transactionDate" -> displayDate(it)
+            "amountFrom", "amountTo", "commissionAmount", "electronicTaxAmount" -> runCatching {
+                decimalText(BigDecimal(it), receipt.liveString(if (field == "amountTo") "currencyTo" else "currencyFrom").orEmpty())
+            }.getOrElse { _ -> plainBankText(it) }
+            else -> plainBankText(it)
+        } } }
+}

@@ -1,0 +1,35 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore
+captures/
+.DS_Store
+__pycache__/
+
+# Original APK material is archival research only, never a build/test input.
+research/apk/**
+!research/apk/*.py
+!research/apk/*.sh
+!research/apk/*.md
+!research/apk/provenance.json
+!research/apk/SHA256SUMS
+app/src/main/assets/client-config.json
+
+# Raw device output may contain request metadata or local client configuration.
+tools/logs/
+logs/
+research/**/*logcat*.txt
+research/**/*logcat*.log
+
+# Independently issued integration credentials must remain private.
+bank-integration.json
+
+# Distribution outputs and private staging never belong in source.
+distribution/
+*.p12
+.env*
+media-work/

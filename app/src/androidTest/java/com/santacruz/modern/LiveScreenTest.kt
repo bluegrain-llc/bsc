@@ -1,0 +1,762 @@
+package com.santacruz.modern
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import com.santacruz.modern.network.*
+import com.santacruz.modern.ui.LiveBankScreen
+import com.santacruz.modern.ui.RecipientScanner
+import com.santacruz.modern.ui.SantaCruzTheme
+import com.santacruz.modern.security.BankCredentials
+import com.santacruz.modern.security.SavedLogin
+import com.santacruz.modern.data.BeneficiaryKind
+import com.santacruz.modern.data.Currency
+import com.santacruz.modern.data.PaymentRecipientCode
+import com.santacruz.modern.data.ScannedRecipient
+import kotlinx.serialization.json.*
+import kotlinx.coroutines.CompletableDeferred
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.graphics.asAndroidBitmap
+import java.io.IOException
+import androidx.compose.runtime.State
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.Assume.assumeTrue
+import androidx.test.platform.app.InstrumentationRegistry
+import com.santacruz.modern.ui.SmsAccessSettings
+
+/** Native live UI under a simulated bank transport. No network access or real credentials. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+class LiveScreenTest {
+    private lateinit var autofillTree: androidx.compose.ui.autofill.AutofillTree
+    @androidx.compose.runtime.Composable
+    private fun SpanishFixture(content: @androidx.compose.runtime.Composable () -> Unit) {
+        autofillTree = androidx.compose.ui.platform.LocalAutofillTree.current
+        val host = androidx.compose.ui.platform.LocalContext.current
+        val locale = java.util.Locale.forLanguageTag("es")
+        val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
+        val context = androidx.compose.runtime.remember(host) { host.createConfigurationContext(configuration) }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides context,
+            androidx.compose.ui.platform.LocalConfiguration provides configuration,
+            com.santacruz.modern.i18n.LocalAppLocale provides locale,
+        ) { SantaCruzTheme(content = content) }
+    }
+
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private class FakeBank(private val question: Boolean = false, private val trusted: Boolean = true,
+                           private val failAccounts: Boolean = false, private val combined: Boolean = false,
+                           private val token: Boolean = false,
+                           private val accountRead: CompletableDeferred<Unit>? = null,
+                           private val loginGate: CompletableDeferred<Unit>? = null,
+                           private val logoutGate: CompletableDeferred<Unit>? = null,
+                           private val logoutFailure: Exception? = null,
+                           private val failLogin: Boolean = false, private val offerDelivery: Boolean = false,
+                           private val beneficiaryRead: CompletableDeferred<Unit>? = null,
+                           private val connectionFailure: Exception? = null,
+                           private val historyRead: CompletableDeferred<Unit>? = null,
+                           var failHistory: Boolean = false) : BankTransport {
+        val paths = mutableListOf<String>()
+        val businessPosts = mutableListOf<String>()
+        var answeredChallenge: JsonObject? = null
+        var beneficiaryDeleted = false
+        var beneficiaryWrites = 0
+        override suspend fun execute(request: BankRequest): BankHttpResponse {
+            val path = java.net.URI(request.url).path
+            paths += path
+            connectionFailure?.let { throw it }
+            if (path.endsWith("account/searchTransactions")) historyRead?.await()
+            if (path.endsWith("/auth/api/auth/init/")) loginGate?.await()
+            if (path.endsWith("summary/summary/accounts")) accountRead?.await()
+            if (path.endsWith("payee/getAccountsThirdPartyPayees")) beneficiaryRead?.await()
+            if (request.method == "POST" && !path.endsWith("/auth/api/auth/init/") && !path.endsWith("initAnonymous") && !path.endsWith("cab/creditcardsforactivateblock")) businessPosts += path
+            if (path.endsWith("/auth/api/auth/init/") && request.body?.contains("challenge") == true) {
+                answeredChallenge = BankProtocol.json.parseToJsonElement(request.body).jsonObject["challenge"]!!.jsonObject
+            }
+            return when {
+                path.endsWith("initAnonymous") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-anonymous","SessionTimeout":30}}""")
+                path.endsWith("/auth/api/auth/init/") && failLogin -> BankHttpResponse(500,
+                    """{"Code":"AUTH_UNAVAILABLE","Message":"Acceso temporalmente no disponible"}""")
+                path.endsWith("/auth/api/auth/init/") && combined && request.body?.contains("challenge") != true ->
+                    ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"CHALLENGE-QUESTIONS-PLUS-TOKEN","__challengeId":"fake-question","__challengeIdExt":"fake-token","__challengeContent":"<p>¿Cuál es tu color?</p>","__challengeContentExt":"Código del token bancario","ShowTokenMediaOption":$offerDelivery,"Token":"fake-pending","isDeviceSecure":false,"Medias":[{"ShortName":"SMS","Label":"SMS registrado","ContactInfos":[]}]}}""")
+                path.endsWith("/auth/api/auth/init/") && offerDelivery && request.body?.contains("challenge") != true ->
+                    ok("""{"Code":"SEC-0001","Data":{"Token":"fake-provisional","__type":"CHALLENGE-TOKEN","__challengeId":"fake-delivery-original","__challengeContent":"Código bancario","ShowTokenMediaOption":true}}""")
+                path.endsWith("customer/GetCustomerAllowedMedias") -> ok("""{"Medias":[{"ShortName":"SMS","Label":"SMS registrado","ContactInfos":[]},{"ShortName":"EMAIL","Label":"Correo registrado","ContactInfos":[]}]}""")
+                path.endsWith("device/askToken") -> ok("""{"__challengeId":"fake-delivered-code","__challengeIdExt":null}""")
+                path.endsWith("/auth/api/auth/init/") && token && request.body?.contains("challenge") != true ->
+                    ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"SMS","__challengeId":"fake-token","__challengeContent":"Código de verificación","ShowTokenMediaOption":false}}""")
+                path.endsWith("/auth/api/auth/init/") && question && request.body?.contains("challenge") != true ->
+                    ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"QUESTIONS","__challengeId":"fake-question","__challengeIdExt":"fake-ext","__challengeContent":"<p>¿Cuál es tu color?</p>"}}""")
+                path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":$trusted,"SessionTimeout":30}}""")
+                path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, """{"Code":"W9914","Message":"Servicio no disponible"}""")
+                path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":1500.25}]""")
+                path.endsWith("cab/creditcardsforactivateblock") -> ok("""{"CreditCards":[]}""")
+                path.endsWith("cab/getVisaCreditCards") -> ok("[]")
+                path.endsWith("digitalWallet/getCardListNonUI") -> ok("""{"Code":"0000","Data":[]}""")
+                path.endsWith("account/searchTransactions") && failHistory -> BankHttpResponse(500, """{"Code":"FIXTURE_HISTORY_FAILED","Message":"Historial ficticio no disponible"}""")
+                path.endsWith("account/searchTransactions") -> ok("""{"maxResults":1,"transactions":[{"postedDate":"2026-10-14T00:00:00Z","description":"Compra del simulador","type":"DEBIT","amount":25.75,"referenceNumber":"FAKE-01"}]}""")
+                path.endsWith("payee/getBankPayeesList") -> ok(if (beneficiaryDeleted) "[]" else """[{"number":17,"payeeType":"BANK","alias":"Rosa del simulador","customerName":"Rosa","currency":"DOP","maskedNumber":"•••• 8899"}]""")
+                path.endsWith("payee/getInterbankingPayees/list") -> ok("[]")
+                path.endsWith("payments/getBankList") -> ok("""[{"bankID":"001","name":"Otro banco dominicano"}]""")
+                path.endsWith("payments/getAccountTypeListTransfers") -> ok("""[{"value":"SAVINGS","name":"Ahorros"}]""")
+                path.endsWith("payee/getCompanyServices") -> ok("""{"CompaniesServices":[]}""")
+                path.endsWith("payments/getCurrencyList") -> ok("""[{"shortName":"DOP","label":"Pesos"},{"shortName":"USD","label":"Dólares"}]""")
+                path.endsWith("payee/getMyAccountsPayees") -> ok("""{"Accounts":[{"number":"99887766","currency":"DOP","alias":"Otra cuenta"},{"number":"00123456","currency":"DOP","alias":"Origen del simulador"}],"Payees":[]}""")
+                path.endsWith("payee/getAccountsThirdPartyPayees") || path.endsWith("payee/getInterbankingPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","alias":"Origen del simulador","typeShortName":"SAVINGS","availableBalance":"1500.25"}],"Payees":[{"number":"0099887766","currency":"DOP","customerName":"María Pérez","alias":"Alquiler","bankName":"Banco Santa Cruz","payeeType":"BANK"},{"number":"1234567890","currency":"USD","customerName":"Luis Gómez","payeeType":"BANK"}]}""")
+                path.endsWith("payee/deletePayee") -> { beneficiaryDeleted = true; beneficiaryWrites++; ok("{}") }
+                path.endsWith("home/getFAQ") -> ok("""{"groups":[{"description":"APP","groupName":"APP"}],"faqs":[{"question":"Consulta del simulador","answer":"<p>Respuesta pública de prueba</p>","groupName":"APP"}]}""")
+                path.endsWith("home/signOut") -> {
+                    logoutGate?.await()
+                    logoutFailure?.let { throw it }
+                    ok("null")
+                }
+                else -> error("Unexpected simulated request $path")
+            }
+        }
+        private fun ok(body: String) = BankHttpResponse(200, body)
+    }
+    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null) {
+        val client = MobileBankClient(ClientSigningConfiguration("test-app", "test-secret"),
+            DeviceIdentity("fake-device", "Pixel", "Google", "Android", "15"), bank)
+        compose.setContent { SpanishFixture {
+            key(generation?.value) {
+            if (savedLogin == null) LiveBankScreen(onExit = onExit, clientFactory = { client }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } })
+            else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } })
+            }
+        } }
+    }
+    private fun waitForText(text: String) = compose.waitUntil(10_000) {
+        compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
+    private fun scrollTo(matcher: SemanticsMatcher) =
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
+    private fun signIn() {
+        compose.onNodeWithTag("live-username").performTextClearance()
+        compose.onNodeWithTag("live-username").performTextInput("fake-user")
+        compose.onNodeWithTag("live-password").performTextInput("fake-password")
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+    }
+
+    @Test fun moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val guard = PersistentSubmissionGuard(context)
+        val gate = CompletableDeferred<Unit>()
+        guard.acknowledgeReconciled()
+        guard.begin()
+        try {
+            val bank = FakeBank(historyRead = gate)
+            launch(bank); signIn(); waitForText("Cuenta del simulador")
+            compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
+            compose.onNodeWithText("Cuenta del simulador").performClick()
+            compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
+            compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+            compose.waitUntil(10_000) { bank.paths.any { it.endsWith("account/searchTransactions") } }
+            compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
+            assertTrue(guard.isOutstanding())
+            gate.complete(Unit)
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-history-reconcile").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("live-history-reconcile").performScrollTo().performClick()
+            compose.onNodeWithTag("live-history-reconcile-confirm").assertIsNotEnabled()
+            compose.onNodeWithTag("live-history-reconcile-checked").performClick()
+            compose.onNodeWithTag("live-history-reconcile-confirm").assertIsEnabled()
+            assertTrue(guard.isOutstanding())
+            compose.onNodeWithText("Seguir revisando").performClick()
+            assertTrue(guard.isOutstanding())
+            compose.onNodeWithTag("live-history-reconcile").performScrollTo().performClick()
+            compose.onNodeWithTag("live-history-reconcile-checked").assertIsOff()
+            compose.onNodeWithTag("live-history-reconcile-confirm").assertIsNotEnabled()
+            compose.onNodeWithTag("live-history-reconcile-checked").performClick()
+            compose.onNodeWithTag("live-history-reconcile-confirm").performClick()
+            compose.waitForIdle()
+            assertFalse(PersistentSubmissionGuard(context).isOutstanding())
+            assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
+            assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
+        } finally { gate.complete(Unit); guard.acknowledgeReconciled() }
+    }
+
+    @Test fun failedHistoryReadCannotEnableMoneyReconciliation() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val guard = PersistentSubmissionGuard(context)
+        guard.acknowledgeReconciled(); guard.begin()
+        try {
+            val bank = FakeBank(failHistory = true)
+            launch(bank); signIn(); waitForText("Cuenta del simulador")
+            compose.onNodeWithText("Cuenta del simulador").performClick()
+            compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+            waitForText("FIXTURE_HISTORY_FAILED")
+            compose.onNodeWithText("Entendido").performClick()
+            compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
+            assertTrue(PersistentSubmissionGuard(context).isOutstanding())
+            assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
+        } finally { guard.acknowledgeReconciled() }
+    }
+
+    /** Android accessibility bridge used by screen readers; no financial submission. */
+    @Test fun accessibilityActionsExposeLabelsAndFocusAcrossLoginAccountsHistoryAndTransfer() {
+        val bank = FakeBank()
+        launch(bank)
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun accessibleAction(label: String, click: Boolean = false) {
+            compose.waitForIdle()
+            var target: android.view.accessibility.AccessibilityNodeInfo? = null
+            fun labels(node: android.view.accessibility.AccessibilityNodeInfo): List<String> =
+                listOfNotNull(node.text?.toString(), node.contentDescription?.toString()) +
+                    (0 until node.childCount).flatMap { index -> node.getChild(index)?.let { labels(it) }.orEmpty() }
+            try { compose.waitUntil(5000) {
+                fun find(node: android.view.accessibility.AccessibilityNodeInfo?): android.view.accessibility.AccessibilityNodeInfo? {
+                    if (node == null) return null
+                    for (index in 0 until node.childCount) find(node.getChild(index))?.let { return it }
+                    if (node.isVisibleToUser && node.isEnabled && node.isClickable &&
+                        label in labels(node)) return node
+                    return null
+                }
+                if (Build.VERSION.SDK_INT >= 33) automation.clearCache()
+                target = find(automation.rootInActiveWindow)
+                target != null
+            } } catch (failure: androidx.compose.ui.test.ComposeTimeoutException) {
+                throw AssertionError("Missing accessible action '$label'; labels=${automation.rootInActiveWindow?.let { labels(it) }}", failure)
+            }
+            val node = target!!
+            node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
+            assertTrue("Cannot focus labeled action: $label; node=$node; touchExploration=${compose.activity.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled}",
+                node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS))
+            compose.waitUntil(5000) { node.refresh() && node.isAccessibilityFocused }
+            assertTrue(label in labels(node))
+            if (click) assertTrue(node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK))
+        }
+        compose.onNodeWithTag("live-username").performTextInput("fake-user")
+        compose.onNodeWithTag("live-password").performTextInput("fake-password")
+        compose.onNodeWithTag("live-login").performScrollTo()
+        val originalFlags = automation.serviceInfo.flags
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+        }
+        try {
+            compose.waitUntil(5000) { compose.activity.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled }
+            accessibleAction("Acceder al banco", click = true)
+            waitForText("Cuenta del simulador")
+            accessibleAction("Cuenta del simulador", click = true)
+            compose.onNodeWithTag("live-history-entry").performScrollTo()
+            accessibleAction("Ver movimientos", click = true)
+            waitForText("1 visible · 1 cargado")
+            accessibleAction("Volver", click = true)
+            compose.onNodeWithTag("live-account-transfer").performScrollTo()
+            accessibleAction("Transferir", click = true)
+            waitForText("Origen del simulador")
+            accessibleAction("Volver", click = true)
+            compose.onNodeWithTag("live-account-actions").assertExists()
+            assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
+        } finally {
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
+        }
+    }
+
+    @Test fun retainFictionalStoreScreenshots() {
+        val bank = FakeBank()
+        launch(bank)
+        val directory = java.io.File(compose.activity.getExternalFilesDir(null), "publishing-assets").apply { mkdirs() }
+        fun capture(name: String) {
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            val crop = android.graphics.Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, minOf(bitmap.height, bitmap.width * 2))
+            java.io.File(directory, name).outputStream().use { crop.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        capture("login-es.png")
+        signIn(); waitForText("Cuenta del simulador")
+        capture("accounts-es.png")
+        assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
+    }
+
+    @Test fun expiredBankCertificateExplainsBlockedLoginWithoutRetryOrOtpDelivery() {
+        val failure = javax.net.ssl.SSLHandshakeException("fictitious private diagnostic").apply {
+            initCause(java.security.cert.CertificateExpiredException())
+        }
+        val bank = FakeBank(connectionFailure = failure)
+        launch(bank)
+        signIn()
+        waitForText("TLS_CERTIFICATE_EXPIRED")
+        compose.onNodeWithText("banco lo renueve", substring = true).assertIsDisplayed()
+        compose.onAllNodesWithText("Comprueba tu conexión", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("fictitious private diagnostic", substring = true).assertCountEquals(0)
+        compose.waitForIdle()
+        assertEquals(listOf("/auth/api/auth/initAnonymous"), bank.paths)
+        assertTrue(bank.businessPosts.isEmpty())
+    }
+
+    private fun fillSystemCode(code: String = "042719") {
+        compose.waitUntil(5000) { autofillTree.children.isNotEmpty() }
+        compose.runOnIdle { autofillTree.children.values.single().onFill!!(code) }
+    }
+    @Test fun systemSmsAutofillRequiresExplicitLoginVerification() {
+        val bank = FakeBank(token = true)
+        launch(bank); signIn()
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("live-challenge-answer").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-challenge-submit").assertExists()
+        fillSystemCode()
+        compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        waitForText("Cuenta del simulador")
+        assertEquals("042719", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
+    }
+    @Test fun systemSmsAutofillKeepsCombinedQuestionAndWaitsForVerify() {
+        SmsAccessSettings(InstrumentationRegistry.getInstrumentation().targetContext).setPreferredMedium("SMS")
+        val bank = FakeBank(combined = true, offerDelivery = true)
+        launch(bank); signIn(); waitForText("¿Cuál es tu color?")
+        compose.onNodeWithTag("live-challenge-answer").performTextInput("azul")
+        compose.onNodeWithTag("live-challenge-token").assertExists()
+        fillSystemCode()
+        compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        waitForText("Cuenta del simulador")
+        assertEquals("azul", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
+        assertEquals("042719", bank.answeredChallenge!!["__answerChallengeIdExt"]!!.jsonPrimitive.content)
+    }
+    @Test fun rememberedSmsChannelRequestsDeliveryThenWaitsForExplicitVerification() {
+        SmsAccessSettings(InstrumentationRegistry.getInstrumentation().targetContext).setPreferredMedium("SMS")
+        val bank = FakeBank(offerDelivery = true)
+        launch(bank); signIn()
+        compose.waitUntil(10000) { bank.paths.any { it.endsWith("device/askToken") } }
+        fillSystemCode()
+        compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        waitForText("Cuenta del simulador")
+        assertEquals("fake-delivered-code", bank.answeredChallenge!!["__challengeId"]!!.jsonPrimitive.content)
+        assertEquals(1, bank.paths.count { it.endsWith("device/askToken") })
+    }
+    @Test fun manualFallbackNeverOverwritesOrAutomaticallySubmitsEnteredCode() {
+        val bank = FakeBank(token = true)
+        launch(bank); signIn()
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("live-challenge-answer").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-challenge-answer").performTextInput("654321")
+        fillSystemCode()
+        compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        waitForText("Cuenta del simulador")
+        assertEquals("654321", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
+    }
+    private class FakeSavedLogin(var saved: Boolean, private val biometricsAvailable: Boolean = true) : SavedLogin {
+        var username: String? = if (saved) "fake-user" else null
+        var unlockRequests = 0
+        var pendingUnlock: ((BankCredentials) -> Unit)? = null
+        var pendingError: ((CharSequence) -> Unit)? = null
+        var pendingSave: (() -> Unit)? = null
+        var credentialsToSave: BankCredentials? = null
+        override fun available() = biometricsAvailable
+        override fun hasSavedCredentials() = saved
+        override fun savedUsername() = username
+        override fun unlock(onCredentials: (BankCredentials) -> Unit, onError: (CharSequence) -> Unit) {
+            unlockRequests++
+            pendingUnlock = onCredentials
+            pendingError = onError
+        }
+        override fun save(credentials: BankCredentials, onSaved: () -> Unit, onError: (CharSequence) -> Unit) {
+            credentialsToSave = credentials
+            pendingSave = { saved = true; username = credentials.username; onSaved() }
+            pendingError = onError
+        }
+        override fun forget() { saved = false; username = null; cancel() }
+        override fun cancel() { pendingUnlock = null; pendingSave = null; credentialsToSave = null; pendingError = null }
+    }
+
+    @Test fun savedLoginWaitsForBiometricsThenSubmitsAutomatically() {
+        val bank = FakeBank()
+        val savedLogin = FakeSavedLogin(saved = true)
+        launch(bank, savedLogin)
+        compose.waitForIdle()
+        assertEquals(1, savedLogin.unlockRequests)
+        assertTrue(bank.paths.isEmpty())
+        compose.runOnIdle { savedLogin.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
+        waitForText("Cuenta del simulador")
+        assertEquals(1, savedLogin.unlockRequests)
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    @Test fun absentIntegrationConfigurationPreventsLoginAndBiometricUnlock() {
+        // Exercise the real asset loader only when it cannot create a network client.
+        val assets = compose.activity.assets.list("").orEmpty().toSet()
+        assumeTrue("This fixture requires an unconfigured build", "bank-integration.json" !in assets)
+        assertFalse("Legacy extracted credentials must never be packaged", "client-config.json" in assets)
+        val savedLogin = FakeSavedLogin(saved = true)
+        compose.setContent { SpanishFixture {
+            LiveBankScreen(onExit = {}, savedLoginFactory = { savedLogin })
+        } }
+        compose.waitForIdle()
+        compose.onNodeWithTag("live-login").assertDoesNotExist()
+        compose.onNodeWithTag("live-password").assertDoesNotExist()
+        assertEquals(0, savedLogin.unlockRequests)
+        assertNull(savedLogin.credentialsToSave)
+        val spanish = android.content.res.Configuration(compose.activity.resources.configuration).apply {
+            setLocale(java.util.Locale.forLanguageTag("es"))
+        }
+        val message = compose.activity.createConfigurationContext(spanish)
+            .getString(R.string.msg_we_could_not_prepare_the_connection_reopen_the_app)
+        compose.onNodeWithText(message).assertExists()
+    }
+
+    @Test fun cancelledBiometricsLeaveManualLoginAvailable() {
+        val bank = FakeBank()
+        val savedLogin = FakeSavedLogin(saved = true)
+        launch(bank, savedLogin)
+        compose.runOnIdle { savedLogin.pendingError!!.invoke("Biometría cancelada.") }
+        assertTrue(bank.paths.isEmpty())
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithTag("live-remember-access").performScrollTo().performClick()
+        signIn()
+        waitForText("Cuenta del simulador")
+        assertEquals(1, savedLogin.unlockRequests)
+    }
+
+    @Test fun rememberingCredentialsDefaultsOnAndRequiresBiometricSaveBeforeLogin() {
+        val bank = FakeBank()
+        val savedLogin = FakeSavedLogin(saved = false)
+        launch(bank, savedLogin)
+        compose.onNodeWithTag("live-remember-access").assertIsOn()
+        signIn()
+        assertTrue(bank.paths.isEmpty())
+        assertFalse(savedLogin.saved)
+        assertEquals("fake-user", savedLogin.credentialsToSave!!.username)
+        assertEquals("fake-password", savedLogin.credentialsToSave!!.password)
+        compose.runOnIdle { savedLogin.pendingSave!!.invoke() }
+        waitForText("Cuenta del simulador")
+        assertTrue(savedLogin.saved)
+    }
+
+    @Test fun disablingRememberingLeavesManualLoginWithoutSavingCredentials() {
+        val bank = FakeBank()
+        val savedLogin = FakeSavedLogin(saved = false)
+        launch(bank, savedLogin)
+        compose.onNodeWithTag("live-remember-access").performScrollTo().performClick()
+        compose.onNodeWithTag("live-remember-access").assertIsOff()
+        signIn()
+        waitForText("Cuenta del simulador")
+        assertFalse(savedLogin.saved)
+        assertNull(savedLogin.credentialsToSave)
+        assertNull(savedLogin.pendingSave)
+    }
+
+    @Test fun unavailableBiometricsLeaveRememberingOffAndManualLoginAvailable() {
+        val bank = FakeBank()
+        val savedLogin = FakeSavedLogin(saved = false, biometricsAvailable = false)
+        launch(bank, savedLogin)
+        compose.onNodeWithTag("live-remember-access").assertIsOff().assertIsNotEnabled()
+        signIn()
+        waitForText("Cuenta del simulador")
+        assertFalse(savedLogin.saved)
+        assertNull(savedLogin.credentialsToSave)
+    }
+
+    @Test fun forgettingSavedAccessDoesNotSubmitLogin() {
+        val bank = FakeBank()
+        val savedLogin = FakeSavedLogin(saved = true)
+        launch(bank, savedLogin)
+        compose.runOnIdle { savedLogin.pendingError!!.invoke("Biometría cancelada.") }
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithTag("live-forget-access").performScrollTo().performClick()
+        compose.onNodeWithTag("live-biometric-login").assertDoesNotExist()
+        assertFalse(savedLogin.saved)
+        assertTrue(bank.paths.isEmpty())
+    }
+    @Test fun bankQuestionIsDisplayedBeforeAnswerAndNativeHistoryUsesBankData() {
+        val bank = FakeBank(question = true)
+        launch(bank); signIn()
+        waitForText("¿Cuál es tu color?")
+        assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
+        compose.onNodeWithTag("live-challenge-answer").performTextInput("azul")
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Modo de prueba").assertDoesNotExist()
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        waitForText("1 visible · 1 cargado")
+        scrollTo(hasText("Compra del simulador"))
+        compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
+        assertTrue(bank.paths.any { it.endsWith("account/searchTransactions") })
+    }
+    @Test fun untrustedDeviceCannotFetchAccountsOrEnrollSilently() {
+        val bank = FakeBank(trusted = false)
+        launch(bank); signIn()
+        waitForText("Registrar este dispositivo")
+        assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
+        assertFalse(bank.paths.any { it.endsWith("device/enrollment") })
+        compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
+        compose.onNodeWithText("Ahorro en pesos").assertDoesNotExist()
+    }
+    @Test fun failedLiveReadShowsBankErrorWithoutDemoBalances() {
+        val bank = FakeBank(failAccounts = true)
+        launch(bank); signIn()
+        waitForText("No se pudo completar la solicitud")
+        compose.onNode(hasText("Servicio no disponible (W9914)") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithText("Servicio no disponible (W9914)").assertDoesNotExist()
+        compose.onNodeWithText("Ahorro en pesos").assertDoesNotExist()
+        compose.onNodeWithText("Modo de prueba").assertDoesNotExist()
+        compose.onNodeWithText("184,250.75", substring = true).assertDoesNotExist()
+    }
+    @Test fun accountReadShowsBlockingProgressAndRepeatedErrorsRequireAcknowledgement() {
+        val gate = CompletableDeferred<Unit>()
+        val bank = FakeBank(failAccounts = true, accountRead = gate)
+        launch(bank); signIn()
+        waitForText("Espera la respuesta del banco.")
+        compose.onNode(hasText("Cargando tus cuentas…") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
+        compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
+        assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
+        gate.complete(Unit)
+        waitForText("No se pudo completar la solicitud")
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithTag("live-refresh").performScrollTo().performClick()
+        waitForText("No se pudo completar la solicitud")
+        compose.onNodeWithText("Entendido").performClick()
+        assertEquals(2, bank.paths.count { it.endsWith("summary/summary/accounts") })
+    }
+
+    private fun confirmLogout() {
+        compose.onNodeWithTag("live-logout").performClick()
+        compose.onNodeWithText("Cerrar sesión").performClick()
+    }
+
+    @Test fun savedLoginFormRemainsPrefilledAfterLogoutAndRequiresBiometricsAgain() {
+        val generation = mutableStateOf(0)
+        val bank = FakeBank()
+        val saved = FakeSavedLogin(saved = true)
+        launch(bank, saved, onExit = { generation.value++ }, generation = generation)
+        compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
+        waitForText("Cuenta del simulador")
+        confirmLogout()
+        compose.waitUntil(10_000) { saved.unlockRequests == 2 }
+        compose.onNodeWithTag("live-username").assertTextContains("fake-user")
+        compose.onNodeWithTag("live-password").assertTextContains("********")
+        compose.onNodeWithTag("live-remember-access").assertIsOn()
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        compose.runOnIdle { saved.pendingError!!.invoke("Biometría cancelada.") }
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithTag("live-password").assertTextContains("********")
+        compose.onNodeWithTag("live-remember-access").assertIsOn()
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        assertEquals(3, saved.unlockRequests)
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
+        waitForText("Cuenta del simulador")
+        assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    @Test fun loginErrorsAreModalOnlyAndFaqIsAnIconInTheTopBar() {
+        val bank = FakeBank(failLogin = true)
+        launch(bank); signIn()
+        waitForText("No se pudo completar la solicitud")
+        compose.onNode(hasText("Acceso temporalmente no disponible (AUTH_UNAVAILABLE)") and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onNodeWithTag("live-error").assertDoesNotExist()
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithText("Acceso temporalmente no disponible (AUTH_UNAVAILABLE)").assertDoesNotExist()
+        compose.onNodeWithText("Preguntas frecuentes del banco").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Preguntas frecuentes del banco").assertIsDisplayed().performClick()
+        waitForText("Consulta del simulador")
+    }
+
+    @Test fun biometricLoginUsesOnlyTheModalProgressIndicator() {
+        val gate = CompletableDeferred<Unit>()
+        val bank = FakeBank(loginGate = gate)
+        val savedLogin = FakeSavedLogin(saved = true)
+        launch(bank, savedLogin)
+        compose.runOnIdle { savedLogin.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
+        waitForText("Validando tu acceso con el banco…")
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
+        gate.complete(Unit)
+        waitForText("Cuenta del simulador")
+        assertEquals(1, savedLogin.unlockRequests)
+    }
+
+    @Test fun successfulLogoutUsesOneSpinnerClearsAccountsAndExitsWithoutRequestError() {
+        val gate = CompletableDeferred<Unit>()
+        val bank = FakeBank(logoutGate = gate)
+        var exits = 0
+        launch(bank, onExit = { exits++ }); signIn(); waitForText("Cuenta del simulador")
+        confirmLogout()
+        waitForText("Cerrando sesión con el banco…")
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
+        compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
+        assertEquals(0, exits)
+        gate.complete(Unit)
+        compose.waitUntil(10_000) { exits == 1 }
+        compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
+        assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
+    }
+
+    @Test fun offlineLogoutShowsSessionClosureNoticeAndExitsOnlyAfterAcknowledgement() {
+        val bank = FakeBank(logoutFailure = IOException("simulated offline logout"))
+        var exits = 0
+        launch(bank, onExit = { exits++ }); signIn(); waitForText("Cuenta del simulador")
+        confirmLogout()
+        waitForText("Sesión cerrada en este dispositivo")
+        compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
+        compose.onNodeWithText("El acceso local se cerró; no pudimos confirmar el cierre de esa sesión en el banco.").assertIsDisplayed()
+        compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
+        assertEquals(0, exits)
+        compose.onNodeWithText("Entendido").performClick()
+        compose.runOnIdle { assertEquals(1, exits) }
+        compose.onNodeWithText("Sesión cerrada en este dispositivo").assertDoesNotExist()
+        assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
+    }
+
+    @Test fun timedOutLogoutClosesLocallyAndShowsSessionNoticeWithoutRetrying() {
+        val bank = FakeBank(logoutGate = CompletableDeferred())
+        var exits = 0
+        launch(bank, onExit = { exits++ }); signIn(); waitForText("Cuenta del simulador")
+        confirmLogout()
+        waitForText("Sesión cerrada en este dispositivo")
+        compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
+        compose.onNodeWithText("Entendido").performClick()
+        compose.runOnIdle { assertEquals(1, exits) }
+        assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
+    }
+    @Test fun publicFaqDoesNotSubmitPersonalLogin() {
+        val bank = FakeBank()
+        launch(bank)
+        compose.onNodeWithTag("live-faq").performClick()
+        waitForText("Consulta del simulador")
+        compose.onNodeWithText("Consulta del simulador").performClick()
+        waitForText("Respuesta pública de prueba")
+        assertTrue(bank.paths.any { it.endsWith("initAnonymous") })
+        assertFalse(bank.paths.any { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    @Test fun combinedQuestionAndTokenRemainSeparateBeforeBankAuthentication() {
+        val bank = FakeBank(combined = true)
+        launch(bank); signIn()
+        waitForText("¿Cuál es tu color?")
+        compose.onNodeWithTag("live-challenge-answer").performTextInput("azul")
+        compose.onNodeWithTag("live-challenge-submit").assertIsNotEnabled()
+        assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
+        compose.onNodeWithTag("live-challenge-token").performTextInput("654321")
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        waitForText("Cuenta del simulador")
+        assertEquals("azul", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
+        assertEquals("654321", bank.answeredChallenge!!["__answerChallengeIdExt"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun loadedHistorySearchDirectionAndAccountDetailsWorkWithoutExtraBankCalls() {
+        val bank = FakeBank()
+        launch(bank); signIn()
+        waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        waitForText("1 visible · 1 cargado")
+        compose.onNodeWithTag("live-account-number").assertTextContains("•••• 3456")
+        compose.onNodeWithTag("live-account-reveal").performScrollTo().performClick()
+        compose.onNodeWithTag("live-account-number").assertTextContains("00123456")
+        compose.onNodeWithTag("live-history-search").performTextInput("compra")
+        scrollTo(hasText("Compra del simulador"))
+        compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
+        scrollTo(hasTestTag("live-history-IN"))
+        compose.onNodeWithTag("live-history-IN").performScrollTo().performClick()
+        compose.onNodeWithTag("live-history-IN").assertIsSelected()
+        compose.onNodeWithText("0 visibles · 1 cargado").assertExists()
+        compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
+        compose.onNodeWithTag("live-history-OUT").performClick()
+        compose.onNodeWithText("1 visible · 1 cargado").assertExists()
+        scrollTo(hasText("Compra del simulador"))
+        compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
+        assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
+    }
+
+    @Test fun accountCardOpensActionsAndOnlyHistoryActionFetchesTransactions() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-transfer-entry").assertDoesNotExist()
+        compose.onNodeWithTag("live-payment-entry").assertDoesNotExist()
+        compose.onNodeWithTag("live-scan-transfer").assertDoesNotExist()
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-account-actions").assertExists()
+        compose.onNodeWithTag("live-account-number").assertTextContains("•••• 3456")
+        compose.onNodeWithTag("live-history").assertDoesNotExist()
+        assertFalse(bank.paths.any { it.endsWith("account/searchTransactions") })
+        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        waitForText("1 visible · 1 cargado")
+        scrollTo(hasText("Compra del simulador"))
+        compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithTag("live-account-actions").assertExists()
+        compose.onNodeWithTag("live-history").assertDoesNotExist()
+        assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithTag("live-accounts").assertExists()
+    }
+
+    @Test fun accountTransferPreselectsOnlyMatchingBankOfferedPayer() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+        waitForText("Origen del simulador")
+        compose.onNode(hasText("Origen del simulador", substring = true) and hasAnyAncestor(hasTestTag("live-transfer-source"))).assertExists()
+        assertTrue(bank.businessPosts.isEmpty())
+    }
+
+    @Test fun beneficiaryPreloadWaitsOnlyWhenPickerOpensAndSearchSelectsExactRecipient() {
+        val gate = CompletableDeferred<Unit>()
+        val bank = FakeBank(beneficiaryRead = gate)
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.waitUntil(10_000) { bank.paths.any { it.endsWith("payee/getAccountsThirdPartyPayees") } }
+        compose.onNodeWithText("Espera la respuesta del banco.").assertDoesNotExist()
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+        compose.onNodeWithText("Banco Santa Cruz", substring = false).performClick()
+        compose.onNodeWithText("Espera la respuesta del banco.").assertDoesNotExist()
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+        waitForText("Cargando cuentas y destinatarios…")
+        compose.onNodeWithText("Espera la respuesta del banco.").assertIsDisplayed()
+        assertEquals(1, bank.paths.count { it.endsWith("payee/getAccountsThirdPartyPayees") })
+        assertTrue(bank.businessPosts.isEmpty())
+        gate.complete(Unit)
+        waitForText("María Pérez")
+        val input = hasSetTextAction() and hasAnyAncestor(hasTestTag("live-transfer-destination"))
+        compose.onNode(input).performTextInput("maria 7766 RD")
+        compose.onNodeWithText("María Pérez").assertIsDisplayed()
+        compose.onNodeWithText("Luis Gómez").assertDoesNotExist()
+        compose.onNodeWithText("María Pérez").performClick()
+        compose.onNode(input).assertTextContains("María Pérez")
+        compose.onNodeWithText("Banco Santa Cruz · •••• 887766 · RD$").assertExists()
+        assertEquals(1, bank.paths.count { it.endsWith("payee/getAccountsThirdPartyPayees") })
+        assertTrue(bank.businessPosts.isEmpty())
+    }
+
+    @Test fun scannedOtherBankRecipientPrefillsBeneficiaryFormWithoutValidatingOrSavingAutomatically() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-account-scan-transfer").performScrollTo().performClick()
+        val payload = PaymentRecipientCode.encode(ScannedRecipient("0000123456", BeneficiaryKind.OTHER_BANK,
+            "Otro banco dominicano", Currency.USD, "Persona del simulador", false))
+        compose.onNodeWithTag("recipient-scan-manual").performScrollTo().performClick()
+        compose.onNodeWithTag("recipient-scan-text").performTextInput(payload)
+        compose.onNodeWithTag("recipient-scan-read").performScrollTo().performClick()
+        compose.onNodeWithTag("recipient-scan-continue").performScrollTo().performClick()
+        waitForText("Validar destinatario")
+        compose.onNodeWithTag("live-beneficiaries-number").assertTextContains("0000123456")
+        compose.onNodeWithText("Otros bancos").assertIsSelected()
+        waitForText("Otro banco dominicano")
+        compose.onNode(hasText("Otro banco dominicano", substring = true) and hasAnyAncestor(hasTestTag("live-beneficiaries-bank"))).assertExists()
+        assertTrue(bank.businessPosts.isEmpty())
+        assertEquals(0, bank.beneficiaryWrites)
+    }
+
+    @Test fun bankBeneficiaryDeletionRequiresReviewAndFinalConfirmationThenReloadsList() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-beneficiaries-entry").performScrollTo().performClick()
+        waitForText("Rosa del simulador")
+        assertEquals(0, bank.beneficiaryWrites)
+        compose.onNodeWithTag("live-beneficiaries-delete-entry-0").performScrollTo().performClick()
+        waitForText("Eliminar beneficiario del banco")
+        assertEquals(0, bank.beneficiaryWrites)
+        compose.onNodeWithTag("live-beneficiaries-delete").performScrollTo().performClick()
+        assertEquals(0, bank.beneficiaryWrites)
+        compose.onNodeWithTag("live-beneficiaries-confirm").performClick()
+        compose.waitUntil(10_000) { bank.beneficiaryWrites == 1 }
+        assertTrue(bank.beneficiaryDeleted)
+    }
+}

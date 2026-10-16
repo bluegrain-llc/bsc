@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Context: Language selection dialog and settings. Display: Language picker title, settings-row label and language-icon accessibility name. Source: LanguagePicker.kt:23, LanguagePicker.kt:36, LanguagePicker.kt:46. -->
+    <string name="language">Langue</string>
+    <!-- Context: Language selection dialog and settings. Display: Language picker option and selected value: follow Android language preferences; Spanish is the unsupported-language fallback. Source: LanguagePicker.kt:36, LanguagePicker.kt:49. -->
+    <string name="follow_system">Suivre le système</string>
+    <!-- Context: Language selection dialog and settings. Display: Dismiss button in the language-selection dialog. Source: LanguagePicker.kt:58. -->
+    <string name="language_close">Fermer</string>
+    <!-- Context: Live beneficiary management. Display: Document-type choice: Dominican cédula. Translate the label, not the CEDULA wire value; do not substitute a local tax ID. Source: LiveBeneficiariesScreen.kt:544. -->
+    <string name="document_id">Carte d’identité</string>
+    <!-- Context: Live beneficiary management. Display: Document-type choice: passport (PASAPORTE wire value stays unchanged). Source: LiveBeneficiariesScreen.kt:545. -->
+    <string name="document_passport">Passeport</string>
+    <!-- Context: Live beneficiary management. Display: Document-type choice: the bank’s CEDULA_EXT category. Keep it distinct from passport; do not redefine eligibility. Source: LiveBeneficiariesScreen.kt:546. -->
+    <string name="document_foreign_id">Carte d’identité étrangère</string>
+    <!-- Context: Live beneficiary management. Display: Document-type choice: foreign passport (PASAPORTE_EXT wire value stays unchanged). Source: LiveBeneficiariesScreen.kt:547. -->
+    <string name="document_foreign_passport">Passeport étranger</string>
+</resources>

@@ -1,0 +1,1556 @@
+package com.santacruz.modern.ui
+
+import com.santacruz.modern.R
+import com.santacruz.modern.security.codeFor
+import com.santacruz.modern.i18n.*
+import android.content.Context
+import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.View
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import com.santacruz.modern.data.Account
+import com.santacruz.modern.data.Currency
+import com.santacruz.modern.data.Transaction
+import com.santacruz.modern.data.ScannedRecipient
+import androidx.compose.foundation.layout.heightIn
+import com.santacruz.modern.network.*
+import com.santacruz.modern.network.LiveTransferKind
+import com.santacruz.modern.network.LiveBeneficiaryKind
+import com.santacruz.modern.network.BankApiException
+import com.santacruz.modern.network.BankFaq
+import com.santacruz.modern.network.BankProtocol
+import com.santacruz.modern.network.BankTokenMedium
+import com.santacruz.modern.network.ClientSigningConfiguration
+import com.santacruz.modern.network.DeviceIdentity
+import com.santacruz.modern.network.LoginResult
+import com.santacruz.modern.network.MobileBankClient
+import com.santacruz.modern.network.PersistentSubmissionGuard
+import com.santacruz.modern.security.BankCredentials
+import com.santacruz.modern.security.BiometricLogin
+import com.santacruz.modern.security.SavedLogin
+import java.math.BigDecimal
+import java.text.NumberFormat
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/** Keeps the banking composition alive while native Token BSC is open. */
+@Composable
+fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
+    savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
+    scannerFactory: ((Context) -> RecipientScanner)? = null) {
+    val context = LocalContext.current
+    val setup = remember(context.applicationContext, clientFactory) { runCatching { clientFactory(context.applicationContext) } }
+    val sharedFactory: (Context) -> MobileBankClient = remember(setup) { { setup.getOrThrow() } }
+    var tokenOpen by remember { mutableStateOf(false) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalNativeTokenAction provides { tokenOpen = true }) {
+        LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory)
+        if (tokenOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { tokenOpen = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
+            NativeTokenScreen(setup.getOrNull(), onBack = { tokenOpen = false })
+        }
+    }
+}
+
+/** Account data, credentials and bank sessions are deliberately never saved to instance state. */
+@Composable
+private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
+    savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
+    scannerFactory: ((Context) -> RecipientScanner)? = null) {
+    val context = LocalContext.current
+    val focus = LocalFocusManager.current
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val lifetime = remember { LiveScreenLifetime() }
+    val revocationScope = remember {
+        // The client bounds logout by a timeout; closing the Activity must not cancel it.
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    }
+    val submissionGuard = remember(context.applicationContext) { PersistentSubmissionGuard(context.applicationContext) }
+    val setup = remember(context.applicationContext, clientFactory) {
+        runCatching { clientFactory(context.applicationContext) }
+    }
+    val client = setup.getOrNull()
+    val transferOptionsCache = remember(client, scope) { client?.let { LiveTransferOptionsCache(it, scope) } }
+    val cardService = remember(client) { client?.let(::LiveCardService) }
+    val cardGuard = remember(context.applicationContext) { PersistentSubmissionGuard(context.applicationContext, "cards") }
+    val cardAdministration = remember(client) { client?.let { LiveCardAdministration(it, cardGuard) } }
+    var products by remember { mutableStateOf<List<LiveAccountProduct>>(emptyList()) }
+    var cards by remember { mutableStateOf<List<LiveCard>>(emptyList()) }
+    var cardLoadJob by remember { mutableStateOf<Job?>(null) }
+    var cardLoadGeneration by remember { mutableStateOf(0) }
+    var cardMetadataJob by remember { mutableStateOf<Job?>(null) }
+    var cardMetadataGeneration by remember { mutableStateOf(0) }
+    var selectedCard by remember { mutableStateOf<LiveCard?>(null) }
+    var cardManagement by remember { mutableStateOf(false) }
+    var cardHistory by remember { mutableStateOf<BankTransactions?>(null) }
+    var cardHistoryOpen by remember { mutableStateOf(false) }
+    var cardHistoryCurrency by remember { mutableStateOf<Currency?>(null) }
+    var cardControls by remember { mutableStateOf<List<CardControl>>(emptyList()) }
+    var cardOperation by remember { mutableStateOf<CardOperation?>(null) }
+    var loginSetup by remember { mutableStateOf<LoginResult.SetupRequired?>(null) }
+    var setupQuestions by remember { mutableStateOf(emptyList<kotlinx.serialization.json.JsonElement>()) }
+    var cardResult by remember { mutableStateOf<CardAdministrationResult>(CardAdministrationResult.Idle) }
+    var focusCardPanel by remember { mutableStateOf(false) }
+    val savedLogin = remember(context, savedLoginFactory) { savedLoginFactory(context) }
+    var savedAccess by remember { mutableStateOf(savedLogin.hasSavedCredentials()) }
+    var rememberAccess by remember { mutableStateOf(savedAccess || savedLogin.available()) }
+    var savedPasswordSelected by remember { mutableStateOf(savedAccess) }
+    var biometricBusy by remember { mutableStateOf(false) }
+    var automaticUnlockAttempted by remember { mutableStateOf(false) }
+    var username by remember { mutableStateOf(savedLogin.savedUsername().orEmpty()) }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var answer by remember { mutableStateOf("") }
+    var questionReady by remember { mutableStateOf(false) }
+    var tokenAnswer by remember { mutableStateOf("") }
+    var authenticated by remember { mutableStateOf(false) }
+    var challenge by remember { mutableStateOf<LoginResult.Challenge?>(null) }
+    var tokenMedia by remember { mutableStateOf<List<BankTokenMedium>>(emptyList()) }
+    var mediaLoaded by remember { mutableStateOf(false) }
+    var mediaError by remember { mutableStateOf<CharSequence?>(null) }
+    var devicePending by remember { mutableStateOf<LoginResult.DevicePending?>(null) }
+    var accounts by remember { mutableStateOf<List<Account>>(emptyList()) }
+    var selectedAccount by remember { mutableStateOf<Account?>(null) }
+    var statementsAccount by remember { mutableStateOf<Account?>(null) }
+    var historyOpen by remember { mutableStateOf(false) }
+    var sharingQr by remember { mutableStateOf(false) }
+    var scanningRecipient by remember { mutableStateOf(false) }
+    var scannedRecipient by remember { mutableStateOf<ScannedRecipient?>(null) }
+    var transferKind by remember { mutableStateOf(LiveTransferKind.OWN) }
+    var transactions by remember { mutableStateOf<List<Transaction>>(emptyList()) }
+    var page by remember { mutableStateOf(0) }
+    var maxResults by remember { mutableStateOf(0) }
+    var historyLoaded by remember { mutableStateOf(false) }
+    var historyQuery by remember { mutableStateOf("") }
+    var historyDirection by remember { mutableStateOf("ALL") }
+    var balancesHidden by remember { mutableStateOf(false) }
+    var accountsLoaded by remember { mutableStateOf(false) }
+    var faqOpen by remember { mutableStateOf(false) }
+    var settingsOpen by remember { mutableStateOf(false) }
+    var faqs by remember { mutableStateOf<List<BankFaq>>(emptyList()) }
+    var faqLoaded by remember { mutableStateOf(false) }
+    var faqSearch by remember { mutableStateOf("") }
+    var expandedFaq by remember { mutableStateOf<Int?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var busyLabel by remember { mutableStateOf<CharSequence>(message(R.string.msg_consulting_the_bank)) }
+    var error by remember { mutableStateOf<CharSequence?>(null) }
+    var info by remember { mutableStateOf<CharSequence?>(null) }
+    var requestJob by remember { mutableStateOf<Job?>(null) }
+    var requestGeneration by remember { mutableStateOf(0) }
+    var confirmExit by remember { mutableStateOf(false) }
+    var confirmEnrollment by remember { mutableStateOf(false) }
+    var transferOpen by remember { mutableStateOf(false) }
+    var paymentMode by remember { mutableStateOf(false) }
+    var beneficiariesOpen by remember { mutableStateOf(false) }
+    var outstandingOperation by remember { mutableStateOf(false) }
+    var confirmReconciliation by remember { mutableStateOf(false) }
+    var reconciliationChecked by remember { mutableStateOf(false) }
+    var terminating by remember { mutableStateOf(false) }
+    var exitRequested by remember { mutableStateOf(false) }
+    var terminationMessage by remember { mutableStateOf<CharSequence?>(null) }
+    var sessionNotice by remember { mutableStateOf<CharSequence?>(null) }
+    var exitAfterNoticeAck by remember { mutableStateOf(false) }
+    var lastInteraction by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
+    var sessionTimeoutMillis by remember { mutableStateOf(5 * 60_000L) }
+
+    fun restoreSavedLoginForm() {
+        savedAccess = savedLogin.hasSavedCredentials()
+        username = savedLogin.savedUsername().orEmpty()
+        password = ""
+        passwordVisible = false
+        savedPasswordSelected = savedAccess
+        rememberAccess = savedAccess || savedLogin.available()
+    }
+
+    fun clearPrivateState() {
+        transferOptionsCache?.clear()
+        settingsOpen = false
+        statementsAccount = null
+        password = ""
+        passwordVisible = false
+        answer = ""
+        tokenAnswer = ""
+        authenticated = false
+        challenge = null
+        tokenMedia = emptyList()
+        mediaLoaded = false
+        mediaError = null
+        devicePending = null
+        cardLoadGeneration++; cardLoadJob?.cancel(); cardLoadJob = null
+        cardMetadataGeneration++; cardMetadataJob?.cancel(); cardMetadataJob = null
+        cardService?.clear()
+        cardAdministration?.clear()
+        cardOperation = null
+        loginSetup = null; setupQuestions = emptyList()
+        products = emptyList(); cards = emptyList()
+        selectedCard = null; cardManagement = false
+        cardHistory = null; cardHistoryOpen = false; cardHistoryCurrency = null; cardControls = emptyList(); cardResult = CardAdministrationResult.Idle
+        focusCardPanel = false
+        accounts = emptyList()
+        selectedAccount = null
+        historyOpen = false
+        sharingQr = false
+        scanningRecipient = false
+        scannedRecipient = null
+        transferKind = LiveTransferKind.OWN
+        transactions = emptyList()
+        accountsLoaded = false
+        historyLoaded = false
+        historyQuery = ""
+        historyDirection = "ALL"
+        balancesHidden = false
+        page = 0
+        maxResults = 0
+        transferOpen = false
+        paymentMode = false
+        beneficiariesOpen = false
+        confirmExit = false
+        confirmEnrollment = false
+        outstandingOperation = false
+        confirmReconciliation = false
+        reconciliationChecked = false
+    }
+
+    fun closeSession(exit: Boolean, message: CharSequence? = null) {
+        if (terminating) return
+        savedLogin.cancel()
+        biometricBusy = false
+        requestGeneration += 1
+        info = null
+        error = null
+        sessionNotice = null
+        busy = false
+        transferOpen = false
+        beneficiariesOpen = false
+        terminationMessage = message
+        exitRequested = exit
+        terminating = true
+    }
+
+    fun exitSession() = closeSession(exit = true)
+
+    fun perform(label: CharSequence = message(R.string.msg_consulting_the_bank), action: suspend (MobileBankClient) -> Unit) {
+        if (busy || terminating || client == null) return
+        focus.clearFocus()
+        lastInteraction = SystemClock.elapsedRealtime()
+        busyLabel = label
+        busy = true
+        error = null
+        info = null
+        val generation = ++requestGeneration
+        requestJob = scope.launch {
+            try {
+                action(client)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestGeneration != generation) return@launch
+                currentCoroutineContext().ensureActive()
+                if (failure is BankApiException && failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED", "NO_CHALLENGE", "NO_LOGIN", "SETUP_UNKNOWN", "SETUP_REJECTED")) {
+                    clearPrivateState()
+                    restoreSavedLoginForm()
+                }
+                error = liveError(failure)
+            } finally {
+                if (requestGeneration == generation) busy = false
+            }
+        }
+    }
+
+    fun handleCardReadFailure(failure: Exception) {
+        // Card reads are optional. Only a closed session changes private UI state.
+        if (failure is BankApiException && failure.code in setOf("LOGIN_REQUIRED", "SESSION_CLOSED", "SESSION_EXPIRED")) {
+            client?.clearSession()
+            clearPrivateState()
+            restoreSavedLoginForm()
+        }
+    }
+
+    fun loadCardMetadata(card: LiveCard) {
+        val generation = ++cardMetadataGeneration
+        cardMetadataJob?.cancel()
+        val currentProducts = products
+        cardMetadataJob = scope.launch {
+            try {
+                val loaded = cardService?.details(card, currentProducts) ?: return@launch
+                currentCoroutineContext().ensureActive()
+                if (generation == cardMetadataGeneration && selectedCard?.identity == card.identity) selectedCard = loaded
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (failure: Exception) {
+                if (generation == cardMetadataGeneration) handleCardReadFailure(failure)
+            } finally { if (generation == cardMetadataGeneration) cardMetadataJob = null }
+        }
+    }
+
+    fun loadCards(refresh: Boolean = false) {
+        val generation = ++cardLoadGeneration
+        cardLoadJob?.cancel()
+        val currentProducts = products
+        cardLoadJob = scope.launch {
+            try {
+                val catalogue = cardService?.catalogue(currentProducts, refresh) ?: return@launch
+                currentCoroutineContext().ensureActive()
+                if (generation != cardLoadGeneration) return@launch
+                // Product-only summaries and missing masked details are not card widgets.
+                cards = catalogue.loadedCards()
+                selectedCard?.let { previous ->
+                    selectedCard = cards.firstOrNull { it.identity == previous.identity }
+                    selectedCard?.let(::loadCardMetadata)
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (failure: Exception) {
+                if (generation == cardLoadGeneration) {
+                    cards = emptyList()
+                    handleCardReadFailure(failure)
+                }
+            } finally { if (generation == cardLoadGeneration) cardLoadJob = null }
+        }
+    }
+
+    suspend fun loadAccounts(bank: MobileBankClient) {
+        busyLabel = message(R.string.msg_loading_your_accounts)
+        val generation = requestGeneration
+        val loaded = bank.accountProducts()
+        currentCoroutineContext().ensureActive()
+        if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
+        products = loaded
+        accounts = loaded.map { it.account }
+        accountsLoaded = true
+        outstandingOperation = submissionGuard.isOutstanding()
+        transferOptionsCache?.clear()
+        transferOptionsCache?.preload()
+        loadCards(refresh = true)
+    }
+
+    fun openCard(card: LiveCard) {
+        if (busy) return
+        selectedCard = card; cardHistoryOpen = false; cardHistory = null; cardHistoryCurrency = null; cardManagement = false
+        loadCardMetadata(card)
+    }
+
+    fun refreshCardControls() {
+        val card = selectedCard ?: return
+        val generation = ++cardMetadataGeneration
+        cardMetadataJob?.cancel()
+        cardControls = emptyList()
+        cardResult = cardAdministration?.snapshot() ?: CardAdministrationResult.Idle
+        cardMetadataJob = scope.launch {
+            try {
+                val loaded = cardAdministration?.load(card) ?: return@launch
+                currentCoroutineContext().ensureActive()
+                if (generation == cardMetadataGeneration && selectedCard?.identity == card.identity) {
+                    cardControls = loaded
+                    cardResult = cardAdministration!!.snapshot()
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (failure: Exception) { if (generation == cardMetadataGeneration) handleCardReadFailure(failure) }
+            finally { if (generation == cardMetadataGeneration) cardMetadataJob = null }
+        }
+    }
+
+    suspend fun loadTokenMedia(bank: MobileBankClient) {
+        busyLabel = message(R.string.msg_consulting_methods_to_receive_the_code)
+        val generation = requestGeneration
+        tokenMedia = emptyList()
+        mediaLoaded = false
+        mediaError = null
+        try {
+            val offered = bank.supportedMedia()
+            currentCoroutineContext().ensureActive()
+            if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
+            tokenMedia = offered
+            mediaLoaded = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            currentCoroutineContext().ensureActive()
+            if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
+            if (failure is BankApiException && failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED", "NO_CHALLENGE")) throw failure
+            mediaError = message(R.string.msg_we_were_unable_to_query_the_code_methods_you)
+        }
+    }
+
+    suspend fun handleLogin(bank: MobileBankClient, result: LoginResult) {
+        currentCoroutineContext().ensureActive()
+        if (terminating) throw CancellationException("Session closing")
+        password = ""
+        passwordVisible = false
+        answer = ""
+        tokenAnswer = ""
+        loginSetup = null; setupQuestions = emptyList()
+        when (result) {
+            is LoginResult.SetupRequired -> {
+                authenticated = false; challenge = null; devicePending = null; tokenMedia = emptyList()
+                loginSetup = result
+            }
+            is LoginResult.Authenticated -> {
+                val bankTimeout = result.metadata.entries.firstOrNull {
+                    it.key.equals("SessionTimeout", ignoreCase = true)
+                }?.value?.jsonPrimitive?.content?.let { value ->
+                    runCatching { BigDecimal(value).multiply(BigDecimal(60_000)).longValueExact() }
+                        .getOrNull()?.takeIf { it > 0 }
+                }
+                sessionTimeoutMillis = (bankTimeout ?: 5 * 60_000L).coerceAtMost(120 * 60_000L)
+                lastInteraction = SystemClock.elapsedRealtime()
+                authenticated = true
+                username = ""
+                challenge = null
+                tokenMedia = emptyList()
+                devicePending = null
+                loadAccounts(bank)
+            }
+            is LoginResult.Challenge -> {
+                authenticated = false
+                challenge = result
+                devicePending = null
+                tokenMedia = emptyList()
+                mediaLoaded = false
+                mediaError = null
+                if (!result.contract && result.metadata?.supported != false && (result.type?.contains("QUESTIONS", ignoreCase = true) != true || result.type == "CHALLENGE-QUESTIONS-PLUS-TOKEN") &&
+                    result.type?.contains("SII-TOTP", ignoreCase = true) != true) {
+                    loadTokenMedia(bank)
+                }
+            }
+            is LoginResult.DevicePending -> {
+                if (result.restartLogin) {
+                    bank.clearSession()
+                    clearPrivateState()
+                    info = plainText(result.description)
+                } else {
+                    authenticated = false
+                    challenge = null
+                    devicePending = result
+                }
+            }
+        }
+    }
+
+    fun submitLogin(credentials: BankCredentials) {
+        perform(message(R.string.msg_validating_your_access_with_the_bank)) { bank ->
+            try {
+                handleLogin(bank, bank.login(credentials.username, credentials.password))
+            } finally {
+                password = ""
+                passwordVisible = false
+                savedPasswordSelected = savedAccess
+            }
+        }
+    }
+
+    fun unlockSavedLogin() {
+        if (busy || biometricBusy || client == null || authenticated || challenge != null || devicePending != null) return
+        biometricBusy = true
+        error = null
+        savedLogin.unlock(onCredentials = { credentials ->
+            biometricBusy = false
+            if (!lifetime.active || terminating || faqOpen) return@unlock
+            username = credentials.username
+            password = ""
+            savedPasswordSelected = true
+            rememberAccess = true
+            submitLogin(credentials)
+        }, onError = { message ->
+            biometricBusy = false
+            savedAccess = savedLogin.hasSavedCredentials()
+            savedPasswordSelected = savedAccess
+            rememberAccess = savedAccess || (rememberAccess && savedLogin.available())
+            error = message
+        })
+    }
+
+    fun logIn() {
+        if (busy || biometricBusy || client == null) return
+        if (savedAccess && savedPasswordSelected) { unlockSavedLogin(); return }
+        if (username.isBlank() || password.isEmpty()) {
+            error = message(R.string.msg_enter_your_username_and_password)
+            return
+        }
+        val credentials = BankCredentials(username.trim(), password)
+        if (rememberAccess) {
+            biometricBusy = true
+            error = null
+            savedLogin.save(credentials, onSaved = {
+                biometricBusy = false
+                if (!lifetime.active || terminating || faqOpen) return@save
+                savedAccess = true
+                submitLogin(credentials)
+            }, onError = { message ->
+                biometricBusy = false
+                savedAccess = savedLogin.hasSavedCredentials()
+                rememberAccess = savedAccess
+                error = message
+            })
+        } else {
+            submitLogin(credentials)
+        }
+    }
+
+    LaunchedEffect(savedLogin, client) {
+        if (savedAccess && client != null && !automaticUnlockAttempted) {
+            automaticUnlockAttempted = true
+            unlockSavedLogin()
+        }
+    }
+    DisposableEffect(savedLogin) {
+        onDispose { savedLogin.cancel() }
+    }
+
+    fun loadHistory(account: Account, more: Boolean = false) {
+        val nextPage = if (more) page + 1 else 0
+        perform(if (more) message(R.string.msg_loading_more_moves) else message(R.string.msg_loading_movements)) { bank ->
+            val generation = requestGeneration
+            if (!more) {
+                transactions = emptyList()
+                historyLoaded = false
+                maxResults = 0
+                page = 0
+            }
+            val result = bank.transactions(account, page = nextPage)
+            currentCoroutineContext().ensureActive()
+            if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
+            transactions = if (more) transactions + result.transactions else result.transactions
+            page = nextPage
+            maxResults = if (result.transactions.isEmpty()) transactions.size else result.maxResults
+            historyLoaded = true
+            outstandingOperation = submissionGuard.isOutstanding()
+        }
+    }
+
+    fun openFaq() {
+        if (biometricBusy) return
+        faqOpen = true
+        faqSearch = ""
+        expandedFaq = null
+        perform(message(R.string.msg_loading_frequently_asked_questions)) { bank ->
+            val generation = requestGeneration
+            faqs = emptyList()
+            faqLoaded = false
+            val loaded = bank.faqs()
+            currentCoroutineContext().ensureActive()
+            if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
+            faqs = loaded
+            faqLoaded = true
+        }
+    }
+
+    fun navigateBack() {
+        if (terminating) return
+        if (statementsAccount != null) { statementsAccount = null }
+        else if (settingsOpen) { settingsOpen = false }
+        else if (scanningRecipient) {
+            scanningRecipient = false
+        } else if (sharingQr) {
+            sharingQr = false
+        } else if (beneficiariesOpen) {
+            beneficiariesOpen = false
+            scannedRecipient = null
+            error = null
+        } else if (transferOpen) {
+            transferOpen = false
+            error = null
+        } else if (cardManagement) {
+            if (busy) return
+            cardMetadataGeneration++; cardMetadataJob?.cancel(); cardMetadataJob = null
+            cardAdministration?.clear(); cardManagement = false; cardControls = emptyList(); error = null
+        } else if (cardHistoryOpen) {
+            requestGeneration += 1; requestJob?.cancel(); busy = false
+            cardHistoryOpen = false; cardHistory = null; error = null
+        } else if (selectedCard != null) {
+            requestGeneration += 1; requestJob?.cancel(); busy = false
+            cardMetadataGeneration++; cardMetadataJob?.cancel(); cardMetadataJob = null
+            selectedCard = null; error = null
+        } else if (faqOpen) {
+            requestGeneration += 1
+            requestJob?.cancel()
+            busy = false
+            faqOpen = false
+            error = null
+        } else if (historyOpen) {
+            requestGeneration += 1
+            requestJob?.cancel()
+            busy = false
+            historyOpen = false
+            transactions = emptyList()
+            historyLoaded = false
+            historyQuery = ""
+            historyDirection = "ALL"
+            error = null
+        } else if (selectedAccount != null) {
+            requestGeneration += 1
+            requestJob?.cancel()
+            busy = false
+            selectedAccount = null
+            transactions = emptyList()
+            historyLoaded = false
+            historyQuery = ""
+            historyDirection = "ALL"
+            error = null
+        } else if (authenticated || challenge != null || devicePending != null) {
+            confirmExit = true
+        } else {
+            exitSession()
+        }
+    }
+
+    val smsChallenge = challenge?.takeIf { current ->
+        !current.contract && current.metadata?.supported == true &&
+            (current.type != "CHALLENGE-QUESTIONS-PLUS-TOKEN" || !current.prompt.isNullOrBlank()) &&
+            (current.type?.contains("QUESTIONS", ignoreCase = true) != true || current.type == "CHALLENGE-QUESTIONS-PLUS-TOKEN") &&
+            current.type?.contains("SII-TOTP", ignoreCase = true) != true
+    }
+    LaunchedEffect(challenge?.verificationKey) { questionReady = false }
+    val combinedSms = smsChallenge?.type == "CHALLENGE-QUESTIONS-PLUS-TOKEN"
+    val smsVerification = rememberAutomaticBankCode(smsChallenge?.verificationKey,
+        enabled = !busy && !terminating && !settingsOpen && !faqOpen, media = tokenMedia, mediaLoaded = mediaLoaded,
+        directSms = smsChallenge?.type == "SMS",
+        receivedSinceMillis = smsChallenge?.receivedSinceMillis, mediaFailed = mediaError != null,
+        onSend = { medium, complete -> perform(message(R.string.msg_requesting_the_code_from_the_bank)) { bank ->
+            try {
+                val offered = bank.supportedMedia().singleOrNull { it.shortName == medium.shortName && it.supported }
+                    ?: throw BankApiException("TOKEN_MEDIA_UNSUPPORTED", message(R.string.msg_the_bank_does_not_offer_that_channel_for_this))
+                bank.requestToken(offered); if (!combinedSms) answer = ""; tokenAnswer = ""; complete(true) }
+            catch (failure: Exception) { complete(false); throw failure }
+        } },
+    )
+
+    DisposableEffect(client) {
+        onDispose {
+            transferOptionsCache?.clear()
+            cardLoadGeneration++; cardLoadJob?.cancel()
+            cardMetadataGeneration++; cardMetadataJob?.cancel()
+            cardService?.clear(); cardAdministration?.clear(); client?.clearSession()
+        }
+    }
+    DisposableEffect(lifetime) {
+        onDispose { lifetime.active = false }
+    }
+    DisposableEffect(view) {
+        val formerAutofill = view.importantForAutofill
+        view.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        onDispose { view.importantForAutofill = formerAutofill }
+    }
+    LaunchedEffect(terminating) {
+        if (terminating) {
+            // This effect starts after the transfer child has left composition and cancelled work.
+            val generation = requestGeneration
+            var logoutFailure: CharSequence? = null
+            val logout = client?.let { bank ->
+                // UNDISPATCHED captures and clears bank tokens before composition can leave.
+                revocationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    try {
+                        bank.signOut()
+                    } catch (cancelled: CancellationException) {
+                        if (cancelled is TimeoutCancellationException && lifetime.active && requestGeneration == generation) {
+                            logoutFailure = message(R.string.msg_local_access_closed_we_could_not_confirm_the_closing)
+                        }
+                        throw cancelled
+                    } catch (_: Exception) {
+                        if (lifetime.active && requestGeneration == generation) {
+                            logoutFailure = message(R.string.msg_local_access_closed_we_could_not_confirm_the_closing)
+                        }
+                    }
+                }
+            }
+            requestJob?.cancel()
+            clearPrivateState()
+            restoreSavedLoginForm()
+            logout?.join()
+            if (!lifetime.active || requestGeneration != generation) return@LaunchedEffect
+            // Local access is already closed. An unconfirmed remote revocation is
+            // a session notice, not a failed login or generic API request error.
+            sessionNotice = joinText(listOfNotNull(terminationMessage, logoutFailure), "\n\n").takeIf { it.isNotBlank() }
+            error = null
+            terminating = false
+            exitAfterNoticeAck = exitRequested && logoutFailure != null
+            if (exitRequested && logoutFailure == null) onExit()
+            exitRequested = false
+        }
+    }
+    val sessionActive = authenticated || challenge != null || devicePending != null || loginSetup != null
+    LaunchedEffect(sessionActive, lastInteraction, sessionTimeoutMillis) {
+        if (sessionActive) {
+            val remaining = sessionTimeoutMillis - (SystemClock.elapsedRealtime() - lastInteraction)
+            delay(remaining.coerceAtLeast(0L))
+            closeSession(exit = false, message = message(R.string.msg_your_session_was_closed_due_to_inactivity_log_in))
+        }
+    }
+    BackHandler { navigateBack() }
+
+    if (confirmExit) {
+        AlertDialog(
+            onDismissRequest = { confirmExit = false },
+            title = { LocalizedText(message(R.string.msg_log_out)) },
+            text = { LocalizedText(message(R.string.msg_your_account_details_will_no_longer_be_displayed_in)) },
+            confirmButton = { TextButton(onClick = { confirmExit = false; exitSession() }) { LocalizedText(message(R.string.msg_sign_out)) } },
+            dismissButton = { TextButton(onClick = { confirmExit = false }) { LocalizedText(message(R.string.msg_continue_here)) } },
+        )
+    }
+    if (confirmEnrollment) {
+        AlertDialog(
+            onDismissRequest = { confirmEnrollment = false },
+            title = { LocalizedText(message(R.string.msg_register_this_device)) },
+            text = { LocalizedText(message(R.string.msg_the_bank_will_verify_this_device_before_enabling_your)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmEnrollment = false
+                    perform(message(R.string.msg_registering_this_device)) { bank -> handleLogin(bank, bank.enrollDevice()) }
+                }) { LocalizedText(message(R.string.msg_request_registration)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmEnrollment = false }) { LocalizedText(message(R.string.msg_cancel)) } },
+        )
+    }
+    if (confirmReconciliation && historyLoaded && selectedAccount != null && authenticated) {
+        AlertDialog(
+            onDismissRequest = { confirmReconciliation = false },
+            title = { LocalizedText(message(R.string.msg_confirm_operation_review)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LocalizedText(message(R.string.msg_review_the_source_account_its_movements_and_the_reference))
+                    LocalizedText(message(R.string.msg_this_confirmation_enables_a_new_operation_it_does_not))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(reconciliationChecked, { reconciliationChecked = it },
+                            modifier = Modifier.testTag("live-history-reconcile-checked"))
+                        LocalizedText(message(R.string.msg_i_have_already_checked_with_the_bank_the_status), modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    try {
+                        if (historyLoaded && !busy && selectedAccount != null) {
+                            submissionGuard.acknowledgeReconciled()
+                            outstandingOperation = submissionGuard.isOutstanding()
+                            confirmReconciliation = false
+                            reconciliationChecked = false
+                            info = message(R.string.msg_your_review_was_registered_the_previous_operation_is_not)
+                        }
+                    } catch (failure: Exception) {
+                        error = liveError(failure)
+                        confirmReconciliation = false
+                    }
+                }, enabled = !busy && reconciliationChecked,
+                    modifier = Modifier.testTag("live-history-reconcile-confirm")) { LocalizedText(message(R.string.msg_confirm_review)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmReconciliation = false }) { LocalizedText(message(R.string.msg_continue_checking)) } },
+        )
+    }
+
+    val interactionModifier = Modifier.pointerInput(sessionActive) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            if (sessionActive) lastInteraction = SystemClock.elapsedRealtime()
+        }
+    }
+    if (cardOperation != null && authenticated && client != null && !terminating) {
+        val operationService = remember(client, cardOperation) { LiveCardOperations(cardOperation!!, client, cardGuard) }
+        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+            LiveCardOperationsScreen(operationService, onBack = { cardOperation = null; refreshCardControls() }, onChanged = { loadCards(refresh = true) })
+        }
+        return
+    }
+    if (statementsAccount != null && authenticated && client != null && !terminating) {
+        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+            LiveStatementsScreen(client, statementsAccount!!, onBack = { statementsAccount = null })
+        }
+        return
+    }
+    if (settingsOpen && !terminating) {
+        SmsSettingsScreen(onBack = { settingsOpen = false })
+        return
+    }
+    if (scanningRecipient && authenticated && !terminating) {
+        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+            RecipientScanScreen(demoMode = false, scannerFactory = scannerFactory, onBack = { scanningRecipient = false }, onRecipient = {
+                scannedRecipient = it; scanningRecipient = false; beneficiariesOpen = true
+            })
+        }
+        return
+    }
+    if (sharingQr && selectedAccount != null && authenticated && !terminating) {
+        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+            RecipientShareScreen(selectedAccount!!, demoMode = false, onBack = { sharingQr = false })
+        }
+        return
+    }
+    if (beneficiariesOpen && authenticated && client != null && !terminating) {
+        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+            LiveBeneficiariesScreen(client = client,
+                initialRecipient = scannedRecipient,
+                onScan = { scanningRecipient = true },
+                onTransfer = { kind ->
+                    transferOptionsCache?.clear()
+                    transferOptionsCache?.preload()
+                    beneficiariesOpen = false; scannedRecipient = null; paymentMode = false
+                    transferKind = if (kind == LiveBeneficiaryKind.SAME_BANK) LiveTransferKind.SAME_BANK else LiveTransferKind.OTHER_BANK
+                    transferOpen = true
+                },
+                onBack = { transferOptionsCache?.clear(); transferOptionsCache?.preload(); beneficiariesOpen = false; scannedRecipient = null; error = null },
+                onChanged = { beneficiariesOpen = false; scannedRecipient = null; perform { bank -> loadAccounts(bank) } },
+                onSessionExpired = { closeSession(exit = false, message = message(R.string.msg_your_banking_session_has_been_closed_log_in_again)) })
+        }
+        return
+    }
+    if (transferOpen && authenticated && client != null && !terminating) {
+        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+            LiveTransferScreen(client = client, paymentMode = paymentMode, initialSourceAccount = selectedAccount, initialKind = transferKind,
+                optionsCache = transferOptionsCache, accountProducts = products, balancesHidden = balancesHidden,
+                initialCard = if (paymentMode) selectedCard else null,
+                initialFundingProduct = if (paymentMode && selectedCard != null) selectedCard!!.linkedProducts(products).filter { it.type == LiveProductType.DEPOSIT }.singleOrNull() else null,
+                onBack = { transferOpen = false },
+                onCommitted = {
+                    transferOpen = false
+                    if (selectedCard == null) selectedAccount = null
+                    historyOpen = false
+                    transactions = emptyList()
+                    historyLoaded = false
+                    perform { bank ->
+                        loadAccounts(bank)
+                    }
+                })
+        }
+        return
+    }
+
+    BankFeedbackHost(busy || terminating, if (terminating) message(R.string.msg_closing_session_with_the_bank) else busyLabel,
+        sessionNotice ?: error ?: mediaError, requestGeneration,
+        errorTitle = if (sessionNotice != null) message(R.string.msg_signed_out_of_this_device) else if (cardResult is CardAdministrationResult.Unknown) message(R.string.msg_result_to_be_confirmed) else message(R.string.msg_the_request_could_not_be_completed),
+        onErrorAcknowledged = {
+            sessionNotice = null
+            if (exitAfterNoticeAck) { exitAfterNoticeAck = false; onExit() }
+        }) {
+    Scaffold(
+        modifier = interactionModifier,
+        containerColor = Ivory,
+        topBar = {
+            Surface(color = Ivory) {
+                Row(
+                    Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = { navigateBack() }) {
+                        LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, message(R.string.msg_back))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    LanguageButton()
+                    IconButton(onClick = { settingsOpen = true }, enabled = !busy && !terminating) {
+                        LocalizedIcon(Icons.Default.Settings, message(R.string.msg_settings))
+                    }
+                    IconButton(onClick = { openFaq() }, enabled = !busy && !terminating && !biometricBusy && !faqOpen,
+                        modifier = Modifier.testTag("live-faq")) {
+                        LocalizedIcon(Icons.AutoMirrored.Filled.HelpOutline, message(R.string.msg_bank_faq))
+                    }
+                    if (authenticated && !faqOpen) {
+                        IconButton(onClick = { balancesHidden = !balancesHidden }, modifier = Modifier.testTag("live-balance-privacy")) {
+                            LocalizedIcon(if (balancesHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                if (balancesHidden) message(R.string.msg_show_balances) else message(R.string.msg_hide_balances))
+                        }
+                        IconButton(
+                            onClick = { confirmExit = true },
+                            modifier = Modifier.testTag("live-logout"),
+                        ) { LocalizedIcon(Icons.AutoMirrored.Filled.Logout, message(R.string.msg_sign_out)) }
+                    }
+                }
+            }
+        },
+    ) { scaffoldPadding ->
+        val listState = rememberLazyListState()
+        LaunchedEffect(selectedAccount?.id, historyOpen, faqOpen, selectedCard?.identity, cardManagement, cardHistoryOpen) { listState.scrollToItem(0) }
+        LaunchedEffect(focusCardPanel) {
+            if (focusCardPanel) { listState.scrollToItem(1); focusCardPanel = false }
+        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().padding(scaffoldPadding).imePadding(),
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            if (!terminating && !faqOpen && challenge == null && devicePending == null && selectedAccount == null && selectedCard == null) {
+                item { TokenBscNotice() }
+            }
+            if (terminating) {
+                // The modal is the only progress indicator during session closure.
+            } else if (setup.isFailure) {
+                item {
+                    LiveIntro(message(R.string.msg_connect_with_your_bank), message(R.string.msg_we_could_not_prepare_the_connection_reopen_the_app))
+                    Spacer(Modifier.height(22.dp))
+                    PortalButton(context)
+                }
+            } else if (faqOpen) {
+                item {
+                    LiveIntro(message(R.string.msg_we_are_here_to_help_you), message(R.string.msg_responses_from_banco_santa_cruz))
+                    Spacer(Modifier.height(20.dp))
+                    OutlinedTextField(
+                        value = faqSearch,
+                        onValueChange = { faqSearch = it; expandedFaq = null },
+                        label = { LocalizedText(message(R.string.msg_search_for_a_question)) },
+                        leadingIcon = { LocalizedIcon(Icons.Default.Search, null) },
+                        modifier = Modifier.fillMaxWidth().testTag("live-faq-search"),
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                    )
+                }
+                if (!busy && !faqLoaded) item {
+                    OutlinedButton(onClick = { openFaq() }, modifier = Modifier.fillMaxWidth()) { LocalizedText(message(R.string.msg_try_again)) }
+                }
+                val visibleFaqs = faqs.mapIndexed { index, faq -> index to faq }.filter { (_, faq) ->
+                    faqSearch.isBlank() || plainText(faq.question).contains(faqSearch, ignoreCase = true) ||
+                        plainText(faq.answerHtml).contains(faqSearch, ignoreCase = true)
+                }
+                if (faqLoaded && visibleFaqs.isEmpty()) item { LocalizedText(message(R.string.msg_we_did_not_find_any_questions_with_that_search), color = Muted) }
+                itemsIndexed(visibleFaqs, key = { _, pair -> pair.first }) { _, (index, faq) ->
+                    Card(
+                        onClick = { expandedFaq = if (expandedFaq == index) null else index },
+                        colors = CardDefaults.cardColors(containerColor = Color.White),
+                        shape = RoundedCornerShape(20.dp),
+                    ) {
+                        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                LocalizedText(plainText(faq.question), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                                LocalizedIcon(if (expandedFaq == index) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    if (expandedFaq == index) message(R.string.msg_close_reply) else message(R.string.msg_see_answer))
+                            }
+                            if (expandedFaq == index) {
+                                HorizontalDivider(color = Border)
+                                LocalizedText(plainText(faq.answerHtml), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+            } else if (authenticated && selectedCard != null) {
+                val card = selectedCard!!
+                if (cardManagement) {
+                    item { LiveCardManagement(card, cardControls, cardResult, busy = busy, onOperation = { cardOperation = it },
+                        onLoadContract = { perform(message(R.string.msg_loading_bank_terms)) { cardAdministration!!.contractTerms(); cardResult = cardAdministration.snapshot() } },
+                        onAcceptContract = { perform(message(R.string.msg_confirming_acceptance_with_the_bank)) { cardResult = cardAdministration!!.acceptContract(); if (cardResult is CardAdministrationResult.Confirmed) { cardControls = cardAdministration.currentControls(); loadCards(refresh = true) } } },
+                        onReview = { control ->
+                            try { cardAdministration!!.review(control); cardResult = cardAdministration.snapshot() }
+                            catch (failure: Exception) { error = liveError(failure) }
+                        },
+                        onConfirm = { id -> perform(message(R.string.msg_confirming_card_change)) {
+                            cardResult = cardAdministration!!.submit(id)
+                            when (val result = cardResult) {
+                                is CardAdministrationResult.Unknown -> error = result.message
+                                is CardAdministrationResult.Rejected -> error = result.message
+                                is CardAdministrationResult.Confirmed -> { cardControls = cardAdministration.currentControls(); loadCards(refresh = true) }
+                                else -> Unit
+                            }
+                        } },
+                        onAnswer = { answer, token, complete -> perform(message(R.string.msg_validating_card_change)) {
+                            try { cardResult = cardAdministration!!.answer(answer, token); complete(cardResult is CardAdministrationResult.Confirmed) }
+                            catch (failure: Exception) { complete(false); throw failure }
+                            when (val result = cardResult) {
+                                is CardAdministrationResult.Unknown -> error = result.message
+                                is CardAdministrationResult.Rejected -> error = result.message
+                                is CardAdministrationResult.Confirmed -> { cardControls = cardAdministration.currentControls(); loadCards(refresh = true) }
+                                else -> Unit
+                            }
+                        } }, onRefresh = ::refreshCardControls,
+                        onReconciled = { try { cardAdministration!!.acknowledgeReconciled(); cardResult = cardAdministration.snapshot() } catch (failure: Exception) { error = liveError(failure) } }) }
+                } else if (cardHistoryOpen) {
+                    item { LocalizedText(message(R.string.msg_card_movements), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag("live-card-movements")) }
+                    val creditProducts = card.linkedProducts(products).filter { it.type == LiveProductType.CREDIT_CARD }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            creditProducts.forEach { product ->
+                                OutlinedButton(onClick = {
+                                    cardHistory = null; cardHistoryCurrency = product.account.currency
+                                    perform(message(R.string.msg_loading_card_movements)) { bank -> cardHistory = bank.transactions(product.account) }
+                                }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) { LocalizedText(product.account.currency.name) }
+                            }
+                        }
+                    }
+                    val currency = cardHistoryCurrency
+                    if (currency != null) itemsIndexed(cardHistory?.transactions.orEmpty()) { _, row -> LiveTransactionRow(row, currency, balancesHidden) }
+                    if (cardHistory?.transactions?.isEmpty() == true) item { LocalizedText(message(R.string.msg_there_are_no_movements_in_this_period)) }
+                } else {
+                    item { LiveCardDetails(card, products, balancesHidden,
+                        onPay = { paymentMode = true; transferOpen = true },
+                        onHistory = {
+                            val creditProducts = card.linkedProducts(products).filter { it.type == LiveProductType.CREDIT_CARD }
+                            cardHistoryOpen = true; cardHistory = null; cardHistoryCurrency = null
+                            creditProducts.singleOrNull()?.let { product ->
+                                cardHistoryCurrency = product.account.currency
+                                perform(message(R.string.msg_loading_card_movements)) { bank -> cardHistory = bank.transactions(product.account) }
+                            }
+                        }, onManage = { cardManagement = true; refreshCardControls() },
+                        onStatements = { statementsAccount = it.account }) }
+                    item { OutlinedButton(onClick = { balancesHidden = !balancesHidden }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-card-privacy")) { LocalizedText(if (balancesHidden) message(R.string.msg_show_balances_8117e) else message(R.string.msg_hide_balance_sheets)) } }
+                }
+            } else if (authenticated) {
+                val account = selectedAccount
+                item {
+                    if (account == null) {
+                        LiveIntro(message(R.string.msg_your_accounts), message(R.string.msg_available_balances_reported_by_the_bank), Modifier.testTag("live-accounts"))
+                    } else {
+                        LiveIntro(if (historyOpen) message(R.string.msg_movements) else bankAccountTitle(account, products),
+                            if (historyOpen) message(R.string.msg_last_days, bankAccountTitle(account, products)) else "${maskAccount(account.number)} · ${account.currency.name}")
+                        Spacer(Modifier.height(20.dp))
+                        if (historyOpen) {
+                            LocalizedText(message(R.string.msg_movements_of_this_account), style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.testTag("live-history"))
+                        } else {
+                            LiveBalanceCard(account, balancesHidden, products.firstOrNull { it.account == account }?.type == LiveProductType.CREDIT_CARD)
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedButton(
+                        onClick = {
+                            if (account == null) perform { loadAccounts(it) }
+                            else if (historyOpen) loadHistory(account)
+                            else perform { bank ->
+                                loadAccounts(bank)
+                                selectedAccount = accounts.firstOrNull { it.id == account.id && it.currency == account.currency }
+                            }
+                        },
+                        enabled = !busy,
+                        modifier = Modifier.testTag("live-refresh"),
+                    ) { LocalizedIcon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); LocalizedText(message(R.string.msg_update)) }
+                    if (account == null) {
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedButton(onClick = { beneficiariesOpen = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-beneficiaries-entry"), contentPadding = PaddingValues(16.dp)) {
+                            LocalizedText(message(R.string.msg_beneficiaries))
+                        }
+                    }
+                }
+                val accountCards = if (account != null) cards.filter { card -> card.linkedProducts(products).any { it.account == account } } else emptyList()
+                if (account != null && !historyOpen && accountCards.isNotEmpty()) item {
+                    LiveCardsPanel(accountCards, ::openCard)
+                }
+                if (info != null) item { LiveMessageCard(info!!) }
+                if (outstandingOperation) item {
+                    LiveMessageCard(message(R.string.msg_there_is_an_operation_whose_result_you_must_check_cf929))
+                    if (account != null && historyOpen && historyLoaded && !busy) {
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedButton(onClick = { reconciliationChecked = false; confirmReconciliation = true },
+                            modifier = Modifier.fillMaxWidth().testTag("live-history-reconcile")) {
+                            LocalizedText(message(R.string.msg_i_have_already_reviewed_the_status_of_my_operation))
+                        }
+                    }
+                }
+                if (account == null) {
+                    if (accountsLoaded && accounts.isEmpty()) item { LocalizedText(message(R.string.msg_the_bank_did_not_return_available_accounts_for_this), color = Muted) }
+                    itemsIndexed(accounts, key = { index, entry -> "${entry.id}:$index" }) { _, entry ->
+                        Card(
+                            onClick = {
+                                if (!busy) {
+                                    selectedAccount = entry
+                                    historyOpen = false
+                                    transactions = emptyList()
+                                    historyLoaded = false
+                                    historyQuery = ""
+                                    historyDirection = "ALL"
+                                }
+                            },
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            shape = RoundedCornerShape(22.dp),
+                        ) {
+                            Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(42.dp).background(Lime, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                                        LocalizedIcon(Icons.Default.AccountBalance, null, tint = Forest, modifier = Modifier.size(22.dp))
+                                    }
+                                    Spacer(Modifier.width(14.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        LocalizedText(bankAccountTitle(entry, products), style = MaterialTheme.typography.titleMedium)
+                                        LocalizedText(maskAccount(entry.number), color = Muted, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    LocalizedIcon(Icons.Default.ChevronRight, message(R.string.msg_view_account), tint = Muted)
+                                }
+                                LocalizedText(if (balancesHidden) "••••••" else liveMoney(entry.balanceMinor, entry.currency), style = MaterialTheme.typography.headlineMedium)
+                                LocalizedText(message(R.string.msg_text_fed2d9b8a028, if (products.firstOrNull { it.account == entry }?.type == LiveProductType.CREDIT_CARD) message(R.string.msg_credit_available) else message(R.string.msg_available), entry.currency.name), color = Muted, style = MaterialTheme.typography.labelSmall)
+                                LiveCompactCards(cards.filter { card -> card.linkedProducts(products).any { it.account == entry } }, ::openCard,
+                                    onMore = { selectedAccount = entry; historyOpen = false; focusCardPanel = true })
+                            }
+                        }
+                    }
+                    val otherCards = cards.filter { it.linkedProducts(products).isEmpty() }
+                    if (otherCards.isNotEmpty()) item { LiveOtherCards(otherCards, ::openCard) }
+                } else if (!historyOpen) {
+                    val product = products.firstOrNull { it.account == account }
+                    if (product?.type != LiveProductType.CREDIT_CARD) item { LiveAccountDetails(account) }
+                    item {
+                        LocalizedText(message(R.string.msg_actions), style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("live-account-actions"))
+                        Spacer(Modifier.height(14.dp))
+                        if (product?.type != LiveProductType.CREDIT_CARD) TransferActionButton(
+                            onTransfer = { paymentMode = false; transferKind = LiveTransferKind.OWN; transferOpen = true },
+                            onScan = { scanningRecipient = true }, enabled = !busy,
+                            transferModifier = Modifier.testTag("live-account-transfer"),
+                            scanModifier = Modifier.testTag("live-account-scan-transfer"))
+                        Spacer(Modifier.height(12.dp))
+                        if (product?.type != LiveProductType.CREDIT_CARD) OutlinedButton(onClick = { paymentMode = true; transferOpen = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-account-payment"), contentPadding = PaddingValues(18.dp)) {
+                            LocalizedIcon(Icons.Default.Payments, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); LocalizedText(message(R.string.msg_pay))
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedButton(onClick = { historyOpen = true; loadHistory(account) }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-history-entry"), contentPadding = PaddingValues(18.dp)) {
+                            LocalizedIcon(Icons.Default.History, null, Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); LocalizedText(message(R.string.msg_see_movements))
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        if (product?.supportsStatements == true) {
+                            OutlinedButton(onClick = { statementsAccount = account }, enabled = !busy,
+                                modifier = Modifier.fillMaxWidth().testTag("live-statements-entry"), contentPadding = PaddingValues(18.dp)) {
+                                LocalizedText(message(R.string.st_title))
+                            }
+                            Spacer(Modifier.height(12.dp))
+                        }
+                        if (product?.type != LiveProductType.CREDIT_CARD) OutlinedButton(onClick = { sharingQr = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-account-share-qr"), contentPadding = PaddingValues(18.dp)) {
+                            LocalizedText(message(R.string.msg_share_my_qr))
+                        }
+                    }
+                } else {
+                    item {
+                        LiveHistoryTools(account, transactions, maxResults, historyLoaded, historyQuery, { historyQuery = it }, historyDirection, { historyDirection = it })
+                    }
+                    if (historyLoaded && transactions.isEmpty()) item { LocalizedText(message(R.string.msg_there_are_no_movements_in_this_period), color = Muted) }
+                    val visibleTransactions = filterLiveHistory(transactions, historyQuery, historyDirection)
+                    if (historyLoaded && transactions.isNotEmpty() && visibleTransactions.isEmpty()) item { LocalizedText(message(R.string.msg_there_are_no_movements_that_match_these_filters), color = Muted) }
+                    itemsIndexed(visibleTransactions, key = { _, entry -> entry.id }) { _, entry ->
+                        LiveTransactionRow(entry, account.currency, balancesHidden)
+                    }
+                    if (historyLoaded && transactions.size < maxResults) item {
+                        OutlinedButton(onClick = { loadHistory(account, more = true) }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth()) { LocalizedText(message(R.string.msg_see_more_movements)) }
+                    }
+                }
+                item { LocalizedText(message(R.string.msg_this_independent_application_checks_your_account_through_the_bank),
+                    style = MaterialTheme.typography.bodySmall, color = Muted) }
+            } else if (loginSetup != null) {
+                item {
+                    LoginSetupFields(loginSetup!!.password, setupQuestions, busy,
+                        onLoad = { perform(message(R.string.co_loading)) { bank -> setupQuestions = bank.loginSecurityQuestions() } },
+                        onPassword = { old, new -> perform(message(R.string.co_loading)) { bank ->
+                            // A forced password change invalidates the remembered old password.
+                            savedLogin.forget(); savedAccess = false; savedPasswordSelected = false
+                            handleLogin(bank, bank.changeRequiredPassword(old, new))
+                        } },
+                        onQuestions = { answers -> perform(message(R.string.co_loading)) { bank -> handleLogin(bank, bank.saveRequiredQuestions(answers)) } })
+                    TextButton(onClick = { closeSession(exit = false) }, enabled = !busy) { LocalizedText(message(R.string.msg_return_to_access)) }
+                }
+            } else if (devicePending != null) {
+                item {
+                    LiveIntro(message(R.string.msg_validate_this_device), message(R.string.msg_the_bank_needs_to_confirm_that_it_is_you))
+                    Spacer(Modifier.height(24.dp))
+                    LiveMessageCard(plainText(devicePending!!.description))
+                    Spacer(Modifier.height(20.dp))
+                    LocalizedText(message(R.string.msg_approval_and_waiting_time_are_determined_by_the_bank),
+                        style = MaterialTheme.typography.bodyMedium, color = Muted)
+                    Spacer(Modifier.height(22.dp))
+                    if (devicePending!!.enrollmentAvailable) {
+                        Button(onClick = { confirmEnrollment = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-enroll"), contentPadding = PaddingValues(18.dp)) {
+                            LocalizedText(message(R.string.msg_register_this_device))
+                        }
+                    } else {
+                        Button(onClick = { perform(message(R.string.msg_checking_device_approval)) { bank -> handleLogin(bank, bank.checkDeviceApproval()) } },
+                            enabled = !busy, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(18.dp)) {
+                            LocalizedText(message(R.string.msg_check_approval))
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    PortalButton(context)
+                    TextButton(onClick = { closeSession(exit = false) }, enabled = !busy) {
+                        LocalizedText(message(R.string.msg_return_to_access))
+                    }
+                }
+            } else if (challenge != null) {
+                val required = challenge!!
+                val securityQuestion = required.type?.contains("QUESTIONS", ignoreCase = true) == true
+                val combinedChallenge = required.type == "CHALLENGE-QUESTIONS-PLUS-TOKEN"
+                val prompt = required.prompt?.let(::plainText)?.takeIf(CharSequence::isNotBlank)
+                item {
+                    LiveIntro(if (required.contract) message(R.string.msg_review_the_bank_contract) else if (!smsVerification.manualEntry && !securityQuestion) message(R.string.signing_in) else message(R.string.msg_confirm_your_access),
+                        message(R.string.msg_validation_requested_by_banco_santa_cruz))
+                    Spacer(Modifier.height(24.dp))
+                    if (securityQuestion && prompt != null) {
+                        val description = descriptionWithoutPrompt(plainText(required.description), prompt)
+                        if (description.isNotBlank()) {
+                            LocalizedText(description, style = MaterialTheme.typography.bodyMedium, color = Muted)
+                            Spacer(Modifier.height(10.dp))
+                        }
+                        LiveMessageCard(prompt)
+                    } else if (smsVerification.manualEntry) {
+                        LiveMessageCard(plainText(required.description))
+                    }
+                    Spacer(Modifier.height(22.dp))
+                    if (required.contract) {
+                        var terms by remember(required) { mutableStateOf<String?>(null) }
+                        NativeBankContract(terms, busy,
+                            onLoad = { perform(message(R.string.msg_loading_bank_terms)) { bank -> terms = bank.loginContractTerms() } },
+                            onAccept = { perform(message(R.string.msg_confirming_acceptance_with_the_bank)) { bank ->
+                                try { handleLogin(bank, bank.acceptLoginContract()) }
+                                catch (failure: Exception) { clearPrivateState(); restoreSavedLoginForm(); throw failure }
+                            } })
+                    } else if (required.metadata?.supported != true || (securityQuestion && prompt == null)) {
+                        LocalizedText(if (required.contract) message(R.string.msg_complete_the_reading_and_acceptance_in_bsc_online_here)
+                            else if (securityQuestion && prompt == null) message(R.string.msg_the_bank_security_question_was_not_received_complete_this)
+                            else message(R.string.msg_this_bank_validation_is_not_available_on_this_client),
+                            color = Muted, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(20.dp))
+                        PortalButton(context)
+                    } else {
+                        if (!securityQuestion || combinedChallenge) BankCodeVerificationStatus(smsVerification, tokenMedia, !busy, "live")
+                        if (securityQuestion || smsVerification.manualEntry) {
+                        OutlinedTextField(
+                            value = answer, onValueChange = { answer = it; error = null; questionReady = false; if (!securityQuestion) smsVerification.useManualCode() },
+                            label = { LocalizedText(if (securityQuestion) message(R.string.msg_answer_to_the_question) else message(R.string.msg_verification_code)) },
+                            modifier = Modifier.fillMaxWidth().testTag("live-challenge-answer").bankSmsAutofill(smsChallenge?.verificationKey, !busy && !securityQuestion && smsVerification.selected?.shortName == "SMS", answer) { answer = it }, enabled = !busy, singleLine = true,
+                            shape = RoundedCornerShape(16.dp), visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = if (combinedChallenge) ImeAction.Next else ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = {
+                                if (!combinedChallenge && answer.isNotBlank() && !busy) {
+                                    val enteredAnswer = answer.trim()
+                                    perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, bank.answerChallenge(enteredAnswer)) }
+                                }
+                            }),
+                        )
+                        }
+                        if (combinedChallenge && smsVerification.manualEntry) {
+                            Spacer(Modifier.height(14.dp))
+                            required.tokenPrompt?.let(::plainText)?.takeIf(CharSequence::isNotBlank)?.let { tokenPrompt ->
+                                LiveMessageCard(tokenPrompt)
+                                Spacer(Modifier.height(12.dp))
+                            }
+                            OutlinedTextField(value = tokenAnswer, onValueChange = { tokenAnswer = it; error = null; smsVerification.useManualCode() },
+                                label = { LocalizedText(message(R.string.msg_bank_token_code)) }, modifier = Modifier.fillMaxWidth().testTag("live-challenge-token").bankSmsAutofill(smsChallenge?.verificationKey, !busy && smsVerification.selected?.shortName == "SMS", tokenAnswer) { tokenAnswer = it },
+                                enabled = !busy, singleLine = true, shape = RoundedCornerShape(16.dp), visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+                                supportingText = { LocalizedText(message(R.string.msg_numeric_code_of_up_to_digits_sent_or_generated)) },
+                                keyboardActions = KeyboardActions(onDone = {
+                                    if (!busy && answer.isNotBlank() && answer.length <= 100 && tokenAnswer.matches(Regex("^[0-9]{1,6}$"))) {
+                                        val enteredAnswer = answer.trim()
+                                        val enteredToken = tokenAnswer
+                                        perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, bank.answerChallenge(enteredAnswer, enteredToken)) }
+                                    }
+                                }))
+                        }
+                        if (combinedChallenge && !smsVerification.manualEntry && !questionReady) {
+                            LargeButton(message(R.string.msg_continue), { questionReady = true; focus.clearFocus() }, Modifier.testTag("live-question-continue"), enabled = !busy && answer.isNotBlank() && answer.length <= 100)
+                        }
+                        if (smsVerification.manualEntry) {
+                        Spacer(Modifier.height(18.dp))
+                        Button(onClick = {
+                            val enteredAnswer = answer.trim()
+                            val enteredToken = tokenAnswer
+                            perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, if (combinedChallenge) bank.answerChallenge(enteredAnswer, enteredToken) else bank.answerChallenge(enteredAnswer)) }
+                        }, enabled = !busy && answer.isNotBlank() && (!combinedChallenge || (answer.length <= 100 && tokenAnswer.matches(Regex("^[0-9]{1,6}$")))), modifier = Modifier.fillMaxWidth().testTag("live-challenge-submit"),
+                            contentPadding = PaddingValues(18.dp)) { LocalizedText(message(R.string.msg_verify_with_the_bank)) }
+                        }
+                    }
+                    TextButton(onClick = { closeSession(exit = false) }, enabled = !busy) {
+                        LocalizedText(message(R.string.msg_return_to_access))
+                    }
+                }
+                if (info != null) item { LiveMessageCard(info!!) }
+            } else {
+                item {
+                    LiveIntro(message(R.string.msg_your_bank_closest), message(R.string.msg_access_your_personal_banco_santa_cruz_accounts))
+                    Spacer(Modifier.height(28.dp))
+                    Surface(color = Forest, shape = RoundedCornerShape(24.dp)) {
+                        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                            LocalizedIcon(Icons.Default.Lock, null, tint = Lime, modifier = Modifier.size(24.dp))
+                            Spacer(Modifier.width(14.dp))
+                            Column {
+                                LocalizedText(message(R.string.msg_direct_connection_to_the_bank), color = Color.White, fontWeight = FontWeight.SemiBold)
+                                LocalizedText(message(R.string.msg_save_your_access_only_if_you_choose_to_use), color = Lime, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(24.dp))
+                    OutlinedTextField(
+                        value = username, onValueChange = {
+                            if (it != username) { savedPasswordSelected = false; password = ""; passwordVisible = false }
+                            username = it; error = null
+                        },
+                        label = { LocalizedText(message(R.string.msg_user)) }, modifier = Modifier.fillMaxWidth().testTag("live-username"),
+                        enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(16.dp),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = if (savedPasswordSelected && savedAccess) "********" else password,
+                        onValueChange = { password = it; error = null },
+                        label = { LocalizedText(message(R.string.msg_password)) }, modifier = Modifier.fillMaxWidth().testTag("live-password"),
+                        enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(16.dp),
+                        readOnly = savedPasswordSelected && savedAccess,
+                        visualTransformation = if (savedPasswordSelected && savedAccess) PasswordVisualTransformation('*')
+                            else if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            if (savedPasswordSelected && savedAccess) IconButton(onClick = {
+                                savedPasswordSelected = false; password = ""; passwordVisible = false
+                            }, enabled = !busy && !biometricBusy, modifier = Modifier.testTag("live-edit-saved-password")) {
+                                LocalizedIcon(Icons.Default.Edit, message(R.string.msg_enter_another_password))
+                            } else IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy && !biometricBusy) {
+                                LocalizedIcon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    if (passwordVisible) message(R.string.msg_hide_password) else message(R.string.msg_show_password))
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { if (!busy) logIn() }),
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = rememberAccess, onCheckedChange = {
+                            rememberAccess = it
+                            if (!it && savedPasswordSelected) { savedPasswordSelected = false; password = "" }
+                        },
+                            enabled = !busy && !biometricBusy && savedLogin.available(), modifier = Modifier.testTag("live-remember-access"))
+                        LocalizedText(message(R.string.msg_remember_user), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    LocalizedText(message(R.string.msg_encrypted_access_on_this_device_every_startup_requires_biometrics),
+                        style = MaterialTheme.typography.bodySmall, color = Muted)
+                    if (!savedLogin.available()) {
+                        LocalizedText(message(R.string.msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41),
+                            style = MaterialTheme.typography.bodySmall, color = Muted)
+                    }
+                    Spacer(Modifier.height(20.dp))
+                    Button(onClick = { logIn() }, enabled = !busy && !biometricBusy &&
+                        ((savedAccess && savedPasswordSelected) || (username.isNotBlank() && password.isNotEmpty())),
+                        modifier = Modifier.fillMaxWidth().testTag("live-login"), contentPadding = PaddingValues(18.dp)) {
+                        LocalizedText(message(R.string.msg_access_the_bank))
+                    }
+                    if (savedAccess) {
+                        OutlinedButton(onClick = { unlockSavedLogin() }, enabled = !busy && !biometricBusy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-biometric-login")) {
+                            LocalizedText(message(R.string.msg_access_with_fingerprint))
+                        }
+                        TextButton(onClick = {
+                            try {
+                                savedLogin.forget()
+                                savedAccess = false
+                                rememberAccess = false
+                                savedPasswordSelected = false
+                                username = ""
+                                password = ""
+                                passwordVisible = false
+                                biometricBusy = false
+                                info = message(R.string.msg_saved_access_removed_from_this_device)
+                            } catch (_: Exception) {
+                                savedAccess = savedLogin.hasSavedCredentials()
+                                error = message(R.string.msg_failed_to_delete_saved_access_try_again)
+                            }
+                        }, enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().testTag("live-forget-access")) {
+                            LocalizedText(message(R.string.msg_delete_saved_access))
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    TextButton(onClick = { openOfficial(context, BANK_RECOVERY) }, modifier = Modifier.fillMaxWidth()) {
+                        LocalizedText(message(R.string.msg_recover_access_to_bsc_online))
+                    }
+                }
+                if (info != null) item { LiveMessageCard(info!!) }
+                item {
+                    HorizontalDivider(color = Border)
+                    Spacer(Modifier.height(20.dp))
+                    LocalizedText(message(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may),
+                        style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
+            }
+        }
+    }
+    }
+}
+
+private class LiveScreenLifetime(var active: Boolean = true)
+
+private fun createLiveClient(context: Context): MobileBankClient {
+    val configuration = context.assets.open("bank-integration.json").bufferedReader().use { reader ->
+        val json = BankProtocol.json.parseToJsonElement(reader.readText()).jsonObject
+        ClientSigningConfiguration(json.getValue("appId").jsonPrimitive.content,
+            json.getValue("signingSecret").jsonPrimitive.content)
+    }
+    val identity = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+        ?.takeIf(String::isNotBlank) ?: error("Device identifier unavailable")
+    return MobileBankClient(configuration, DeviceIdentity(identity, Build.MODEL, Build.MANUFACTURER,
+        osVersion = "Android", applicationVersion = Build.VERSION.RELEASE),
+        tokenCode = { username, customer, deviceId ->
+            com.santacruz.modern.security.EncryptedTokenStore(context).codeFor(username, customer, deviceId)
+        })
+}
+
+internal fun plainText(html: CharSequence): CharSequence = plainBankText(html)
+
+private fun descriptionWithoutPrompt(description: CharSequence, prompt: CharSequence): CharSequence = when (description) {
+    is ResourceText -> description
+    is JoinedText -> {
+        val parts = description.parts.toMutableList()
+        if (parts.lastOrNull() == prompt) parts.removeAt(parts.lastIndex)
+        while (parts.lastOrNull()?.isBlank() == true) parts.removeAt(parts.lastIndex)
+        JoinedText(parts)
+    }
+    else -> description.removeSuffix(prompt).trim()
+}
+
+private fun liveError(failure: Exception): CharSequence = when (failure) {
+    is BankApiException -> joinedText(plainText(failure.displayMessage).let { if (it.isBlank()) message(R.string.msg_the_bank_was_unable_to_complete_the_request) else it }, " (${failure.code})")
+    else -> bankConnectionError(failure)
+}
+
+private fun bankAccountTitle(account: Account, products: List<LiveAccountProduct>): CharSequence {
+    val raw = products.firstOrNull { it.account == account }?.raw ?: return account.name
+    val alias = (raw["alias"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
+    val productName = (raw["productName"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+    return if (alias == null && productName == null) message(R.string.msg_account) else account.name
+}
+
+private fun maskAccount(number: String): String = "•••• ${number.takeLast(4)}"
+
+private fun liveMoney(minor: Long, currency: Currency): String {
+    val formatter = NumberFormat.getNumberInstance(DisplayLocale.current).apply {
+        minimumFractionDigits = 2
+        maximumFractionDigits = 2
+    }
+    val amount = BigDecimal.valueOf(minor, 2)
+    return (if (minor < 0) "−" else "") + (if (currency == Currency.DOP) "RD$ " else "US$ ") + formatter.format(amount.abs())
+}
+
+private fun openOfficialPortal(context: Context) {
+    openOfficial(context, BANK_PORTAL)
+}
+
+@Composable
+private fun PortalButton(context: Context) {
+    OutlinedButton(onClick = { openOfficialPortal(context) }, modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        LocalizedText(message(R.string.msg_open_bsc_online))
+        Spacer(Modifier.width(10.dp))
+        LocalizedIcon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp))
+    }
+}
+
+@Composable
+private fun LiveIntro(title: CharSequence, description: CharSequence, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LocalizedText(title, style = MaterialTheme.typography.headlineLarge, color = Forest)
+        LocalizedText(description, style = MaterialTheme.typography.bodyMedium, color = Muted)
+    }
+}
+
+@Composable
+private fun LiveMessageCard(message: CharSequence) {
+    Surface(color = Color.White, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        LocalizedText(message, Modifier.padding(22.dp), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun LiveBalanceCard(account: Account, hidden: Boolean = false, credit: Boolean = false) {
+    Surface(color = Forest, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LocalizedText(if (credit) message(R.string.msg_credit_available) else message(R.string.msg_balance_available), color = Lime, style = MaterialTheme.typography.labelLarge)
+            LocalizedText(if (hidden) "••••••" else liveMoney(account.balanceMinor, account.currency), color = Color.White,
+                style = MaterialTheme.typography.headlineLarge)
+            LocalizedText(account.currency.name, color = Lime, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+private fun LiveTransactionRow(transaction: Transaction, currency: Currency, hidden: Boolean = false) {
+    Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LocalizedText(transaction.title, style = MaterialTheme.typography.titleMedium)
+            LocalizedText(if (hidden) "••••••" else liveMoney(transaction.amountMinor, currency), style = MaterialTheme.typography.titleMedium,
+                color = if (transaction.amountMinor > 0) Teal else Forest)
+            LocalizedText(transaction.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
+            if (transaction.reference.isNotBlank()) LocalizedText(message(R.string.msg_ref, transaction.reference),
+                style = MaterialTheme.typography.labelSmall, color = Muted)
+        }
+    }
+}

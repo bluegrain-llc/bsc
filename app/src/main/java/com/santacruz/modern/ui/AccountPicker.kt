@@ -1,0 +1,167 @@
+package com.santacruz.modern.ui
+
+import com.santacruz.modern.R
+import com.santacruz.modern.i18n.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
+import com.santacruz.modern.data.Account
+import com.santacruz.modern.data.Money
+import com.santacruz.modern.network.LiveAccountProduct
+import com.santacruz.modern.network.LiveParty
+import java.math.BigDecimal
+import java.text.Normalizer
+import java.util.Locale
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+
+data class AccountPickerOption(val id: String, val title: CharSequence, val detail: CharSequence, val searchText: CharSequence) {
+    override fun toString() = "AccountPickerOption([redacted])"
+}
+
+private fun searchable(value: CharSequence): String = Normalizer.normalize(value, Normalizer.Form.NFD)
+    .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT)
+
+fun filterAccountOptions(options: List<AccountPickerOption>, query: String): List<AccountPickerOption> {
+    val terms = searchable(query).trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+    return options.filter { option ->
+        val text = searchable(option.searchText)
+        terms.all(text::contains)
+    }
+}
+
+/** Editing clears the actual selection; only tapping a bank-provided result can select it again. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AccountPicker(label: CharSequence, selected: String, options: List<AccountPickerOption>, onSelected: (String) -> Unit,
+    modifier: Modifier = Modifier, ready: Boolean = true, onLoad: () -> Unit = {}, enabled: Boolean = true) {
+    var expanded by remember { mutableStateOf(false) }
+    var waitingToOpen by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    val choice = options.find { it.id == selected }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val results = remember(options, query, configuration) { filterAccountOptions(options.map { it.copy(searchText = joinedText(it.searchText, " ", it.title.resolve(context), " ", it.detail.resolve(context))) }, query) }
+
+    fun open() {
+        if (!editing) query = ""
+        if (ready) expanded = true else { waitingToOpen = true; onLoad() }
+    }
+    LaunchedEffect(ready) {
+        if (ready && waitingToOpen) { waitingToOpen = false; expanded = true }
+    }
+    LaunchedEffect(selected, enabled) {
+        if (enabled && editing && selected.isNotEmpty()) onSelected("")
+    }
+
+    ExposedDropdownMenuBox(expanded = expanded && enabled, onExpandedChange = { shouldOpen ->
+        if (enabled) { if (shouldOpen) open() else expanded = false }
+    }, modifier = modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = if (expanded || editing) query else choice?.title?.let { localized(it) }.orEmpty(),
+            onValueChange = { value ->
+                query = value; editing = true
+                if (selected.isNotEmpty()) onSelected("")
+                if (ready) expanded = true else { waitingToOpen = true; onLoad() }
+            },
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryEditable, enabled),
+            enabled = enabled, label = { LocalizedText(label) }, placeholder = { LocalizedText(message(R.string.msg_select_or_search)) },
+            singleLine = true, shape = RoundedCornerShape(16.dp),
+            supportingText = { LocalizedText(if (expanded || editing) message(R.string.msg_type_to_search_and_choose_a_result) else choice?.detail ?: message(R.string.msg_tap_to_choose_or_write)) },
+            trailingIcon = {
+                if (query.isNotEmpty() && (expanded || editing)) IconButton(onClick = {
+                    query = ""; editing = true; onSelected(""); expanded = ready
+                }) { LocalizedIcon(Icons.Default.Close, message(R.string.msg_clear_search)) }
+                else ExposedDropdownMenuDefaults.TrailingIcon(expanded, Modifier.menuAnchor(MenuAnchorType.SecondaryEditable, enabled))
+            },
+        )
+        ExposedDropdownMenu(expanded = expanded && enabled && ready, onDismissRequest = { expanded = false },
+            shape = RoundedCornerShape(16.dp), containerColor = Color.White, border = BorderStroke(1.dp, Border)) {
+            if (results.isEmpty()) {
+                DropdownMenuItem(text = { LocalizedText(if (options.isEmpty()) message(R.string.msg_no_options_available) else message(R.string.msg_no_matches_try_another_piece_of_information)) }, onClick = {}, enabled = false)
+            }
+            results.forEach { option ->
+                DropdownMenuItem(text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        LocalizedText(option.title, style = MaterialTheme.typography.bodyLarge)
+                        if (option.detail.isNotBlank()) LocalizedText(option.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
+                    }
+                }, trailingIcon = {
+                    if (option.id == selected) LocalizedIcon(Icons.Default.Check, message(R.string.msg_selected), tint = Forest)
+                }, onClick = {
+                    onSelected(option.id); expanded = false; editing = false; query = ""; focus.clearFocus()
+                }, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp))
+            }
+        }
+    }
+}
+
+private fun JsonObject.pickerText(vararg keys: String): String? = keys.firstNotNullOfOrNull { key ->
+    (get(key) as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
+}
+
+internal fun compactAccountType(value: CharSequence): CharSequence = when (searchable(value).trim()) {
+    "savings", "ahorros", "cuenta de ahorro", "cuenta de ahorros" -> message(R.string.msg_savings)
+    "checking", "corriente", "cuenta corriente" -> message(R.string.msg_current)
+    "creditcard", "credit_card", "tarjeta de credito" -> message(R.string.msg_card)
+    "account", "bank", "cuenta" -> message(R.string.msg_account)
+    else -> value
+}
+
+private fun currencyLabel(currency: String): String = if (currency in setOf("DOP", "RD$", "PESOS")) "RD$" else currency
+private fun maskedAccount(number: String, bankMask: String? = null): String {
+    val suffix = bankMask?.filter(Char::isDigit)?.takeLast(6)?.takeIf { it.length >= 4 }
+        ?: number.filter(Char::isDigit).takeLast(6).ifBlank { "••••" }
+    return "•••• $suffix"
+}
+
+private fun JsonObject.availableMinor(): Long? = pickerText("availableBalance")?.let { value ->
+    runCatching { BigDecimal(value).movePointRight(2).longValueExact() }.getOrNull()
+}
+
+private fun availableDetail(currency: String, money: String?, hidden: Boolean): CharSequence = when {
+    hidden -> "${currencyLabel(currency)} · ••••"
+    money != null -> message(R.string.msg_available_6649b, money.replace("US$ ", "USD "))
+    else -> currencyLabel(currency)
+}
+
+fun ownAccountOption(id: String, account: Account, hideBalance: Boolean = false): AccountPickerOption = AccountPickerOption(
+    id, joinedText(compactAccountType(account.name), " · ", maskedAccount(account.number)),
+    availableDetail(account.currency.name, Money.format(account.balanceMinor, account.currency), hideBalance),
+    message(R.string.msg_text_de461ad42077, account.name, account.number, account.currency.name, if (account.currency.name == "DOP") "RD pesos" else "dólares USD"),
+)
+
+fun liveAccountOption(id: String, party: LiveParty, own: Boolean, products: List<LiveAccountProduct> = emptyList(),
+    hideBalance: Boolean = false, sameBank: Boolean = false): AccountPickerOption {
+    val raw = party.raw
+    val product = if (own) products.filter { it.account.number == party.number && it.account.currency.name == party.currency }.singleOrNull() else null
+    val type = raw.pickerText("typeName", "typeShortName", "accountType")
+        ?: product?.raw?.pickerText("accountType", "productName") ?: raw.pickerText("alias") ?: product?.account?.name ?: message(R.string.msg_account)
+    val name = if (own) compactAccountType(type) else raw.pickerText("customerName", "name", "alias") ?: message(R.string.msg_beneficiary)
+    val bank = raw.pickerText("bankName") ?: if (sameBank) "Banco Santa Cruz" else null
+    val balance = if (own) {
+        val minor = raw.availableMinor() ?: product?.raw?.availableMinor()
+        val currency = com.santacruz.modern.data.Currency.entries.find { it.name == party.currency }
+        when {
+            minor != null && currency != null -> Money.format(minor, currency)
+            else -> null
+        }
+    } else null
+    val detail = if (own) availableDetail(party.currency, balance, hideBalance)
+        else listOfNotNull(bank, maskedAccount(party.number, raw.pickerText("maskedNumber")), currencyLabel(party.currency)).joinToString(" · ")
+    return AccountPickerOption(id, if (own) joinedText(name, " · ", maskedAccount(party.number, raw.pickerText("maskedNumber"))) else name, detail,
+        listOfNotNull(party.number, party.currency, raw.pickerText("alias"), raw.pickerText("customerName"), raw.pickerText("name"), type, bank,
+            product?.account?.name, if (party.currency == "DOP") "RD pesos" else if (party.currency == "USD") "dólares US$" else null).joinToString(" "))
+}

@@ -1,0 +1,16 @@
+{
+  "observedAtUtc": "2026-10-15T01:15:22.818883+00:00",
+  "host": "mobile.bscenlinea.com.do",
+  "port": 8443,
+  "probe": "TLS handshake only; no HTTP request, credentials or OTP sent",
+  "certificate": {
+    "subject": "jurisdictionC = DO, businessCategory = Private Organization, serialNumber = H-034-1-00-0101, C = DO, L = Santo Domingo, O = \"Banco Multiple Santa Cruz, S.A.\", CN = bscenlinea.com.do",
+    "issuer": "C = US, O = DigiCert Inc, CN = DigiCert EV RSA CA G2",
+    "notBefore": "Oct 10 00:00:00 2025 GMT",
+    "notAfter": "Oct 14 23:59:59 2026 GMT",
+    "sha256 Fingerprint": "E3:19:49:42:BA:DD:DB:C2:FC:CC:D6:6F:AE:EB:B4:D1:1A:38:5A:69:A4:45:DB:4C:C7:8E:35:11:C9:C6:2C:7D"
+  },
+  "verifyReturnCode": 10,
+  "result": "certificate has expired",
+  "phoneDialogBody": "No pudimos conectar con el banco. Comprueba tu conexi\u00f3n e int\u00e9ntalo de nuevo."
+}

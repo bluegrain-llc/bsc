@@ -1,0 +1,138 @@
+# Native Token BSC
+
+## Summary
+
+Enroll and manage a native Token BSC using the source-established bank protocol,
+retain its seed securely and authorize a matching current SII-TOTP challenge once.
+Actual enrollment eligibility and owner-account acceptance remain unverified.
+
+## Behavior
+
+Token management opens over the banking composition, preserving an interrupted
+operation. Enrollment requires a trusted personal session, exact customer identity,
+the actual TOTP_CONTRACT and explicit contract/encrypted-storage consent. The
+app enrolls its own device ID. Where requested, identity/facial proof occurs on
+the bank's HTTPS browser page; no identity images enter app storage. Returning
+from the browser is not proof. Each foreground polling run checks at ten-second
+intervals for at most two minutes, stopping on failure or the bank's instruction;
+explicit checking remains available. When proof is required, only bank-approved
+proof permits confirmation. Confirmation with a fresh generated code follows
+automatically when enrollment requires no proof or a status check approves it;
+neither transition proves activation until the bank confirms enrollment.
+
+Persist the seed/options, username/customer/device binding, TOTP ID, local
+enrollment identity and phase in a separate backup-excluded AES-GCM Keystore
+vault. Save each in-flight mutation phase before network activity. A write,
+confirmation or unlink with an uncertain outcome never automatically retries or
+displays an active code. Store recreation/process death retains recovery state;
+same-owner login may resume a proof check, but its temporary URL and bank
+challenges never persist. Uncertain/corrupt state requires bank reconciliation
+before explicit local deletion and new enrollment.
+
+Confirmed tokens show a renewing code in a bank session. Offline viewing requires
+strong biometric approval and closes after one minute, on backgrounding or leaving.
+Explicit copying marks the clipboard sensitive where supported and clears this
+app's code on renewal/background/close without clearing unrelated clipboard data.
+Unlink requires explicit confirmation and a successful bank response.
+
+An owner-initiated login or operation receiving exactly SII-TOTP may replay once
+with a confirmed matching seed. Match username and device for login and bank
+customer identity for authenticated operations, including challenge identity when
+present. Preserve original request/opaque data and sign the replay afresh. Missing
+or unreadable seeds, account mismatches, other mechanisms and renewed/rejected
+challenges retain manual handling. This never bypasses financial review or guards.
+
+Additional SEC-0003 contracts use the bank's generic contract reader/signature
+service and preserve the original token request. Reading and explicit consent
+precede signing; the durable in-flight token phase protects uncertain signatures.
+
+## Entry Points
+
+- [LiveToken.kt](../app/src/main/java/com/santacruz/modern/network/LiveToken.kt)
+- [NativeTokenScreen.kt](../app/src/main/java/com/santacruz/modern/ui/NativeTokenScreen.kt)
+- [EncryptedTokenStore.kt](../app/src/main/java/com/santacruz/modern/security/EncryptedTokenStore.kt)
+- [BankTotp.kt](../app/src/main/java/com/santacruz/modern/security/BankTotp.kt)
+- [Token contract display](../app/src/main/java/com/santacruz/modern/ui/TokenContractContent.kt)
+- [Protocol and generator evidence](../research/API-AUTH-EXTENDED.md)
+
+## Subfeatures
+
+### Generator compatibility
+
+Native JCA implements RFC 6238 with bank-compatible ASCII/hex key normalization,
+including leading zeros and step boundaries. No original token library is loaded.
+Python standard-library fixtures use synthetic seeds and no APK inputs; these
+verify implementation consistency, not live bank acceptance.
+
+### Vault ownership and recovery
+
+Atomic expected-local-ID/phase transitions prevent concurrent instances and late
+responses from replacing a newer enrollment. The vault key is app-bound; unlike
+saved-login credentials, it does not claim per-use biometric authentication.
+
+## Invariants
+
+- Seeds, generated OTPs, sessions and enrollment capabilities never enter logs.
+- Only seed/binding/phase persist; generated codes and browser URLs do not.
+- Local recovery never clears money, beneficiary or card uncertainty markers.
+- Browser return, time elapsed or a local phase cannot establish activation.
+- A token answer never starts a fresh transaction or loops on a rejected challenge.
+
+## Test Places
+
+### domain-unit (exact money, local data and token algorithms)
+
+#### Description
+
+Check independent vectors, bank compatibility and exact owner/device matching.
+
+#### Test cases
+
+- RFC vectors and independent Python fixtures preserve exact token generation: app/src/test/java/com/santacruz/modern/security/BankTotpTest.kt:rfc6238VectorsForAllSupportedAlgorithmsIncludingBeyond2038,nativeCodesMatchSixtyIndependentPythonVectors,bankDefaultsAndStepBoundariesPreserveLeadingZeros
+- Only a confirmed matching token can authorize and invalid parameters redact secrets: app/src/test/java/com/santacruz/modern/security/BankTotpTest.kt:onlyConfirmedTokenForSameDeviceAndOwnerCanGenerateAnAuthorization,invalidParametersFailClosedAndSecretsAreRedacted
+
+### bank-api (bank protocol and service state machines with fake transports)
+
+#### Description
+
+Exercise consent, proof, durable phases, cancellation and one-answer replay.
+
+#### Test cases
+
+- Additional bank contracts require reading/signature before token replay: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:extraTokenContractRequiresReadingAndSignatureBeforeOriginalReplay,uncertainExtraContractSignatureKeepsDurableTokenGuard
+- Activation requires contract consent, approved proof and fresh confirmation: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:activationRequiresActualContractConsentAndConfirmsFreshGeneratedCode,identityProofMustBeApprovedByBankBeforeConfirmationAndCanResumeAfterLogin
+- Unknown outcomes/storage failures cannot retry or claim activation: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:unknownConfirmationRetainsSeedAndBlocksAllAutomaticRetries,failedDurableStorageCannotSendEnrollmentOrClaimActivation,unlinkRequiresConfirmedActiveTokenAndRetainsRecordOnUncertainOutcome
+- Replacement enrollments and account switches reject late responses: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:accountSwitchAndLateResponsesCannotInstallAnEnrollmentForAnotherSession,lateEnrollmentResponseCannotOverwriteANewerLocalEnrollment,staleChallengeCannotResumeAfterAnotherFlowReplacesTheRecord
+- Exact matching login challenges receive one generated answer without delivery: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:enrolledTokenAnswersExactLoginChallengeOnceWithoutDelivery,renewedTotpChallengeNeverLoopsOrAutomaticallyRetriesManualAnswer,privateTotpAuthorizationRequiresMatchingBankCustomer
+
+### presentation-unit (locale, formatting and presentation helpers)
+
+#### Description
+
+Token display and clipboard lifecycle require Android instrumentation; contract
+translation helpers belong to language-and-accessibility.
+
+#### Status
+
+Not covered
+
+### android-instrumentation (Compose flows and Android platform integration)
+
+#### Description
+
+Verify secure vault behavior and consent/recovery/offline screens with fake bank responses.
+
+#### Test cases
+
+- Vault recreation preserves encrypted binding/phases and rejects stale transitions: app/src/androidTest/java/com/santacruz/modern/EncryptedTokenStoreTest.kt:keystoreEncryptsSeedIdentityAndPendingPhaseAcrossStoreRecreation,separateVaultInstancesCannotStartTwoEnrollmentsOrOverwriteANewerPhase
+- Consent/proof precede codes and uncertain confirmation remains recovery-only: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:contractConsentAndBankProofPrecedeCodeDisplayAndUnlinkNeedsConfirmation,uncertainConfirmationShowsRecoveryAndNeverDisplaysAnActiveCode
+- Offline display requires unlock and clears on backgrounding: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:offlineViewerRequiresUnlockAndClearsCodeWhenBackgrounded
+- Automatic authorization preserves confirmed transfer and uncertain-payment protection: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:enrolledNativeTokenAuthorizesOnlyTheConfirmedTransfer,uncertainNativeTokenPaymentRetainsMoneyGuardWithoutRetry
+- Clipboard renewal clears only the app's copied token and offline timeout closes display: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock
+
+## Test Generation Notes
+
+Inject time and synthetic seeds. Cover restart between each durable phase and bank
+response, concurrent vault instances, biometric cancellation, token management
+opened from pending payment, rejected identity URLs, and code renewal while another
+app owns the clipboard. Never automate actual enrollment or identity capture.

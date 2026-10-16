@@ -1,0 +1,632 @@
+[
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOA",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "658568"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6A",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "658568"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOA",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "008797"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6A",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "466786"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE4Y",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "536449"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F4Y",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "536449"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE4Y",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "536449"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F4Y",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "497259"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "702849"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "702849"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "702849"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "154726"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTA",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "187252"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTA",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "187252"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTA",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "187252"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTA",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "611134"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTGO2DJNJVWY3LON5YHC4TTOR2XM53YPF5GCYTDMRSWMZ3INFVGW3A",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "190029"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTOP2HJ5LV6Z3PO57YPD4XT6T27N57Y7H5ODYXD4TS6NZ7I5HVOX3A",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "190029"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTGO2DJNJVWY3LON5YHC4TTOR2XM53YPF5GCYTDMRSWMZ3INFVGW3A",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "190029"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTOP2HJ5LV6Z3PO57YPD4XT6T27N57Y7H5ODYXD4TS6NZ7I5HVOX3A",
+      "algorithm": "sha1",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "792742"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOA",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "461580"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6A",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "461580"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOA",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "205564"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6A",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "301340"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE4Y",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "783417"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F4Y",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "783417"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE4Y",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "505420"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F4Y",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "222917"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "969490"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "969490"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "730100"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "820665"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTA",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "196597"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTA",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "196597"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTA",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "196597"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTA",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "517293"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTGO2DJNJVWY3LON5YHC4TTOR2XM53YPF5GCYTDMRSWMZ3INFVGW3A",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "652223"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTOP2HJ5LV6Z3PO57YPD4XT6T27N57Y7H5ODYXD4TS6NZ7I5HVOX3A",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "652223"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTGO2DJNJVWY3LON5YHC4TTOR2XM53YPF5GCYTDMRSWMZ3INFVGW3A",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "652223"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTOP2HJ5LV6Z3PO57YPD4XT6T27N57Y7H5ODYXD4TS6NZ7I5HVOX3A",
+      "algorithm": "sha256",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "974701"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOA",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "949429"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6A",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "949429"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOA",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "949429"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6A",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "125023"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE4Y",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "965589"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F4Y",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "965589"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE4Y",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "965589"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F4Y",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "362940"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "737137"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "737137"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "737137"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "793857"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTA",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "025477"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTA",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "025477"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTA",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "013762"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTA",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "152451"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTGO2DJNJVWY3LON5YHC4TTOR2XM53YPF5GCYTDMRSWMZ3INFVGW3A",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "596975"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTOP2HJ5LV6Z3PO57YPD4XT6T27N57Y7H5ODYXD4TS6NZ7I5HVOX3A",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30
+    },
+    "epochSeconds": 1234567890,
+    "expected": "596975"
+  },
+  {
+    "parameters": {
+      "secretB32": "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43UOV3HO6DZPJQWEY3EMVTGO2DJNJVWY3LON5YHC4TTOR2XM53YPF5GCYTDMRSWMZ3INFVGW3A",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "596975"
+  },
+  {
+    "parameters": {
+      "secretB32": "4HROHZHF43T6R2PK5PWO33XP6DY7F47U6X3PP6HZ7LQ6FY7E4XTOP2HJ5LV6Z3PO57YPD4XT6T27N57Y7H5ODYXD4TS6NZ7I5HVOX3A",
+      "algorithm": "sha512",
+      "digits": 6,
+      "step": 30,
+      "encoding": "ascii"
+    },
+    "epochSeconds": 1234567890,
+    "expected": "870247"
+  }
+]

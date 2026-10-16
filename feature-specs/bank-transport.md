@@ -1,0 +1,129 @@
+# Bank Transport
+
+## Summary
+
+Implement the compatible bank wire protocol in native Kotlin within a fixed bank
+HTTPS boundary, without bundling original-app code, libraries, assets or credentials.
+
+## Behavior
+
+Live setup requires independently issued bank integration credentials staged from
+`BSC_BANK_INTEGRATION_CONFIG` as `bank-integration.json`. The legacy extracted
+`client-config.json` is neither packaged nor loaded. Missing configuration fails
+visibly before requests; its values are excluded from Git/reports/tool output.
+It is distinct from personal credentials and cannot establish an authenticated
+account. Research documents source-derived request contracts and verification limits.
+
+Sign the original method, lowercased path/encoded query, exact JSON bytes where
+required and device-derived key material. Preserve insertion order/form query
+encoding and the empty-object body-digest behavior. Requests use only the fixed
+HTTPS `mobile.bscenlinea.com.do:8443` bank origin. Reject foreign/credential-bearing
+URLs; never follow redirects carrying private headers. Bank sessions stay memory-only.
+
+Transport uses platform hostname verification and scoped TLS configuration,
+bounded connect/read timeouts, disabled response caching and response size limits:
+4 MiB for JSON/text, 16 MiB for statement PDFs. Binary responses stay out of text
+decoding/diagnostics. Protocol result codes/envelopes and challenge state, rather
+than HTTP status alone, determine application results. Cancellation and session
+generation checks prevent late responses from restoring private state.
+
+Platform certificate-chain, validity and hostname checks apply without exceptions.
+Expired certificates fail closed, including the bank certificate previously covered
+by a development-only grace period. No alternate validation date, trust-all manager,
+process-wide TLS modification or HTTP fallback is used.
+
+Connection errors distinguish expired certificates, other TLS errors, DNS and
+timeouts without exposing exception details. They do not automatically retry
+authentication, code delivery or uncertain writes. Real-bank reads/writes cannot
+silently fall back to fixtures.
+
+## Entry Points
+
+- [BankProtocol.kt](../app/src/main/java/com/santacruz/modern/network/BankProtocol.kt)
+- [BankTransport.kt](../app/src/main/java/com/santacruz/modern/network/BankTransport.kt)
+- [BankTls.kt](../app/src/main/java/com/santacruz/modern/network/BankTls.kt)
+- [MobileBankClient.kt](../app/src/main/java/com/santacruz/modern/network/MobileBankClient.kt)
+- [BankConnectionError.kt](../app/src/main/java/com/santacruz/modern/ui/BankConnectionError.kt)
+- [API investigation](../research/API.md)
+- [Retained public TLS evidence](../artifacts/bank-tls-2026-10-15.json)
+
+## Subfeatures
+
+### Diagnostic boundaries
+
+Request/response models redact sensitive representations. Do not log credentials,
+tokens, seeds, OTPs, full bank payloads or binary PDFs. Opaque uncertainty markers
+persist separately under the relevant operation contract.
+
+### Evidence and external services
+
+Signing/TLS compatibility does not prove personal authentication or transaction
+eligibility. Browser handoffs, scanner modules and on-device translation models
+have separate legitimate origins; the fixed bank-origin policy governs bank
+transport rather than rewriting those external service contracts.
+
+## Invariants
+
+- Never bypass hostname/chain checks or accept arbitrary expired certificates.
+- The exception cannot expand to another certificate, deadline or failure reason.
+- A trust fallback validates the same handshake and never repeats an HTTP operation.
+- Post-send failures retain uncertainty evidence for service-level protection.
+- Signing configuration and personal secrets cannot appear in diagnostics/spec fixtures.
+
+## Test Places
+
+### domain-unit (exact money, local data and token algorithms)
+
+#### Description
+
+Signing, TLS and transport state belong to bank-api rather than the local money
+or token-generator domain.
+
+#### Status
+
+Not covered
+
+### bank-api (bank protocol and service state machines with fake transports)
+
+#### Description
+
+Verify deterministic signing, fixed origin, bounded TLS exception and failure evidence.
+
+#### Test cases
+
+- Signing preserves exact path/query/body behavior and rejects unsafe URLs: app/src/test/java/com/santacruz/modern/network/BankProtocolTest.kt:getSignsLowercasePathAndEncodedQueryWithoutBodyDigest,postSignsExactJsonBytesAndConcatenatedUtf8SecretDeviceKey,emptyObjectSkipsBodyDigest,queryUsesInsertionOrderAndFormEncoding,signingRejectsForeignHostAndCredentialBearingUrls
+- Diagnostic representations redact credentials: app/src/test/java/com/santacruz/modern/network/BankProtocolTest.kt:objectsNeverExposeCredentialsInToString
+- Final-write failures preserve evidence rather than suggesting an unsent retry: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:signedFinalSubmitPreservesHttp500AndUnknownOutcomeEvidence,finalSubmitWhoseResponseArrivesAfterLogoutIsMarkedUnknown,preRequestMissingSessionNeverClaimsTransferWasSent
+- Platform TLS/hostname validation remains in force and expiry fails without retry: app/src/test/java/com/santacruz/modern/network/BankTlsTest.kt:transportUsesPlatformTrustAndHostnameVerification,expiredCertificateFailureClosesConnectionWithoutRetry
+- JSON response-size and redirect limits are exercised through the actual HTTPS transport with a controlled connection: app/src/test/java/com/santacruz/modern/network/HttpsBankTransportTest.kt:jsonResponseLimitCountsUtf8BytesAndClosesSuccessAndErrorStreams,redirectsNeverOpenAnotherConnectionOrForwardPrivateHeaders,unapprovedOriginsAreRejectedBeforeOpeningAConnection
+
+### presentation-unit (locale, formatting and presentation helpers)
+
+#### Description
+
+Connection failures map to safe category-specific UI messages.
+
+#### Test cases
+
+- Expired-certificate and general connection errors remain distinct without detail leakage: app/src/test/java/com/santacruz/modern/ui/BankConnectionErrorTest.kt:expiredCertificateThroughAndroidHandshakeExplainsBankRenewal,expiredValidatorReasonDoesNotNeedExpiredExceptionCause,otherTlsFailuresDoNotClaimCertificateExpiredOrExposeDetails,dnsTimeoutAndOtherFailuresHaveDistinctSafeMessages
+
+### android-instrumentation (Compose flows and Android platform integration)
+
+#### Description
+
+Fake TLS failures verify safe login behavior. The existing public TLS probe contacts
+the public server and is deliberately not declared as offline implementation coverage.
+
+#### Test cases
+
+- Failed TLS login explains the blocked attempt without retry or OTP delivery: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankCertificateExplainsBlockedLoginWithoutRetryOrOtpDelivery
+- Missing independent integration credentials prevent login and saved-credential unlock through the actual asset loader: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:absentIntegrationConfigurationPreventsLoginAndBiometricUnlock
+
+## Test Generation Notes
+
+Use retained public certificate fixtures and injected times for expiry boundaries;
+never replace global trust defaults. Test one millisecond before, exactly at and
+after the deadline,
+missing intermediates, generic Android path errors and revoked/foreign leaves.
+Use fake transports for banking state. Live public TLS observations are dated
+evidence and cannot certify future certificates or private-account workflows.

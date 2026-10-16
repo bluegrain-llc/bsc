@@ -1,0 +1,132 @@
+# Recipient QR and Payment Requests
+
+## Summary
+
+Share readable account details or a payment request, and scan compatible recipient
+codes into an explicitly reviewed beneficiary draft. Codes never authorize writes.
+
+## Behavior
+
+My QR places the QR below compact navigation, followed by account/currency and
+a segmented Share QR control with download and print icons; optional holder editing
+sits below. Download opens the Android file picker and saves the selected QR card
+as a persistent PNG, including readable details. Canceling writes nothing. Print
+opens the Android print dialog and fits the complete card on the page. All three
+actions are disabled for invalid request details. Account details preserve the strict
+version-1 `santacruz-modern-recipient` payload. Request payment uses version 2,
+adding a nonblank service/purpose up to 100 characters and an exact positive
+integer amount in hundredths of the same account currency. Mode switching excludes
+request fields from account-details exports. The PNG card and accompanying share
+text contain the same readable details as the encoded payload.
+
+Codes include Dominican recipient bank kind/name, account number as a string,
+currency, optional holder and demo/live identity. Preserve leading zeros. Reject
+unknown fields/versions, invalid amounts/text, unsupported countries/currencies,
+credential fields/URL inputs and demo/live mismatches. Encoded input is limited
+to 2,048 characters; account numbers retain 6–34 digits, and holder/bank fields
+allow at most 100 characters without control characters. Numeric account barcodes can provide
+only account digits; bank and currency require explicit selection. International
+and unknown third-party/bill formats stay unsupported.
+
+Entering scanning opens the on-device Google Play Services scanner once. Cancel,
+missing services/module download failure or timeout retains manual entry and
+retry; Scan another code immediately reopens the scanner. Leaving cancels it and
+discards late results. The scanner module may need a first-use download.
+
+A decoded result first shows account/request details and requires explicit
+continuation to [beneficiaries](beneficiaries.md). Requests retain their currency
+and show purpose/amount; untrusted QR content never automatically fills/submits a
+transfer or validates/registers a recipient. Bank validation, registration review
+and subsequent transfer selection/review/authorization remain separate.
+
+Saving and printing are explicit. Saved PNGs remain in the selected location until
+the owner deletes them; print destinations are controlled by Android. The save
+picker retains the card selected when it opened, even if the form changes.
+Sharing is explicit and creates a temporary private PNG export with read-only
+FileProvider grant and one-day cleanup. No password, OTP, token seed or session
+belongs in QR data, image or accompanying text.
+
+## Entry Points
+
+- [PaymentRecipientCode.kt](../app/src/main/java/com/santacruz/modern/data/PaymentRecipientCode.kt)
+- [RecipientCodes.kt](../app/src/main/java/com/santacruz/modern/ui/RecipientCodes.kt)
+- [LiveBeneficiariesScreen.kt](../app/src/main/java/com/santacruz/modern/ui/LiveBeneficiariesScreen.kt)
+- [QR/payment-request design](../DESIGN.md)
+
+## Subfeatures
+
+### Versioned requests
+
+Version 2 makes the purpose and amount mandatory together. Older decoders must
+reject unknown versions instead of dropping payment information. Wire values stay
+stable across language changes; display formatting remains localized.
+
+### Manual fallback
+
+Manual account/code input remains usable after scanner cancellation/failure.
+Choosing bank/currency for a plain barcode is not evidence of bank validation.
+
+## Invariants
+
+- Recipient data is untrusted input until explicit review and bank validation.
+- QR purpose/amount is informational; it never authorizes automatic payment.
+- Account-details sharing cannot accidentally retain payment fields.
+- Live and fictional recipient payloads cannot cross modes.
+
+## Test Places
+
+### domain-unit (exact money, local data and token algorithms)
+
+#### Description
+
+Verify strict round trips, compatibility, input rejection and standard-reader decoding.
+
+#### Test cases
+
+- Account and routing/currency data preserve leading zeros and mode boundaries: app/src/test/java/com/santacruz/modern/data/PaymentRecipientCodeTest.kt:roundTripRetainsSameBankAccountLeadingZerosAndCurrency,otherBankKeepsRoutingSeparate,plainBarcodeDoesNotInventBankOrCurrency,demoAndRealCodesCannotCrossModes
+- Unknown versions/fields, secrets, international and malformed codes are rejected: app/src/test/java/com/santacruz/modern/data/PaymentRecipientCodeTest.kt:numericJsonAccountsAndUnknownVersionsAreRejected,loginSecretsUnknownFieldsAndUrlsAreRejected,unsupportedCountryCannotFallBackToDomesticRouting,malformedOversizedAndShortCodesAreRejected
+- Requests retain exact purpose/hundredths and reject invalid request shapes: app/src/test/java/com/santacruz/modern/data/PaymentRecipientCodeTest.kt:paymentRequestRoundTripPreservesServiceAndExactHundredths,paymentRequestRejectsUnknownFieldsInvalidMoneyAndMissingPurpose,qrCanBeDecodedByStandardReaderAndPreservesRecipientPayload
+
+### bank-api (bank protocol and service state machines with fake transports)
+
+#### Description
+
+Code parsing/sharing/scanning never calls the bank. Subsequent beneficiary and
+transfer requests belong to their respective contracts.
+
+#### Status
+
+Not covered
+
+### presentation-unit (locale, formatting and presentation helpers)
+
+#### Description
+
+Strict wire encoding is domain coverage; image/Compose presentation requires Android.
+
+#### Status
+
+Not covered
+
+### android-instrumentation (Compose flows and Android platform integration)
+
+#### Description
+
+Exercise fake scanner callbacks, reviewed continuation and readable shared content.
+The native scanner smoke test separately requires the Play Services module.
+
+#### Test cases
+
+- Scan results remain drafts until review and plain barcodes need bank/currency: app/src/androidTest/java/com/santacruz/modern/RecipientScanScreenTest.kt:cameraResultOnlyBecomesRecipientAfterExplicitReviewAction,paymentRequestShowsAmountAndPurposeBeforeExplicitRecipientReview,plainBarcodeRequiresBankAndCurrencyBeforeProceeding
+- Scanner starts once, retries directly and ignores results after leaving: app/src/androidTest/java/com/santacruz/modern/RecipientScanScreenTest.kt:automaticScannerLaunchRunsOnceAndKeepsManualFallback,scanAnotherCodeStartsCameraWithoutAnotherEntryTap,leavingCancelsScannerAndIgnoresLateCameraResult
+- Shared request image/text agree and account-details mode excludes request fields: app/src/androidTest/java/com/santacruz/modern/RecipientShareScreenTest.kt:paymentModeEncodesServiceAndExactAmountAndAccountModeClearsRequest,sharedPaymentImageAndTextContainTheSameRequest,optionalHolderUpdatesReadableQrWithoutChangingAccountOrCurrency
+- Saving preserves the selected payment request; cancel/error allows retry, and print opens Android preview: app/src/androidTest/java/com/santacruz/modern/RecipientShareScreenTest.kt:savePreservesSelectedRequestAndCancelAllowsRetry,failedSaveReportsErrorAndAllowsRetry,printOpensAndroidPrintPreview
+- All seven languages retain accessible export actions at normal and 150% text size: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:qrPaymentRequestRetainsServiceAndAmountAcrossLanguages
+- QR/share actions remain prominent at normal and large text sizes: app/src/androidTest/java/com/santacruz/modern/RecipientShareScreenTest.kt:qrIsFirstContentAndShareActionIsVisible,qrStaysAboveAccountDetailsWithLargeText
+
+## Test Generation Notes
+
+Cover longest purpose/holder, Unicode/control characters, zero/overflow/overprecise
+amounts, mismatched currencies, repeated scanner callbacks and locale changes
+during request entry. Assert zero bank requests before explicit continuation and
+do not automatically reuse a requested amount in a money form.

@@ -1,0 +1,208 @@
+package com.santacruz.modern
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
+import com.santacruz.modern.network.*
+import com.santacruz.modern.security.*
+import com.santacruz.modern.ui.*
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+
+/** All identities, seeds and transport replies are fixtures. Never invokes real enrollment. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+class NativeTokenScreenTest {
+    private lateinit var autofillTree: androidx.compose.ui.autofill.AutofillTree
+    @androidx.compose.runtime.Composable
+    private fun SpanishFixture(content: @androidx.compose.runtime.Composable () -> Unit) {
+        autofillTree = androidx.compose.ui.platform.LocalAutofillTree.current
+        val host = androidx.compose.ui.platform.LocalContext.current
+        val locale = java.util.Locale.forLanguageTag("es")
+        val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
+        val context = androidx.compose.runtime.remember(host) { host.createConfigurationContext(configuration) }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides context,
+            androidx.compose.ui.platform.LocalConfiguration provides configuration,
+            com.santacruz.modern.i18n.LocalAppLocale provides locale,
+        ) { SantaCruzTheme(content = content) }
+    }
+
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    internal class Store : TokenStore {
+        var value: TokenRecord? = null
+        override fun read() = value
+        override fun write(record: TokenRecord) { value = record }
+        override fun clear() { value = null }
+    }
+    internal class Bank(val failConfirm: Boolean = false, val rejectEnroll: Boolean = false, val challengeEnroll: Boolean = false) : BankTransport {
+        val paths = mutableListOf<String>()
+        var approved = false
+        override suspend fun execute(request: BankRequest): BankHttpResponse {
+            val path = java.net.URI(request.url).path.substringAfterLast('/'); paths += path
+            val body = when {
+                request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
+                request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""
+                path == "getTemplateContractFilled" -> """{"Contract":"&amp;lt;style&amp;gt;p { padding-inline-start: 8px; }&amp;lt;/style&amp;gt;&amp;lt;p&amp;gt;Contrato bancario ficticio sin traducir&amp;lt;/p&amp;gt;"}"""
+                path == "GetCustomerAllowedMedias" -> """{"Medias":[{"ShortName":"SMS","Label":"&lt;b&gt;SMS ficticio&lt;/b&gt;"}]}"""
+                path == "TOTPEnroll" && challengeEnroll -> """{"Code":"SEC-0001","Message":"<style>p { padding-inline-start: 8px; }</style><p>Verifica tu identidad</p>","Data":{"__type":"SMS","__challengeId":"fake-code","__challengeContent":"&amp;lt;b&amp;gt;Código enviado al teléfono ficticio&amp;lt;/b&amp;gt;"}}"""
+                path == "TOTPEnroll" && rejectEnroll -> """{"Code":"BANK_REJECTED","Message":"&lt;p&gt;Mensaje del banco sin traducir&lt;/p&gt;"}"""
+                path == "TOTPEnroll" -> """{"secretB32":"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ","totpId":"fake-id","requiresLiveProof":true,"liveProofLink":"https://verify.bank.example/fake"}"""
+                path == "checkLiveProofStatus" -> if (approved) """{"Code":"200"}""" else """{"Code":"204","KeepChecking":false}"""
+                path == "TOTPEnrollmentConfirm" -> { if (failConfirm) throw java.io.IOException("Fake timeout"); """{"Code":"0000","Data":{}}""" }
+                path == "TOTPDisable" -> """{"Code":"0000","Data":{}}"""
+                else -> error("Unexpected fake route $path")
+            }
+            return BankHttpResponse(200, body)
+        }
+        fun client() = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), this).also {
+            runBlocking { it.login("fake-user", "fake-password") }
+        }
+    }
+    private fun waitFor(tag: String) = compose.waitUntil(8000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun begin(bank: Bank, store: Store, expectedTag: String = "native-token-proof") {
+        val client = bank.client()
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, store) } }
+        compose.onNodeWithTag("native-token-enroll").assertIsNotEnabled()
+        compose.onNodeWithTag("native-token-consent").assertIsNotEnabled()
+        compose.onNodeWithTag("native-token-read-contract").performScrollTo().performClick()
+        waitFor("native-token-contract-text")
+        compose.onNodeWithText("Contrato bancario ficticio sin traducir").assertExists()
+        compose.onNodeWithTag("native-token-contract-back").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-enroll").assertIsNotEnabled()
+        compose.onNodeWithTag("native-token-consent").performScrollTo().performClick()
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+        compose.onNodeWithTag("native-token-enroll").performScrollTo().performClick()
+        waitFor(expectedTag)
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+    }
+    @Test fun contractConsentAndBankProofPrecedeCodeDisplayAndUnlinkNeedsConfirmation() {
+        val bank = Bank(); val store = Store(); begin(bank, store)
+        compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+        compose.waitForIdle(); assertFalse(bank.paths.contains("TOTPEnrollmentConfirm"))
+        bank.approved = true
+        compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+        waitFor("native-token-code")
+        assertEquals(TokenPhase.ACTIVE, store.value!!.phase)
+        assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
+        compose.onNodeWithTag("native-token-disable").performScrollTo().performClick()
+        assertFalse(bank.paths.contains("TOTPDisable"))
+        compose.onNodeWithTag("native-token-disable-confirm").performClick()
+        waitFor("native-token-enroll"); assertNull(store.value)
+        assertEquals(1, bank.paths.count { it == "TOTPDisable" })
+    }
+    @Test fun uncertainConfirmationShowsRecoveryAndNeverDisplaysAnActiveCode() {
+        val bank = Bank(true); val store = Store(); begin(bank, store)
+        bank.approved = true
+        compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+        waitFor("native-token-unknown")
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        assertEquals(TokenPhase.CONFIRMING, store.value!!.phase)
+        assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
+    }
+    @Test fun bankRejectionMessageIsPreservedAndEnrollmentIsNotRepeated() {
+        val bank = Bank(rejectEnroll = true); val store = Store()
+        begin(bank, store, "native-token-unknown")
+        compose.onNodeWithText("Mensaje del banco sin traducir", substring = true).assertExists()
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        assertEquals(TokenPhase.REQUESTING, store.value!!.phase)
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+    }
+    @Test fun mainTokenChallengeAndDeliveryLabelsRenderWithoutHtml() {
+        val bank = Bank(challengeEnroll = true); val store = Store()
+        begin(bank, store, "native-token-answer")
+        compose.onNodeWithText("Verifica tu identidad").assertExists()
+        compose.onNodeWithText("padding-inline-start", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Código enviado al teléfono ficticio").assertExists()
+        compose.onNodeWithText("Método de verificación").performScrollTo().performClick()
+        compose.waitUntil(8000) { compose.onAllNodesWithText("SMS ficticio").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("SMS ficticio").performScrollTo().assertIsDisplayed()
+        assertEquals(TokenPhase.CHALLENGE, store.value!!.phase)
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        assertFalse(bank.paths.contains("askToken"))
+    }
+    @Test fun nativeTokenSmsAutofillStillRequiresVerify() {
+        val bank = Bank(challengeEnroll = true); val store = Store()
+        begin(bank, store, "native-token-answer")
+        compose.waitUntil(5000) { autofillTree.children.isNotEmpty() }
+        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }
+        compose.waitForIdle()
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        compose.onNodeWithTag("native-token-answer-submit").performScrollTo().performClick()
+        compose.waitUntil(5000) { bank.paths.count { it == "TOTPEnroll" } == 2 }
+        compose.waitForIdle()
+        assertEquals(2, bank.paths.count { it == "TOTPEnroll" })
+    }
+
+    @Test fun renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock() {
+        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }
+        val elapsed = java.util.concurrent.atomic.AtomicLong(0)
+        val epoch = java.util.concurrent.atomic.AtomicLong(59)
+        val clock = NativeTokenClock(elapsed::get, epoch::get)
+        val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
+        var approve: (() -> Unit)? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalNativeTokenClock provides clock) {
+                SpanishFixture { NativeTokenScreen(null, {}, store, unlock = { success, _ -> approve = success; {} }) }
+            }
+        }
+        fun clipboardText(): String? {
+            var value: String? = null
+            compose.runOnIdle { value = clipboard.primaryClip?.getItemAt(0)?.text?.toString() }
+            return value
+        }
+        try {
+            compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+            compose.onNodeWithTag("native-token-unlock").performScrollTo().performClick()
+            compose.runOnIdle { approve!!() }
+            waitFor("native-token-code")
+            compose.onNodeWithTag("native-token-code").assertTextEquals("287082")
+            compose.onNodeWithTag("native-token-copy").performScrollTo().performClick()
+            assertEquals("287082", clipboardText())
+            if (android.os.Build.VERSION.SDK_INT >= 33) compose.runOnIdle {
+                assertTrue(clipboard.primaryClipDescription!!.extras!!.getBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE))
+            }
+            epoch.set(60)
+            compose.waitUntil(5000) { compose.onAllNodesWithText(store.value!!.parameters!!.code(60)).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(5000) { clipboardText().isNullOrEmpty() }
+            compose.onNodeWithTag("native-token-copy").performClick()
+            assertEquals(store.value!!.parameters!!.code(60), clipboardText())
+            compose.runOnIdle { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("other-app", "unrelated copied text")) }
+            epoch.set(90)
+            compose.waitUntil(5000) { compose.onAllNodesWithText(store.value!!.parameters!!.code(90)).fetchSemanticsNodes().isNotEmpty() }
+            assertEquals("unrelated copied text", clipboardText())
+            compose.onNodeWithTag("native-token-copy").performClick()
+            assertEquals(store.value!!.parameters!!.code(90), clipboardText())
+            elapsed.set(60_000)
+            compose.waitUntil(5000) { compose.onAllNodesWithTag("native-token-code").fetchSemanticsNodes().isEmpty() }
+            compose.onNodeWithTag("native-token-copy").assertDoesNotExist()
+            compose.onNodeWithTag("native-token-unlock").assertExists()
+            compose.waitUntil(5000) { clipboardText().isNullOrEmpty() }
+            compose.onNodeWithTag("native-token-unlock").performClick()
+            compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+            compose.runOnIdle { approve!!() }
+            waitFor("native-token-code")
+        } finally {
+            compose.runOnIdle { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", "")) }
+        }
+    }
+
+    @Test fun offlineViewerRequiresUnlockAndClearsCodeWhenBackgrounded() {
+        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }
+        var approve: (() -> Unit)? = null
+        compose.setContent { SpanishFixture { NativeTokenScreen(null, {}, store, unlock = { success, _ -> approve = success; {} }) } }
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-unlock").performScrollTo().performClick()
+        compose.runOnIdle { approve!!() }
+        waitFor("native-token-code")
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-unlock").assertExists()
+    }
+}

@@ -1,0 +1,278 @@
+package com.santacruz.modern.ui
+
+import com.santacruz.modern.R
+import com.santacruz.modern.i18n.*
+import android.content.Context
+import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.santacruz.modern.data.*
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+const val BANK_PORTAL = "https://bscenlinea.com.do/onlinebanking/"
+const val BANK_RECOVERY = "https://bscenlinea.com.do/onlinebanking/PasswordReset"
+const val BANK_WEBSITE = "https://bsc.com.do"
+
+fun openOfficial(context: Context, url: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, message(R.string.msg_there_is_no_browser_available_to_open_the_official).resolve(context), Toast.LENGTH_LONG).show()
+    } catch (_: SecurityException) {
+        Toast.makeText(context, message(R.string.msg_we_could_not_open_the_link_contact_the_bank).resolve(context), Toast.LENGTH_LONG).show()
+    }
+}
+
+fun shareText(context: Context, title: CharSequence, value: CharSequence, type: String = "text/plain") {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        this.type = type
+        putExtra(Intent.EXTRA_SUBJECT, title.resolve(context))
+        putExtra(Intent.EXTRA_TEXT, value.resolve(context))
+    }
+    try {
+        context.startActivity(Intent.createChooser(intent, title.resolve(context)))
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, message(R.string.msg_there_is_no_app_available_to_share).resolve(context), Toast.LENGTH_LONG).show()
+    }
+}
+
+fun dateText(timestamp: Long, includeTime: Boolean = false): String = Instant.ofEpochMilli(timestamp)
+    .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern(if (includeTime) "d MMM yyyy · HH:mm" else "d MMM yyyy", DisplayLocale.current))
+
+@Composable
+fun BrandMark(modifier: Modifier = Modifier, dark: Boolean = false) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(if (dark) Lime else Forest), contentAlignment = Alignment.Center) {
+            LocalizedIcon(Icons.Default.AccountBalance, null, tint = if (dark) Forest else Lime, modifier = Modifier.size(20.dp))
+        }
+        LocalizedText("santa cruz", style = MaterialTheme.typography.titleLarge, color = if (dark) Color.White else Forest)
+    }
+}
+
+@Composable
+fun DemoLabel() {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(Lime.copy(alpha = .55f)).padding(horizontal = 11.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(5.dp).clip(CircleShape).background(Teal))
+        LocalizedText(message(R.string.msg_test_mode), style = MaterialTheme.typography.labelSmall, color = Forest)
+    }
+}
+
+@Composable
+fun SectionTitle(title: CharSequence, action: CharSequence? = null, onAction: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        LocalizedText(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        if (action != null && onAction != null) TextButton(onClick = onAction) { LocalizedText(action) }
+    }
+}
+
+@Composable
+fun InfoBanner(text: CharSequence, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Lime.copy(alpha = .35f)).padding(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LocalizedIcon(Icons.Default.Info, null, tint = Teal, modifier = Modifier.size(19.dp))
+        LocalizedText(text, style = MaterialTheme.typography.bodySmall, color = Forest)
+    }
+}
+
+@Composable
+fun ErrorBanner(text: CharSequence?, onDismiss: (() -> Unit)? = null) {
+    if (text != null) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.errorContainer).padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LocalizedText(text, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            if (onDismiss != null) IconButton(onClick = onDismiss) { LocalizedIcon(Icons.Default.Close, message(R.string.msg_close_notice)) }
+        }
+    }
+}
+
+@Composable
+fun EmptyState(title: CharSequence, description: CharSequence) {
+    Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LocalizedIcon(Icons.Default.Inbox, null, tint = Muted, modifier = Modifier.size(36.dp))
+        LocalizedText(title, style = MaterialTheme.typography.titleMedium)
+        LocalizedText(description, color = Muted, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+fun WalletCard(account: Account, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val isDollar = account.currency == Currency.USD
+    Card(onClick = onClick, modifier = modifier.height(168.dp), shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = if (isDollar) Color(0xFFE7ECDC) else Forest)) {
+        Box(Modifier.fillMaxSize()) {
+            Canvas(Modifier.fillMaxSize()) {
+                val tint = if (isDollar) Teal.copy(alpha = .08f) else Lime.copy(alpha = .09f)
+                drawCircle(tint, radius = size.width * .42f, center = Offset(size.width * 1.05f, size.height * .4f), style = Stroke(width = 35.dp.toPx()))
+                drawCircle(tint, radius = size.width * .24f, center = Offset(size.width * 1.05f, size.height * .4f), style = Stroke(width = 20.dp.toPx()))
+            }
+            val textColor = if (isDollar) Forest else Color.White
+            Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    LocalizedText(demoText(account.name), color = textColor, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    LocalizedText(account.currency.name, color = textColor.copy(alpha = .75f), style = MaterialTheme.typography.labelMedium)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    LocalizedText(if (hidden) "••••••" else Money.format(account.balanceMinor, account.currency), color = textColor,
+                        style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        LocalizedText(message(R.string.msg_available_f15a1, account.number.takeLast(4)), color = textColor.copy(alpha = .7f), style = MaterialTheme.typography.bodySmall)
+                        LocalizedIcon(Icons.Default.ArrowOutward, null, tint = textColor, modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun QuickAction(label: CharSequence, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(vertical = 14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(50.dp).clip(RoundedCornerShape(17.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+            LocalizedIcon(icon, null, tint = Forest, modifier = Modifier.size(23.dp))
+        }
+        LocalizedText(label, style = MaterialTheme.typography.labelMedium, color = Forest)
+    }
+}
+
+@Composable
+fun MovementRow(transaction: Transaction, currency: Currency, hidden: Boolean = false, onClick: () -> Unit) {
+    val incoming = transaction.amountMinor > 0
+    val icon = when (transaction.kind) { TransactionKind.CREDIT -> Icons.Default.SouthWest; TransactionKind.TRANSFER -> Icons.Default.NorthEast; TransactionKind.PAYMENT -> Icons.Default.ReceiptLong }
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(if (incoming) Lime.copy(alpha = .6f) else Color(0xFFEDF0E9)), contentAlignment = Alignment.Center) {
+            LocalizedIcon(icon, null, tint = Teal, modifier = Modifier.size(20.dp))
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            LocalizedText(demoText(transaction.title), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            LocalizedText(dateText(transaction.timestamp), style = MaterialTheme.typography.bodySmall, color = Muted)
+        }
+        LocalizedText(if (hidden) "••••" else (if (incoming) "+" else "−") + Money.format(kotlin.math.abs(transaction.amountMinor), currency),
+            style = MaterialTheme.typography.labelLarge, color = if (incoming) Teal else Forest)
+    }
+}
+
+@Composable
+fun DetailLine(label: CharSequence, value: CharSequence) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        LocalizedText(label, style = MaterialTheme.typography.bodySmall, color = Muted)
+        LocalizedText(value, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+fun LargeButton(text: CharSequence, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    loading: Boolean = false) {
+    Button(onClick = onClick, enabled = enabled && !loading, modifier = modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(17.dp)) {
+        LocalizedText(text)
+    }
+}
+
+/** One visual control with separately accessible transfer and scan actions. */
+@Composable
+fun TransferActionButton(onTransfer: () -> Unit, onScan: (() -> Unit)?, modifier: Modifier = Modifier,
+    enabled: Boolean = true, transferModifier: Modifier = Modifier, scanModifier: Modifier = Modifier) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), color = Color.Transparent) {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Button(onClick = onTransfer, enabled = enabled, shape = RectangleShape,
+                modifier = transferModifier.weight(1f).heightIn(min = 54.dp), contentPadding = PaddingValues(18.dp)) {
+                LocalizedIcon(Icons.Default.NorthEast, null, Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                LocalizedText(message(R.string.msg_transfer))
+            }
+            VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .3f))
+            Button(onClick = { onScan?.invoke() }, enabled = enabled && onScan != null, shape = RectangleShape,
+                modifier = scanModifier.width(60.dp).fillMaxHeight(), contentPadding = PaddingValues(0.dp)) {
+                LocalizedIcon(Icons.Default.QrCodeScanner, message(R.string.msg_transfer_with_qr_or_code), Modifier.size(24.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun MenuRow(title: CharSequence, description: CharSequence, icon: ImageVector, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
+        Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Ivory), contentAlignment = Alignment.Center) { LocalizedIcon(icon, null, tint = Forest, modifier = Modifier.size(21.dp)) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            LocalizedText(title, style = MaterialTheme.typography.titleMedium)
+            LocalizedText(description, style = MaterialTheme.typography.bodySmall, color = Muted)
+        }
+        LocalizedIcon(Icons.Default.ChevronRight, null, tint = Muted, modifier = Modifier.size(18.dp))
+    }
+}
+
+@Composable
+fun WelcomeScreen(onEnter: () -> Unit, onOnline: () -> Unit, onLive: (() -> Unit)? = null) {
+    Column(Modifier.fillMaxSize().background(Ivory).safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 26.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Spacer(Modifier.height(12.dp))
+        BrandMark()
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(215.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawCircle(Lime.copy(alpha = .65f), radius = 92.dp.toPx(), center = Offset(size.width * .72f, size.height * .5f))
+                drawCircle(Border, radius = 77.dp.toPx(), center = Offset(size.width * .34f, size.height * .46f), style = Stroke(width = 1.dp.toPx()))
+            }
+            Card(Modifier.fillMaxWidth(.9f).height(165.dp), shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = Forest)) {
+                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                    BrandMark(dark = true)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column {
+                            LocalizedText(message(R.string.msg_a_new_perspective), color = Lime, style = MaterialTheme.typography.bodySmall)
+                            LocalizedText(message(R.string.msg_your_money_your_rhythm), color = Color.White, style = MaterialTheme.typography.titleLarge)
+                        }
+                        LocalizedIcon(Icons.Default.Contactless, null, tint = Lime, modifier = Modifier.size(32.dp))
+                    }
+                }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            LocalizedText(message(R.string.msg_your_bank_more_calmly), style = MaterialTheme.typography.displaySmall)
+            LocalizedText(message(R.string.msg_everything_you_need_in_one_clear_place_accounts_payments), color = Muted, style = MaterialTheme.typography.bodyLarge)
+        }
+        Spacer(Modifier.height(4.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (onLive != null) LargeButton(message(R.string.msg_connect_my_account), onLive, Modifier.testTag("welcome-live"))
+            LargeButton(message(R.string.msg_explore_with_test_data), onEnter, Modifier.testTag("welcome-enter"))
+            OutlinedButton(onClick = onOnline, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) {
+                LocalizedText(message(R.string.msg_online_banking))
+                Spacer(Modifier.width(8.dp))
+                LocalizedIcon(Icons.Default.OpenInNew, null, modifier = Modifier.size(16.dp))
+            }
+            LocalizedText(message(R.string.msg_the_demo_uses_dummy_data_it_does_not_ask),
+                color = Muted, style = MaterialTheme.typography.bodySmall)
+            LocalizedText(message(R.string.msg_independent_concept_not_an_official_app), color = Muted, style = MaterialTheme.typography.labelSmall)
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}

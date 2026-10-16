@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SantaCruzModern.Base" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/launch_surface</item>
+        <item name="android:navigationBarColor">@color/launch_surface</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">@color/launcher_background</item>
+        <item name="android:windowBackground">@color/launch_surface</item>
+    </style>
+    <style name="Theme.SantaCruzModern" parent="Theme.SantaCruzModern.Base" />
+</resources>

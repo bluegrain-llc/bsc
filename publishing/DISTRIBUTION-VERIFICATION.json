@@ -1,0 +1,61 @@
+{
+  "recordedAt": "2026-10-16T21:04:13.686175+00:00",
+  "version": "1.11.0 (26)",
+  "variants": [
+    "debug",
+    "demo",
+    "live",
+    "release"
+  ],
+  "jvm": {
+    "debug": {
+      "tests": 279,
+      "failures": 0
+    },
+    "demo": {
+      "tests": 279,
+      "failures": 0
+    },
+    "live": {
+      "tests": 279,
+      "failures": 0
+    }
+  },
+  "android": {
+    "emulator": "emulator-5562",
+    "api": 35,
+    "instrumentationClasses": [
+      "BankingFlowTest",
+      "FirstUseNoticeTest",
+      "LanguageIntegrationTest"
+    ],
+    "tests": 30,
+    "failures": 0,
+    "signedApkSmoke": {
+      "demo": "passed offline fictional accounts",
+      "live": "passed offline login startup; no credentials entered"
+    }
+  },
+  "scripts": {
+    "unittests": 21,
+    "translationEntriesPerLanguage": 1030,
+    "languages": [
+      "es",
+      "en",
+      "de",
+      "fr",
+      "ru",
+      "uk",
+      "pt"
+    ],
+    "featureSpecs": "passed",
+    "playManifestAssetAnd16KiBPackaging": "passed",
+    "distributionSignaturesAndVariantIsolation": "passed"
+  },
+  "signingCertificateSHA256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
+  "apks": {
+    "santa-cruz-modern-1.11.0-live.apk": "77666b4fd8c2cf216aafdcaba94e9815274836edc0cf41a03ee4536f19fb67ed",
+    "santa-cruz-modern-1.11.0-demo.apk": "940a4dcb7fb8cc6a2009f9cc4a43ce930e757918b37bba5784ad64f79553b316"
+  },
+  "liveValidation": "Bank authorization and owner-account validation remain unresolved. No personal credentials or real banking operations were submitted."
+}

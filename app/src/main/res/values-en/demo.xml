@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:8. -->
+    <string name="demo_savings_pesos">Peso savings</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:9. -->
+    <string name="demo_current_account">Current account</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:10. -->
+    <string name="demo_savings_dollars">Dollar savings</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:11. -->
+    <string name="demo_salary">Salary received</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:12. -->
+    <string name="demo_company_credit">Sample company · Demo credit</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:13. -->
+    <string name="demo_groceries">Grocery purchase</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:14. -->
+    <string name="demo_merchant_payment">Sample merchant · Demo payment</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:15. -->
+    <string name="demo_to_current">To current account · Demo transfer</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:16. -->
+    <string name="demo_from_savings">From peso savings · Demo transfer</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo transaction title for paying a credit-card bill, not making a merchant purchase with the card. Used in history, details and receipts. Source: DemoText.kt:17. -->
+    <string name="demo_card_payment">Credit card payment</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:18. -->
+    <string name="demo_card_demo_payment">Sample card · Demo payment</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:19. -->
+    <string name="demo_dollar_credit">Dollar credit</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:20. -->
+    <string name="demo_remittance_credit">Sample remittance · Demo credit</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:21. -->
+    <string name="demo_internet_payment">Internet payment</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:22. -->
+    <string name="demo_service_payment">Sample service · Demo payment</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:23. -->
+    <string name="demo_restaurant_payment">Restaurant payment</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:24. -->
+    <string name="demo_deposit_received">Deposit received</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:25. -->
+    <string name="demo_sample_deposit">Sample deposit · Demo credit</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:26. -->
+    <string name="demo_dollar_transfer">Dollar transfer</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:27. -->
+    <string name="demo_electricity">Electricity</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:28. -->
+    <string name="demo_energy">Energy</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:29. -->
+    <string name="demo_telecoms">Telecommunications</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:30. -->
+    <string name="demo_water">Water</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:37. Args: %1$s = recipient/account name, unchanged. -->
+    <string name="demo_transfer_to">Transfer to %1$s</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:38. Args: %1$s = localized demo service/card name; may be a noun phrase. -->
+    <string name="demo_payment_of">Payment for %1$s</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:31. -->
+    <string name="demo_demo_transfer">Demo transfer</string>
+    <!-- Context: Demo account names and transaction descriptions. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:32, DemoText.kt:40. -->
+    <string name="demo_demo_operation">Demo operation</string>
+    <!-- Context: Retained resource with no current call site; confirm UI context before reuse. Display: Currently unused. Args: %1$s = localized demo source account name. -->
+    <string name="demo_from">From %1$s</string>
+    <!-- Context: Demo account names and transaction descriptions; Live card list and bank-provided details. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:33, LiveCards.kt:49. -->
+    <string name="demo_credit_card">Credit</string>
+    <!-- Context: Demo account names and transaction descriptions; Live card list and bank-provided details. Display: Demo-only account, card, service or transaction text; may appear in a compact list row, detail view or shared receipt. Never apply this translation to live bank or user text. Source: DemoText.kt:34, LiveCards.kt:49. -->
+    <string name="demo_debit_card">Debit</string>
+</resources>

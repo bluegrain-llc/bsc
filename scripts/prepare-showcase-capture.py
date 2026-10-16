@@ -9,7 +9,19 @@ if out.exists():raise SystemExit('Refusing to replace an existing capture checko
 script=json.loads((root/'scripts/capture/video-scripts.json').read_text())
 shutil.copytree(root,out,ignore=shutil.ignore_patterns('.git','.gradle','.kotlin','build','distribution','media-work','__pycache__'))
 p=out/'app/src/main/java/com/santacruz/modern/MainActivity.kt'
-p.write_text(p.read_text().replace('window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)','window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)'))
+p.write_text(p.read_text().replace('window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)','window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)')
+    .replace('LiveBankScreen(onExit = { finish() })', 'LiveBankScreen(onExit = { finish() }, clientFactory = ::showcaseFirstUseClient)') + """
+
+// Generated only in this disposable capture checkout. There is no network transport.
+private fun showcaseFirstUseClient(context: android.content.Context): com.santacruz.modern.network.MobileBankClient =
+    com.santacruz.modern.network.MobileBankClient(
+        com.santacruz.modern.network.ClientSigningConfiguration("fictional-showcase", "fictional-key"),
+        com.santacruz.modern.network.DeviceIdentity("fictional-device", "Pixel", "Google", "Android"),
+        object : com.santacruz.modern.network.BankTransport {
+            override suspend fun execute(request: com.santacruz.modern.network.BankRequest): com.santacruz.modern.network.BankHttpResponse =
+                error("The first-use capture fixture cannot contact a bank")
+        })
+""")
 classes={scene['class'] for chapter in script['chapters'] for scene in chapter['scenes']}
 helpers={p.name for p in (root/'scripts/capture').glob('*.kt')}
 tests=out/'app/src/androidTest/java/com/santacruz/modern'
@@ -33,6 +45,7 @@ for p in tests.glob('*.kt'):
   s=s.replace('        consent.pendingTarget = consent.target\n        consent.receive("Banco Santa Cruz: código 042719")', '        consent.pendingTarget = consent.target\n        consent.receive("Banco Santa Cruz: código 042719")')
   s=s.replace('        compose.runOnIdle { receiveApprovedLoginSms(consent) }', '        showcaseBeat("sms-consent",8000)\n        compose.runOnIdle { receiveApprovedLoginSms(consent) }\n        compose.waitForIdle()\n        ShowcasePacing.log(org.json.JSONObject().put("type","sms-autofill").put("method","synthetic one-message consent result").put("manualTyping",false))\n        showcaseBeat("sms-login",8000)')
   s=s.replace('        compose.runOnIdle { saved.pendingUnlock!!', '        showcaseBeat("consent",6000)\n        compose.runOnIdle { saved.pendingUnlock!!')
+  s=s.replace('        waitForText("Registrar este dispositivo")', '        waitForText("Registrar este dispositivo")\n        showcaseBeat("consent",10000)\n        compose.onNodeWithTag("live-enroll").performScrollTo().showcaseClick()\n        showcaseBeat("consent",10000)\n        compose.onNodeWithText("Cancelar").showcaseClick()')
  if p.name=='AutomaticOperationCodeTest.kt':
   s=s.replace('        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }','        showcaseBeforeSms()\n        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }\n        compose.waitForIdle()\n        showcaseAfterSms()')
  if p.name in ('LiveCardsScreenTest.kt','NativeTokenScreenTest.kt'):

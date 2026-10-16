@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.getOrNull
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
 import java.io.File
@@ -90,7 +91,14 @@ fun SemanticsNodeInteraction.showcaseTextInput(text: String): SemanticsNodeInter
     ShowcaseScript.before(action)
     val paste=text.length>100 && text.startsWith("{")
     ShowcasePacing.log(JSONObject().put("type",if(paste)"paste" else "typing").put("characters",text.length).put("action",action))
-    if(paste)performTextInput(text) else text.forEach { performTextInput(it.toString());Thread.sleep(130) }
+    if(paste)performTextInput(text) else {
+        val original = fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text.orEmpty()
+        text.indices.forEach { index ->
+            performTextReplacement(original + text.take(index + 1))
+            fetchSemanticsNode() // Apply selection/composition before the next character; avoid stale IME cursors.
+            Thread.sleep(130)
+        }
+    }
     fetchSemanticsNode()
     ShowcaseScript.hold(if(paste)"paste" else "read",ShowcaseScript.timing.getLong("afterTypingMs"))
     return this

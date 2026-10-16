@@ -116,6 +116,8 @@ Exercise automatic/manual transitions, current-episode isolation and reviewed op
 
 #### Test cases
 
+- Suspended Android listener startup cannot cancel or duplicate a pending bank SMS delivery: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:delayedSmsListenerDoesNotCancelTheSingleBankDelivery
+
 - Bank-offered channels retain explicit entry, one delivery and stale-callback rejection: app/src/androidTest/java/com/santacruz/modern/AutomaticBankCodeTest.kt:savedChannelRequestsDeliveryOnceAndAlwaysKeepsManualEntry,absentOrUnsupportedChannelsNeverInventDelivery,switchingChallengeDiscardsOldDeliveryCompletion,directSmsHasEditableEntryWithoutSendingOrReadingSms
 - System OTP autofill never overwrites manual input or fills stale/disabled fields: app/src/androidTest/java/com/santacruz/modern/BankSmsCodeReaderTest.kt:systemOtpFillsVisibleFieldWithoutSubmittingOrOverwritingManualInput,staleScopeDisabledFieldAndMalformedCodesCannotFill
 - Login and combined questions require explicit verification after autofill: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:systemSmsAutofillRequiresExplicitLoginVerification,systemSmsAutofillKeepsCombinedQuestionAndWaitsForVerify,rememberedSmsChannelRequestsDeliveryThenWaitsForExplicitVerification,manualFallbackNeverOverwritesOrAutomaticallySubmitsEnteredCode

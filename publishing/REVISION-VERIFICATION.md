@@ -45,3 +45,13 @@ Signed demo and live APK installation and native startup also passed on
 `emulator-5560` with networking disabled. The demo showed fictional accounts;
 the live app completed terms and SMS-assistance setup and showed login without
 submitting credentials. Evidence: `/extra/dkropachev/bsc-revision-signed-smoke`.
+
+The scripted enabled-assistance retake exposed a delivery effect cancellation while
+Google listener startup suspended. Delivery now uses a composition-owned job with
+current challenge/generation/foreground checks. A delayed-listener regression and
+remembered-SMS-delivery case passed together (2 tests, no duplicate delivery). This
+fix changes no bank authentication or financial confirmation boundary.
+
+After the listener fix, all eight AutomaticOperationCodeTest cases passed again.
+Final signed demo/live and unsigned Play builds/lint and all 281 JVM tests per
+variant passed again; source/debug/Play credential boundaries remain intact.

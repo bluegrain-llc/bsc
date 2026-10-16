@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.santacruz.modern.network.BankTokenMedium
+import kotlinx.coroutines.launch
 
 /** Coordinates bank-offered delivery only. Code fields and verification stay explicit. */
 class BankCodeVerification internal constructor() {
@@ -40,6 +41,7 @@ fun rememberAutomaticBankCode(
     directSms: Boolean = false, receivedSinceMillis: Long? = null, mediaFailed: Boolean = false,
     onSend: (BankTokenMedium, (Boolean) -> Unit) -> Unit,
 ): BankCodeVerification {
+    val deliveryScope = rememberCoroutineScope()
     val smsConsent = LocalSmsConsent.current
     val context = LocalContext.current
     val settings = remember(context) { SmsAccessSettings(context) }
@@ -56,6 +58,7 @@ fun rememberAutomaticBankCode(
     val state = remember { BankCodeVerification() }
     val send by rememberUpdatedState(onSend)
     val currentKey by rememberUpdatedState(scopeKey)
+    val canSend by rememberUpdatedState(enabled && foreground)
     DisposableEffect(state) { onDispose { state.active = false; state.reset(null) } }
     LaunchedEffect(scopeKey) { state.reset(scopeKey) }
     state.pick = { medium ->
@@ -77,11 +80,18 @@ fun rememberAutomaticBankCode(
         if (state.requested || chosen.shortName == "TOKEN" || chosen !in media) return@LaunchedEffect
         state.requested = true; state.sending = true
         val generation = state.generation
-        if (chosen.shortName == "SMS") smsConsent?.prepare()
-        send(chosen) { success ->
-            if (state.active && currentKey == scopeKey && state.scope == scopeKey && state.generation == generation) {
-                state.sending = false
-                if (!success) state.message = message(R.string.msg_write_the_code_received_from_the_bank)
+        // Listener startup suspends. Keep it outside this keyed effect: selected/requested
+        // change above and must not cancel the one pending delivery before it reaches the bank.
+        val key = scopeKey
+        deliveryScope.launch {
+            if (chosen.shortName == "SMS") smsConsent?.prepare()
+            if (!state.active || currentKey != key || state.scope != key || state.generation != generation) return@launch
+            if (!canSend) { state.sending = false; state.requested = false; return@launch }
+            send(chosen) { success ->
+                if (state.active && currentKey == key && state.scope == key && state.generation == generation) {
+                    state.sending = false
+                    if (!success) state.message = message(R.string.msg_write_the_code_received_from_the_bank)
+                }
             }
         }
     }

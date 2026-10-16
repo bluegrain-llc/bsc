@@ -60,7 +60,7 @@ class LiveScreenTest {
                            private val beneficiaryRead: CompletableDeferred<Unit>? = null,
                            private val connectionFailure: Exception? = null,
                            private val historyRead: CompletableDeferred<Unit>? = null,
-                           var failHistory: Boolean = false, private val enrollmentCompletes: Boolean = false) : BankTransport {
+                           var failHistory: Boolean = false, private val enrollmentCompletes: Boolean = false, private val onMediaLoaded: () -> Unit = {}) : BankTransport {
         val paths = mutableListOf<String>()
         val businessPosts = mutableListOf<String>()
         var registered = false
@@ -87,7 +87,7 @@ class LiveScreenTest {
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"CHALLENGE-QUESTIONS-PLUS-TOKEN","__challengeId":"fake-question","__challengeIdExt":"fake-token","__challengeContent":"<p>¿Cuál es tu color?</p>","__challengeContentExt":"Código del token bancario","ShowTokenMediaOption":$offerDelivery,"Token":"fake-pending","isDeviceSecure":false,"Medias":[{"ShortName":"SMS","Label":"SMS registrado","ContactInfos":[]}]}}""")
                 path.endsWith("/auth/api/auth/init/") && offerDelivery && request.body?.contains("challenge") != true ->
                     ok("""{"Code":"SEC-0001","Data":{"Token":"fake-provisional","__type":"CHALLENGE-TOKEN","__challengeId":"fake-delivery-original","__challengeContent":"Código bancario","ShowTokenMediaOption":true}}""")
-                path.endsWith("customer/GetCustomerAllowedMedias") -> ok("""{"Medias":[{"ShortName":"SMS","Label":"SMS registrado","ContactInfos":[]},{"ShortName":"EMAIL","Label":"Correo registrado","ContactInfos":[]}]}""")
+                path.endsWith("customer/GetCustomerAllowedMedias") -> { onMediaLoaded(); ok("""{"Medias":[{"ShortName":"SMS","Label":"SMS registrado","ContactInfos":[]},{"ShortName":"EMAIL","Label":"Correo registrado","ContactInfos":[]}]}""") }
                 path.endsWith("device/askToken") -> ok("""{"__challengeId":"fake-delivered-code","__challengeIdExt":null}""")
                 path.endsWith("/auth/api/auth/init/") && token && request.body?.contains("challenge") != true ->
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"SMS","__challengeId":"fake-token","__challengeContent":"Código de verificación","ShowTokenMediaOption":false}}""")
@@ -375,6 +375,26 @@ class LiveScreenTest {
         waitForText("Cuenta del simulador")
         assertEquals(1, savedLogin.unlockRequests)
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    @Test fun delayedSmsListenerDoesNotCancelTheSingleBankDelivery() {
+        val gate = CompletableDeferred<Unit>()
+        var starts = 0
+        val consent = com.santacruz.modern.ui.SmsConsentSession(compose.activity) {
+            starts++
+            if (starts > 1) gate.await()
+        }.apply { enabled = true }
+        val bank = FakeBank(offerDelivery = true, onMediaLoaded = { consent.listening = false })
+        SmsAccessSettings(InstrumentationRegistry.getInstrumentation().targetContext).setPreferredMedium("SMS")
+        launch(bank, smsConsent = consent); signIn()
+        compose.waitUntil(10_000) { starts == 2 }
+        assertFalse(bank.paths.any { it.endsWith("device/askToken") })
+        gate.complete(Unit)
+        compose.waitUntil(10_000) { bank.paths.any { it.endsWith("device/askToken") } }
+        compose.waitForIdle()
+        assertEquals(1, bank.paths.count { it.endsWith("device/askToken") })
+        assertNull(bank.answeredChallenge)
+        compose.onNodeWithTag("live-challenge-submit").assertExists()
     }
 
     @Test fun approvedSmsMessageCompletesOnlyTheCurrentSmsLoginWithoutAnExtraVerifyTap() {

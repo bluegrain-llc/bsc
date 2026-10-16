@@ -20,7 +20,7 @@ Understand the independent-app notice before accepting anything.
 
 Privacy before consent. Open the privacy policy; hold the opening explanation for 10 seconds. Return without accepting.
 
-Terms are a separate choice. Open terms; hold for 10 seconds. Return; pause 5 seconds with Continue disabled. Check agreement, pause 5 seconds, then Continue.
+Terms are a separate choice. Open terms; hold for 10 seconds. Return; pause 5 seconds with Continue disabled. Check agreement, pause 5 seconds, then Continue. Show the optional SMS choice, enable it after its reading hold, and end on the login form backed by the capture-only non-network client. Do not record a missing-integration setup error as the normal completion.
 
 Language selection. Open the language list, hold 6 seconds, choose Spanish, and hold the selected setting for 5 seconds.
 

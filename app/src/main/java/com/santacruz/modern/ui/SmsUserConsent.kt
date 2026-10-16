@@ -19,7 +19,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /** One active, ephemeral field. No inbox, retained message, or background verification. */
-internal class SmsConsentSession(val context: Context) {
+internal class SmsConsentSession(val context: Context, private val startListener: (suspend () -> Unit)? = null) {
     var enabled = false
     var listening = false
     var target: Any? = null
@@ -28,6 +28,7 @@ internal class SmsConsentSession(val context: Context) {
     var requestingConsent = false
     suspend fun prepare() {
         if (!enabled || listening || requestingConsent) return
+        if (startListener != null) { startListener.invoke(); listening = true; return }
         withTimeoutOrNull(2_000) {
             suspendCancellableCoroutine<Unit> { continuation ->
                 SmsRetriever.getClient(context).startSmsUserConsent(null)

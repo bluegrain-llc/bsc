@@ -86,6 +86,7 @@ fun LiveCardDetails(card: LiveCard, products: List<LiveAccountProduct>, hidden: 
     Column(Modifier.fillMaxWidth().testTag("live-card-details"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         LocalizedText(message(R.string.msg_your_card), style = MaterialTheme.typography.headlineMedium)
         Surface(shape = RoundedCornerShape(24.dp), color = Forest) { CardArtwork(card) }
+        CardBankDetails(card)
         val linked = card.linkedProducts(products)
         LocalizedText(message(R.string.msg_linked_account), style = MaterialTheme.typography.labelLarge, color = Muted)
         if (linked.isEmpty()) LocalizedText(message(R.string.msg_the_bank_did_not_confirm_a_linked_account))
@@ -220,4 +221,61 @@ fun LiveCardManagement(card: LiveCard, controls: List<CardControl>, result: Card
         }
         if (controls.isEmpty()) CardOfficialAction(message(R.string.msg_usage_controls), message(R.string.msg_consult_the_usage_controls_available_for_this_card_in))
     }
+}
+
+
+/** Unverified administration is deliberately unreachable from the live UI. No bank request on entry. */
+@Composable
+fun UnavailableCardServices(card: LiveCard) {
+    Column(Modifier.fillMaxWidth().testTag("live-card-services-unavailable"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LocalizedText(message(R.string.msg_manage_card), style = MaterialTheme.typography.headlineMedium)
+        LocalizedText(joinedText(card.brand, " ", card.maskedNumber))
+        LocalizedText(message(R.string.card_services_unavailable))
+        CardOfficialAction(message(R.string.msg_open_official_channel), message(R.string.card_services_official))
+        CardOfficialAction(message(R.string.msg_report_loss), message(R.string.card_services_urgent), lost = true)
+    }
+}
+
+@Composable
+private fun CardBankDetails(card: LiveCard) {
+    val context = LocalContext.current
+    val clipboard = remember(context) { context.getSystemService(android.content.ClipboardManager::class.java) }
+    var revealed by remember(card.identity) { mutableStateOf(false) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    fun clearClipboard() {
+        if (clipboard.primaryClipDescription?.label == "santacruz-card") {
+            if (android.os.Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+            else clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
+        }
+    }
+    DisposableEffect(card.identity, lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) { revealed = false; clearClipboard() }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer); clearClipboard() }
+    }
+    fun copy(value: String) {
+        val clip = android.content.ClipData.newPlainText("santacruz-card", value)
+        if (android.os.Build.VERSION.SDK_INT >= 33) clip.description.extras = android.os.PersistableBundle().apply {
+            putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+        }
+        clipboard.setPrimaryClip(clip)
+    }
+    card.holderName?.let { DetailLine(message(R.string.card_holder), it) }
+    card.cardIdentifier?.let { identifier ->
+        DetailLine(message(R.string.card_identifier), if (revealed) identifier else "••••")
+        if (revealed) OutlinedButton(onClick = { copy(identifier) }, modifier = Modifier.fillMaxWidth().testTag("live-card-copy-id")) { LocalizedText(message(R.string.card_copy_identifier)) }
+    }
+    if (card.cardIdentifier != null || card.fullCardNumber != null) {
+        OutlinedButton(onClick = { revealed = !revealed; if (!revealed) clearClipboard() }, modifier = Modifier.fillMaxWidth().testTag("live-card-reveal")) {
+            LocalizedText(message(if (revealed) R.string.card_hide_details else R.string.card_show_details))
+        }
+    }
+    card.fullCardNumber?.let { number ->
+        if (revealed) {
+            DetailLine(message(R.string.card_number), number)
+            OutlinedButton(onClick = { copy(number) }, modifier = Modifier.fillMaxWidth().testTag("live-card-copy-number")) { LocalizedText(message(R.string.card_copy_number)) }
+        }
+    } ?: LocalizedText(message(R.string.card_number_unavailable), color = Muted)
 }

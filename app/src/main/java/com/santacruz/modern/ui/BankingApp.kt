@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -202,7 +203,7 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LocalizedText(message(R.string.msg_your_accounts), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Spacer(Modifier.weight(1f))
             FilterChip(selected = currency == "DOP", onClick = { currency = "DOP" }, label = { LocalizedText("DOP") })
             FilterChip(selected = currency == "USD", onClick = { currency = "USD" }, label = { LocalizedText("USD") })
         }
@@ -210,9 +211,6 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
             state.accounts.filter { it.currency.name == currency }.forEach { account ->
                 WalletCard(account, vm.balanceHidden, { onAccount(account.id) }, Modifier.width(302.dp))
             }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            QuickAction(message(R.string.msg_beneficiaries), Icons.Default.PeopleOutline, onBeneficiaries, Modifier.weight(1f))
         }
         state.cards.firstOrNull { it.currency.name == currency }?.let { card ->
             Card(onClick = { vm.destination = Destination.PAYMENTS }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -234,6 +232,16 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
                 if (index > 0) HorizontalDivider(color = Border)
                 MovementRow(transaction, state.accounts.first { it.id == transaction.accountId }.currency, vm.balanceHidden) { onTransaction(transaction.id) }
             }
+        }
+        LocalizedText(message(R.string.home_services), style = MaterialTheme.typography.titleLarge)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QuickAction(message(R.string.msg_transfer), Icons.AutoMirrored.Filled.Send, { vm.destination = Destination.TRANSFER }, Modifier.weight(1f))
+            QuickAction(message(R.string.msg_pay), Icons.Default.Payments, { vm.destination = Destination.PAYMENTS }, Modifier.weight(1f))
+        }
+        HorizontalDivider(color = Border)
+        LocalizedText(message(R.string.home_recipients), style = MaterialTheme.typography.titleLarge)
+        Row(Modifier.fillMaxWidth()) {
+            QuickAction(message(R.string.msg_beneficiaries), Icons.Default.PeopleOutline, onBeneficiaries, Modifier.weight(1f))
         }
         ErrorBanner(vm.error, vm::clearError)
         LocalizedText(message(R.string.msg_dummy_data_saved_on_this_device), color = Muted, style = MaterialTheme.typography.bodySmall)

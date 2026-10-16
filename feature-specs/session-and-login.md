@@ -10,8 +10,12 @@ only the bank can establish an authenticated, trusted-device session.
 
 Normal launch opens the independent-app notice until the current terms have been
 opened, explicitly accepted and successfully saved. Opening or dismissing terms
-alone grants nothing. Acceptance is versioned, independent of language. No SMS permission is requested. System OTP autofill is optional and manual entry
-remains available. Normal launch opens live login even if a demo session was previously stored.
+alone grants nothing. Acceptance is versioned, independent of language. After acceptance, first banking use asks whether to enable SMS assistance. This
+choice is persisted independently from terms. Declining continues to bank login.
+Enabled assistance uses Android’s one-message User Consent, without broad SMS
+permissions or inbox access. After message approval only an SMS-only login can
+continue automatically; security questions and non-login operations retain explicit
+verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens live login even if a demo session was previously stored.
 
 Manual login uses the actual bank transport. With no saved access and strong
 biometrics available, remembering username/password defaults on; it can be
@@ -73,6 +77,12 @@ deletes both blobs and keys without making a bank request. Live fields disable
 autofill saving and real-bank
 screens disable screenshots. Backup is disabled.
 
+Successful device enrollment requires a new bank login; its response cannot grant
+account access. Remain in the app and automatically offer biometric re-entry once
+when saved access exists. Never retain/replay the password without biometric approval.
+Decline or unavailable biometrics leaves the login form. Explicit logout closes the
+bank session and returns to login without finishing the Activity.
+
 ## Invariants
 
 - Local biometrics, a successful HTTP response or a provisional token never
@@ -130,13 +140,17 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 #### Test cases
 
+- SMS opt-in and decline persist across recreation: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:optionalSmsDeclinePersistsWithoutBlockingLogin
+- Registration resumes via biometric re-entry without early accounts or Activity exit: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:registrationResumesThroughBiometricsWithoutExitingOrReusingPassword
+- Approved SMS-only login completes once; stale, declined or edited fields never submit: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:approvedSmsMessageCompletesOnlyTheCurrentSmsLoginWithoutAnExtraVerifyTap,staleOrDeclinedSmsConsentCannotSubmitALogin
+
 - Required password confirmation and five-question review return to login without account reads: app/src/androidTest/java/com/santacruz/modern/LoginPrerequisitesScreenTest.kt:requiredPasswordIsConfirmedAndReturnsToLoginWithoutReadingAccounts,fiveQuestionsRequireReviewAndExplicitConfirmation
 
 - Terms require opening and explicit acceptance, and stored demo entry is ignored: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:bankingStaysBlockedUntilTermsOpenedAndExplicitlyAcceptedThenAcceptancePersists,openingTermsAndGoingBackDoesNotAcceptThem,acceptedLaunchIgnoresPersistedDemoSessionAndShowsRealLogin
 - Saved login waits for biometrics and cancellation preserves manual entry: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:savedLoginWaitsForBiometricsThenSubmitsAutomatically,cancelledBiometricsLeaveManualLoginAvailable,rememberingCredentialsDefaultsOnAndRequiresBiometricSaveBeforeLogin,disablingRememberingLeavesManualLoginWithoutSavingCredentials
 - Credential key use requires biometric authentication: app/src/androidTest/java/com/santacruz/modern/BiometricCredentialStoreTest.kt:keystoreRejectsUseWithoutBiometricAuthentication
 - Encrypted payload/username preview survive recreation, reject preview binding changes and migrate after unlock: app/src/androidTest/java/com/santacruz/modern/BiometricCredentialStoreTest.kt:persistedBlobContainsNoPlaintextAndSurvivesStoreRecreation
-- Remote logout failure still closes locally and reports the outcome: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:offlineLogoutShowsSessionClosureNoticeAndExitsOnlyAfterAcknowledgement,timedOutLogoutClosesLocallyAndShowsSessionNoticeWithoutRetrying
+- Remote logout failure still closes locally and reports the outcome: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:offlineLogoutShowsClosureNoticeAndKeepsLoginAfterAcknowledgement,timedOutLogoutClosesLocallyAndShowsSessionNoticeWithoutRetrying
 - Real-bank window security and autofill-saving restrictions survive activity lifecycle changes: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:liveWindowSecurityAndAutofillExclusionSurviveBackgroundAndRecreation
 
 - Privacy is readable before consent without accepting terms: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:privacyIsAvailableBeforeTermsAndNeverAcceptsThem

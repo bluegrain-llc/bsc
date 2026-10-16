@@ -1,3 +1,8 @@
+# Current verification — 1.12.0 (27)
+
+Current flow/build evidence is recorded in `REVISION-VERIFICATION.md`. The prior
+1.11.0 artifact hashes and results below are historical, not this release.
+
 # Publishing preparation verification
 
 App 1.11.0 (26), target/compile API 36; checked 2026-10-16.

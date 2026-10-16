@@ -114,3 +114,24 @@ and `events.jsonl`. Resume by repeating the command; completed scenarios are
 retained. A failed or empty scenario is not approved media. Process approved
 captures with the website repository's `scripts/process-media.py`; see its README
 for H.264, posters, captions, transcripts, overview and publication commands.
+
+## Scripted retakes and current UI
+
+Write/revise `publishing/VIDEO-SCRIPTS.md` and `scripts/capture/video-scripts.json`
+before recording. Prepare a new disposable checkout, build it there, then select
+only emulator serials explicitly (never a connected personal phone):
+
+```sh
+python3 scripts/prepare-showcase-capture.py --output /extra/dkropachev/bsc-media-v3
+cd /extra/dkropachev/bsc-media-v3
+./gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+cd /extra/dkropachev/bsc-distribution
+python3 scripts/capture-showcase.py --serial emulator-5560 --checkout /extra/dkropachev/bsc-media-v3 --output /extra/dkropachev/bsc-media-v3-raw
+```
+
+Revision 3 keeps SMS assistance enabled outside first-use pre-consent and the
+configuration demonstration. Bank SMS is never typed. Keyboard autofill and
+approved one-message SMS-only login are distinct fixtures. Card administration
+is an informational placeholder; historical control/loss/travel fixtures are not
+published as supported behavior. Read holds and actual tap events drive captions.
+Raw fixture recordings, generated APKs and signing inputs stay outside Git.

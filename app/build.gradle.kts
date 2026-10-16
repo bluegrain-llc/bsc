@@ -72,8 +72,8 @@ android {
         resourceConfigurations += listOf("es", "en", "de", "fr", "ru", "uk", "pt")
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "1.11.0"
+        versionCode = 27
+        versionName = "1.12.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -152,6 +152,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.biometric:biometric:1.1.0")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.2.0")
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.zxing:core:3.5.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")

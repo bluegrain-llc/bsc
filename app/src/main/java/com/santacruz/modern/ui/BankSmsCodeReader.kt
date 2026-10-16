@@ -1,6 +1,8 @@
 package com.santacruz.modern.ui
 
 import android.view.View
+import kotlinx.coroutines.launch
+import androidx.lifecycle.withStateAtLeast
 import androidx.compose.runtime.*
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -16,7 +18,26 @@ import androidx.compose.ui.platform.LocalView
 /** Expose only the current OTP field to the user's system autofill service. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun Modifier.bankSmsAutofill(scope: Any?, enabled: Boolean, value: String, onFill: (String) -> Unit): Modifier {
+internal fun Modifier.bankSmsAutofill(scope: Any?, enabled: Boolean, value: String, onConsentFill: ((String) -> Unit)? = null, onFill: (String) -> Unit): Modifier {
+    val coroutineScope = rememberCoroutineScope()
+    val consent = LocalSmsConsent.current
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    val consentFill by rememberUpdatedState(onConsentFill ?: onFill)
+    val consentTarget = remember(scope) { Any() }
+    val consentValue by rememberUpdatedState(value)
+    DisposableEffect(consent, scope, enabled) {
+        if (enabled && scope != null && consent != null) {
+            consent.target = consentTarget
+            consent.fill = { code ->
+                coroutineScope.launch {
+                    lifecycle.withStateAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                        if (consent.target === consentTarget && consentValue.isEmpty() && consent.enabled) consentFill(code)
+                    }
+                }
+            }
+        }
+        onDispose { if (consent?.target === consentTarget) consent.clear() }
+    }
     val autofill = LocalAutofill.current
     val tree = LocalAutofillTree.current
     val view = LocalView.current

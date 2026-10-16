@@ -60,9 +60,10 @@ class LiveScreenTest {
                            private val beneficiaryRead: CompletableDeferred<Unit>? = null,
                            private val connectionFailure: Exception? = null,
                            private val historyRead: CompletableDeferred<Unit>? = null,
-                           var failHistory: Boolean = false) : BankTransport {
+                           var failHistory: Boolean = false, private val enrollmentCompletes: Boolean = false) : BankTransport {
         val paths = mutableListOf<String>()
         val businessPosts = mutableListOf<String>()
+        var registered = false
         var answeredChallenge: JsonObject? = null
         var beneficiaryDeleted = false
         var beneficiaryWrites = 0
@@ -92,7 +93,8 @@ class LiveScreenTest {
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"SMS","__challengeId":"fake-token","__challengeContent":"Código de verificación","ShowTokenMediaOption":false}}""")
                 path.endsWith("/auth/api/auth/init/") && question && request.body?.contains("challenge") != true ->
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"QUESTIONS","__challengeId":"fake-question","__challengeIdExt":"fake-ext","__challengeContent":"<p>¿Cuál es tu color?</p>"}}""")
-                path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":$trusted,"SessionTimeout":30}}""")
+                path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":${trusted || registered},"SessionTimeout":30}}""")
+                path.endsWith("device/enrollment") && enrollmentCompletes -> { registered = true; ok("""{"availableOnline":true}""") }
                 path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, """{"Code":"W9914","Message":"Servicio no disponible"}""")
                 path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":1500.25}]""")
                 path.endsWith("cab/creditcardsforactivateblock") -> ok("""{"CreditCards":[]}""")
@@ -120,15 +122,15 @@ class LiveScreenTest {
         }
         private fun ok(body: String) = BankHttpResponse(200, body)
     }
-    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null) {
+    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null, smsConsent: com.santacruz.modern.ui.SmsConsentSession? = null) {
         val client = MobileBankClient(ClientSigningConfiguration("test-app", "test-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android", "15"), bank)
-        compose.setContent { SpanishFixture {
+        compose.setContent { androidx.compose.runtime.CompositionLocalProvider(com.santacruz.modern.ui.LocalSmsConsent provides smsConsent) { SpanishFixture {
             key(generation?.value) {
             if (savedLogin == null) LiveBankScreen(onExit = onExit, clientFactory = { client }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } })
             else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } })
             }
-        } }
+        } } }
     }
     private fun waitForText(text: String) = compose.waitUntil(10_000) {
         compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -375,6 +377,65 @@ class LiveScreenTest {
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
     }
 
+    @Test fun approvedSmsMessageCompletesOnlyTheCurrentSmsLoginWithoutAnExtraVerifyTap() {
+        val bank = FakeBank(token = true)
+        val consent = com.santacruz.modern.ui.SmsConsentSession(compose.activity).apply { enabled = true; listening = true }
+        launch(bank, smsConsent = consent)
+        signIn()
+        compose.waitUntil(10_000) { consent.target != null }
+        assertNull(bank.answeredChallenge)
+        compose.runOnIdle { receiveApprovedLoginSms(consent) }
+        waitForText("Cuenta del simulador")
+        assertNotNull(bank.answeredChallenge)
+        assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        compose.runOnIdle { consent.receive("Banco Santa Cruz: código 042719") }
+        assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    private fun receiveApprovedLoginSms(consent: com.santacruz.modern.ui.SmsConsentSession) {
+        consent.pendingTarget = consent.target
+        consent.receive("Banco Santa Cruz: código 042719")
+    }
+
+    @Test fun staleOrDeclinedSmsConsentCannotSubmitALogin() {
+        val bank = FakeBank(token = true)
+        val consent = com.santacruz.modern.ui.SmsConsentSession(compose.activity).apply { enabled = true; listening = true }
+        launch(bank, smsConsent = consent); signIn()
+        compose.waitUntil(10_000) { consent.target != null }
+        compose.runOnIdle {
+            consent.pendingTarget = Any()
+            consent.receive("Banco Santa Cruz: código 042719")
+            consent.pendingTarget = consent.target
+            consent.receive(null)
+        }
+        compose.waitForIdle()
+        assertNull(bank.answeredChallenge)
+        compose.onNodeWithTag("live-challenge-answer").performTextInput("123456")
+        compose.runOnIdle { receiveApprovedLoginSms(consent) }
+        compose.waitForIdle()
+        assertNull(bank.answeredChallenge)
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    @Test fun registrationResumesThroughBiometricsWithoutExitingOrReusingPassword() {
+        val bank = FakeBank(trusted = false, enrollmentCompletes = true)
+        val saved = FakeSavedLogin(saved = true)
+        var exits = 0
+        launch(bank, saved, onExit = { exits++ })
+        compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-enroll").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-enroll").performScrollTo().performClick()
+        compose.onNodeWithText("Solicitar registro").performClick()
+        compose.waitUntil(10_000) { saved.unlockRequests == 2 }
+        assertEquals(0, exits)
+        assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
+        waitForText("Cuenta del simulador")
+        assertEquals(0, exits)
+        assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+
     @Test fun absentIntegrationConfigurationPreventsLoginAndBiometricUnlock() {
         // Exercise the real asset loader only when it cannot create a network client.
         val assets = compose.activity.assets.list("").orEmpty().toSet()
@@ -508,7 +569,7 @@ class LiveScreenTest {
         gate.complete(Unit)
         waitForText("No se pudo completar la solicitud")
         compose.onNodeWithText("Entendido").performClick()
-        compose.onNodeWithTag("live-refresh").performScrollTo().performClick()
+        compose.onNodeWithTag("live-refresh").performClick()
         waitForText("No se pudo completar la solicitud")
         compose.onNodeWithText("Entendido").performClick()
         assertEquals(2, bank.paths.count { it.endsWith("summary/summary/accounts") })
@@ -527,6 +588,10 @@ class LiveScreenTest {
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
         waitForText("Cuenta del simulador")
         confirmLogout()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, generation.value)
+        assertEquals(1, saved.unlockRequests)
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
         compose.waitUntil(10_000) { saved.unlockRequests == 2 }
         compose.onNodeWithTag("live-username").assertTextContains("fake-user")
         compose.onNodeWithTag("live-password").assertTextContains("********")
@@ -570,7 +635,7 @@ class LiveScreenTest {
         assertEquals(1, savedLogin.unlockRequests)
     }
 
-    @Test fun successfulLogoutUsesOneSpinnerClearsAccountsAndExitsWithoutRequestError() {
+    @Test fun successfulLogoutUsesOneSpinnerClearsAccountsAndReturnsToLogin() {
         val gate = CompletableDeferred<Unit>()
         val bank = FakeBank(logoutGate = gate)
         var exits = 0
@@ -581,12 +646,13 @@ class LiveScreenTest {
         compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
         assertEquals(0, exits)
         gate.complete(Unit)
-        compose.waitUntil(10_000) { exits == 1 }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, exits)
         compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
         assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
     }
 
-    @Test fun offlineLogoutShowsSessionClosureNoticeAndExitsOnlyAfterAcknowledgement() {
+    @Test fun offlineLogoutShowsClosureNoticeAndKeepsLoginAfterAcknowledgement() {
         val bank = FakeBank(logoutFailure = IOException("simulated offline logout"))
         var exits = 0
         launch(bank, onExit = { exits++ }); signIn(); waitForText("Cuenta del simulador")
@@ -597,7 +663,7 @@ class LiveScreenTest {
         compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
         assertEquals(0, exits)
         compose.onNodeWithText("Entendido").performClick()
-        compose.runOnIdle { assertEquals(1, exits) }
+        compose.runOnIdle { assertEquals(0, exits) }
         compose.onNodeWithText("Sesión cerrada en este dispositivo").assertDoesNotExist()
         assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
     }
@@ -610,7 +676,7 @@ class LiveScreenTest {
         waitForText("Sesión cerrada en este dispositivo")
         compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
         compose.onNodeWithText("Entendido").performClick()
-        compose.runOnIdle { assertEquals(1, exits) }
+        compose.runOnIdle { assertEquals(0, exits) }
         assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
     }
     @Test fun publicFaqDoesNotSubmitPersonalLogin() {

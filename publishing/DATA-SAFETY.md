@@ -1,6 +1,6 @@
 # Data safety preparation
 
-Draft for 1.11.0. This is a source inventory, not a submitted or approved Play
+Draft for 1.12.0. This is a source inventory, not a submitted or approved Play
 Console declaration. Validate the final release artifact, SDK versions and
 publisher/bank relationships before answering the form.
 
@@ -11,11 +11,11 @@ publisher/bank relationships before answering the form.
 | Payment amounts, recipient details and optional memo/contact data | Explicit beneficiary, payment, transfer or card/travel actions sent to the bank | In-memory app state; opaque durable uncertainty markers contain no operation details |
 | Android ID, device model/manufacturer and OS version | Bank device binding and signed API compatibility | Android-provided identifier; encrypted token binding may retain its value |
 | Native Token BSC seed, binding and recovery phase | Local OTP generation; seed originates from bank enrollment | Encrypted Keystore storage excluded from backup; bank-confirmed unlink or reconciled local deletion |
-| SMS code supplied by Android autofill | Fill an OTP-only field; user must tap Verify to send the code to the bank | No SMS permission, inbox query or per-message approval flow; app does not receive the SMS body; no OTP persistence |
+| Approved SMS message or Android autofill code | Optional one-message User Consent parses a bank code transiently; approved SMS-only login can auto-verify, other operations and keyboard autofill require Verify | No broad SMS permission or inbox query; Android approves each eligible message, no message/code storage or logging; switch and manual fallback |
 | Statements, CSV and QR exports | Explicit local preview, save, share or print | Preview closure/next-launch cleanup; temporary export cleanup after one day on next launch/export; saved-provider copies persist |
-| Clipboard | Explicit copy to the owner's clipboard | Token clipboard marked sensitive and cleared on renewal/exit; other copied information follows platform behavior |
+| Clipboard | Explicit copy to the owner's clipboard | Token clipboard marked sensitive and cleared on renewal/exit; card clipboard marked sensitive and cleared when hiding/leaving/backgrounding; other copied information follows platform behavior |
 | Contract translation | ML Kit translation on-device; model download from Google | Translated text in memory; downloaded models persist for reuse |
-| SDK diagnostic/device/installation/usage data | Google Play Services code scanner 16.1.0 and ML Kit translation 17.0.3 | Verify installed SDK data disclosures and dependency tree; do not claim zero collection merely because processing is on-device |
+| SDK diagnostic/device/installation/usage data | Google Play Services code scanner 16.1.0, auth-api-phone 18.2.0 and ML Kit translation 17.0.3 | Verify installed SDK data disclosures and dependency tree; do not claim zero collection merely because processing is on-device |
 | Identity-document/facial verification | Bank/provider website opened by the owner when bank enrollment requires it | Separate website flow; no native capture or storage in this app |
 | Language, terms acceptance and channel preference | Local user settings | Local preferences until app data is cleared |
 

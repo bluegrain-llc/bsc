@@ -122,6 +122,8 @@ manual TalkBack review on the owner's device.
 
 #### Test cases
 
+- First-use SMS choice, assistance settings, bank card fields and unavailable services remain reachable in all seven languages at normal and large text: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:firstSmsChoiceAndReadOnlyCardsFitEveryLanguageAtNormalAndLargeText
+
 - Native card review, login setup and travel forms retain state and accessible buttons across languages and font sizes: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:nativeCardOperationReviewRetainsConsentAcrossLanguagesAndFontSizes,nativeSetupAndTravelFieldsRenderAcrossLanguages
 
 - Language switching retains input, challenges and navigation without repeated banking: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:switchingAllLanguagesRetainsLoginInputsAndMakesNoRequests,pendingLoginChallengeRetainsAnswerWithoutLoginOrCodeDelivery,pendingTransferChallengeKeepsCodeAndNeverResubmits,authenticatedAccountAndNavigationSurviveSwitching

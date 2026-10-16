@@ -17,6 +17,7 @@ class FirstUseNoticeTest {
     private lateinit var scenario: ActivityScenario<MainActivity>
     @Before fun reset() {
         context.getSharedPreferences("santacruz_terms", 0).edit().clear().commit()
+        context.getSharedPreferences("santacruz_sms_settings", 0).edit().clear().commit()
         context.getSharedPreferences("santacruz_demo", 0).edit().clear().commit()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { com.santacruz.modern.i18n.AppLanguage.set("es") }
@@ -45,6 +46,10 @@ class FirstUseNoticeTest {
         compose.onNodeWithTag("terms-continue").assertIsNotEnabled()
         compose.onNodeWithTag("terms-agree").performScrollTo().performClick()
         compose.onNodeWithTag("terms-continue").performScrollTo().performClick()
+        waitFor("sms-assistance-enable")
+        compose.onNodeWithTag("live-username").assertDoesNotExist()
+        compose.onNodeWithTag("sms-assistance-enable").performScrollTo().performClick()
+        assertTrue(com.santacruz.modern.ui.SmsAccessSettings(context).assistanceEnabled())
         waitForBankEntry()
         assertTrue(TermsAcceptanceStore(context).hasAccepted())
         scenario.recreate()
@@ -55,6 +60,7 @@ class FirstUseNoticeTest {
     @Test fun liveWindowSecurityAndAutofillExclusionSurviveBackgroundAndRecreation() {
         scenario.close()
         check(TermsAcceptanceStore(context).accept())
+        com.santacruz.modern.ui.SmsAccessSettings(context).setAssistanceEnabled(false)
         scenario = ActivityScenario.launch(MainActivity::class.java)
         fun assertProtected() {
             waitForBankEntry()
@@ -85,6 +91,19 @@ class FirstUseNoticeTest {
         assertProtected()
     }
 
+    @Test fun optionalSmsDeclinePersistsWithoutBlockingLogin() {
+        scenario.close()
+        check(TermsAcceptanceStore(context).accept())
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        waitFor("sms-assistance-skip")
+        compose.onNodeWithTag("sms-assistance-skip").performScrollTo().performClick()
+        waitForBankEntry()
+        assertFalse(com.santacruz.modern.ui.SmsAccessSettings(context).assistanceEnabled())
+        scenario.recreate()
+        waitForBankEntry()
+        compose.onNodeWithTag("sms-assistance-enable").assertDoesNotExist()
+    }
+
     @Test fun privacyIsAvailableBeforeTermsAndNeverAcceptsThem() {
         waitFor("privacy-open-notice")
         compose.onNodeWithTag("privacy-open-notice").performScrollTo().performClick()
@@ -109,6 +128,7 @@ class FirstUseNoticeTest {
     @Test fun acceptedLaunchIgnoresPersistedDemoSessionAndShowsRealLogin() {
         scenario.close()
         check(TermsAcceptanceStore(context).accept())
+        com.santacruz.modern.ui.SmsAccessSettings(context).setAssistanceEnabled(false)
         context.getSharedPreferences("santacruz_demo", 0).edit().putBoolean("entered", true).commit()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitForBankEntry()

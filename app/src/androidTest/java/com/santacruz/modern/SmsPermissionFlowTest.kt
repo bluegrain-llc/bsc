@@ -18,15 +18,18 @@ class SmsPermissionFlowTest {
         @Suppress("DEPRECATION") val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         assertFalse(info.requestedPermissions.orEmpty().any { it in setOf("android.permission.READ_SMS", "android.permission.RECEIVE_SMS", "android.permission.SEND_SMS") })
         check(TermsAcceptanceStore(context).accept())
+        context.getSharedPreferences("santacruz_sms_settings",0).edit().clear().commit()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { AppLanguage.set("es") }
-            compose.waitUntil(10000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10000) { compose.onAllNodesWithTag("sms-assistance-enable").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("sms-assistance-enable").performScrollTo().performClick()
+            compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("Configuración").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithContentDescription("Configuración").performClick()
             compose.onNodeWithText("Solicitar acceso a SMS").assertDoesNotExist()
             compose.onNodeWithTag("privacy-open-settings").performScrollTo().performClick()
             compose.onNodeWithTag("privacy-policy-body").assertExists()
             scenario.recreate()
-            compose.waitUntil(10000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("Configuración").fetchSemanticsNodes().isNotEmpty() }
         }
     }
 }

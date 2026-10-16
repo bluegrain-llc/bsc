@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Context: Live and offline demo home. Display: Section heading above transfer and payment entry actions. Source: ui/LiveBankScreen.kt, ui/BankingApp.kt. Args: none. -->
+    <string name="home_services">Serviços</string>
+    <!-- Context: Live and offline demo home. Display: Final section heading above Beneficiaries, after accounts and services. Source: ui/LiveBankScreen.kt, ui/BankingApp.kt. Args: none. -->
+    <string name="home_recipients">Destinatários</string>
+    <!-- Context: Live card services opened from card details. Display: Body explaining activation, blocking, loss/theft and travel are unimplemented here and no bank request was sent. Source: ui/LiveCardsUi.kt:UnavailableCardServices. Args: none. -->
+    <string name="card_services_unavailable">Os serviços de cartões ainda não estão implementados neste app. Você não pode ativar, bloquear, comunicar perda ou roubo nem cadastrar viagens aqui. Nenhuma solicitação foi enviada ao banco.</string>
+    <!-- Context: Live unavailable card services. Display: Official-channel dialog explanation for card controls and travel; opening does not perform an operation. Source: ui/LiveCardsUi.kt:UnavailableCardServices. Args: none. -->
+    <string name="card_services_official">Gerencie controles do cartão e viagens pelos canais oficiais do banco.</string>
+    <!-- Context: Live unavailable card services. Display: Urgent loss/theft explanation; explicitly says this app neither blocks nor files a report. Source: ui/LiveCardsUi.kt:UnavailableCardServices. Args: none. -->
+    <string name="card_services_urgent">Em caso de perda ou roubo do cartão, contate imediatamente o banco por um canal oficial. Este app não bloqueia o cartão nem registra a ocorrência.</string>
+    <!-- Context: Live read-only card details. Display: Label for the unmodified holder name supplied by the bank; absent when unreported. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_holder">Nome no cartão</string>
+    <!-- Context: Live read-only card details. Display: Label for an exact bank card identifier, distinct from a card number and initially hidden. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_identifier">Identificador do cartão</string>
+    <!-- Context: Live revealed card details. Display: Action copies the exact bank identifier to a sensitive clipboard; no network request. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_copy_identifier">Copiar identificador</string>
+    <!-- Context: Live card details with bank-provided identifiers. Display: Action reveals identifier and full number if supplied. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_show_details">Mostrar dados do cartão</string>
+    <!-- Context: Live revealed card details. Display: Action masks the displayed identifier and full number. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_hide_details">Ocultar dados do cartão</string>
+    <!-- Context: Live revealed card details. Display: Label for a complete bank-supplied card number, never derived from masked digits or a product number. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_number">Número do cartão</string>
+    <!-- Context: Live revealed card details. Display: Action copies the complete bank-supplied card number to a sensitive clipboard. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_copy_number">Copiar número do cartão</string>
+    <!-- Context: Live card details without a complete bank-supplied number. Display: Explanation that masked digits cannot recover the full number. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <string name="card_number_unavailable">O banco não forneceu o número completo do cartão. Não é possível recuperá-lo a partir dos dígitos ocultos.</string>
+    <!-- Context: First banking launch after accepted terms and Settings switch. Display: Opt-in action or switch label enabling one-message SMS consent assistance, not broad inbox permission. Source: ui/SmsSettings.kt:FirstSmsAccess, SmsSettingsScreen. Args: none. -->
+    <string name="sms_assistance_enable">Ativar ajuda por SMS</string>
+    <!-- Context: First banking launch SMS assistance choice. Display: Decline action that saves manual entry preference and continues to bank login. Source: ui/SmsSettings.kt:FirstSmsAccess. Args: none. -->
+    <string name="sms_assistance_manual">Digitar códigos manualmente</string>
+    <!-- Context: First banking launch SMS assistance choice. Display: Subtitle explaining Android asks for access to one verification message. Source: ui/SmsSettings.kt:FirstSmsAccess. Args: none. -->
+    <string name="sms_first_access">Permita compartilhar um SMS de verificação quando o Android solicitar.</string>
+</resources>

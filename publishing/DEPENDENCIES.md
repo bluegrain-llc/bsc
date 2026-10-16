@@ -1,6 +1,6 @@
 # Resolved release SDK inventory
 
-Generated from `:app:dependencies --configuration releaseRuntimeClasspath` for 1.11.0.
+Generated from `:app:dependencies --configuration releaseRuntimeClasspath` for 1.12.0.
 This is a dependency inventory, not verification of each SDK’s network data practices.
 
 ## Application and asset provenance
@@ -153,3 +153,9 @@ proof of bank authorization. Publisher/API and branding review remain open.
 | `org.jetbrains.kotlinx:kotlinx-serialization-json` | `1.7.3` |
 | `org.jetbrains.kotlinx:kotlinx-serialization-json-jvm` | `1.7.3` |
 | `org.jetbrains:annotations` | `23.0.0` |
+
+SMS assistance uses `com.google.android.gms:play-services-auth-api-phone:18.2.0`
+(the 18.3.1 artifact requires newer Kotlin metadata than this project). The API
+uses one-message User Consent, no READ_SMS or RECEIVE_SMS. The receiver accepts
+only broadcasts protected by SmsRetriever.SEND_PERMISSION. SDK data practices
+and Play declarations still require publisher review.

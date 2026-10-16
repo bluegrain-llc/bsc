@@ -46,6 +46,17 @@ data class LiveCard(
     val records: Map<String, JsonObject> = emptyMap(),
 ) {
     val capabilities: CardCapabilities get() = CardCapabilities(paymentEligible, type == LiveCardType.CREDIT && records.containsKey("visa"))
+    // Display bank-supplied fields only. Masked suffixes and product numbers are never reconstructed into a PAN.
+    val cardIdentifier: String? get() = records.values.asSequence().mapNotNull { row ->
+        row.cardIdentity("cardId") ?: row.cardIdentity("id") ?: row.cardIdentity("AccountId")
+    }.distinct().toList().singleOrNull()
+    val fullCardNumber: String? get() = records.values.asSequence().mapNotNull { row ->
+        (row.cardText("cardNumber") ?: row.cardText("fullCardNumber") ?: row.cardText("PAN"))
+            ?.replace(" ", "")?.takeIf { it.matches(Regex("[0-9]{13,19}")) }
+    }.distinct().toList().singleOrNull()
+    val holderName: String? get() = records.values.asSequence().mapNotNull { row ->
+        row.cardText("cardHolderName") ?: row.cardText("cardholderName") ?: row.cardText("holderName") ?: row.cardText("nameOnCard")
+    }.distinct().toList().singleOrNull()
     val maskedNumber: String get() = "•••• ${lastFour ?: "••••"}"
     val typeLabel: CharSequence get() = when (type) { LiveCardType.CREDIT -> message(R.string.demo_credit_card); LiveCardType.DEBIT -> message(R.string.demo_debit_card); else -> message(R.string.msg_card) }
     fun linkedProducts(products: List<LiveAccountProduct>): List<LiveAccountProduct> = products.filter {

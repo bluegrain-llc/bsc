@@ -13,7 +13,7 @@ import org.json.JSONObject
 import java.io.File
 
 /** Copied into a disposable API35 instrumentation checkout, never production. */
-private object ShowcasePacing {
+object ShowcasePacing {
     val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     val folder get() = File(instrumentation.targetContext.getExternalFilesDir(null), "showcase").apply { mkdirs() }
     var sequence = 0
@@ -69,48 +69,41 @@ private object ShowcasePacing {
 }
 
 fun SemanticsNodeInteraction.showcaseClick(): SemanticsNodeInteraction {
-    // Make clipped controls visible, including a button in a long lazy-list item.
     if(fetchSemanticsNode().boundsInWindow.isEmpty) performScrollTo()
     assertIsDisplayed()
-    Thread.sleep(1000)
-    ShowcasePacing.screenshot()
+    val action=ShowcaseScript.action(this)
+    if(ShowcaseScript.quietSetup(action)) { performClick();return this }
+    ShowcaseScript.before(action)
     val point=fetchSemanticsNode().boundsInWindow.center
-    performTouchInput {
-        ShowcasePacing.input("tap",point.x,point.y)
-        click()
-    }
-    // Advance the instrumentation frame clock before the readable post-action hold.
-    // A navigation can legitimately remove this node after synchronization.
+    performTouchInput { ShowcasePacing.input("tap",point.x,point.y);click() }
     try { fetchSemanticsNode() } catch (_: AssertionError) {
-        // Navigation can remove the clicked node.
     } catch (failure: IllegalStateException) {
-        // Android Sharesheet/print activities legitimately own the foreground.
-        if (failure.message?.startsWith("No compose hierarchies found") != true) throw failure
+        if(failure.message?.startsWith("No compose hierarchies found")!=true)throw failure
     }
-    Thread.sleep(2500)
-    ShowcasePacing.screenshot()
+    ShowcaseScript.after(action)
     return this
 }
 fun SemanticsNodeInteraction.showcaseTextInput(text: String): SemanticsNodeInteraction {
-    Thread.sleep(1000)
-    ShowcasePacing.log(JSONObject().put("type","typing").put("characters",text.length))
-    text.forEach { performTextInput(it.toString());Thread.sleep(130) }
+    val action=ShowcaseScript.action(this)
+    if(ShowcaseScript.quietSetup(action)) { performTextInput(text);return this }
+    ShowcaseScript.rejectManualSms(action)
+    ShowcaseScript.before(action)
+    val paste=text.length>100 && text.startsWith("{")
+    ShowcasePacing.log(JSONObject().put("type",if(paste)"paste" else "typing").put("characters",text.length).put("action",action))
+    if(paste)performTextInput(text) else text.forEach { performTextInput(it.toString());Thread.sleep(130) }
     fetchSemanticsNode()
-    Thread.sleep(1500);ShowcasePacing.screenshot();return this
+    ShowcaseScript.hold(if(paste)"paste" else "read",ShowcaseScript.timing.getLong("afterTypingMs"))
+    return this
 }
-fun showcaseHold(millis: Long = 4000) {
-    ShowcasePacing.screenshot();Thread.sleep(millis);ShowcasePacing.screenshot()
-}
+fun showcaseHold(millis: Long = 6000) { ShowcaseScript.begin();ShowcaseScript.hold("read",millis) }
 fun SemanticsNodeInteraction.showcaseSwipe(up: Boolean): SemanticsNodeInteraction {
-    Thread.sleep(1000)
+    ShowcaseScript.before("swipe")
     val bounds=fetchSemanticsNode().boundsInWindow
     val y=bounds.top+bounds.height*(if(up)0.72f else 0.38f)
     val end=bounds.top+bounds.height*(if(up)0.38f else 0.72f)
     performTouchInput {
         ShowcasePacing.input("swipe",bounds.center.x,y,end)
-        swipe(Offset(width/2f,height*(if(up)0.72f else 0.38f)),
-            Offset(width/2f,height*(if(up)0.38f else 0.72f)),600L)
+        swipe(Offset(width/2f,height*(if(up)0.72f else 0.38f)),Offset(width/2f,height*(if(up)0.38f else 0.72f)),600L)
     }
-    fetchSemanticsNode()
-    Thread.sleep(2500);ShowcasePacing.screenshot();return this
+    fetchSemanticsNode();ShowcaseScript.hold("navigation",3500);return this
 }

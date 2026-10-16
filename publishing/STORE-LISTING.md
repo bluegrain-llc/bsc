@@ -28,9 +28,11 @@ El acceso, la aprobación del dispositivo, Token BSC y las operaciones dependen
 de los requisitos del banco. Algunas funciones o verificaciones pueden requerir
 su canal oficial. La app no garantiza la disponibilidad de todos los productos.
 
-Los códigos SMS se pueden escribir manualmente. Tu servicio de autocompletado
-Android puede sugerirlos según tu teléfono y configuración; esta app no lee la
-bandeja SMS. Los códigos SMS se envían solo cuando pulsas el botón de verificación.
+La ayuda SMS opcional permite compartir un solo mensaje tras aprobar la solicitud
+de Android; la app no accede a tu bandeja SMS. Un acceso con solo SMS puede continuar
+automáticamente tras esa aprobación. Las preguntas de seguridad y las operaciones
+siguen requiriendo verificación explícita. Puedes escribir el código manualmente.
+Los servicios de tarjetas no implementados se explican sin enviar solicitudes.
 
 Recordar credenciales con biometría es opcional. Lee la política de privacidad
 antes de usar datos bancarios. Para problemas urgentes con una operación, contacta
@@ -60,9 +62,11 @@ Login, device approval, Token BSC and operations remain subject to bank
 requirements. Some functions or verification steps may require the official
 channel. Availability of every bank product is not guaranteed.
 
-Enter SMS codes manually or use suggestions from your Android autofill service,
-where supported by your device and settings. This app does not read your SMS
-inbox. SMS codes are sent only when you tap the verification button.
+Optional SMS assistance shares one message only after Android asks and you approve.
+The app cannot access your SMS inbox. An SMS-only login can continue automatically
+after approval; security questions and operations still require explicit verification.
+Manual entry remains available. Unimplemented card services are explained without
+sending requests.
 
 Remembering credentials with biometrics is optional. Read the privacy policy
 before using bank data. Contact the bank through its official channels for urgent

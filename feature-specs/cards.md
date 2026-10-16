@@ -3,17 +3,17 @@
 ## Summary
 
 Display successfully discovered masked debit/credit cards beside verified account
-relationships, support exact card-payment selection and proven Visa usage controls,
-and complete bank-eligible card administration with explicit review and authorization.
+relationships, support exact card-payment selection, useful read-only details and an explicit
+unavailable-services explanation for unimplemented administration.
 
 ## Behavior
 
-Optional catalogue/detail/usage-setting reads run independently in the background.
+Optional catalogue/detail reads run independently in the background.
 Their delays/failures show no loading modal, error, retry banner, placeholder or
 empty card panel. Accounts remain usable. Only successful catalogue records with
 masked details appear; product-only summaries do not create previews and missing
 fields stay absent. Account refresh restarts background reads; logout/Back reject
-late private updates. Explicit administrative changes retain normal visible feedback.
+late private updates. Opening unavailable administration never sends a bank request.
 
 Bank identifiers establish card/account relationships and deduplication. Names,
 currency and masked digits never establish identity. Linked cards appear on account
@@ -28,30 +28,20 @@ payee/payer. Reopening options invalidates positional selection and refreshes
 balances. Linked card statements open only for a verified owned supported product
 under [statements](statements.md).
 
-Proven scalar Visa usage controls review the old/new state and consequences, then
-require explicit confirmation and any bank-requested authorization. Preserve original action
-payloads and supported question/token fields. Successful read-back must verify the
-requested state before claiming completion. An independent durable cards guard
-blocks retries after timeout, mismatch, failed read-back or unknown outcome until
-fresh read and explicit owner acknowledgment. It never clears money protection.
+Card administration is unavailable in the live UI. Manage card opens an informative
+placeholder without calling eligibility, control, activation, blocking, loss/theft,
+travel or contract-write endpoints. It states no request was sent and provides
+explicit official-channel links, including urgent loss/theft guidance. Protocol
+implementations and standalone fake fixtures retained below are historical engineering
+coverage; they do not establish a supported live feature.
 
-The activation/blocking, loss/theft and travel buttons open native eligibility
-selection. Read the corresponding CAB catalogue on entry; require explicit card
-selection from that catalogue, never infer identity from masked digits or another
-catalogue namespace. Activation/blocking reviews a bank-provided use and requires
-fresh read-back of the exact id/number/currency and use state. Usage activation
-does not establish first-time issuance activation. Loss and theft send separate
-report reasons; travel requires bank-provided countries, valid calendar dates,
-contact numbers and a review of all destinations. Report success is labeled bank
-acknowledgment, not verified final card status. An uncertain write or contract
-signature retains the shared cards guard until fresh reads and owner reconciliation.
-
-Nested Visa controls use only the established getTransactionControlByCard route,
-retain parent/global suspension gates and verify the exact changed child on read-back.
-SEC-0003 contracts load actual terms and require reading, consent and a successful
-bank signature before replaying the original change. Unknown functions, debit
-contracts and unavailable identity relationships retain explicit official fallbacks.
-Full number/CVV disclosure and wallet enrollment remain outside scope.
+Read-only details include bank-reported status, linked products, currency balances,
+due dates and holder name when present. Exact bank card identifiers can be revealed
+and copied separately from a full card number. A full card number is shown/copied
+only if explicitly supplied by the bank; masked digits, product IDs and account
+numbers never reconstruct a PAN. Missing data stays unavailable. Copy marks sensitive
+content and clears this app’s card clipboard when leaving/backgrounding. No CVV
+or wallet enrollment is offered.
 
 ## Entry Points
 
@@ -70,12 +60,15 @@ The current quiet background-read contract overrides earlier visible card-loadin
 and retry requirements. A lower-level service retry capability does not authorize
 adding a retry banner to the UI.
 
-### Verified controls
+### Unavailable administration
 
-Only source-proven controls reach their matching write endpoint. Unsupported
-mechanisms hand off without replaying or reporting success. Known contracts require actual signature consent.
+Only read-only discovery and details are exposed. Card-service navigation explains
+the implementation limit and routes explicit external actions to official channels.
 
 ## Invariants
+
+- Live card management sends no administrative bank requests.
+- Full numbers and holder names come only from explicit bank fields.
 
 - Account availability does not depend on optional card catalogue success.
 - Masked digits never authorize identity, linkage, payment or document selection.
@@ -88,8 +81,7 @@ mechanisms hand off without replaying or reporting success. Known contracts requ
 
 #### Description
 
-Demo card balances/payment mutations belong to demo-and-persistence. Live card
-contracts are bank-response and Android UI behavior.
+Not covered
 
 #### Status
 
@@ -102,6 +94,8 @@ Not covered
 Verify explicit identity, separate balances, exact payees and guarded control writes.
 
 #### Test cases
+
+- Disclosure separates card identifiers, full numbers and masked data: app/src/test/java/com/santacruz/modern/network/CardDisclosureTest.kt:disclosureKeepsIdentifiersSeparateAndNeverReconstructsMaskedNumbers
 
 - Classic activation/blocking uses exact eligibility and verified read-back: app/src/test/java/com/santacruz/modern/network/LiveCardOperationsTest.kt:activationAndBlockingUseExactCatalogueIdentityAndVerifiedReadBack,eligibilityAndIdentityCannotBeInventedFromMaskedDigits
 - Reports and travel preserve distinct scopes and bank country/calendar values: app/src/test/java/com/santacruz/modern/network/LiveCardOperationsTest.kt:lossAndTheftRemainDistinctAcknowledgedReports,travelUsesBankCountryIdentifiersAndCalendarDates
@@ -131,12 +125,13 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 
 #### Test cases
 
+- Card services explain unavailability without administrative requests, and exact identifiers can be copied: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardServicesExplainUnavailabilityWithoutAdministrationRequests
+
 - Loss/theft and travel require complete drafts and explicit review before submission: app/src/androidTest/java/com/santacruz/modern/CardOperationsScreenTest.kt:lossAndTheftRequireSeparateReviewBeforeSubmitting,travelCollectsDestinationsBeforeReviewAndSendsOnlyOnConfirmation
 - Native card review remains explicit across seven languages and font sizes: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:nativeCardOperationReviewRetainsConsentAcrossLanguagesAndFontSizes
 - Optional failures/delays never block accounts or show placeholders/errors: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:partialCatalogueFailureIsSilentAndOnlySuccessfulCardsAppear,unavailableCardDataShowsNoWidgetsPanelsErrorsOrLoadingIndicator,delayedCatalogueDoesNotBlockAccountsOrShowPlaceholders,detailReadIsSilentAndFailedFieldsNeverAppear
 - Previews have independent tap targets and history/privacy remain explicit: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:compactPreviewAndPanelHaveIndependentTapTargetsAndBothBackPaths,creditDetailsRespectPrivacyAndHistoryRequiresExplicitTap,zeroAndLargeTextCompactLayoutsKeepAccessibleTouchTargets
 - Verified relationships alone open product statements: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:linkedDebitAndCreditCardsOpenStatementsForTheirActualOwnedProducts
-- Usage-control review/challenge remains explicit and fallback follows returned controls: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:nativeUsageControlRequiresReviewThenExplicitChallengeAndOneLoadingModal,generalUsageControlHandoffAppearsOnlyWithoutReturnedControls,confirmedCardChangeUsesAutofillButRequiresVerify
 
 ## Test Generation Notes
 

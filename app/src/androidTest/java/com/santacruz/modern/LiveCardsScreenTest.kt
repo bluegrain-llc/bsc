@@ -73,7 +73,7 @@ class LiveCardsScreenTest {
                     if (!body.containsKey("challenge")) ok("""{"Code":"SEC-0001","Message":"&lt;p&gt;Verifica el cambio&lt;/p&gt;","Data":{"__type":"SMS","__challengeId":"fictional-challenge","opaque":"preserve"}}""")
                     else { blocked = true; ok("""{"Code":"0000","Data":{}}""") }
                 }
-                path.endsWith("digitalWallet/getCardListNonUI") -> ok("""{"Code":"0000","Data":[{"cardId":"debit-1","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****1234","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-2","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****5678","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-3","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****9012","brandName":"Visa","status":"BLOQUEADA"},{"cardId":"credit-plastic","accountId":"credit-id","plasticType":"CREDIT","maskedNumber":"****1122","brandName":"Visa","status":"ACTIVA"}]}""")
+                path.endsWith("digitalWallet/getCardListNonUI") -> ok("""{"Code":"0000","Data":[{"cardId":"debit-1","cardHolderName":"ANA EJEMPLO","cardNumber":"4111111111111111","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****1234","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-2","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****5678","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-3","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****9012","brandName":"Visa","status":"BLOQUEADA"},{"cardId":"credit-plastic","accountId":"credit-id","plasticType":"CREDIT","maskedNumber":"****1122","brandName":"Visa","status":"ACTIVA"}]}""")
                 path.endsWith("summary/summary/account/detail/card-profile") -> ok("""{"Summary":{"currentBalance":1000,"availableBalance":9000,"minPayment":100,"paymentDate":"2026-11-01"}}""")
                 path.endsWith("payee/getCreditCardPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","typeShortName":"SAVINGS","alias":"Origen ficticio"}],"Payees":[{"number":"another-card","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122"},{"number":"card-profile","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122","alias":"Tarjeta correcta"}]}""")
                 path.endsWith("payee/getCreditCardBalance") -> ok("""{"currency":"DOP","currentBalance":1000,"minPayment":100,"activateCurrentBalance":true,"activateMinPayment":true}""")
@@ -98,10 +98,38 @@ class LiveCardsScreenTest {
         compose.onNodeWithTag("live-username").performTextInput("fictional-user")
         compose.onNodeWithTag("live-password").performTextInput("fictional-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() }
+        try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() } }
+        catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake paths: ${bank.paths}\n${compose.onRoot().printToString()}", error) }
     }
-    private fun scroll(matcher: SemanticsMatcher) = compose.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
+    private fun scroll(matcher: SemanticsMatcher) {
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
+        compose.onNode(matcher).performScrollTo()
+    }
     private fun back() { compose.onNodeWithContentDescription("Volver").performClick() }
+    @Test fun cardServicesExplainUnavailabilityWithoutAdministrationRequests() {
+        val bank = FakeBank(); launch(bank)
+        val preview = cardPreviewTag("card:debit-1")
+        scroll(hasTestTag(preview)); compose.onNodeWithTag(preview).performClick()
+        compose.onNodeWithTag("live-card-details").assertExists()
+        scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
+        scroll(hasTestTag("live-card-copy-id")); compose.onNodeWithTag("live-card-copy-id").performClick()
+        compose.runOnIdle {
+            val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
+            assertEquals("debit-1", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+        }
+        compose.onNodeWithText("ANA EJEMPLO").assertExists()
+        scroll(hasTestTag("live-card-copy-number")); compose.onNodeWithTag("live-card-copy-number").performClick()
+        compose.runOnIdle {
+            val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
+            assertEquals("4111111111111111", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+        }
+        scroll(hasTestTag("live-card-manage")); compose.onNodeWithTag("live-card-manage").performClick()
+        compose.onNodeWithTag("live-card-services-unavailable").assertExists()
+        assertFalse(bank.paths.any { it.endsWith("getGlobalControlByCard") || it.endsWith("changeCreditCardControl") || it.endsWith("getTravelCountries") })
+        assertTrue(bank.cardBodies.isEmpty())
+        back(); compose.onNodeWithTag("live-card-details").assertExists()
+    }
+
     @Test fun generalUsageControlHandoffAppearsOnlyWithoutReturnedControls() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val fallback = context.getString(R.string.msg_usage_controls)
@@ -128,7 +156,8 @@ class LiveCardsScreenTest {
             compose.onNodeWithTag(cardPreviewTag(cardId)).performClick()
             scroll(hasTestTag("live-card-statements-0"))
             compose.onNodeWithTag("live-card-statements-0").performClick()
-            compose.waitUntil(10_000) { compose.onAllNodesWithTag("statements-empty").fetchSemanticsNodes().isNotEmpty() }
+            try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("statements-empty").fetchSemanticsNodes().isNotEmpty() } }
+            catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake statement paths: ${bank.paths}\n${compose.onRoot().printToString()}", error) }
             assertTrue(bank.paths.last().endsWith(route))
             compose.onNodeWithTag("statements-back").performClick()
             compose.onNodeWithTag("live-card-details").assertExists()
@@ -161,7 +190,8 @@ class LiveCardsScreenTest {
         val bank = FakeBank(); launch(bank)
         scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
         compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-card-pay").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { bank.paths.any { it.endsWith("getCreditCardPayees") } }
+        scroll(hasTestTag("live-card-pay"))
         assertFalse(bank.paths.any { it.endsWith("getRecentTransactions") })
         scroll(hasTestTag("live-card-privacy")); compose.onNodeWithTag("live-card-privacy").performClick()
         scroll(hasText("Crédito disponible")); compose.onAllNodesWithText("••••••").assertCountEquals(3)
@@ -175,7 +205,8 @@ class LiveCardsScreenTest {
         val bank = FakeBank(); launch(bank)
         scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
         compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-card-pay").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { bank.paths.any { it.endsWith("getCreditCardPayees") } }
+        scroll(hasTestTag("live-card-pay"))
         scroll(hasTestTag("live-card-pay")); compose.onNodeWithTag("live-card-pay").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Tarjeta correcta", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(hasText("Tarjeta correcta", substring = true) and hasAnyAncestor(hasTestTag("live-payment-destination"))).assertExists()
@@ -244,55 +275,6 @@ class LiveCardsScreenTest {
         gate.complete(Unit); compose.waitForIdle()
         compose.onAllNodesWithTag("live-compact-cards").assertCountEquals(0)
         compose.onNodeWithTag("live-accounts").assertDoesNotExist()
-    }
-    @Test fun nativeUsageControlRequiresReviewThenExplicitChallengeAndOneLoadingModal() {
-        val gate = CompletableDeferred<Unit>()
-        val bank = FakeBank(visaEnabled = true, cardGate = gate); launch(bank)
-        scroll(hasTestTag(cardPreviewTag("visa:visa-physical")))
-        compose.onNodeWithTag(cardPreviewTag("visa:visa-physical")).performScrollTo().performClick()
-        scroll(hasTestTag("live-card-manage")); compose.onNodeWithTag("live-card-manage").performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Suspender Usos de tarjeta").fetchSemanticsNodes().isNotEmpty() }
-        scroll(hasText("Suspender Usos de tarjeta")); compose.onNodeWithText("Suspender Usos de tarjeta").performClick()
-        assertTrue(bank.cardBodies.isEmpty())
-        scroll(hasTestTag("live-card-confirm")); compose.onNodeWithTag("live-card-confirm").performClick()
-        compose.waitUntil(10_000) { bank.cardBodies.size == 1 }
-        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
-        gate.complete(Unit)
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-card-answer").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Verifica el cambio").assertExists()
-        assertFalse(bank.blocked)
-        compose.onNodeWithTag("live-card-answer").performScrollTo().performTextInput("123456")
-        compose.onNodeWithTag("live-card-answer").assertTextContains("••••••")
-        scroll(hasText("Verificar cambio")); compose.onNodeWithText("Verificar cambio").performScrollTo().assertIsEnabled().performClick()
-        compose.waitUntil(10_000) { bank.blocked && bank.paths.count { it.endsWith("getGlobalControlByCard") } == 2 }
-        assertEquals(2, bank.cardBodies.size)
-        val challenge = bank.cardBodies.last()["challenge"]!!.jsonObject
-        assertEquals("preserve", challenge["opaque"]!!.jsonPrimitive.content)
-        assertEquals("123456", challenge["__answerChallengeId"]!!.jsonPrimitive.content)
-        scroll(hasText("Habilitar Usos de tarjeta")); compose.onNodeWithText("Habilitar Usos de tarjeta").assertExists()
-        assertFalse(bank.paths.any { it.endsWith("processloststolen") || it.endsWith("submitTransaction") })
-        scroll(hasText("Reportar pérdida")); compose.onNodeWithText("Reportar pérdida").performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("card-operation-screen").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("El banco no devolvió tarjetas disponibles para esta operación.").assertExists()
-        compose.onNodeWithText("Volver").performClick()
-        assertEquals(2, bank.cardBodies.size)
-    }
-    @Test fun confirmedCardChangeUsesAutofillButRequiresVerify() {
-        val bank = FakeBank(visaEnabled = true); launch(bank)
-        scroll(hasTestTag(cardPreviewTag("visa:visa-physical")))
-        compose.onNodeWithTag(cardPreviewTag("visa:visa-physical")).performScrollTo().performClick()
-        scroll(hasTestTag("live-card-manage")); compose.onNodeWithTag("live-card-manage").performClick()
-        compose.waitUntil(10000) { compose.onAllNodesWithText("Suspender Usos de tarjeta").fetchSemanticsNodes().isNotEmpty() }
-        scroll(hasText("Suspender Usos de tarjeta")); compose.onNodeWithText("Suspender Usos de tarjeta").performClick()
-        assertTrue(bank.cardBodies.isEmpty())
-        scroll(hasTestTag("live-card-confirm")); compose.onNodeWithTag("live-card-confirm").performClick()
-        compose.waitUntil(10000) { autofillTree.children.isNotEmpty() }
-        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }
-        compose.waitForIdle(); assertFalse(bank.blocked); assertEquals(1, bank.cardBodies.size)
-        scroll(hasText("Verificar cambio")); compose.onNodeWithText("Verificar cambio").performClick()
-        compose.waitUntil(10000) { bank.blocked && bank.paths.count { it.endsWith("getGlobalControlByCard") } == 2 }
-        assertEquals(2, bank.cardBodies.size)
-        assertEquals("042719", bank.cardBodies.last()["challenge"]!!.jsonObject["__answerChallengeId"]!!.jsonPrimitive.content)
     }
     @Test fun zeroAndLargeTextCompactLayoutsKeepAccessibleTouchTargets() {
         var cardTaps = 0; var moreTaps = 0

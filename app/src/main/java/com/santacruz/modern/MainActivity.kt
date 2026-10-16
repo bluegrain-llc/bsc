@@ -29,6 +29,8 @@ class MainActivity : AppCompatActivity() {
         setContent {
             AppLanguageProvider {
                 val terms = remember { TermsAcceptanceStore(applicationContext) }
+                val smsSettings = remember { com.santacruz.modern.ui.SmsAccessSettings(applicationContext) }
+                var smsChosen by remember { mutableStateOf(smsSettings.assistanceChosen()) }
                 var termsAccepted by remember { mutableStateOf(terms.hasAccepted()) }
                 DisposableEffect(termsAccepted) {
                     if (termsAccepted) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -39,6 +41,7 @@ class MainActivity : AppCompatActivity() {
                     if (!termsAccepted) FirstUseNotice(onAccepted = {
                         terms.accept().also { saved -> if (saved) termsAccepted = true }
                     })
+                    else if (!smsChosen) com.santacruz.modern.ui.FirstSmsAccess { smsChosen = true }
                     else LiveBankScreen(onExit = { finish() })
                 }
             }

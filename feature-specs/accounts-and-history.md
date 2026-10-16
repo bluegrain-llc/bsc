@@ -12,6 +12,9 @@ balances. Failures are visible and never seed demo data. Accounts become usable
 independently of optional background card reads. Refresh invalidates dependent
 transfer contexts and statement selections; logout clears private memory.
 
+The home screen omits the former “Your accounts” heading. Refresh is in the top
+bar; accounts precede the Services section, and Recipients/Beneficiaries is last.
+
 Tapping an account opens details/actions. History is fetched only after its explicit
 history action; Back returns to details. Search over loaded title/reference/detail
 and incoming/outgoing filters operate locally without additional bank calls. Show

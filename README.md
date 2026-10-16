@@ -22,19 +22,36 @@ Transfer and payment account pickers support tapping to choose or typing to sear
 
 ## Native completion work
 
-Card activation/blocking now loads the bank's eligible usage controls inside the
-app and verifies the requested state after submission. Loss/theft reports, travel
-notices, supported nested Visa controls and additional bank contracts also have
-native review/authorization flows. Report acknowledgments do not claim final card
-status. Required password changes and initial security questions return to a fresh
-login after bank acceptance. Recovery opens the official password-reset page.
-[Implementation audit and remaining evidence gaps](research/IMPLEMENTATION-GAPS.md)
-records the completed work, protocol boundaries and verification limits. These
-changes have not been validated against the owner's live account.
+Live card administration currently opens an unavailable-services explanation rather
+than sending activation, blocking, loss/theft or travel requests. Read-only cards
+retain bank-supplied status, balances, dates, holder name and reveal/copy of exact
+identifiers or complete numbers only when explicitly supplied. Historical fake
+administration fixtures remain engineering evidence, not supported live behavior.
+Required password/security setup and device enrollment require fresh bank login.
+After registration the app stays open and offers saved-access biometric re-entry
+once; it never silently replays a retained password. Recovery uses the official site.
 Use the [owner-device validation checklist](research/LIVE-VALIDATION.md) to record
 login, token and read-only account/statement checks against the exact installed APK.
 
 ## Build and run
+
+Version **1.12.0 (27)** adds an optional first-use SMS-assistance choice and a
+Settings switch using Android SMS User Consent. No broad SMS permission or inbox
+access is requested. Android asks to share one incoming message; approval can
+complete the current SMS-only login automatically. Combined security questions,
+transfers, payments and other operations retain explicit Verify. Keyboard/service
+autofill alone never submits. Manual fallback stays available. Support depends on
+Google Play services and message eligibility; per-message approval cannot be
+replaced by a permanent first-use grant. Terms version **2026-10-16.2** requires
+renewed acceptance for this behavior change.
+
+Home drops the former heading, puts Refresh in the top bar and groups services
+above the final Beneficiaries section. Authentication transitions reset scroll
+position. Logout returns to login inside the app. Videos follow the scripts in
+[publishing/VIDEO-SCRIPTS.md](publishing/VIDEO-SCRIPTS.md), including explicit
+reading holds, enabled SMS assistance and a separate configuration demonstration.
+
+The following version notes describe superseded behavior.
 
 Version **1.11.0 (26)** targets Android 16/API 36 with Android Gradle Plugin
 8.10.1 and Gradle 8.11.1. It removes broad SMS permissions, inbox reading and

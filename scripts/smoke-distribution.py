@@ -36,6 +36,7 @@ for edition in ('demo','live'):
   v=list(map(int,re.findall(r'\d+',nodes[0].get('bounds'))));shell('input','tap',str((v[0]+v[2])//2),str((v[1]+v[3])//2))
   tap('Continue',True)
  if edition=='live':
+  if text('Enable SMS assistance'):tap('Enable SMS assistance',True)
   state=tree();labels=[n.get('text') for n in state.iter('node')]
   assert any('username' in (t or '').lower() for t in labels),labels
   assert not any('demo' in (t or '').lower() for t in labels)

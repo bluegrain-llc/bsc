@@ -135,6 +135,7 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
     val setup = remember(context.applicationContext, clientFactory) { runCatching { clientFactory(context.applicationContext) } }
     val sharedFactory: (Context) -> MobileBankClient = remember(setup) { { setup.getOrThrow() } }
     var tokenOpen by remember { mutableStateOf(false) }
+    SmsConsentProvider {
     androidx.compose.runtime.CompositionLocalProvider(LocalNativeTokenAction provides { tokenOpen = true }) {
         LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory)
         if (tokenOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { tokenOpen = false },
@@ -142,6 +143,7 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
                 dismissOnClickOutside = false, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
             NativeTokenScreen(setup.getOrNull(), onBack = { tokenOpen = false })
         }
+    }
     }
 }
 
@@ -151,6 +153,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
     scannerFactory: ((Context) -> RecipientScanner)? = null) {
     val context = LocalContext.current
+    val smsConsent = LocalSmsConsent.current
     val focus = LocalFocusManager.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -510,6 +513,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     bank.clearSession()
                     clearPrivateState()
                     info = plainText(result.description)
+                    restoreSavedLoginForm()
+                    automaticUnlockAttempted = false
                 } else {
                     authenticated = false
                     challenge = null
@@ -522,6 +527,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     fun submitLogin(credentials: BankCredentials) {
         perform(message(R.string.msg_validating_your_access_with_the_bank)) { bank ->
             try {
+                smsConsent?.prepare()
                 handleLogin(bank, bank.login(credentials.username, credentials.password))
             } finally {
                 password = ""
@@ -579,8 +585,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         }
     }
 
-    LaunchedEffect(savedLogin, client) {
-        if (savedAccess && client != null && !automaticUnlockAttempted) {
+    LaunchedEffect(savedLogin, client, automaticUnlockAttempted, busy) {
+        if (savedAccess && client != null && !automaticUnlockAttempted && !busy) {
             automaticUnlockAttempted = true
             unlockSavedLogin()
         }
@@ -775,7 +781,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             onDismissRequest = { confirmExit = false },
             title = { LocalizedText(message(R.string.msg_log_out)) },
             text = { LocalizedText(message(R.string.msg_your_account_details_will_no_longer_be_displayed_in)) },
-            confirmButton = { TextButton(onClick = { confirmExit = false; exitSession() }) { LocalizedText(message(R.string.msg_sign_out)) } },
+            confirmButton = { TextButton(onClick = { confirmExit = false; closeSession(exit = false) }) { LocalizedText(message(R.string.msg_sign_out)) } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { LocalizedText(message(R.string.msg_continue_here)) } },
         )
     }
@@ -926,6 +932,16 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, message(R.string.msg_back))
                     }
                     Spacer(Modifier.weight(1f))
+                    if (authenticated && !faqOpen) IconButton(onClick = {
+                        val account = selectedAccount
+                        if (account != null && historyOpen) loadHistory(account)
+                        else perform { bank ->
+                            loadAccounts(bank)
+                            if (account != null) selectedAccount = accounts.firstOrNull { it.id == account.id && it.currency == account.currency }
+                        }
+                    }, enabled = !busy && !terminating, modifier = Modifier.testTag("live-refresh")) {
+                        LocalizedIcon(Icons.Default.Refresh, message(R.string.msg_update))
+                    }
                     LanguageButton()
                     IconButton(onClick = { settingsOpen = true }, enabled = !busy && !terminating) {
                         LocalizedIcon(Icons.Default.Settings, message(R.string.msg_settings))
@@ -949,7 +965,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         },
     ) { scaffoldPadding ->
         val listState = rememberLazyListState()
-        LaunchedEffect(selectedAccount?.id, historyOpen, faqOpen, selectedCard?.identity, cardManagement, cardHistoryOpen) { listState.scrollToItem(0) }
+        LaunchedEffect(authenticated, challenge?.type, devicePending != null, loginSetup != null, selectedAccount?.id, historyOpen, faqOpen, selectedCard?.identity, cardManagement, cardHistoryOpen) { listState.scrollToItem(0) }
         LaunchedEffect(focusCardPanel) {
             if (focusCardPanel) { listState.scrollToItem(1); focusCardPanel = false }
         }
@@ -1014,33 +1030,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             } else if (authenticated && selectedCard != null) {
                 val card = selectedCard!!
                 if (cardManagement) {
-                    item { LiveCardManagement(card, cardControls, cardResult, busy = busy, onOperation = { cardOperation = it },
-                        onLoadContract = { perform(message(R.string.msg_loading_bank_terms)) { cardAdministration!!.contractTerms(); cardResult = cardAdministration.snapshot() } },
-                        onAcceptContract = { perform(message(R.string.msg_confirming_acceptance_with_the_bank)) { cardResult = cardAdministration!!.acceptContract(); if (cardResult is CardAdministrationResult.Confirmed) { cardControls = cardAdministration.currentControls(); loadCards(refresh = true) } } },
-                        onReview = { control ->
-                            try { cardAdministration!!.review(control); cardResult = cardAdministration.snapshot() }
-                            catch (failure: Exception) { error = liveError(failure) }
-                        },
-                        onConfirm = { id -> perform(message(R.string.msg_confirming_card_change)) {
-                            cardResult = cardAdministration!!.submit(id)
-                            when (val result = cardResult) {
-                                is CardAdministrationResult.Unknown -> error = result.message
-                                is CardAdministrationResult.Rejected -> error = result.message
-                                is CardAdministrationResult.Confirmed -> { cardControls = cardAdministration.currentControls(); loadCards(refresh = true) }
-                                else -> Unit
-                            }
-                        } },
-                        onAnswer = { answer, token, complete -> perform(message(R.string.msg_validating_card_change)) {
-                            try { cardResult = cardAdministration!!.answer(answer, token); complete(cardResult is CardAdministrationResult.Confirmed) }
-                            catch (failure: Exception) { complete(false); throw failure }
-                            when (val result = cardResult) {
-                                is CardAdministrationResult.Unknown -> error = result.message
-                                is CardAdministrationResult.Rejected -> error = result.message
-                                is CardAdministrationResult.Confirmed -> { cardControls = cardAdministration.currentControls(); loadCards(refresh = true) }
-                                else -> Unit
-                            }
-                        } }, onRefresh = ::refreshCardControls,
-                        onReconciled = { try { cardAdministration!!.acknowledgeReconciled(); cardResult = cardAdministration.snapshot() } catch (failure: Exception) { error = liveError(failure) } }) }
+                    item { UnavailableCardServices(card) }
                 } else if (cardHistoryOpen) {
                     item { LocalizedText(message(R.string.msg_card_movements), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.testTag("live-card-movements")) }
                     val creditProducts = card.linkedProducts(products).filter { it.type == LiveProductType.CREDIT_CARD }
@@ -1067,7 +1057,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                                 cardHistoryCurrency = product.account.currency
                                 perform(message(R.string.msg_loading_card_movements)) { bank -> cardHistory = bank.transactions(product.account) }
                             }
-                        }, onManage = { cardManagement = true; refreshCardControls() },
+                        }, onManage = { cardManagement = true },
                         onStatements = { statementsAccount = it.account }) }
                     item { OutlinedButton(onClick = { balancesHidden = !balancesHidden }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-card-privacy")) { LocalizedText(if (balancesHidden) message(R.string.msg_show_balances_8117e) else message(R.string.msg_hide_balance_sheets)) } }
                 }
@@ -1075,7 +1065,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 val account = selectedAccount
                 item {
                     if (account == null) {
-                        LiveIntro(message(R.string.msg_your_accounts), message(R.string.msg_available_balances_reported_by_the_bank), Modifier.testTag("live-accounts"))
+                        LocalizedText(message(R.string.msg_available_balances_reported_by_the_bank), color = Muted, modifier = Modifier.testTag("live-accounts"))
                     } else {
                         LiveIntro(if (historyOpen) message(R.string.msg_movements) else bankAccountTitle(account, products),
                             if (historyOpen) message(R.string.msg_last_days, bankAccountTitle(account, products)) else "${maskAccount(account.number)} · ${account.currency.name}")
@@ -1087,26 +1077,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                             LiveBalanceCard(account, balancesHidden, products.firstOrNull { it.account == account }?.type == LiveProductType.CREDIT_CARD)
                         }
                     }
-                    Spacer(Modifier.height(14.dp))
-                    OutlinedButton(
-                        onClick = {
-                            if (account == null) perform { loadAccounts(it) }
-                            else if (historyOpen) loadHistory(account)
-                            else perform { bank ->
-                                loadAccounts(bank)
-                                selectedAccount = accounts.firstOrNull { it.id == account.id && it.currency == account.currency }
-                            }
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.testTag("live-refresh"),
-                    ) { LocalizedIcon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); LocalizedText(message(R.string.msg_update)) }
-                    if (account == null) {
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedButton(onClick = { beneficiariesOpen = true }, enabled = !busy,
-                            modifier = Modifier.fillMaxWidth().testTag("live-beneficiaries-entry"), contentPadding = PaddingValues(16.dp)) {
-                            LocalizedText(message(R.string.msg_beneficiaries))
-                        }
-                    }
+
                 }
                 val accountCards = if (account != null) cards.filter { card -> card.linkedProducts(products).any { it.account == account } } else emptyList()
                 if (account != null && !historyOpen && accountCards.isNotEmpty()) item {
@@ -1161,6 +1132,24 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     }
                     val otherCards = cards.filter { it.linkedProducts(products).isEmpty() }
                     if (otherCards.isNotEmpty()) item { LiveOtherCards(otherCards, ::openCard) }
+                    item {
+                        HorizontalDivider(color = Border)
+                        Spacer(Modifier.height(18.dp))
+                        LocalizedText(message(R.string.home_services), style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedButton(onClick = { paymentMode = false; transferKind = LiveTransferKind.OWN; transferOpen = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-home-transfer")) { LocalizedText(message(R.string.msg_transfer)) }
+                        OutlinedButton(onClick = { paymentMode = true; transferOpen = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-home-payment")) { LocalizedText(message(R.string.msg_pay)) }
+                        Spacer(Modifier.height(18.dp))
+                        HorizontalDivider(color = Border)
+                        Spacer(Modifier.height(18.dp))
+                        LocalizedText(message(R.string.home_recipients), style = MaterialTheme.typography.titleLarge)
+                        OutlinedButton(onClick = { beneficiariesOpen = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().testTag("live-beneficiaries-entry"), contentPadding = PaddingValues(16.dp)) {
+                            LocalizedText(message(R.string.msg_beneficiaries))
+                        }
+                    }
                 } else if (!historyOpen) {
                     val product = products.firstOrNull { it.account == account }
                     if (product?.type != LiveProductType.CREDIT_CARD) item { LiveAccountDetails(account) }
@@ -1291,7 +1280,10 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         OutlinedTextField(
                             value = answer, onValueChange = { answer = it; error = null; questionReady = false; if (!securityQuestion) smsVerification.useManualCode() },
                             label = { LocalizedText(if (securityQuestion) message(R.string.msg_answer_to_the_question) else message(R.string.msg_verification_code)) },
-                            modifier = Modifier.fillMaxWidth().testTag("live-challenge-answer").bankSmsAutofill(smsChallenge?.verificationKey, !busy && !securityQuestion && smsVerification.selected?.shortName == "SMS", answer) { answer = it }, enabled = !busy, singleLine = true,
+                            modifier = Modifier.fillMaxWidth().testTag("live-challenge-answer").bankSmsAutofill(smsChallenge?.verificationKey, !busy && !securityQuestion && smsVerification.selected?.shortName == "SMS", answer, onConsentFill = { code ->
+                                answer = code
+                                if (challenge?.verificationKey == required.verificationKey && !busy) perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, bank.answerChallenge(code)) }
+                            }) { answer = it }, enabled = !busy, singleLine = true,
                             shape = RoundedCornerShape(16.dp), visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = if (combinedChallenge) ImeAction.Next else ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = {

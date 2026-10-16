@@ -25,13 +25,12 @@ selection. Explicitly choosing a delivery method can request another code;
 recomposition and delivery-ID updates cannot resend by themselves. A direct SMS
 challenge never invents a delivery request.
 
-The code field and Verify action are always visible. Android's system autofill
-service may fill the current SMS OTP field, depending on the device and user
-settings. The app never requests SMS permissions, reads the inbox, opens a
-per-message consent dialog or submits an SMS code automatically. Autofill exposes
-only an OTP field, rejects malformed/stale callbacks and never overwrites typed
-text. Combined challenges retain separate question and code fields. Verification
-requires the owner's explicit tap; all bank review and uncertainty guards remain.
+The code field and Verify action remain visible. Optional assistance starts Android
+SMS User Consent before asking the bank to send a code. Android asks to share one
+message; no inbox permission is requested. Only the current eligible SMS-only login
+may auto-verify after consent. Combined security questions and other operations retain
+explicit Verify. Disabled/declined/unavailable assistance leaves manual entry and
+system keyboard/service autofill available. Keyboard/service autofill alone never submits.
 [Native Token BSC](native-token.md) can still supply one matching exact SII-TOTP
 answer for the already owner-initiated operation.
 
@@ -63,7 +62,7 @@ challenges, canceled operations, replaced selections and logout.
 Android's configured autofill service owns SMS-code recognition and any suggestion
 UI. Support is not guaranteed on every phone. This app exposes only the current
 OTP node; password/username fields remain excluded. Closing/replacing a challenge
-removes its node. No SMS body enters this app through the autofill integration.
+removes its node. No SMS body enters through keyboard/service autofill. User Consent supplies one approved message transiently; it is parsed conservatively for a bank code and never retained or logged.
 
 ## Invariants
 

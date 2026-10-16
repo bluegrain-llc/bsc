@@ -40,6 +40,7 @@ fun rememberAutomaticBankCode(
     directSms: Boolean = false, receivedSinceMillis: Long? = null, mediaFailed: Boolean = false,
     onSend: (BankTokenMedium, (Boolean) -> Unit) -> Unit,
 ): BankCodeVerification {
+    val smsConsent = LocalSmsConsent.current
     val context = LocalContext.current
     val settings = remember(context) { SmsAccessSettings(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -76,6 +77,7 @@ fun rememberAutomaticBankCode(
         if (state.requested || chosen.shortName == "TOKEN" || chosen !in media) return@LaunchedEffect
         state.requested = true; state.sending = true
         val generation = state.generation
+        if (chosen.shortName == "SMS") smsConsent?.prepare()
         send(chosen) { success ->
             if (state.active && currentKey == scopeKey && state.scope == scopeKey && state.generation == generation) {
                 state.sending = false

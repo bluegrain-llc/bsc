@@ -7,6 +7,9 @@ import android.app.LocaleManager
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -22,6 +25,7 @@ import com.santacruz.modern.network.*
 import com.santacruz.modern.security.*
 import com.santacruz.modern.ui.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -83,6 +87,54 @@ class LanguageIntegrationTest {
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         compose.onNodeWithText("Acceder al banco").performScrollTo().performClick()
     }
+    @Test fun firstSmsChoiceAndReadOnlyCardsFitEveryLanguageAtNormalAndLargeText() {
+        var stage by mutableIntStateOf(0)
+        var scale by mutableFloatStateOf(1f)
+        val card = LiveCard("fixture", LiveCardType.DEBIT, "Visa", "1111", "ACTIVA", records = mapOf("wallet" to
+            BankProtocol.json.parseToJsonElement("""{"cardId":"FICTIONAL-CARD-ID","cardHolderName":"ANA EJEMPLO","cardNumber":"4111111111111111"}""").jsonObject))
+        val folder = java.io.File(activity.getExternalFilesDir(null), "revision-language-qa").apply { mkdirs() }
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                key(LocalAppLocale.current?.language, stage, scale) {
+                    when (stage) {
+                        0 -> FirstSmsAccess {}
+                        1 -> SmsSettingsScreen {}
+                        else -> Column(Modifier.fillMaxSize().then(Modifier.verticalScroll(rememberScrollState())).padding(20.dp)) {
+                            if (stage == 2) LiveCardDetails(card, emptyList(), false, {}, {}, {})
+                            else UnavailableCardServices(card)
+                        }
+                    }
+                }
+            }
+        }
+        for (textScale in listOf(1f, 1.5f)) {
+            compose.runOnIdle { scale = textScale }
+            for (tag in AppLanguage.supported.keys) {
+                language(tag)
+                for (screen in 0..3) {
+                    compose.runOnIdle { stage = screen }
+                    compose.waitForIdle()
+                    val target = when (screen) {
+                        0 -> "sms-assistance-enable"
+                        1 -> "sms-assistance-switch"
+                        2 -> "live-card-reveal"
+                        else -> "live-card-services-unavailable"
+                    }
+                    if (screen < 3) compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed()
+                    else compose.onNodeWithTag(target).assertExists()
+                    if (screen == 2) {
+                        compose.onNodeWithTag(target).performClick()
+                        compose.onNodeWithTag("live-card-copy-number").performScrollTo().assertIsDisplayed()
+                        compose.onNodeWithText("4111111111111111").assertExists()
+                    }
+                    val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                    java.io.File(folder, "$tag-screen-$screen-$textScale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+            }
+        }
+    }
+
     @Test fun privacyAndSystemOtpGuidanceRenderAcrossLanguagesAndTextSizes() {
         val folder = java.io.File(activity.getExternalFilesDir(null), "publishing-qa").apply { mkdirs() }
         for (scale in listOf(1f, 1.5f)) {

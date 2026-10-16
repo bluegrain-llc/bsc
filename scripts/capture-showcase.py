@@ -5,7 +5,7 @@ Run after prepare-showcase-capture.py and assembling its debug + test APKs.
 Each run records native touch rings and timestamps, captures native screenshots,
 and retains test output. A failed scenario never becomes approved website media.
 """
-import argparse,json,os,re,subprocess,time
+import argparse,json,os,re,subprocess,time,shutil
 from pathlib import Path
 SCENARIOS={
  'first-use':[('FirstUseNoticeTest','privacyIsAvailableBeforeTermsAndNeverAcceptsThem'),('FirstUseNoticeTest','bankingStaysBlockedUntilTermsOpenedAndExplicitlyAcceptedThenAcceptancePersists'),('ShowcaseExtraTest','languageSelection')],
@@ -33,8 +33,12 @@ shell('wm','dismiss-keyguard');shell('settings','put','system','screen_off_timeo
 for chapter in a.chapter or SCENARIOS:
  for index,(cls,method) in enumerate(SCENARIOS[chapter]):
   if a.only_test and method not in a.only_test:continue
-  dest=a.output/f'{chapter}-{index+1:02d}';dest.mkdir(exist_ok=True)
+  dest=a.output/f'{chapter}-{index+1:02d}'
   if (dest/'complete.json').exists():print('Retained',dest.name,flush=True);continue
+  if dest.exists():
+   attempts=a.output/'.attempts';attempts.mkdir(exist_ok=True)
+   dest.rename(attempts/f'{dest.name}-{time.time_ns()}')
+  dest.mkdir()
   shell('pm','clear','com.santacruz.modern',stdout=subprocess.DEVNULL)
   shell('cmd','locale','set-app-locales','com.santacruz.modern','--user','0','--locales','es',stdout=subprocess.DEVNULL)
   epoch=int(subprocess.check_output(base+['shell','date','+%s%3N']).decode().strip())
@@ -52,7 +56,8 @@ for chapter in a.chapter or SCENARIOS:
   captures=subprocess.run(base+['pull','/sdcard/Android/data/com.santacruz.modern/files/showcase',str(dest/'captures')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
   shell('rm',remote,stdout=subprocess.DEVNULL)
   valid=(captures.returncode==0 and 'OK (1 test)' in result.stdout and 'INSTRUMENTATION_STATUS_CODE: -2' not in result.stdout)
-  info={'chapter':chapter,'scenario':index+1,'test':cls+'#'+method,'recordingStartEpochMs':epoch,'passed':valid,'emulator':a.serial,'fictional':True,'nativeTapOverlay':True,'source':'isolated debug instrumentation; no live bank transport'}
+  info={'chapter':chapter,'scenario':index+1,'test':cls+'#'+method,'recordingStartEpochMs':epoch,'passed':valid,'emulator':a.serial,'fictional':True,'nativeTapOverlay':True,'inputMarkerVersion':2,'source':'isolated debug instrumentation; no live bank transport'}
   (dest/('complete.json' if valid else 'failed.json')).write_text(json.dumps(info,indent=2)+'\n')
+  if valid:(dest/'failed.json').unlink(missing_ok=True)
   print('PASS' if valid else 'FAILED',dest.name,flush=True)
   if not valid:print(result.stdout[-2000:],flush=True)

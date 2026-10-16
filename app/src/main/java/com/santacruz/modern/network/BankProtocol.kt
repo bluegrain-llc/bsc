@@ -12,7 +12,7 @@ import javax.crypto.spec.SecretKeySpec
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
-/** Integration credentials issued for this independent client; never imported from another app. */
+/** Client wire signing configuration; experimental shared sideload inputs are isolated by build variant. */
 class ClientSigningConfiguration(val appId: String, signingSecret: String) {
     private val secret = signingSecret.toByteArray(UTF_8)
     init { require(appId.isNotBlank() && secret.isNotEmpty()) }

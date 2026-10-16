@@ -2,14 +2,16 @@
 
 ## Summary
 
-Provide an isolated development/QA banking demonstration with fictional local data,
+Provide an isolated offline distribution preview and development/QA demonstration
+with fictional local data,
 exact atomic financial mutations and deterministic recovery/reset. It is separate
 from normal live-bank launch and never sends bank requests.
 
 ## Behavior
 
-The demo is accessible through the non-exported development/QA activity without a
-launcher entry. A stored demo session cannot redirect normal MainActivity launch.
+Debug exposes the demo through a non-exported QA activity without a launcher
+entry. The separately signed `demo` distribution has a localized Demo launcher
+label, its own `.demo` package and no Internet permission. A stored demo session cannot redirect normal MainActivity launch.
 Demo screens show a persistent test-mode label; reviews, receipts and shared
 outputs state that no real money moved. Only the demo accepts the published test
 authorization code `123456`.

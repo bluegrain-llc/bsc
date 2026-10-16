@@ -3,11 +3,13 @@
 ## Summary
 
 Implement the compatible bank wire protocol in native Kotlin within a fixed bank
-HTTPS boundary, without bundling original-app code, libraries, assets or credentials.
+HTTPS boundary, without bundling original-app code, libraries or assets. Debug and
+Play builds exclude original credentials; the experimental sideload exception is
+defined below.
 
 ## Behavior
 
-Live setup requires independently issued bank integration credentials staged from
+Debug and Play-release live setup require independently issued bank integration credentials staged from
 `BSC_BANK_INTEGRATION_CONFIG` as `bank-integration.json`. The legacy extracted
 `client-config.json` is neither packaged nor loaded. Missing configuration fails
 visibly before requests; its values are excluded from Git/reports/tool output.
@@ -62,11 +64,22 @@ eligibility. Browser handoffs, scanner modules and on-device translation models
 have separate legitimate origins; the fixed bank-origin policy governs bank
 transport rather than rewriting those external service contracts.
 
+### Experimental sideload integration
+
+The experimental `live` sideload variant is an explicit distribution exception:
+it may stage the locally retained original shared configuration from a private
+file outside the clean repository. Only that source set includes the staged
+asset. The `.demo` distribution has neither integration assets nor Internet
+permission. Debug/Play source sets cannot inherit sideload configuration or its
+signing key. The exception changes no TLS, login, approval, token or confirmation
+control, and establishes no bank authorization or owner-account compatibility.
+See [DISTRIBUTION.md](../DISTRIBUTION.md) for packaging checks and procedures.
+
 ## Invariants
 
 - Never bypass hostname/chain checks or accept arbitrary expired certificates.
-- The exception cannot expand to another certificate, deadline or failure reason.
-- A trust fallback validates the same handshake and never repeats an HTTP operation.
+- No historical certificate grace, alternate validation date or trust fallback is allowed.
+- Connection failures never repeat an HTTP operation.
 - Post-send failures retain uncertainty evidence for service-level protection.
 - Signing configuration and personal secrets cannot appear in diagnostics/spec fixtures.
 

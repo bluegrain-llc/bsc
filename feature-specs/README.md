@@ -3,7 +3,7 @@
 These specs define the intended user-visible behavior, invariants and expected
 test coverage of Santa Cruz Modern. Use them for implementation review and test
 generation. They describe the native Android client, including its deliberately
-separate development demo, rather than every workflow found in the original APK.
+isolated fictional demo, rather than every workflow found in the original APK.
 
 The organization follows the [Codex feature specs](https://github.com/dkropachev/codex/tree/a3ced15a6bbf75d7065a2c9e4640bc81a0a007c2/codex-rs/feature-specs),
 adapted to Kotlin, Compose, Android services and a private banking protocol.

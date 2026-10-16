@@ -34,6 +34,13 @@
     "signedApkSmoke": {
       "demo": "passed offline fictional accounts",
       "live": "passed offline login startup; no credentials entered"
+    },
+    "additionalRegression": {
+      "class": "LiveCardsScreenTest",
+      "method": "nativeUsageControlRequiresReviewThenExplicitChallengeAndOneLoadingModal",
+      "tests": 1,
+      "failures": 0,
+      "emulator": "emulator-5562"
     }
   },
   "scripts": {
@@ -57,5 +64,18 @@
     "santa-cruz-modern-1.11.0-live.apk": "77666b4fd8c2cf216aafdcaba94e9815274836edc0cf41a03ee4536f19fb67ed",
     "santa-cruz-modern-1.11.0-demo.apk": "940a4dcb7fb8cc6a2009f9cc4a43ce930e757918b37bba5784ad64f79553b316"
   },
-  "liveValidation": "Bank authorization and owner-account validation remain unresolved. No personal credentials or real banking operations were submitted."
+  "liveValidation": "Bank authorization and owner-account validation remain unresolved. No personal credentials or real banking operations were submitted.",
+  "nativeCapture": {
+    "scenarios": 30,
+    "failures": 0,
+    "inputMarkers": "Synchronized inside actual Android input block; event timestamps recorded",
+    "emulators": [
+      "emulator-5560",
+      "emulator-5562"
+    ],
+    "productionHelpers": false,
+    "bankTransport": "Fake transports only",
+    "personalCredentials": false,
+    "realMoneyOperations": false
+  }
 }

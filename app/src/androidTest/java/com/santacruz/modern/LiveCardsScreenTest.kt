@@ -263,7 +263,7 @@ class LiveCardsScreenTest {
         assertFalse(bank.blocked)
         compose.onNodeWithTag("live-card-answer").performScrollTo().performTextInput("123456")
         compose.onNodeWithTag("live-card-answer").assertTextContains("••••••")
-        scroll(hasText("Verificar cambio")); compose.onNodeWithText("Verificar cambio").assertIsEnabled().performClick()
+        scroll(hasText("Verificar cambio")); compose.onNodeWithText("Verificar cambio").performScrollTo().assertIsEnabled().performClick()
         compose.waitUntil(10_000) { bank.blocked && bank.paths.count { it.endsWith("getGlobalControlByCard") } == 2 }
         assertEquals(2, bank.cardBodies.size)
         val challenge = bank.cardBodies.last()["challenge"]!!.jsonObject

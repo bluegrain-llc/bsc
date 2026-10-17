@@ -156,7 +156,8 @@ legal or native-speaker certification.
    fictional arguments, both empty and populated optional values, and plural
    counts. Check terminology across screens, not just within one XML file.
 3. Run `python3 scripts/check-translations.py`. It checks catalogue parity,
-   context coverage and consistency, documented numbered arguments, placeholder
+   context coverage and consistency, `Source:` file/line guidance (or explicitly
+   unused status), documented numbered arguments, placeholder
    parity, plural categories, locale declarations, boundary spaces and known
    extraction artifacts. It cannot judge grammar or UI fit.
 4. Compile Android resources and run local tests:

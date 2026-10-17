@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live login, accounts and history. Display: Loading label for live sign-in; ongoing action, not successful login. Source: LiveBankScreen.kt:1199. -->
+    <!-- Context: Live login, accounts and history. Display: Loading label for live sign-in; ongoing action, not successful login. Source: ui/LiveBankScreen.kt:1248. -->
     <string name="signing_in">"Вхід…"</string>
-    <!-- Context: Live account details and history export. Display: Suffix immediately following the visible/loaded transaction count. Preserve the quoted leading space. Source: LiveAccountTools.kt:103. Args: %1$d = total transaction count reported by the bank. -->
+    <!-- Context: Live account details and history export. Display: Suffix immediately following the visible/loaded transaction count. Preserve the quoted leading space. Source: ui/LiveAccountTools.kt:103. Args: %1$d = total transaction count reported by the bank. -->
     <string name="of_total">" з %1$d"</string>
-    <!-- Context: Demo transaction history with search and filters. Display: Compact transaction-count label on demo history; number drives Android plural selection. Source: BankingApp.kt:263. Args: %1$d = count of transactions; use Android quantity forms, not manual suffixes. -->
+    <!-- Context: Demo transaction history with search and filters. Display: Compact transaction-count label on demo history; number drives Android plural selection. Source: ui/BankingApp.kt:271. Args: %1$d = count of transactions; use Android quantity forms, not manual suffixes. -->
     <plurals name="movement_count">
         <item quantity="one">%1$d операція</item>
         <item quantity="few">%1$d операції</item>
         <item quantity="many">%1$d операцій</item>
         <item quantity="other">%1$d операції</item>
     </plurals>
-    <!-- Context: Live card previews, details and usage controls. Display: Clickable group heading for additional live cards; number drives Android plural selection. Source: LiveCardsUi.kt:67. Args: %1$d = count of other cards; use Android quantity forms, not manual suffixes. -->
+    <!-- Context: Live other-card group before expansion, when cards exist outside the main account panel. Display: Non-clickable heading above up to two card previews and a separate More button; use quantity forms at counts 0, 1, 2, 5, 21, 22, 25 and 101. Source: ui/LiveCardsUi.kt:67. Args: %1$d = integer count of other cards; the same count selects the Android plural category. -->
     <plurals name="other_card_count">
         <item quantity="one">Інша картка (%1$d)</item>
         <item quantity="few">Інші картки (%1$d)</item>
         <item quantity="many">Інші картки (%1$d)</item>
         <item quantity="other">Інші картки (%1$d)</item>
     </plurals>
-    <!-- Context: Live account details and history export. Display: Live-history count of rows remaining after search/filtering, optionally followed by of_total. Source: LiveAccountTools.kt:103. Args: %1$d = count of visible filtered transactions; use Android quantity forms, not manual suffixes. -->
+    <!-- Context: Live account details and history export. Display: Live-history count of rows remaining after search/filtering, optionally followed by of_total. Source: ui/LiveAccountTools.kt:103. Args: %1$d = count of visible filtered transactions; use Android quantity forms, not manual suffixes. -->
     <plurals name="visible_count">
         <item quantity="one">Показано: %1$d</item>
         <item quantity="few">Показано: %1$d</item>
         <item quantity="many">Показано: %1$d</item>
         <item quantity="other">Показано: %1$d</item>
     </plurals>
-    <!-- Context: Live account details and history export. Display: Live-history count of loaded rows, optionally followed by of_total. Source: LiveAccountTools.kt:103. Args: %1$d = count of loaded transactions; use Android quantity forms, not manual suffixes. -->
+    <!-- Context: Live account history after a history read; loaded rows may exceed the search/filter result. Display: Second count in visible-count + middle dot + loaded-count + optional of_total suffix, for example 2 visible · 10 loaded of 20; the implicit noun is transactions/operations, so match its grammatical gender. Source: ui/LiveAccountTools.kt:103. Args: %1$d = integer count of loaded transaction rows; the same count selects the Android quantity form; of_total supplies its own leading space. -->
     <plurals name="loaded_count">
         <item quantity="one">Завантажено: %1$d</item>
         <item quantity="few">Завантажено: %1$d</item>

@@ -161,5 +161,8 @@ and never ships with distribution builds or in the website source. Recorded shar
 examples open Android's actual chooser and return without claiming delivery.
 
 Pass instrumentation argument `showcaseFast=true` only for a non-recording fixture
-rehearsal. Publication metadata rejects that mode. Production APKs remain 1.12.1
-(28), built from source b906472; revision-4 changes affect capture tooling only.
+rehearsal. Publication metadata rejects that mode. The revision-4 recordings used 1.12.1 (28), built from source b906472; those
+recording changes affected capture tooling only. Current distribution is 1.12.2
+(29), with translation changes recorded in
+`publishing/TRANSLATION-RELEASE-VERIFICATION.json`. Historical media provenance
+continues to identify the original 1.12.1 captures.

@@ -1,0 +1,81 @@
+{
+  "recordedAt": "2026-10-17T08:35:52.566805+00:00",
+  "version": "1.12.2",
+  "versionCode": 29,
+  "sourceBaseCommit": "5587f6acc142ddc7e3b0e80f37ace6bf06a6cb67",
+  "applicationSourceTreeSha256": "31ac18b6b74945ca9e7eb43da842a0473f7f549f02809e5c5e82eac124e7f496",
+  "jvm": {
+    "debug": {
+      "tests": 281,
+      "failures": 0
+    },
+    "demo": {
+      "tests": 281,
+      "failures": 0
+    },
+    "live": {
+      "tests": 281,
+      "failures": 0
+    }
+  },
+  "languageIntegration": {
+    "serial": "emulator-5562",
+    "api": 35,
+    "fontScales": {
+      "1.0": {
+        "tests": 22,
+        "failures": 0
+      },
+      "1.5": {
+        "tests": 22,
+        "failures": 0
+      }
+    }
+  },
+  "signedUpdateSmoke": {
+    "emulator": "emulator-5562",
+    "demo": "passed",
+    "liveStartup": "passed",
+    "network": "disabled",
+    "realCredentials": false,
+    "realBankOperations": false
+  },
+  "upgradeFrom": "1.12.1 (28)",
+  "signingCertificateSHA256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
+  "apks": {
+    "demo": {
+      "filename": "santa-cruz-modern-1.12.2-demo.apk",
+      "sha256": "b78ce76e9da80186ece8b491fa30bef9cc53ba99184a84339660a123dddac46a",
+      "bytes": 76689191
+    },
+    "live": {
+      "filename": "santa-cruz-modern-1.12.2-live.apk",
+      "sha256": "4067941955a750c12cad016fb56bf03a6af8a7ee872b5b5032a03dd3b2fd8b44",
+      "bytes": 76689401
+    }
+  },
+  "translationEntriesPerLanguage": 1046,
+  "pythonTests": 23,
+  "featureSpecCoverageGaps": 0,
+  "lint": [
+    "demo passed",
+    "live passed"
+  ],
+  "nativePackaging": {
+    "demo": {
+      "nativeLibrariesChecked": 4,
+      "alignment": "16KiB passed"
+    },
+    "live": {
+      "nativeLibrariesChecked": 4,
+      "alignment": "16KiB passed"
+    }
+  },
+  "sourceContextAudit": {
+    "directUses": 1390,
+    "missing": [],
+    "resourceContexts": 1047
+  },
+  "scope": "Translation-only release; existing SMS consent, read-only card services, signing and banking guards preserved. No personal credentials or real bank operations. Bank authorization and owner-account validation remain unresolved.",
+  "harnessNote": "Initial signed startup check inherited 150% text scale and missed the off-screen terms checkbox. Normal-font signed smoke passed; the dedicated language suite separately passed at normal and 150% text size."
+}

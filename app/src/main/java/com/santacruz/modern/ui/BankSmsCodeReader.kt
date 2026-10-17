@@ -25,8 +25,8 @@ internal fun Modifier.bankSmsAutofill(scope: Any?, enabled: Boolean, value: Stri
     val consentFill by rememberUpdatedState(onConsentFill ?: onFill)
     val consentTarget = remember(scope) { Any() }
     val consentValue by rememberUpdatedState(value)
-    DisposableEffect(consent, scope, enabled) {
-        if (enabled && scope != null && consent != null) {
+    DisposableEffect(consent, scope, enabled, value.isEmpty(), consent?.enabled) {
+        if (enabled && scope != null && consent != null && consent.enabled && value.isEmpty()) {
             consent.target = consentTarget
             consent.fill = { code ->
                 coroutineScope.launch {

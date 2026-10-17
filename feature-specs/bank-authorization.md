@@ -25,6 +25,13 @@ selection. Explicitly choosing a delivery method can request another code;
 recomposition and delivery-ID updates cannot resend by themselves. A direct SMS
 challenge never invents a delivery request.
 
+An early one-message consent intent may wait in memory for at most 30 seconds
+until its empty current code field is ready and the app is foregrounded. It cannot
+move from a replaced field to another challenge. A new delivery/login request,
+opt-out or closure discards pending consent; no message text is parsed before
+Android approval. Already entered codes are never replaced or interrupted by a
+new consent prompt.
+
 The code field and Verify action remain visible. Optional assistance starts Android
 SMS User Consent before asking the bank to send a code. Android asks to share one
 message; no inbox permission is requested. Only the current eligible SMS-only login
@@ -115,6 +122,9 @@ Not covered
 Exercise automatic/manual transitions, current-episode isolation and reviewed operations.
 
 #### Test cases
+
+- Early SMS consent waits for the current field without pre-approval authorization; expired/replaced requests cannot migrate: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:earlySmsConsentWaitsForItsFieldAndCannotAuthorizeBeforeApproval,expiredOrReplacedSmsConsentCannotMoveToAnotherChallenge
+- Assistance toggles rebind only an empty field and preserve manual Verify: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:smsAssistanceToggleRebindsOnlyAnEmptyCurrentField
 
 - Suspended Android listener startup cannot cancel or duplicate a pending bank SMS delivery: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:delayedSmsListenerDoesNotCancelTheSingleBankDelivery
 

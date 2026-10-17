@@ -63,6 +63,7 @@ fun rememberAutomaticBankCode(
     LaunchedEffect(scopeKey) { state.reset(scopeKey) }
     state.pick = { medium ->
         if (state.active && enabled && foreground && state.scope == scopeKey && medium in media && medium.supported && !state.sending) {
+            smsConsent?.invalidatePendingConsent()
             state.generation++; state.selected = medium; state.requested = false; state.message = null
             if (medium.shortName in setOf("SMS", "EMAIL")) settings.setPreferredMedium(medium.shortName)
         }
@@ -70,8 +71,10 @@ fun rememberAutomaticBankCode(
     LaunchedEffect(scopeKey, state.scope, mediaLoaded, media, preferred, enabled, foreground, state.selected, state.requested, mediaFailed) {
         if (scopeKey == null || state.scope != scopeKey || !enabled || !foreground || !mediaLoaded || mediaFailed) return@LaunchedEffect
         if (state.selected == null) {
-            state.selected = media.singleOrNull { it.supported && it.shortName == "TOKEN" }
+            val chosen = media.singleOrNull { it.supported && it.shortName == "TOKEN" }
                 ?: media.singleOrNull { it.supported && it.shortName == preferred }
+            if (chosen != null) smsConsent?.invalidatePendingConsent()
+            state.selected = chosen
             if (state.selected == null && media.isEmpty() && directSms) {
                 state.selected = BankTokenMedium("SMS", "SMS"); state.requested = true
             }
@@ -84,7 +87,7 @@ fun rememberAutomaticBankCode(
         // change above and must not cancel the one pending delivery before it reaches the bank.
         val key = scopeKey
         deliveryScope.launch {
-            if (chosen.shortName == "SMS") smsConsent?.prepare()
+            if (chosen.shortName == "SMS") smsConsent?.prepare(newRequest = true)
             if (!state.active || currentKey != key || state.scope != key || state.generation != generation) return@launch
             if (!canSend) { state.sending = false; state.requested = false; return@launch }
             send(chosen) { success ->

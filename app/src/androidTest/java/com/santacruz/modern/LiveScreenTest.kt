@@ -294,6 +294,7 @@ class LiveScreenTest {
         compose.runOnIdle { autofillTree.children.values.single().onFill!!(code) }
     }
     @Test fun systemSmsAutofillRequiresExplicitLoginVerification() {
+        SmsAccessSettings(InstrumentationRegistry.getInstrumentation().targetContext).setAssistanceEnabled(true)
         val bank = FakeBank(token = true)
         launch(bank); signIn()
         compose.waitUntil(10000) { compose.onAllNodesWithTag("live-challenge-answer").fetchSemanticsNodes().isNotEmpty() }
@@ -375,6 +376,56 @@ class LiveScreenTest {
         waitForText("Cuenta del simulador")
         assertEquals(1, savedLogin.unlockRequests)
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    @Test fun smsAssistanceToggleRebindsOnlyAnEmptyCurrentField() {
+        val bank = FakeBank(token = true)
+        val session = com.santacruz.modern.ui.SmsConsentSession(compose.activity).apply { enabled = true; listening = true }
+        launch(bank, smsConsent = session); signIn()
+        compose.waitUntil(10_000) { session.target != null }
+        compose.runOnIdle { session.enabled = false }
+        compose.waitUntil(10_000) { session.target == null }
+        compose.runOnIdle { session.enabled = true }
+        compose.waitUntil(10_000) { session.target != null }
+        compose.onNodeWithTag("live-challenge-answer").performTextInput("123456")
+        compose.waitUntil(10_000) { session.target == null }
+        compose.onNodeWithTag("live-challenge-submit").assertIsEnabled()
+        assertNull(bank.answeredChallenge)
+    }
+
+    @Test fun earlySmsConsentWaitsForItsFieldAndCannotAuthorizeBeforeApproval() {
+        val session = com.santacruz.modern.ui.SmsConsentSession(compose.activity).apply { enabled = true }
+        val intent = android.content.Intent("fictional-consent")
+        var fills = 0
+        compose.runOnUiThread {
+            session.queueConsent(intent, 1000)
+            assertNull(session.takePendingConsent(1200))
+            session.target = Any(); session.fill = { fills++ }
+            assertSame(intent, session.takePendingConsent(1500))
+            assertEquals(0, fills)
+            session.receive(null)
+            assertEquals(0, fills)
+            assertNull(session.takePendingConsent(1600))
+        }
+    }
+
+    @Test fun expiredOrReplacedSmsConsentCannotMoveToAnotherChallenge() {
+        val session = com.santacruz.modern.ui.SmsConsentSession(compose.activity).apply { enabled = true }
+        compose.runOnUiThread {
+            session.target = Any()
+            session.queueConsent(android.content.Intent("fictional-consent"), 1000)
+            session.clear(); session.target = Any()
+            assertNull(session.takePendingConsent(1500))
+            session.queueConsent(android.content.Intent("fictional-consent"), 2000)
+            assertNull(session.takePendingConsent(32_001))
+            session.queueConsent(android.content.Intent("fictional-consent"), 20_000)
+            session.close(); session.target = Any()
+            assertNull(session.takePendingConsent(20_100))
+            session.queueConsent(android.content.Intent("fictional-consent"), 40_000)
+            session.listening = true
+            kotlinx.coroutines.runBlocking { session.prepare(newRequest = true) }
+            assertNull(session.takePendingConsent(40_100))
+        }
     }
 
     @Test fun delayedSmsListenerDoesNotCancelTheSingleBankDelivery() {

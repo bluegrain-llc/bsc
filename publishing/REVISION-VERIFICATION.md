@@ -64,3 +64,15 @@ the process lives, after one minute; unique markers protect later clipboard data
 Final signed APKs were installed and started again on `emulator-5560`, offline,
 and the installed package SHA-256 values exactly match the final demo/live builds.
 Evidence: `/extra/dkropachev/bsc-final-card-signed-smoke/installed-hashes.json`.
+
+Early-message consent is now bounded to 30 seconds and waits until the empty
+current field is ready in the foreground. New requests, opt-out, expiry and a
+replaced field cannot transfer consent to a different challenge. Eighteen targeted
+Android cases passed together, covering early/expired consent, switching assistance,
+explicit keyboard verification, delayed delivery, SMS-only auto-login and operation
+guards. Message text is still unavailable until Android approval.
+
+The final signed APKs passed offline installation/startup again after the pending-
+consent changes. Installed package hashes match the final distribution files.
+Evidence: `/extra/dkropachev/bsc-published-signed-smoke/installed-hashes.json`.
+The final fixture mask and supplied test PAN use the same last four digits.

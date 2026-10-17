@@ -527,7 +527,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     fun submitLogin(credentials: BankCredentials) {
         perform(message(R.string.msg_validating_your_access_with_the_bank)) { bank ->
             try {
-                smsConsent?.prepare()
+                smsConsent?.prepare(newRequest = true)
                 handleLogin(bank, bank.login(credentials.username, credentials.password))
             } finally {
                 password = ""

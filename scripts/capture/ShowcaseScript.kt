@@ -16,6 +16,7 @@ object ShowcaseScript {
     val chapter get() = InstrumentationRegistry.getArguments().getString("showcaseChapter") ?: error("Explicit showcaseChapter required")
     private val settings get() = SmsAccessSettings(instrumentation.targetContext)
     val timing get() = policy.getJSONObject("timing")
+    val fast get() = InstrumentationRegistry.getArguments().getString("showcaseFast") == "true"
     private var started = false
     private var finished = false
     var quiet = false
@@ -25,7 +26,7 @@ object ShowcaseScript {
         if(chapter!="first-use")settings.setAssistanceEnabled(true)
         started=false;finished=false
         quiet=policy.getJSONArray("chapters").let { array -> (0 until array.length()).map { array.getJSONObject(it) }.single { it.getString("id")==chapter }.getBoolean("quietSetup") }
-        ShowcasePacing.log(JSONObject().put("type","configuration").put("preferredMedium","SMS").put("smsAssistanceEnabled",settings.assistanceEnabled()).put("storyboardRevision",policy.getInt("revision")).put("scriptSha256",scriptHash))
+        ShowcasePacing.log(JSONObject().put("type","configuration").put("preferredMedium","SMS").put("smsAssistanceEnabled",settings.assistanceEnabled()).put("storyboardRevision",policy.getInt("revision")).put("scriptSha256",scriptHash).put("recordingMode",if(fast)"rehearsal" else "recording"))
     }
     fun action(node: SemanticsNodeInteraction): String {
         val configuration=node.fetchSemanticsNode().config
@@ -41,10 +42,10 @@ object ShowcaseScript {
         hold("opening",timing.getLong("openingMs"))
     }
     fun hold(cue: String,millis: Long) {
-        ShowcasePacing.screenshot()
+        if(!fast)ShowcasePacing.screenshot()
         ShowcasePacing.log(JSONObject().put("type","hold").put("cue",cue).put("durationMs",millis))
-        Thread.sleep(millis)
-        ShowcasePacing.screenshot()
+        if(!fast)Thread.sleep(millis)
+        if(!fast)ShowcasePacing.screenshot()
     }
     fun rule(action: String): JSONObject? {
         val rules=policy.getJSONArray("rules")
@@ -58,7 +59,7 @@ object ShowcaseScript {
         begin()
         val rule=rule(action)
         val ms=rule?.optLong("beforeMs",timing.getLong("beforeActionMs")) ?: timing.getLong("beforeActionMs")
-        if(ms>=4000)hold(rule?.optString("cue","read") ?: "read",ms) else Thread.sleep(ms)
+        if(ms>=4000)hold(rule?.optString("cue","read") ?: "read",ms) else if(!fast)Thread.sleep(ms)
     }
     fun after(action: String) {
         val rule=rule(action)

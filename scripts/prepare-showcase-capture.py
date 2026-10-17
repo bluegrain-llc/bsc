@@ -28,7 +28,7 @@ tests=out/'app/src/androidTest/java/com/santacruz/modern'
 for helper in (root/'scripts/capture').glob('*.kt'):shutil.copy2(helper,tests/helper.name)
 for p in tests.glob('*.kt'):
  s=p.read_text()
- if p.name not in helpers:
+ if p.name not in helpers and p.stem in classes:
   s=s.replace('.performClick()', '.showcaseClick()').replace('.performTextInput(', '.showcaseTextInput(')
  if p.stem in classes:
   marker='class '+p.stem+' {'
@@ -39,11 +39,13 @@ for p in tests.glob('*.kt'):
  if p.name=='FirstUseNoticeTest.kt':
   s=s.replace('context.getSharedPreferences("santacruz_sms_settings", 0).edit().clear().commit()', 'context.getSharedPreferences("santacruz_sms_settings", 0).edit().clear().commit()\n        com.santacruz.modern.ui.SmsAccessSettings(context).setPreferredMedium("SMS")')
  if p.name=='LiveScreenTest.kt':
+  # A synthetic bank response pause keeps actual filled-code/automatic progress visible.
+  s=s.replace('                answeredChallenge = BankProtocol.json.parseToJsonElement(request.body)', '                kotlinx.coroutines.delay(1800)\n                answeredChallenge = BankProtocol.json.parseToJsonElement(request.body)')
   s=s.replace('        compose.runOnIdle { savedLogin.pendingUnlock','        showcaseHold(6000)\n        compose.runOnIdle { savedLogin.pendingUnlock')
   s=s.replace('        waitForText("Cuenta del simulador")\n        assertEquals(1, savedLogin.unlockRequests)','        waitForText("Cuenta del simulador")\n        showcaseBeat("receipt",8000)\n        assertEquals(1, savedLogin.unlockRequests)')
   s=s.replace('        compose.runOnIdle { autofillTree.children.values.single().onFill!!(code) }','        showcaseBeforeSms()\n        compose.runOnIdle { autofillTree.children.values.single().onFill!!(code) }\n        compose.waitForIdle()\n        showcaseAfterSms()')
   s=s.replace('        consent.pendingTarget = consent.target\n        consent.receive("Banco Santa Cruz: código 042719")', '        consent.pendingTarget = consent.target\n        consent.receive("Banco Santa Cruz: código 042719")')
-  s=s.replace('        compose.runOnIdle { receiveApprovedLoginSms(consent) }', '        showcaseBeat("sms-consent",8000)\n        compose.runOnIdle { receiveApprovedLoginSms(consent) }\n        compose.waitForIdle()\n        ShowcasePacing.log(org.json.JSONObject().put("type","sms-autofill").put("method","synthetic one-message consent result").put("manualTyping",false))\n        showcaseBeat("sms-login",8000)')
+  s=s.replace('        compose.runOnIdle { receiveApprovedLoginSms(consent) }', '        showcaseBeforeSms()\n        showcaseBeat("sms-consent",4000)\n        compose.runOnIdle { receiveApprovedLoginSms(consent) }\n        compose.waitForIdle()\n        ShowcasePacing.log(org.json.JSONObject().put("type","sms-autofill").put("method","synthetic one-message consent result").put("manualTyping",false))\n        showcaseBeat("sms-login",8000)')
   s=s.replace('        compose.runOnIdle { saved.pendingUnlock!!', '        showcaseBeat("consent",6000)\n        compose.runOnIdle { saved.pendingUnlock!!')
   s=s.replace('        waitForText("Registrar este dispositivo")', '        waitForText("Registrar este dispositivo")\n        showcaseBeat("consent",10000)\n        compose.onNodeWithTag("live-enroll").performScrollTo().showcaseClick()\n        showcaseBeat("consent",10000)\n        compose.onNodeWithText("Cancelar").showcaseClick()')
  if p.name=='AutomaticOperationCodeTest.kt':

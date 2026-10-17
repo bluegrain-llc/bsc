@@ -135,3 +135,31 @@ approved one-message SMS-only login are distinct fixtures. Card administration
 is an informational placeholder; historical control/loss/travel fixtures are not
 published as supported behavior. Read holds and actual tap events drive captions.
 Raw fixture recordings, generated APKs and signing inputs stay outside Git.
+
+## Feature-first recordings (revision 4)
+
+Review the human and machine scripts before recording. SMS assistance stays on,
+all bank code steps visibly autofill, and only login/setup videos may show login.
+Financial videos use the native fake-bank state machine with automatic SMS fill
+and explicit Verify, replacing offline demo-code typing. A 1.8-second synthetic
+bank response delay makes SMS-only auto-login legible; no production timing or
+security boundary is changed.
+
+Prepare and build a fresh disposable checkout, then record on selected emulators:
+
+```sh
+python3 scripts/prepare-showcase-capture.py --output /absolute/ux-capture
+# Build app/debug and androidTest APKs in the generated checkout.
+python3 scripts/capture-showcase.py --serial emulator-5560 \
+  --checkout /absolute/ux-capture --output /absolute/private/revision4-raw
+```
+
+The standalone fictional Sharesheet target may be installed on that same explicit
+emulator using `scripts/prepare-showcase-share.py --serial emulator-5560 --output
+/absolute/private/showcase-share.apk`. It is QA-only, has no Internet permission,
+and never ships with distribution builds or in the website source. Recorded share
+examples open Android's actual chooser and return without claiming delivery.
+
+Pass instrumentation argument `showcaseFast=true` only for a non-recording fixture
+rehearsal. Publication metadata rejects that mode. Production APKs remain 1.12.1
+(28), built from source b906472; revision-4 changes affect capture tooling only.

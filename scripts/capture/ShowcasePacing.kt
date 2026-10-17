@@ -21,15 +21,18 @@ object ShowcasePacing {
     fun log(event: JSONObject) { File(folder, "events.jsonl").appendText(event.put("epochMs", System.currentTimeMillis()).toString() + "\n") }
     fun screenshot() {
         instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
-            File(folder, "screen-${sequence++.toString().padStart(3, '0')}.png").outputStream().use {
+            val name = "screen-${sequence++.toString().padStart(3, '0')}.png"
+            File(folder, name).outputStream().use {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
             bitmap.recycle()
+            log(JSONObject().put("type","screenshot").put("file",name))
         }
     }
     // Called INSIDE performTouchInput, after Compose has synchronized the node.
     // No Compose/ Espresso idle wait can separate the ring from input dispatch.
     fun input(type: String, windowX: Float, windowY: Float, endWindowY: Float? = null) {
+        if(ShowcaseScript.fast)return
         val draw = Runnable {
             val view = WindowInspector.getGlobalWindowViews().lastOrNull { it.isShown && it.hasWindowFocus() } as? ViewGroup
                 ?: error("Capture requires a focused native window")
@@ -96,7 +99,7 @@ fun SemanticsNodeInteraction.showcaseTextInput(text: String): SemanticsNodeInter
         text.indices.forEach { index ->
             performTextReplacement(original + text.take(index + 1))
             fetchSemanticsNode() // Apply selection/composition before the next character; avoid stale IME cursors.
-            Thread.sleep(130)
+            if(!ShowcaseScript.fast)Thread.sleep(130)
         }
     }
     fetchSemanticsNode()

@@ -36,6 +36,8 @@ login, token and read-only account/statement checks against the exact installed 
 
 ## Build and run
 
+Version **1.12.2 (29)** corrects translations in all seven interface languages, including bank quote requests, loaded transaction history, recipient identity, saved login, token guidance and composed demo messages. Adjacent translator comments identify display context, arguments and current source references. Existing distribution SMS consent, read-only card services, signing and operation guards remain unchanged.
+
 Version **1.12.1 (28)** keeps card numbers masked to their last four digits, even
 when details or copy actions are opened. PAN-shaped bank identifiers are also
 masked; full values remain available only through explicit sensitive copying.

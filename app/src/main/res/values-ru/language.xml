@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Language selection dialog and settings. Display: Language picker title, settings-row label and language-icon accessibility name. Source: LanguagePicker.kt:23, LanguagePicker.kt:36, LanguagePicker.kt:46. -->
+    <!-- Context: First-use notice and Settings language row; login-header language icon; shared language-picker dialog. Display: Dialog title, full-width settings-button label and TalkBack name for the language icon; opening the picker does not authenticate. Source: ui/LanguagePicker.kt:23, ui/LanguagePicker.kt:36, ui/LanguagePicker.kt:46. Args: none. -->
     <string name="language">Язык</string>
-    <!-- Context: Language selection dialog and settings. Display: Language picker option and selected value: follow Android language preferences; Spanish is the unsupported-language fallback. Source: LanguagePicker.kt:36, LanguagePicker.kt:49. -->
+    <!-- Context: Language-picker dialog and selected-language label on first use/Settings. Display: Radio option clears the manual override and follows the first supported Android language preference; Spanish is fallback. Source: ui/LanguagePicker.kt:36, ui/LanguagePicker.kt:49. Args: none. -->
     <string name="follow_system">Как в системе</string>
-    <!-- Context: Language selection dialog and settings. Display: Dismiss button in the language-selection dialog. Source: LanguagePicker.kt:58. -->
+    <!-- Context: Language-picker dialog, irrespective of selected language. Display: Dismiss button; preserves current selection and returns to the underlying screen without another action. Source: ui/LanguagePicker.kt:58. Args: none. -->
     <string name="language_close">Закрыть</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: Dominican cédula. Translate the label, not the CEDULA wire value; do not substitute a local tax ID. Source: LiveBeneficiariesScreen.kt:544. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: Dominican cédula. Translate the label, not the CEDULA wire value; do not substitute a local tax ID. Source: ui/LiveBeneficiariesScreen.kt:535. -->
     <string name="document_id">Удостоверение личности</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: passport (PASAPORTE wire value stays unchanged). Source: LiveBeneficiariesScreen.kt:545. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: passport (PASAPORTE wire value stays unchanged). Source: ui/LiveBeneficiariesScreen.kt:536. -->
     <string name="document_passport">Паспорт</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: the bank’s CEDULA_EXT category. Keep it distinct from passport; do not redefine eligibility. Source: LiveBeneficiariesScreen.kt:546. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: the bank’s CEDULA_EXT category. Keep it distinct from passport; do not redefine eligibility. Source: ui/LiveBeneficiariesScreen.kt:537. -->
     <string name="document_foreign_id">Иностранное удостоверение личности</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: foreign passport (PASAPORTE_EXT wire value stays unchanged). Source: LiveBeneficiariesScreen.kt:547. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: foreign passport (PASAPORTE_EXT wire value stays unchanged). Source: ui/LiveBeneficiariesScreen.kt:538. -->
     <string name="document_foreign_passport">Иностранный паспорт</string>
 </resources>

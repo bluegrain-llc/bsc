@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live and offline demo home. Display: Section heading above transfer and payment entry actions. Source: ui/LiveBankScreen.kt, ui/BankingApp.kt. Args: none. -->
+    <!-- Context: Live and offline demo home. Display: Section heading above transfer and payment entry actions. Source: ui/BankingApp.kt:236, ui/LiveBankScreen.kt:1138. Args: none. -->
     <string name="home_services">Servicios</string>
-    <!-- Context: Live and offline demo home. Display: Final section heading above Beneficiaries, after accounts and services. Source: ui/LiveBankScreen.kt, ui/BankingApp.kt. Args: none. -->
+    <!-- Context: Live and offline demo home. Display: Final section heading above Beneficiaries, after accounts and services. Source: ui/BankingApp.kt:242, ui/LiveBankScreen.kt:1147. Args: none. -->
     <string name="home_recipients">Destinatarios</string>
-    <!-- Context: Live card services opened from card details. Display: Body explaining activation, blocking, loss/theft and travel are unimplemented here and no bank request was sent. Source: ui/LiveCardsUi.kt:UnavailableCardServices. Args: none. -->
+    <!-- Context: Live card services opened from card details. Display: Body explaining activation, blocking, loss/theft and travel are unimplemented here and no bank request was sent. Source: ui/LiveCardsUi.kt:233. Args: none. -->
     <string name="card_services_unavailable">Los servicios de tarjetas todavía no están implementados en esta app. Aquí no puedes activar, bloquear, reportar pérdida o robo ni registrar viajes. No se ha enviado ninguna solicitud al banco.</string>
-    <!-- Context: Live unavailable card services. Display: Official-channel dialog explanation for card controls and travel; opening does not perform an operation. Source: ui/LiveCardsUi.kt:UnavailableCardServices. Args: none. -->
+    <!-- Context: Live unavailable card services. Display: Official-channel dialog explanation for card controls and travel; opening does not perform an operation. Source: ui/LiveCardsUi.kt:234. Args: none. -->
     <string name="card_services_official">Gestiona los controles y viajes mediante los canales oficiales del banco.</string>
-    <!-- Context: Live unavailable card services. Display: Urgent loss/theft explanation; explicitly says this app neither blocks nor files a report. Source: ui/LiveCardsUi.kt:UnavailableCardServices. Args: none. -->
+    <!-- Context: Live unavailable card services. Display: Urgent loss/theft explanation; explicitly says this app neither blocks nor files a report. Source: ui/LiveCardsUi.kt:235. Args: none. -->
     <string name="card_services_urgent">Si perdiste tu tarjeta o te la robaron, contacta de inmediato al banco por un canal oficial. Esta app no la bloquea ni registra el reporte.</string>
-    <!-- Context: Live read-only card details. Display: Label for the unmodified holder name supplied by the bank; absent when unreported. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live read-only card details. Display: Label for the unmodified holder name supplied by the bank; absent when unreported. Source: ui/LiveCardsUi.kt:261. Args: none. -->
     <string name="card_holder">Nombre en la tarjeta</string>
-    <!-- Context: Live read-only card details. Display: Label for an exact bank card identifier, distinct from a card number and initially hidden. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live read-only card details. Display: Label for an exact bank card identifier, distinct from a card number and initially hidden. Source: ui/LiveCardsUi.kt:266. Args: none. -->
     <string name="card_identifier">Identificador de tarjeta</string>
-    <!-- Context: Live revealed card details. Display: Action copies the exact bank identifier to a sensitive clipboard; no network request. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live revealed card details. Display: Action copies the exact bank identifier to a sensitive clipboard; no network request. Source: ui/LiveCardsUi.kt:267. Args: none. -->
     <string name="card_copy_identifier">Copiar identificador</string>
-    <!-- Context: Live card details with bank-provided identifiers. Display: Action reveals the bank identifier and enables explicit copy actions if supplied; card numbers always show only the last four digits. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live card details with bank-provided identifiers. Display: Action reveals the bank identifier and enables explicit copy actions if supplied; card numbers always show only the last four digits. Source: ui/LiveCardsUi.kt:271. Args: none. -->
     <string name="card_show_details">Mostrar datos de tarjeta</string>
-    <!-- Context: Live revealed card details. Display: Action hides the bank identifier and copy actions; card numbers remain masked to their last four digits. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live revealed card details. Display: Action hides the bank identifier and copy actions; card numbers remain masked to their last four digits. Source: ui/LiveCardsUi.kt:271. Args: none. -->
     <string name="card_hide_details">Ocultar datos de tarjeta</string>
-    <!-- Context: Live revealed card details. Display: Label for a bank-supplied card number displayed with only its last four digits; the complete value is available only through explicit copy, never as visible or accessibility text. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live revealed card details. Display: Label for a bank-supplied card number displayed with only its last four digits; the complete value is available only through explicit copy, never as visible or accessibility text. Source: ui/LiveCardsUi.kt:276. Args: none. -->
     <string name="card_number">Número de tarjeta</string>
-    <!-- Context: Live revealed card details. Display: Action copies the complete bank-supplied card number to a sensitive clipboard. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live revealed card details. Display: Action copies the complete bank-supplied card number to a sensitive clipboard. Source: ui/LiveCardsUi.kt:277. Args: none. -->
     <string name="card_copy_number">Copiar número de tarjeta</string>
-    <!-- Context: Live card details without a complete bank-supplied number. Display: Explanation that masked digits cannot recover the full number. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live card details without a complete bank-supplied number. Display: Explanation that masked digits cannot recover the full number. Source: ui/LiveCardsUi.kt:279. Args: none. -->
     <string name="card_number_unavailable">El banco no proporcionó el número completo de la tarjeta. No se puede recuperar a partir de los dígitos ocultos.</string>
-    <!-- Context: First banking launch after accepted terms and Settings switch. Display: Opt-in action or switch label enabling one-message SMS consent assistance, not broad inbox permission. Source: ui/SmsSettings.kt:FirstSmsAccess, SmsSettingsScreen. Args: none. -->
+    <!-- Context: First banking launch after accepted terms and Settings switch. Display: Opt-in action or switch label enabling one-message SMS consent assistance, not broad inbox permission. Source: ui/SmsSettings.kt:48, ui/SmsSettings.kt:71. Args: none. -->
     <string name="sms_assistance_enable">Activar ayuda SMS</string>
-    <!-- Context: First banking launch SMS assistance choice. Display: Decline action that saves manual entry preference and continues to bank login. Source: ui/SmsSettings.kt:FirstSmsAccess. Args: none. -->
+    <!-- Context: First banking launch SMS assistance choice. Display: Decline action that saves manual entry preference and continues to bank login. Source: ui/SmsSettings.kt:73. Args: none. -->
     <string name="sms_assistance_manual">Introducir códigos manualmente</string>
-    <!-- Context: First banking launch SMS assistance choice. Display: Subtitle explaining Android asks for access to one verification message. Source: ui/SmsSettings.kt:FirstSmsAccess. Args: none. -->
+    <!-- Context: First banking launch SMS assistance choice. Display: Subtitle explaining Android asks for access to one verification message. Source: ui/SmsSettings.kt:69. Args: none. -->
     <string name="sms_first_access">Permite compartir un SMS de verificación cuando Android te lo pida.</string>
 </resources>

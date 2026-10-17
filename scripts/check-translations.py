@@ -34,6 +34,7 @@ def catalog(folder):
             previous = None
             key = (node.tag, node.attrib['name'])
             assert context and 'Context:' in context and 'Display:' in context, f'{path}: missing UI context comment for {key}'
+            assert re.search(r'\bSource:\s*(?:unused\b|[\w./-]+\.[A-Za-z]+:\d+\b)', context), f'{path}: missing source guidance for {key}; document a file:line call site, manifest-only use or explicit unused status'
             texts = [node.text or ''] if node.tag == 'string' else [item.text or '' for item in node if item.tag == 'item']
             for text in texts:
                 for number, kind in placeholders(text):

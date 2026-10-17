@@ -1,7 +1,9 @@
-# Current verification — 1.12.0 (27)
+# Current verification — 1.12.2 (29)
 
-Current flow/build evidence is recorded in `REVISION-VERIFICATION.md`. The prior
-1.11.0 artifact hashes and results below are historical, not this release.
+Current signed APK hashes, translation checks, variant JVM tests, emulator language
+runs and update/startup evidence are recorded in `TRANSLATION-RELEASE-VERIFICATION.json`.
+Earlier flow evidence remains in `REVISION-VERIFICATION.md` and
+`CARD-MASKING-VERIFICATION.md`. The artifact hashes and results below are historical.
 
 # Publishing preparation verification
 

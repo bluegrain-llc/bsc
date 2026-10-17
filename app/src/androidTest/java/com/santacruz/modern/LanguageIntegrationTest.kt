@@ -126,7 +126,8 @@ class LanguageIntegrationTest {
                     if (screen == 2) {
                         compose.onNodeWithTag(target).performClick()
                         compose.onNodeWithTag("live-card-copy-number").performScrollTo().assertIsDisplayed()
-                        compose.onNodeWithText("4111111111111111").assertExists()
+                        compose.onNodeWithText("4111111111111111", substring = true).assertDoesNotExist()
+                        compose.onAllNodesWithText("•••• 1111").assertCountEquals(2)
                     }
                     val image = compose.onRoot().captureToImage().asAndroidBitmap()
                     java.io.File(folder, "$tag-screen-$screen-$textScale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

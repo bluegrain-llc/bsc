@@ -24,8 +24,9 @@ Transfer and payment account pickers support tapping to choose or typing to sear
 
 Live card administration currently opens an unavailable-services explanation rather
 than sending activation, blocking, loss/theft or travel requests. Read-only cards
-retain bank-supplied status, balances, dates, holder name and reveal/copy of exact
-identifiers or complete numbers only when explicitly supplied. Historical fake
+retain bank-supplied status, balances, dates and holder name. Card numbers always
+show only their last four digits, including after opening details. Explicit copy
+actions retain exact bank identifiers and complete numbers only when supplied. Historical fake
 administration fixtures remain engineering evidence, not supported live behavior.
 Required password/security setup and device enrollment require fresh bank login.
 After registration the app stays open and offers saved-access biometric re-entry
@@ -34,6 +35,11 @@ Use the [owner-device validation checklist](research/LIVE-VALIDATION.md) to reco
 login, token and read-only account/statement checks against the exact installed APK.
 
 ## Build and run
+
+Version **1.12.1 (28)** keeps card numbers masked to their last four digits, even
+when details or copy actions are opened. PAN-shaped bank identifiers are also
+masked; full values remain available only through explicit sensitive copying.
+
 
 Version **1.12.0 (27)** adds an optional first-use SMS-assistance choice and a
 Settings switch using Android SMS User Consent. No broad SMS permission or inbox

@@ -260,7 +260,10 @@ private fun CardBankDetails(card: LiveCard) {
 
     card.holderName?.let { DetailLine(message(R.string.card_holder), it) }
     card.cardIdentifier?.let { identifier ->
-        DetailLine(message(R.string.card_identifier), if (revealed) identifier else "••••")
+        // Some banks also use the PAN as the identifier; that must stay masked too.
+        val digits = identifier.filter(Char::isDigit)
+        val displayIdentifier = if (digits.length in 13..19 && identifier.all { it.isDigit() || it.isWhitespace() || it == '-' }) "•••• ${digits.takeLast(4)}" else identifier
+        DetailLine(message(R.string.card_identifier), if (revealed) displayIdentifier else "••••")
         if (revealed) OutlinedButton(onClick = { copy(identifier) }, modifier = Modifier.fillMaxWidth().testTag("live-card-copy-id")) { LocalizedText(message(R.string.card_copy_identifier)) }
     }
     if (card.cardIdentifier != null || card.fullCardNumber != null) {
@@ -270,7 +273,7 @@ private fun CardBankDetails(card: LiveCard) {
     }
     card.fullCardNumber?.let { number ->
         if (revealed) {
-            DetailLine(message(R.string.card_number), number)
+            DetailLine(message(R.string.card_number), "•••• ${number.takeLast(4)}")
             OutlinedButton(onClick = { copy(number) }, modifier = Modifier.fillMaxWidth().testTag("live-card-copy-number")) { LocalizedText(message(R.string.card_copy_number)) }
         }
     } ?: LocalizedText(message(R.string.card_number_unavailable), color = Muted)

@@ -16,11 +16,11 @@
     <string name="card_identifier">Identificador do cartão</string>
     <!-- Context: Live revealed card details. Display: Action copies the exact bank identifier to a sensitive clipboard; no network request. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
     <string name="card_copy_identifier">Copiar identificador</string>
-    <!-- Context: Live card details with bank-provided identifiers. Display: Action reveals identifier and full number if supplied. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live card details with bank-provided identifiers. Display: Action reveals the bank identifier and enables explicit copy actions if supplied; card numbers always show only the last four digits. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
     <string name="card_show_details">Mostrar dados do cartão</string>
-    <!-- Context: Live revealed card details. Display: Action masks the displayed identifier and full number. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live revealed card details. Display: Action hides the bank identifier and copy actions; card numbers remain masked to their last four digits. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
     <string name="card_hide_details">Ocultar dados do cartão</string>
-    <!-- Context: Live revealed card details. Display: Label for a complete bank-supplied card number, never derived from masked digits or a product number. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
+    <!-- Context: Live revealed card details. Display: Label for a bank-supplied card number displayed with only its last four digits; the complete value is available only through explicit copy, never as visible or accessibility text. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
     <string name="card_number">Número do cartão</string>
     <!-- Context: Live revealed card details. Display: Action copies the complete bank-supplied card number to a sensitive clipboard. Source: ui/LiveCardsUi.kt:CardBankDetails. Args: none. -->
     <string name="card_copy_number">Copiar número do cartão</string>

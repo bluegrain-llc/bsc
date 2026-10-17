@@ -111,6 +111,7 @@ class LiveCardsScreenTest {
         val preview = cardPreviewTag("card:debit-1")
         scroll(hasTestTag(preview)); compose.onNodeWithTag(preview).performClick()
         compose.onNodeWithTag("live-card-details").assertExists()
+        compose.onNodeWithText("4111111111111111", substring = true).assertDoesNotExist()
         scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
         scroll(hasTestTag("live-card-copy-id")); compose.onNodeWithTag("live-card-copy-id").performClick()
         compose.runOnIdle {
@@ -118,11 +119,14 @@ class LiveCardsScreenTest {
             assertEquals("debit-1", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
         }
         compose.onNodeWithText("ANA EJEMPLO").assertExists()
+        compose.onNodeWithText("4111111111111111", substring = true).assertDoesNotExist()
+        compose.onAllNodesWithText("•••• 1111").assertCountEquals(2)
         scroll(hasTestTag("live-card-copy-number")); compose.onNodeWithTag("live-card-copy-number").performClick()
         compose.runOnIdle {
             val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
             assertEquals("4111111111111111", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
         }
+        compose.onNodeWithText("4111111111111111", substring = true).assertDoesNotExist()
         scroll(hasTestTag("live-card-manage")); compose.onNodeWithTag("live-card-manage").performClick()
         compose.onNodeWithTag("live-card-services-unavailable").assertExists()
         assertFalse(bank.paths.any { it.endsWith("getGlobalControlByCard") || it.endsWith("changeCreditCardControl") || it.endsWith("getTravelCountries") })
@@ -148,6 +152,26 @@ class LiveCardsScreenTest {
         scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
         compose.runOnIdle { assertNull(compose.activity.getSystemService(android.content.ClipboardManager::class.java).primaryClip) }
         assertTrue(bank.cardBodies.isEmpty())
+    }
+
+    @Test fun panIdentifiersStayMaskedWhenCardDetailsAreOpened() {
+        val pan = "4111111111111111"
+        val raw = Json.parseToJsonElement("""{"cardId":"$pan","cardNumber":"$pan"}""").jsonObject
+        val card = LiveCard("fictional-card", LiveCardType.DEBIT, "Visa", "1111", "ACTIVA", records = mapOf("wallet" to raw))
+        compose.setContent { SantaCruzTheme {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                LiveCardDetails(card, emptyList(), false, {}, {}, {})
+            }
+        } }
+        compose.onNodeWithText(pan, substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("live-card-reveal").performScrollTo().performClick()
+        compose.onNodeWithText(pan, substring = true).assertDoesNotExist()
+        compose.onAllNodesWithText("•••• 1111").assertCountEquals(3)
+        compose.onNodeWithTag("live-card-copy-id").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(pan, compose.activity.getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString())
+        }
+        compose.onNodeWithText(pan, substring = true).assertDoesNotExist()
     }
 
     @Test fun generalUsageControlHandoffAppearsOnlyWithoutReturnedControls() {

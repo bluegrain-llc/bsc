@@ -37,8 +37,9 @@ coverage; they do not establish a supported live feature.
 
 Read-only details include bank-reported status, linked products, currency balances,
 due dates and holder name when present. Exact bank card identifiers can be revealed
-and copied separately from a full card number. A full card number is shown/copied
-only if explicitly supplied by the bank; masked digits, product IDs and account
+and copied separately from a full card number. Card numbers always display only
+their last four digits; PAN-shaped identifiers stay masked too. A full card number
+can be copied only if explicitly supplied by the bank; masked digits, product IDs and account
 numbers never reconstruct a PAN. Missing data stays unavailable. Copy marks sensitive
 content and clears this app’s card clipboard when hiding/leaving, with best-effort one-minute cleanup while the process lives. No CVV
 or wallet enrollment is offered.
@@ -133,6 +134,7 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 - Native card review remains explicit across seven languages and font sizes: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:nativeCardOperationReviewRetainsConsentAcrossLanguagesAndFontSizes
 - Optional failures/delays never block accounts or show placeholders/errors: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:partialCatalogueFailureIsSilentAndOnlySuccessfulCardsAppear,unavailableCardDataShowsNoWidgetsPanelsErrorsOrLoadingIndicator,delayedCatalogueDoesNotBlockAccountsOrShowPlaceholders,detailReadIsSilentAndFailedFieldsNeverAppear
 - Previews have independent tap targets and history/privacy remain explicit: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:compactPreviewAndPanelHaveIndependentTapTargetsAndBothBackPaths,creditDetailsRespectPrivacyAndHistoryRequiresExplicitTap,zeroAndLargeTextCompactLayoutsKeepAccessibleTouchTargets
+- PAN values stay masked in visible/accessibility text even when opened or copied: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:panIdentifiersStayMaskedWhenCardDetailsAreOpened
 - Verified relationships alone open product statements: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:linkedDebitAndCreditCardsOpenStatementsForTheirActualOwnedProducts
 
 ## Test Generation Notes

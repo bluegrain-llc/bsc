@@ -57,6 +57,9 @@ Nightly, manual and pre-release CI add API 26/36 coverage and an actual API 36
 both native libraries. The emulator wrapper blocks guest IPv4 and IPv6 outside
 loopback, disables Wi-Fi/data and refuses an occupied serial. Local tests also
 require explicit emulator serials. No personal phone is selected implicitly.
+Specialized guests may have no `phone` service. They still require both verified
+firewall rules and the disabled mobile-data setting; the telephony command runs
+only when its service exists. This does not skip the native-library smoke test.
 
 Skipped checks are never passes. The offline report lists excluded network,
 hardware and interactive checks, API-specific exclusions, and actual outcome

@@ -38,6 +38,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 class LanguageIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private lateinit var displayContext: Context
+    private var contentGeneration = 0
     private val activity get() = compose.activity
     private val noSavedLogin = object : SavedLogin {
         override fun available() = false
@@ -57,16 +58,25 @@ class LanguageIntegrationTest {
     }
     @After fun restore() { compose.runOnUiThread { AppLanguage.set(null) } }
     private fun content(body: @Composable () -> Unit) {
+        val rootTag = "language-fixture-${++contentGeneration}"
         compose.runOnUiThread {
             activity.setContent {
                 AppLanguageProvider {
                     val context = LocalContext.current
                     SideEffect { displayContext = context }
-                    SantaCruzTheme(content = body)
+                    SantaCruzTheme {
+                        // Only an explicit fixture replacement resets state, never a locale change.
+                        key(rootTag) {
+                            Box(Modifier.fillMaxSize().testTag(rootTag), propagateMinConstraints = true) { body() }
+                        }
+                    }
                 }
             }
         }
-        compose.waitUntil(5_000) { this::displayContext.isInitialized }
+        compose.waitUntil(10_000) {
+            val roots = compose.onAllNodesWithTag(rootTag).fetchSemanticsNodes()
+            roots.size == 1 && roots.single().boundsInRoot.let { it.width > 0 && it.height > 0 }
+        }
         compose.waitForIdle()
     }
     private fun dialogScreenshot(): android.graphics.Bitmap =
@@ -93,7 +103,8 @@ class LanguageIntegrationTest {
         }
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
-        compose.onNodeWithText("Acceder al banco").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
     }
     @Test fun firstSmsChoiceAndReadOnlyCardsFitEveryLanguageAtNormalAndLargeText() {
         var stage by mutableIntStateOf(0)

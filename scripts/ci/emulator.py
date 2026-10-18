@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one command on a new disposable emulator with guest networking blocked."""
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -14,6 +15,7 @@ p.add_argument('--page-size-16k', action='store_true')
 p.add_argument('--image-tag', choices=['google_apis', 'default'], default='default')
 p.add_argument('--serial', default='emulator-5580')
 p.add_argument('--keep-launcher', action='store_true', help='Keep the system home app for separate launcher-dependent checks.')
+p.add_argument('--ui', action='store_true', help='Verify framework window focus before installing UI test fixtures.')
 p.add_argument('command', nargs=argparse.REMAINDER, help='Replace {serial} in the command with this fresh emulator serial.')
 a = p.parse_args()
 port = a.serial.removeprefix('emulator-')
@@ -52,6 +54,9 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
                 time.sleep(1)
             else:
                 raise RuntimeError('Disposable guest cannot provide the root access required to block networking.')
+            if a.ui:
+                from guest_ui import configure_navigation, prepare as prepare_ui
+                configure_navigation(adb, a.serial, a.api)
             if not a.keep_launcher:
                 # These newly created guests run explicit Activities, not home/recents tests.
                 # A launcher ANR can otherwise cover the app and block clipboard/accessibility.
@@ -85,6 +90,10 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
                     raise RuntimeError('Guest setup failed: ' + command + '\n' + result.stdout + result.stderr)
             if a.page_size_16k and run([adb, '-s', a.serial, 'shell', 'getconf', 'PAGE_SIZE']).strip() != '16384':
                 raise RuntimeError('Guest is not using 16 KB pages.')
+            if a.ui:
+                readiness = prepare_ui(adb, a.serial)
+                env['BSC_GUEST_UI_BOOTSTRAP'] = json.dumps(readiness)
+                print('Guest framework UI readiness: ' + json.dumps(readiness, sort_keys=True), flush=True)
             command = a.command[1:] if a.command[:1] == ['--'] else a.command
             if not command:
                 p.error('A test command is required.')

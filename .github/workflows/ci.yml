@@ -81,7 +81,7 @@ jobs:
       - name: Offline suite, seven languages and large text
         env:
           API: ${{ matrix.api }}
-        run: python3 scripts/ci/emulator.py --api "$API" -- python3 scripts/ci/offline.py --serial '{serial}' --output "artifacts/ci/api$API"
+        run: python3 scripts/ci/emulator.py --api "$API" --ui -- python3 scripts/ci/offline.py --serial '{serial}' --output "artifacts/ci/api$API"
       - name: Build fictional previous-source fixtures
         run: python3 scripts/ci/fixture-build.py --output "$RUNNER_TEMP/fixtures"
       - name: Pending and active upgrade paths

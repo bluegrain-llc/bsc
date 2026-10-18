@@ -73,7 +73,7 @@ Local commands (source `scripts/android-env.sh` first when using the local SDK):
 ```sh
 scripts/ci/checks.sh
 python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
-python3 scripts/ci/emulator.py --api 35 -- \
+python3 scripts/ci/emulator.py --api 35 --ui -- \
   python3 scripts/ci/offline.py --serial '{serial}' --output artifacts/ci/api35
 python3 scripts/ci/fixture-build.py --output /absolute/new/private/fixtures
 python3 scripts/ci/fixture-test.py --fixtures /absolute/new/private/fixtures \
@@ -97,6 +97,11 @@ and print checks. The offline report records the disabled launcher. App and syst
 error dialogs remain enabled; no selected test is skipped. The suite launches
 Activities explicitly and does not test home/recents. Use `--keep-launcher` for
 separate launcher-dependent checks.
+UI jobs use three-button navigation and verify Settings/notification-shade focus
+before installing any target APK. A nonresponsive System UI may be restarted once
+at that bootstrap stage. The readiness result is recorded in the offline report.
+Unexpected ANRs, a failed readiness retry, and all failures after tests start still
+fail the job. Headless upgrade and 16 KB native tasks do not use this UI probe.
 Use `--image-tag google_apis` explicitly for separate Play Services
 device checks. The specialized 16 KB image remains Google APIs-based.
 Disposable guests retain the SDK image's default storage sizing.

@@ -37,7 +37,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           if [[ -n "$BASE_SHA" ]]; then
             scripts/ci/checks.sh --base "$BASE_SHA"
           else
@@ -74,7 +74,7 @@ jobs:
           API: ${{ matrix.api }}
         run: |
           sudo chmod a+rw /dev/kvm
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;google_apis;x86_64"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;google_apis;x86_64"
       - name: Offline suite, seven languages and large text
         env:
           API: ${{ matrix.api }}
@@ -110,7 +110,7 @@ jobs:
       - name: Install actual 16 KB system image
         run: |
           sudo chmod a+rw /dev/kvm
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'system-images;android-36;google_apis_ps16k;x86_64'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'system-images;android-36;google_apis_ps16k;x86_64'
       - name: Assert guest page size and load packaged native libraries
         run: python3 scripts/ci/emulator.py --api 36 --page-size-16k -- python3 scripts/ci/offline.py --serial '{serial}' --page-size-16k --output artifacts/ci/16k
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

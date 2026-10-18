@@ -144,6 +144,19 @@ android {
     sourceSets.getByName("release").assets.setSrcDirs(listOf(bankIntegrationAssets))
     sourceSets.getByName("live").assets.setSrcDirs(listOf(sideloadAssets))
 
+    // Trusted release jobs compile only the emulator-guarded upgrade fixture.
+    providers.environmentVariable("BSC_UPGRADE_TEST_SOURCES").orNull?.let { supplied ->
+        val directory = file(supplied).canonicalFile
+        val original = project.file("src/androidTest/java/com/santacruz/modern/UpgradeStateTest.kt")
+        require(!directory.toPath().startsWith(rootProject.projectDir.canonicalFile.toPath()) &&
+            directory.listFiles()?.map { it.name } == listOf("UpgradeStateTest.kt") &&
+            directory.resolve("UpgradeStateTest.kt").readText() == original.readText()) {
+            "Use the exact guarded upgrade test in a private temporary directory"
+        }
+        sourceSets.getByName("androidTest").java.setSrcDirs(listOf(directory))
+        sourceSets.getByName("androidTest").assets.setSrcDirs(emptyList<String>())
+    }
+
     // Every supported language must be usable offline, including app-bundle installs.
     bundle { language { enableSplit = false } }
 
@@ -192,7 +205,12 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+providers.environmentVariable("BSC_UPGRADE_TEST_SOURCES").orNull?.let { supplied ->
+    kotlin.sourceSets.getByName("androidTest").kotlin.setSrcDirs(listOf(file(supplied)))
 }

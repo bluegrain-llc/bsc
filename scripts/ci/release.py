@@ -104,6 +104,26 @@ def verify_apk(path, v, configuration=None):
     return identity
 
 
+def upgrade_test_classes(output):
+    """Validate actual defined app classes, not DEX references to target app code."""
+    prefix = PACKAGE + '.'
+    classes = {row[-1] for line in output.splitlines() if (row := line.split())[:2] == ['C', 'd']
+        and row[-1].startswith(prefix)}
+    allowed = [prefix + 'UpgradeStateTest', prefix + 'test.R', prefix + 'test.BuildConfig']
+    if prefix + 'UpgradeStateTest' not in classes or any(
+            not any(name == root or name.startswith(root + '$') for root in allowed) for name in classes):
+        raise ValueError('Signed instrumentation must contain only the guarded upgrade test and generated resource classes.')
+    return classes
+
+
+def verify_upgrade_test_apk(path):
+    classes = run([sdk() / 'cmdline-tools/latest/bin/apkanalyzer', 'dex', 'packages', '--defined-only', path])
+    upgrade_test_classes(classes)
+    with __import__('zipfile').ZipFile(path) as archive:
+        if any(name.startswith('assets/') and not name.endswith('/') for name in archive.namelist()):
+            raise ValueError('Upgrade instrumentation must not package test assets or connection configuration.')
+
+
 def validate_lock(folder, lock, sha, v):
     if (lock['schema'] != 1 or lock['sourceSha'] != sha or lock['version'] != v
             or lock['package'] != PACKAGE or lock['certificateSha256'] != policy()['certificateSha256']):
@@ -114,6 +134,7 @@ def validate_lock(folder, lock, sha, v):
         if Path(name).name != name or digest(folder / name) != expected:
             raise ValueError('Archived candidate bytes differ from the immutable lock.')
     verify_apk(folder / lock['apk'], v)
+    verify_upgrade_test_apk(folder / 'upgrade-test.apk')
 
 
 def prepare(folder, sha, ci_run):
@@ -185,7 +206,11 @@ def prepare(folder, sha, ci_run):
         key.chmod(0o600)
         config.chmod(0o600)
         expected_config = json.loads(config.read_text())
-        env = dict(os.environ, BSC_DISTRIBUTION_KEYSTORE=str(key), BSC_SIDELOAD_INTEGRATION_CONFIG=str(config))
+        test_sources = private / 'upgrade-test-sources'
+        test_sources.mkdir(mode=0o700)
+        shutil.copyfile(ROOT / 'app/src/androidTest/java/com/santacruz/modern/UpgradeStateTest.kt', test_sources / 'UpgradeStateTest.kt')
+        env = dict(os.environ, BSC_DISTRIBUTION_KEYSTORE=str(key), BSC_SIDELOAD_INTEGRATION_CONFIG=str(config),
+            BSC_UPGRADE_TEST_SOURCES=str(test_sources))
         env.pop('BSC_BANK_INTEGRATION_CONFIG', None)
         # No setup-gradle/cache actions run in this trusted job; task caching is disabled too.
         run(gradle('--no-daemon', '--no-build-cache', '--no-configuration-cache', '--console=plain',
@@ -197,6 +222,7 @@ def prepare(folder, sha, ci_run):
         run([signer, 'sign', '--ks', key, '--ks-key-alias', 'bsc-distribution',
             '--ks-pass', 'env:BSC_DISTRIBUTION_STORE_PASSWORD', '--key-pass', 'env:BSC_DISTRIBUTION_KEY_PASSWORD',
             '--out', folder / 'upgrade-test.apk', ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'], env=env)
+    verify_upgrade_test_apk(folder / 'upgrade-test.apk')
     write(folder / 'packaging.json', dict(schema=1, status='passed', sourceSha=sha, candidateSha256=digest(folder / name),
         package=identity.package, version=v, certificates=sorted(identity.certificates),
         nonDebuggable=True, manifestRestrictions=True, configurationCompatible=True, nativeAlignment16k=True))

@@ -69,10 +69,18 @@ counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'fa
 actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
 report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
     unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])
+disabled = run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d']).splitlines()
+report['disabledGuestLaunchers'] = [name for name in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher'] if 'package:' + name in disabled]
 write(a.output / 'offline.json', report)
 # These locations contain only screenshots taken by fictional fixtures.
 for folder in ['language-qa', 'revision-language-qa', 'publishing-qa', 'publishing-assets']:
     subprocess.run([str(adb), '-s', a.serial, 'pull', '/sdcard/Android/data/com.santacruz.modern/files/' + folder, str(a.output / folder)], capture_output=True)
 print(counts, flush=True)
 if result_code or counts['failed'] or counts['skipped'] or sorted(actual) != sorted(selected):
+    # Only this fresh, network-blocked guest and fictional fixtures are recorded.
+    for name, command in [('logcat.txt', ['logcat', '-d', '-t', '1500']),
+            ('windows.txt', ['shell', 'dumpsys', 'window', 'windows']),
+            ('processes.txt', ['shell', 'dumpsys', 'activity', 'processes'])]:
+        diagnostic = subprocess.run([str(adb), '-s', a.serial, *command], capture_output=True, text=True, timeout=30)
+        (a.output / name).write_text(diagnostic.stdout + diagnostic.stderr)
     raise SystemExit('Offline test gate failed; inspect reports (skipped checks are never passes).')

@@ -69,6 +69,7 @@ Local commands (source `scripts/android-env.sh` first when using the local SDK):
 
 ```sh
 scripts/ci/checks.sh
+python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
 python3 scripts/ci/emulator.py --api 35 -- \
   python3 scripts/ci/offline.py --serial '{serial}' --output artifacts/ci/api35
 python3 scripts/ci/fixture-build.py --output /absolute/new/private/fixtures
@@ -82,8 +83,18 @@ python3 scripts/ci/emulator.py --api 36 --page-size-16k -- \
 SDK packages are `platforms;android-36`, `build-tools;36.0.0`, `emulator`,
 `system-images;android-{26,35,36};default;x86_64` and
 `system-images;android-36;google_apis_ps16k;x86_64`. The ordinary offline and signed-upgrade suites use AOSP images. This avoids
-unrelated Google/Pixel launcher services taking foreground focus during offline
-fixtures. Use `--image-tag google_apis` explicitly for separate Play Services
+extra Google services during offline fixtures. Hosted jobs compile UI fixtures
+before booting the guest: cold compilation alongside a running guest can starve
+its launcher and produce an ANR dialog that takes focus from the tests. The
+in-guest build is then an incremental check. Failures retain bounded logcat,
+window and process diagnostics from the fictional guest. Disposable guests disable
+the system home/recents launcher before testing: its persistent ANR dialog also
+occurred without concurrent compilation and covered app clipboard, accessibility
+and print checks. The offline report records the disabled launcher. App and system
+error dialogs remain enabled; no selected test is skipped. The suite launches
+Activities explicitly and does not test home/recents. Use `--keep-launcher` for
+separate launcher-dependent checks.
+Use `--image-tag google_apis` explicitly for separate Play Services
 device checks. The specialized 16 KB image remains Google APIs-based.
 Disposable guests retain the SDK image's default storage sizing.
 Hosted emulator jobs remove unused preinstalled NDK, CMake and .NET toolchains;
@@ -154,6 +165,12 @@ report and `candidate-lock.json` are archived once. Any complete archive is reus
 on retry. An incomplete reservation blocks rebuilding: preserve/recover the
 original bytes or use a new version/code. Never move the tag or overwrite assets.
 A failed/incomplete draft cannot be promoted.
+
+Distribution-signed instrumentation contains only `UpgradeStateTest` and generated
+resource classes. Its emulator guard runs before any fixture reads or writes.
+The trusted job verifies the APK's defined classes and rejects full UI/checker
+fixtures or test assets before archiving it. Fixture-upgrade CI exercises the same
+restricted build profile; ordinary UI CI retains its full suite.
 
 The exact archived candidate then replaces every registered original signed APK,
 with pending and active token state on fresh API 26, 35 and 36 guests. The harness

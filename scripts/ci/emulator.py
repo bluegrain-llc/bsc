@@ -13,6 +13,7 @@ p.add_argument('--api', required=True, type=int, choices=[26, 35, 36])
 p.add_argument('--page-size-16k', action='store_true')
 p.add_argument('--image-tag', choices=['google_apis', 'default'], default='default')
 p.add_argument('--serial', default='emulator-5580')
+p.add_argument('--keep-launcher', action='store_true', help='Keep the system home app for separate launcher-dependent checks.')
 p.add_argument('command', nargs=argparse.REMAINDER, help='Replace {serial} in the command with this fresh emulator serial.')
 a = p.parse_args()
 port = a.serial.removeprefix('emulator-')
@@ -51,6 +52,15 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
                 time.sleep(1)
             else:
                 raise RuntimeError('Disposable guest cannot provide the root access required to block networking.')
+            if not a.keep_launcher:
+                # These newly created guests run explicit Activities, not home/recents tests.
+                # A launcher ANR can otherwise cover the app and block clipboard/accessibility.
+                for launcher in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher']:
+                    if 'package:' + launcher in run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', launcher]).splitlines():
+                        run([adb, '-s', a.serial, 'shell', 'pm', 'disable-user', '--user', '0', launcher])
+                        if 'package:' + launcher not in run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d', launcher]).splitlines():
+                            raise RuntimeError('Disposable guest launcher was not disabled.')
+                        print('Disabled disposable guest home app: ' + launcher, flush=True)
             # Google APIs images support adb root. Block IPv4 AND IPv6 outside loopback.
             for command in ['svc wifi disable', 'svc data disable', 'settings put global airplane_mode_on 1',
                     'iptables -I OUTPUT ! -o lo -j REJECT', 'ip6tables -I OUTPUT ! -o lo -j REJECT',

@@ -8,6 +8,7 @@ import subprocess
 import tarfile
 import tempfile
 from common import ROOT, digest, policy, run, write, gradle, fixture_code, module, version
+from release import verify_upgrade_test_apk
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--output', type=Path, required=True)
@@ -23,7 +24,7 @@ config = folder / 'fixture.json'
 write(config, {'appId': 'upgrade-fixture-app', 'signingSecret': 'upgrade-fixture-secret'})
 env = dict(os.environ, BSC_BANK_INTEGRATION_CONFIG=str(config), BSC_TEST_KEYSTORE=str(key))
 for name in list(env):
-    if name.startswith(('BSC_DISTRIBUTION_', 'BSC_UPLOAD_', 'BSC_SIDELOAD_')):
+    if name.startswith(('BSC_DISTRIBUTION_', 'BSC_UPLOAD_', 'BSC_SIDELOAD_')) or name == 'BSC_UPGRADE_TEST_SOURCES':
         del env[name]
 init = folder / 'test-key.gradle'
 # JSON quoting is Gradle/Groovy string quoting, never shell interpolation.
@@ -59,6 +60,10 @@ for baseline in policy()['baselines']:
         run(gradle('--no-daemon', '--no-build-cache', '--console=plain', '-I', init, ':app:assembleDebug', root=previous), cwd=previous, env=env)
         shutil.copyfile(previous / 'app/build/outputs/apk/debug/app-debug.apk', folder / (source + '.apk'))
         previous_codes.append(updater.identity(folder / (source + '.apk'), aapt, signer).code)
+test_sources = folder / 'upgrade-test-sources'
+test_sources.mkdir(mode=0o700)
+shutil.copyfile(ROOT / 'app/src/androidTest/java/com/santacruz/modern/UpgradeStateTest.kt', test_sources / 'UpgradeStateTest.kt')
+env['BSC_UPGRADE_TEST_SOURCES'] = str(test_sources)
 test_code = fixture_code(version()['versionCode'], previous_codes)
 candidate_init = folder / 'candidate-fixture.gradle'
 candidate_init.write_text(init.read_text().replace(
@@ -66,6 +71,7 @@ candidate_init.write_text(init.read_text().replace(
 run(gradle('--no-daemon', '--no-build-cache', '--console=plain', '-I', candidate_init, ':app:assembleDebug', ':app:assembleDebugAndroidTest'), cwd=ROOT, env=env)
 shutil.copyfile(ROOT / 'app/build/outputs/apk/debug/app-debug.apk', folder / 'candidate.apk')
 shutil.copyfile(ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk', folder / 'test.apk')
+verify_upgrade_test_apk(folder / 'test.apk')
 write(folder / 'fixtures.json', {'sources': sorted(seen), 'candidateSha256': digest(folder / 'candidate.apk'),
     'committedVersion': version(), 'fictionalCandidateCode': test_code, 'previousSourceCodes': previous_codes})
 print('Previous-source fixtures built with fictional configuration and a temporary signing key.')

@@ -125,7 +125,7 @@ class StatementsScreenTest {
         waitFor("live-accounts")
         assertFalse(bank.calls.any { it.url.contains("StatementDates") })
         compose.waitUntil(10_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
-        hideFixtureKeyboard(compose.activity, compose)
+        hideFixtureKeyboard(compose)
         compose.onNodeWithText("Cuenta ficticia").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isEmpty() }
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("live-statements-entry"))

@@ -81,7 +81,7 @@ class LoginPrerequisitesScreenTest {
         val bank = FakeBank(false); launch(bank)
         compose.onNodeWithText("Consultar preguntas del banco").performClick()
         repeat(5) { index ->
-            hideFixtureKeyboard(compose.activity, compose)
+            hideFixtureKeyboard(compose)
             scrollToTag("login-setup-question-$index")
             compose.onNodeWithTag("login-setup-question-$index").performClick()
             compose.waitUntil(5_000) { compose.onAllNodesWithText("Pregunta ficticia ${index + 1}").fetchSemanticsNodes().isNotEmpty() }
@@ -89,7 +89,7 @@ class LoginPrerequisitesScreenTest {
             scrollToTag("login-setup-answer-$index")
             compose.onNodeWithTag("login-setup-answer-$index").performTextInput("fake answer $index")
         }
-        hideFixtureKeyboard(compose.activity, compose)
+        hideFixtureKeyboard(compose)
         scrollToTag("login-setup-review"); compose.onNodeWithTag("login-setup-review").performClick()
         assertTrue(bank.writes.isEmpty())
         compose.onNodeWithText("fake answer 0").assertDoesNotExist()

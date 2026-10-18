@@ -59,13 +59,8 @@ class RecipientShareScreenTest {
         show()
         compose.onNodeWithTag("recipient-share-edit-holder").performScrollTo().performClick()
         compose.onNodeWithTag("recipient-share-holder").performTextInput("Persona ficticia")
-        // Dismiss the IME before capturing the entire rendered QR viewport.
-        compose.runOnIdle {
-            val input = compose.activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-            input.hideSoftInputFromWindow(compose.activity.window.decorView.windowToken, 0)
-            compose.activity.currentFocus?.clearFocus()
-        }
-        compose.waitForIdle()
+        // Capture the complete QR after the IME has closed and the window resized.
+        hideFixtureKeyboard(compose)
         compose.onNodeWithTag("recipient-share-qr").performScrollTo()
         val bitmap = compose.onNodeWithTag("recipient-share-qr").captureToImage().asAndroidBitmap()
         val pixels = IntArray(bitmap.width * bitmap.height)
@@ -84,6 +79,7 @@ class RecipientShareScreenTest {
         compose.onNodeWithTag("recipient-share-print").assertIsNotEnabled()
         compose.onNodeWithTag("recipient-share-service").performTextInput("Servicio ficticio")
         compose.onNodeWithTag("recipient-share-amount").performTextInput("123,45")
+        hideFixtureKeyboard(compose)
         compose.onNodeWithTag("recipient-share-qr").performScrollTo()
         fun decoded(): ScannedRecipient {
             val image = compose.onNodeWithTag("recipient-share-qr").captureToImage().asAndroidBitmap()

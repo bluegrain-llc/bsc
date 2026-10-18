@@ -141,7 +141,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-username").performTextClearance()
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performTextInput("fake-password")
-        hideFixtureKeyboard(compose.activity, compose)
+        hideFixtureKeyboard(compose)
         scrollTo(hasTestTag("live-login"))
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
     }
@@ -788,7 +788,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-account-reveal").performScrollTo().performClick()
         compose.onNodeWithTag("live-account-number").assertTextContains("00123456")
         compose.onNodeWithTag("live-history-search").performTextInput("compra")
-        hideFixtureKeyboard(compose.activity, compose)
+        hideFixtureKeyboard(compose)
         scrollTo(hasText("Compra del simulador"))
         compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
         scrollTo(hasTestTag("live-history-IN"))

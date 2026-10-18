@@ -11,6 +11,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AccountPickerTest {
+    @Test fun repeatedRecipientNameIsCollapsedOnlyForDisplay() {
+        listOf("Dino chiti/Dino chiti", "Dino chiti / Dino chiti").forEach { name ->
+            val party = LiveParty(buildJsonObject {
+                put("number", "00099887766"); put("currency", "DOP"); put("customerName", name)
+            })
+            assertEquals("Dino chiti", liveAccountOption("2", party, own = false).title.spanish())
+            assertEquals(name, party.raw["customerName"]!!.toString().trim('"'))
+        }
+        listOf("Dino chiti/Another holder", "AC/DC", "Dino chiti/", "/Dino chiti", "Dino chiti").forEach { name ->
+            assertEquals(name, recipientDisplayName(name))
+        }
+    }
+
     @Test fun ownAccountShowsShortTypeMaskedDigitsCurrencyAndAvailableMoney() {
         val party = LiveParty(buildJsonObject {
             put("number", "001234567890"); put("currency", "USD"); put("typeName", "Cuenta de ahorro")

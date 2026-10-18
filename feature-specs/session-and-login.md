@@ -24,6 +24,10 @@ login. Saved credentials are the approved input, not proof of bank acceptance.
 On subsequent launch, a biometric unlock can submit normal bank login once.
 Cancellation, lockout and unavailable biometrics leave manual access available.
 
+An APK without bank connection configuration blocks login and biometric unlock
+before any bank request. It explains that a configured version must be installed;
+reopening the same unconfigured APK is not offered as a fix.
+
 A login response may require a question/token, device enrollment, waiting for
 approval, a bank contract, a required password change or initial security questions. Provisional sessions cannot read private
 accounts. Device enrollment is explicit, cooldowns stay pending, and approval
@@ -148,6 +152,8 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 - Terms require opening and explicit acceptance, and stored demo entry is ignored: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:bankingStaysBlockedUntilTermsOpenedAndExplicitlyAcceptedThenAcceptancePersists,openingTermsAndGoingBackDoesNotAcceptThem,acceptedLaunchIgnoresPersistedDemoSessionAndShowsRealLogin
 - Saved login waits for biometrics and cancellation preserves manual entry: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:savedLoginWaitsForBiometricsThenSubmitsAutomatically,cancelledBiometricsLeaveManualLoginAvailable,rememberingCredentialsDefaultsOnAndRequiresBiometricSaveBeforeLogin,disablingRememberingLeavesManualLoginWithoutSavingCredentials
+- Missing bank connection configuration blocks login and biometric unlock and explains the installation remedy: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:absentIntegrationConfigurationPreventsLoginAndBiometricUnlock
+- Real APK upgrades retain saved credential ciphertext/preview keys, token keys/phases, settings, language, terms and independent uncertainty markers: app/src/androidTest/java/com/santacruz/modern/UpgradeStateTest.kt:persistedStateSurvivesApkReplacement
 - Credential key use requires biometric authentication: app/src/androidTest/java/com/santacruz/modern/BiometricCredentialStoreTest.kt:keystoreRejectsUseWithoutBiometricAuthentication
 - Encrypted payload/username preview survive recreation, reject preview binding changes and migrate after unlock: app/src/androidTest/java/com/santacruz/modern/BiometricCredentialStoreTest.kt:persistedBlobContainsNoPlaintextAndSurvivesStoreRecreation
 - Remote logout failure still closes locally and reports the outcome: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:offlineLogoutShowsClosureNoticeAndKeepsLoginAfterAcknowledgement,timedOutLogoutClosesLocallyAndShowsSessionNoticeWithoutRetrying

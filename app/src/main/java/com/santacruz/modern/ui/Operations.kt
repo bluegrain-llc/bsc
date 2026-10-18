@@ -56,7 +56,12 @@ fun TransferScreen(vm: AppViewModel, state: BankState, onBeneficiaries: () -> Un
     var amount by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
-    val source = state.accounts.find { it.id == sourceId } ?: state.accounts.first()
+    val source = state.accounts.find { it.id == (initialSourceId ?: sourceId) }
+        ?: if (initialSourceId == null) state.accounts.first() else null
+    if (source == null) {
+        Page(message(R.string.msg_transfer)) { ErrorBanner(message(R.string.msg_selected_source_unavailable)) }
+        return
+    }
     val options = when (type) {
         "own" -> state.accounts.filter { it.id != source.id && it.currency == source.currency }.map { ownAccountOption(it.id, it, vm.balanceHidden) }
         else -> state.beneficiaries.filter { it.currency == source.currency && it.kind == if (type == "same") BeneficiaryKind.SAME_BANK else BeneficiaryKind.OTHER_BANK }
@@ -69,7 +74,7 @@ fun TransferScreen(vm: AppViewModel, state: BankState, onBeneficiaries: () -> Un
                 FilterChip(selected = type == id, onClick = { type = id; vm.clearError() }, label = { LocalizedText(label) })
             }
         }
-        AccountPicker(message(R.string.msg_origin_account), sourceId, state.accounts.map { ownAccountOption(it.id, it, vm.balanceHidden) }, { sourceId = it; vm.clearError() })
+        if (initialSourceId == null) AccountPicker(message(R.string.msg_origin_account), sourceId, state.accounts.map { ownAccountOption(it.id, it, vm.balanceHidden) }, { sourceId = it; vm.clearError() })
         LocalizedText(message(R.string.msg_available_ad232, if (vm.balanceHidden) "••••" else Money.format(source.balanceMinor, source.currency)), color = Muted, style = MaterialTheme.typography.bodySmall)
         if (options.isEmpty()) {
             EmptyState(message(R.string.msg_no_destinations_in, source.currency), if (type == "own") message(R.string.msg_choose_another_source_account_to_transfer_between_your_accounts) else message(R.string.msg_save_a_beneficiary_in_this_currency_to_continue))
@@ -99,7 +104,12 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
     var amount by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
-    val source = state.accounts.find { it.id == sourceId } ?: state.accounts.first()
+    val source = state.accounts.find { it.id == (initialSourceId ?: sourceId) }
+        ?: if (initialSourceId == null) state.accounts.first() else null
+    if (source == null) {
+        Page(message(R.string.msg_payments)) { ErrorBanner(message(R.string.msg_selected_source_unavailable)) }
+        return
+    }
     val bills = state.bills.filter { it.currency == source.currency && !it.paid }
     val cards = state.cards.filter { it.currency == source.currency && it.outstandingMinor > 0 }
     val options = if (type == "services") bills.map { it.id to joinedText(demoText(it.name), " · ${it.contract}") } else cards.map { it.id to joinedText(demoText(it.name), " · •••• ${it.number.takeLast(4)}") }
@@ -117,7 +127,7 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
             FilterChip(selected = type == "services", onClick = { type = "services"; vm.clearError() }, label = { LocalizedText(message(R.string.msg_services)) }, leadingIcon = { LocalizedIcon(Icons.Default.ReceiptLong, null, Modifier.size(17.dp)) })
             FilterChip(selected = type == "cards", onClick = { type = "cards"; vm.clearError() }, label = { LocalizedText(message(R.string.msg_my_cards)) }, leadingIcon = { LocalizedIcon(Icons.Default.CreditCard, null, Modifier.size(17.dp)) })
         }
-        AccountPicker(message(R.string.msg_origin_account), sourceId, state.accounts.map { ownAccountOption(it.id, it, vm.balanceHidden) }, { sourceId = it; vm.clearError() })
+        if (initialSourceId == null) AccountPicker(message(R.string.msg_origin_account), sourceId, state.accounts.map { ownAccountOption(it.id, it, vm.balanceHidden) }, { sourceId = it; vm.clearError() })
         LocalizedText(message(R.string.msg_available_ad232, if (vm.balanceHidden) "••••" else Money.format(source.balanceMinor, source.currency)), style = MaterialTheme.typography.bodySmall, color = Muted)
         if (options.isEmpty()) {
             EmptyState(message(R.string.msg_everything_up_to_date_on, source.currency), message(R.string.msg_there_are_no_outstanding_in_this_coin, if (type == "services") message(R.string.msg_services_5cbd4) else message(R.string.msg_cards)))

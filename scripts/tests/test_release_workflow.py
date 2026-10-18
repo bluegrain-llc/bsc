@@ -1,0 +1,230 @@
+"""Release gates must reject altered bytes, stale checks and missing upgrade evidence."""
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ci'))
+import release
+from common import digest, policy, read, write, EXPECTED_REJECTIONS
+
+
+class ReleaseWorkflowTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.folder = Path(self.temp.name)
+        self.env = patch.dict(os.environ, GITHUB_RUN_ID='22', EVIDENCE_RUN_ID='22')
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.apk_check = patch.object(release, 'verify_apk')
+        self.apk_check.start()
+        self.addCleanup(self.apk_check.stop)
+        self.lock = dict(schema=1, sourceSha='a'*40, version=release.version(), package=release.PACKAGE,
+            certificateSha256=policy()['certificateSha256'], apk='candidate.apk', ciRunId='11', buildRunId='22', assets={})
+        for name in ['candidate.apk', 'upgrade-test.apk', 'RELEASE-NOTES.md', 'packaging.json']:
+            (self.folder / name).write_text('fictional bytes: ' + name)
+            self.lock['assets'][name] = digest(self.folder / name)
+        write(self.folder / 'candidate-lock.json', self.lock)
+        reports = []
+        for b in policy()['baselines']:
+            for api in [26, 35, 36]:
+                for phase in ['PROOF', 'ACTIVE']:
+                    name = f"upgrade-{b['id']}-{api}-{phase}.json"
+                    reports.append(name)
+                    write(self.folder / name, dict(schema=1, mode='release', status='passed', api=api, tokenPhase=phase,
+                        baseline=b['id'], baselineSha256=b['sha256'], candidateSha256=self.lock['assets']['candidate.apk'],
+                        testApkSha256=self.lock['assets']['upgrade-test.apk'], workflowRunId='22', uidPreserved=True,
+                        networkBlocked=True, rejections=EXPECTED_REJECTIONS))
+        with patch.object(release, 'find_release', return_value={'assets': []}), patch.object(release, 'run'), patch('builtins.print'):
+            release.seal(self.folder)
+        self.expected = digest(self.folder / 'release-manifest.json')
+        self.report = reports[0]
+
+    def verify(self):
+        return release.verify_bundle(self.folder, self.expected)
+
+    def test_complete_bundle_passes_without_building(self):
+        with patch.object(release, 'run', side_effect=AssertionError('Must not rebuild')):
+            self.assertEqual('verified', self.verify()['status'])
+
+    def test_every_asset_is_hashed(self):
+        for name in read(self.folder / 'release-manifest.json')['assets']:
+            p = self.folder / name
+            original = p.read_bytes()
+            p.write_bytes(original + b'altered')
+            with self.subTest(name=name), self.assertRaises((ValueError, json.JSONDecodeError)):
+                self.verify()
+            p.write_bytes(original)
+
+    def test_manifest_pin_rejects_edits(self):
+        p = self.folder / 'release-manifest.json'
+        p.write_text(p.read_text() + ' ')
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.verify()
+
+    def test_missing_upgrade_evidence_blocks(self):
+        (self.folder / self.report).unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.verify()
+
+    def test_stale_wrong_or_incomplete_upgrade_reports_block(self):
+        p = self.folder / self.report
+        original = read(p)
+        for key, value in [('status', 'skipped'), ('api', 34), ('mode', 'fixture'), ('candidateSha256', 'b'*64),
+                ('baselineSha256', 'c'*64), ('testApkSha256', 'd'*64), ('workflowRunId', '21'),
+                ('uidPreserved', False), ('networkBlocked', False), ('rejections', [])]:
+            write(p, original | {key: value})
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                release.evidence(self.folder, self.lock)
+        write(p, original)
+
+    def test_unlisted_assets_and_checksum_edits_block(self):
+        (self.folder / 'private-key.p12').write_bytes(b'never archive keys')
+        with self.assertRaisesRegex(ValueError, 'Unexpected'):
+            self.verify()
+        (self.folder / 'private-key.p12').unlink()
+        (self.folder / 'SHA256SUMS').write_text('changed')
+        with self.assertRaisesRegex(ValueError, 'SHA256SUMS'):
+            self.verify()
+
+    def test_reused_version_or_different_source_conflicts_with_lock(self):
+        for sha, version in [('b'*40, self.lock['version']), ('a'*40, {'versionName':'1.12.4','versionCode':34})]:
+            with self.assertRaisesRegex(ValueError, 'conflicts'):
+                release.validate_lock(self.folder, self.lock, sha, version)
+
+    def test_failed_or_wrong_source_checks_block(self):
+        run = dict(head_sha='a'*40, head_branch='main', head_repository={'full_name': release.REPO},
+            path='.github/workflows/ci.yml', conclusion='success', status='completed', event='push')
+        with patch.object(release, 'pages', return_value=[{'name':'gate','conclusion':'success'}]):
+            for key, value in [('head_sha', 'b'*40), ('head_branch', 'feature'), ('conclusion','failure'),
+                    ('status','in_progress'), ('event','pull_request')]:
+                with patch.object(release, 'api', return_value=run | {key:value}), self.assertRaises(ValueError):
+                    release.successful_run(11, 'a'*40, 'ci.yml')
+            with patch.object(release, 'api', return_value=run):
+                release.successful_run(11, 'a'*40, 'ci.yml')
+
+    def test_missing_ci_gate_blocks(self):
+        run = dict(head_sha='a'*40, head_branch='main', head_repository={'full_name': release.REPO},
+            path='.github/workflows/ci.yml', conclusion='success', status='completed', event='push')
+        with patch.object(release, 'api', return_value=run), patch.object(release, 'pages', return_value=[]), self.assertRaises(ValueError):
+            release.successful_run(11, 'a'*40, 'ci.yml')
+
+    def test_existing_tag_cannot_move(self):
+        for value in [{'type':'tag','sha':'a'*40}, {'type':'commit','sha':'b'*40}]:
+            with patch.object(release, 'api', return_value={'object':value}), self.assertRaises(ValueError):
+                release.check_tag('v1.12.4','a'*40)
+
+    def test_wrong_private_configuration_blocks_before_packaging(self):
+        i = release.updater.Apk(release.PACKAGE, 33, '1.12.4', frozenset({policy()['certificateSha256']}), {'appId':'wrong','signingSecret':'wrong'})
+        self.apk_check.stop()
+        with patch.object(release.updater,'identity',return_value=i), self.assertRaisesRegex(ValueError, 'configuration'):
+            release.verify_apk(self.folder / 'candidate.apk', release.version(), {'appId':'fixture','signingSecret':'fixture'})
+        self.apk_check.start()
+
+    def test_promotion_rehearsal_and_retry_never_rebuild_or_publish(self):
+        for draft in [True, False]:
+            r = dict(tag_name='v1.12.4', draft=draft, prerelease=True, name='v1.12.4 private preview', body=(self.folder / 'RELEASE-NOTES.md').read_text())
+            with patch.object(release, 'private_repository'), patch.object(release,'find_release',return_value=r), patch.object(release,'api') as gh, \
+                    patch.object(release,'download',side_effect=lambda _, out: __import__('shutil').copytree(self.folder,out,dirs_exist_ok=True)), \
+                    patch.object(release,'successful_run'), patch.object(release,'check_tag'), \
+                    patch.object(release,'run',return_value='a'*40+'\n'):
+                release.promote('v1.12.4', self.expected, True)
+                self.assertEqual(0, gh.call_count)
+
+
+class DraftReleaseLookupTest(unittest.TestCase):
+    def test_paginated_releases_and_nested_job_items_keep_their_actual_shapes(self):
+        jobs = [{'id': 1, 'name': 'gate', 'conclusion': 'success'}]
+        with patch.object(release, 'run', return_value=json.dumps([{'total_count': 1, 'jobs': jobs}])):
+            self.assertEqual(jobs, release.pages('actions/runs/1/jobs', key='jobs'))
+            with self.assertRaisesRegex(ValueError, 'item list'):
+                release.pages('actions/runs/1/jobs')
+        releases = [{'id': 2, 'tag_name': 'v1.12.4', 'draft': True}]
+        with patch.object(release, 'run', return_value=json.dumps([releases])):
+            self.assertEqual(releases, release.pages('releases'))
+
+    def test_draft_lookup_uses_the_authenticated_inventory_instead_of_by_tag(self):
+        draft = {'id': 42, 'tag_name': 'v1.12.4', 'draft': True}
+        with patch.object(release, 'pages', return_value=[draft]), patch.object(release, 'api', side_effect=AssertionError('By-tag lookup cannot read a draft')):
+            self.assertEqual(draft, release.find_release('v1.12.4'))
+            with self.assertRaisesRegex(ValueError, 'not found'):
+                release.find_release('v1.12.5')
+
+
+class OfflineInventoryTest(unittest.TestCase):
+    def test_every_instrumentation_test_has_an_explicit_offline_or_external_classification(self):
+        from common import module, ROOT, read
+        checker = module('ci_spec_inventory', 'scripts/check-feature-specs.py')
+        selection = read(ROOT / 'scripts/ci/offline-tests.json')
+        all_tests = set()
+        for path in (ROOT / 'app/src/androidTest/java/com/santacruz/modern').glob('*.kt'):
+            methods = checker.TEST_METHOD.findall(checker.kotlin_code(path.read_text()))
+            all_tests.update(path.stem + '#' + name for name in methods)
+        excluded = {t for t in all_tests if t.split('#')[0] in selection['excluded']} | set(selection['excludedMethods'])
+        self.assertEqual(all_tests, set(selection['tests']) | excluded)
+        self.assertFalse(set(selection['tests']) & excluded)
+        self.assertEqual(len(selection['tests']), len(set(selection['tests'])))
+        self.assertFalse(set(selection['minimumApi']) - set(selection['tests']))
+
+
+class InstrumentationResultsTest(unittest.TestCase):
+    def test_ordinary_ci_accepts_the_current_shipped_version(self):
+        import runpy
+        import common
+        value = copy.deepcopy(policy())
+        value['ownerBuildFloor'] = release.version()['versionCode']
+        with patch.object(common, 'policy', return_value=value), patch.object(sys, 'argv', ['check-version.py']), patch('builtins.print'):
+            runpy.run_path(str(common.ROOT / 'scripts/ci/check-version.py'), run_name='__main__')
+        value['ownerBuildFloor'] += 1
+        with patch.object(common, 'policy', return_value=value), patch.object(sys, 'argv', ['check-version.py']), patch('sys.stderr'), self.assertRaises(SystemExit):
+            runpy.run_path(str(common.ROOT / 'scripts/ci/check-version.py'), run_name='__main__')
+
+    def test_fictional_upgrade_code_advances_without_changing_release_metadata(self):
+        from common import fixture_code, version
+        before = version()
+        self.assertGreater(fixture_code(33, [33]), 33)
+        self.assertEqual(35, fixture_code(35, [29, 33]))
+        self.assertEqual(before, version())
+
+    def test_batches_preserve_every_selection_and_isolate_legacy_pdf_state(self):
+        from instrumentation import batches
+        selected = ['Example#a', 'Example#b', 'StatementPdfTest#damaged', 'StatementPdfTest#plain', 'Other#x']
+        self.assertEqual([['Example#a', 'Example#b'], ['StatementPdfTest#damaged'], ['StatementPdfTest#plain'], ['Other#x']], batches(selected, 26))
+        self.assertEqual([['Example#a', 'Example#b'], ['StatementPdfTest#damaged', 'StatementPdfTest#plain'], ['Other#x']], batches(selected, 35))
+        for api in [26, 35, 36]:
+            self.assertEqual(sorted(selected), sorted(t for group in batches(selected, api) for t in group))
+
+    def test_raw_status_preserves_failures_and_assumption_skips(self):
+        from instrumentation import results
+        output = """INSTRUMENTATION_STATUS: class=Example
+INSTRUMENTATION_STATUS: test=passes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=Example
+INSTRUMENTATION_STATUS: test=passes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=Example
+INSTRUMENTATION_STATUS: test=skips
+INSTRUMENTATION_STATUS_CODE: -4
+INSTRUMENTATION_STATUS: class=Example
+INSTRUMENTATION_STATUS: test=fails
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError
+at Example.test(Example.kt:2)
+INSTRUMENTATION_STATUS_CODE: -2
+"""
+        cases = results(output)
+        self.assertEqual(['passed', 'skipped', 'failed'], [c['outcome'] for c in cases])
+        self.assertIn('Example.kt:2', cases[-1]['stack'])
+
+    def test_truncated_runner_output_cannot_create_a_pass(self):
+        from instrumentation import results
+        self.assertEqual([], results('INSTRUMENTATION_STATUS: class=Example\nINSTRUMENTATION_STATUS: test=unfinished\nINSTRUMENTATION_STATUS_CODE: 1\n'))
+
+
+if __name__ == '__main__':
+    unittest.main()

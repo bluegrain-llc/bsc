@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live login, accounts and history. Display: Loading label for live sign-in; ongoing action, not successful login. Source: ui/LiveBankScreen.kt:1248. -->
+    <!-- Context: Live login, accounts and history. Display: Loading label for live sign-in; ongoing action, not successful login. Source: ui/LiveBankScreen.kt:1259. -->
     <string name="signing_in">"Connexion…"</string>
     <!-- Context: Live account details and history export. Display: Suffix immediately following the visible/loaded transaction count. Preserve the quoted leading space. Source: ui/LiveAccountTools.kt:103. Args: %1$d = total transaction count reported by the bank. -->
     <string name="of_total">" sur %1$d"</string>
-    <!-- Context: Demo transaction history with search and filters. Display: Compact transaction-count label on demo history; number drives Android plural selection. Source: ui/BankingApp.kt:271. Args: %1$d = count of transactions; use Android quantity forms, not manual suffixes. -->
+    <!-- Context: Demo transaction history with search and filters. Display: Compact transaction-count label on demo history; number drives Android plural selection. Source: ui/BankingApp.kt:263. Args: %1$d = count of transactions; use Android quantity forms, not manual suffixes. -->
     <plurals name="movement_count">
         <item quantity="one">%1$d opération</item>
         <item quantity="many">%1$d opérations</item>

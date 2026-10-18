@@ -10,11 +10,28 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.santacruz.modern.ui.BankFeedbackHost
 import com.santacruz.modern.ui.SantaCruzTheme
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class BankFeedbackTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Before fun spanishFixtureLocale() { com.santacruz.modern.i18n.DisplayLocale.current = java.util.Locale.forLanguageTag("es-DO") }
+
+    @androidx.compose.runtime.Composable
+    private fun SpanishFixture(content: @androidx.compose.runtime.Composable () -> Unit) {
+        val host = androidx.compose.ui.platform.LocalContext.current
+        val locale = java.util.Locale.forLanguageTag("es-DO")
+        val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
+        val context = androidx.compose.runtime.remember(host) { host.createConfigurationContext(configuration) }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides context,
+            androidx.compose.ui.platform.LocalConfiguration provides configuration,
+            com.santacruz.modern.i18n.LocalAppLocale provides locale,
+        ) { SantaCruzTheme(content) }
+    }
+
 
     @Test fun loadingBlocksBackThenShowsErrorAndAnnouncesRepeatedFailure() {
         val loading = mutableStateOf(true)
@@ -22,7 +39,7 @@ class BankFeedbackTest {
         val error = mutableStateOf<String?>("Error simulado del banco")
         val request = mutableStateOf(1)
         var acknowledgements = 0
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishFixture {
             BankFeedbackHost(loading.value, label.value, error.value, request.value,
                 onErrorAcknowledged = { acknowledgements++ }) {
                 Button(onClick = {}) { Text("Acción de prueba") }

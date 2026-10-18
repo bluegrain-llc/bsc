@@ -61,6 +61,7 @@ Choose their class and an explicit emulator deliberately:
 | `StatementSavingScreenTest` | Only the real picker case needs `statementStorageSmoke=true` and a harness to choose a disposable folder. |
 | `ContractTranslationModelTest` | `translationModelSmoke=true`; model download over Wi-Fi when absent, synthetic contract text only. |
 | `NativeScannerSmokeTest` | Play Services scanner module and camera UI; no opt-in argument gates this test. |
+| `UpgradeStateTest` | Explicit emulator only; `scripts/test-upgrade.py` runs seed/verify phases around real APK replacement using fictional configuration. Not a standalone ordinary test. |
 
 Pass an opt-in as `-Pandroid.testInstrumentationRunnerArguments.<argument>=true`.
 Without its flag an opt-in test is skipped, not passed. Selecting a mixed class

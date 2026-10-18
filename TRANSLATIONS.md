@@ -90,7 +90,10 @@ come from the bank: do not infer “physical stores only” or “online only”
 internal control identifier.
 
 “Remember login” covers both username and password, protected by biometrics.
-Current SMS guidance describes optional Android one-message consent without inbox access. After message approval, SMS-only login may submit the current code automatically. Combined security questions and other operations retain explicit Verify. Settings can disable assistance; manual entry remains available. System keyboard/service autofill alone never auto-submits. Remembered login does not establish bank approval.
+Current SMS guidance describes optional Android system autofill of an editable
+code field. Only the owner’s explicit Verify action sends that SMS code. Do not
+imply inbox access, per-message approval dialogs, guaranteed device support or
+automatic SMS submission. Remembered login does not establish bank approval.
 
 ## Complete messages, placeholders and plurals
 

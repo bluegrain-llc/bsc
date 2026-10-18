@@ -14,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class LoginPrerequisitesScreenTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val noSaved = object : SavedLogin {
         override fun available() = false
         override fun hasSavedCredentials() = false
@@ -41,10 +41,23 @@ class LoginPrerequisitesScreenTest {
             return BankHttpResponse(200, data)
         }
     }
-    @Before fun prepare() { compose.runOnUiThread { AppLanguage.set("es") } }
+    @Before fun prepare() { DisplayLocale.current = java.util.Locale.forLanguageTag("es-DO") }
+    @androidx.compose.runtime.Composable
+    private fun SpanishFixture(content: @androidx.compose.runtime.Composable () -> Unit) {
+        val host = androidx.compose.ui.platform.LocalContext.current
+        val locale = java.util.Locale.forLanguageTag("es-DO")
+        val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
+        val context = androidx.compose.runtime.remember(host) { host.createConfigurationContext(configuration) }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides context,
+            androidx.compose.ui.platform.LocalConfiguration provides configuration,
+            LocalAppLocale provides locale,
+        ) { SantaCruzTheme(content) }
+    }
     private fun launch(bank: FakeBank) {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
-        compose.runOnUiThread { compose.activity.setContent { AppLanguageProvider { SantaCruzTheme { LiveBankScreen({}, { client }, { noSaved }) } } } }
+        compose.setContent { SpanishFixture { LiveBankScreen({}, { client }, { noSaved }) } }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performTextInput("fake-old-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
@@ -68,12 +81,15 @@ class LoginPrerequisitesScreenTest {
         val bank = FakeBank(false); launch(bank)
         compose.onNodeWithText("Consultar preguntas del banco").performClick()
         repeat(5) { index ->
+            hideFixtureKeyboard(compose.activity, compose)
             scrollToTag("login-setup-question-$index")
             compose.onNodeWithTag("login-setup-question-$index").performClick()
-            compose.onNodeWithText("Pregunta ficticia ${index + 1}").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("Pregunta ficticia ${index + 1}").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Pregunta ficticia ${index + 1}").performScrollTo().performClick()
             scrollToTag("login-setup-answer-$index")
             compose.onNodeWithTag("login-setup-answer-$index").performTextInput("fake answer $index")
         }
+        hideFixtureKeyboard(compose.activity, compose)
         scrollToTag("login-setup-review"); compose.onNodeWithTag("login-setup-review").performClick()
         assertTrue(bank.writes.isEmpty())
         compose.onNodeWithText("fake answer 0").assertDoesNotExist()

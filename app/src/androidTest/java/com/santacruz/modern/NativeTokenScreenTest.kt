@@ -144,7 +144,8 @@ class NativeTokenScreenTest {
         val elapsed = java.util.concurrent.atomic.AtomicLong(0)
         val epoch = java.util.concurrent.atomic.AtomicLong(59)
         val clock = NativeTokenClock(elapsed::get, epoch::get)
-        val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
+        lateinit var clipboard: android.content.ClipboardManager
+        compose.runOnIdle { clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java) }
         var approve: (() -> Unit)? = null
         compose.setContent {
             CompositionLocalProvider(LocalNativeTokenClock provides clock) {

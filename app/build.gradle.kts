@@ -5,7 +5,20 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// Only an explicitly supplied, independently issued integration may enter a build.
+// One committed release version; no device-dependent version overrides.
+val releaseVersion = groovy.json.JsonSlurper().parse(rootProject.file("release/version.json")) as Map<*, *>
+val committedCode = (releaseVersion["versionCode"] as Number).toInt()
+val committedName = releaseVersion["versionName"] as String
+require(committedCode > 0 && committedName.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+")))
+
+// Configured task outputs must never be written to a local or remote build cache.
+if (providers.environmentVariable("BSC_BANK_INTEGRATION_CONFIG").isPresent ||
+    providers.environmentVariable("BSC_SIDELOAD_INTEGRATION_CONFIG").isPresent) {
+    tasks.configureEach { outputs.doNotCacheIf("Configured build") { true } }
+}
+
+// Only explicitly supplied integration may enter a build; README documents
+// the owner's personal sideload exception to independently issued credentials.
 // The legacy src/main/assets/client-config.json is deliberately not a source set.
 val bankIntegrationFile = providers.environmentVariable("BSC_BANK_INTEGRATION_CONFIG")
 val bankIntegrationAssets = layout.buildDirectory.dir("generated/bankIntegrationAssets")
@@ -72,9 +85,18 @@ android {
         resourceConfigurations += listOf("es", "en", "de", "fr", "ru", "uk", "pt")
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "1.12.2"
+        versionCode = committedCode
+        versionName = committedName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    providers.environmentVariable("BSC_TEST_KEYSTORE").orNull?.let { testStore ->
+        signingConfigs.getByName("debug") {
+            storeFile = file(testStore)
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     // Upload credentials belong in the environment, never source control or logs.

@@ -160,7 +160,7 @@ class LiveScreenTest {
             compose.waitUntil(10_000) { bank.paths.any { it.endsWith("account/searchTransactions") } }
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             assertTrue(guard.isOutstanding())
-            gate.complete(Unit)
+            compose.runOnIdle { gate.complete(Unit) }
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-history-reconcile").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("live-history-reconcile").performScrollTo().performClick()
             compose.onNodeWithTag("live-history-reconcile-confirm").assertIsNotEnabled()
@@ -249,7 +249,7 @@ class LiveScreenTest {
             accessibleAction("Volver", click = true)
             compose.onNodeWithTag("live-account-transfer").performScrollTo()
             accessibleAction("Transferir", click = true)
-            waitForText("Origen del simulador")
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
             accessibleAction("Volver", click = true)
             compose.onNodeWithTag("live-account-actions").assertExists()
             assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
@@ -440,7 +440,7 @@ class LiveScreenTest {
         launch(bank, smsConsent = consent); signIn()
         compose.waitUntil(10_000) { starts == 2 }
         assertFalse(bank.paths.any { it.endsWith("device/askToken") })
-        gate.complete(Unit)
+        compose.runOnIdle { gate.complete(Unit) }
         compose.waitUntil(10_000) { bank.paths.any { it.endsWith("device/askToken") } }
         compose.waitForIdle()
         assertEquals(1, bank.paths.count { it.endsWith("device/askToken") })
@@ -525,7 +525,7 @@ class LiveScreenTest {
             setLocale(java.util.Locale.forLanguageTag("es"))
         }
         val message = compose.activity.createConfigurationContext(spanish)
-            .getString(R.string.msg_we_could_not_prepare_the_connection_reopen_the_app)
+            .getString(R.string.msg_bank_configuration_missing)
         compose.onNodeWithText(message).assertExists()
     }
 
@@ -637,7 +637,7 @@ class LiveScreenTest {
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
         compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
         assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
-        gate.complete(Unit)
+        compose.runOnIdle { gate.complete(Unit) }
         waitForText("No se pudo completar la solicitud")
         compose.onNodeWithText("Entendido").performClick()
         compose.onNodeWithTag("live-refresh").performClick()
@@ -701,7 +701,7 @@ class LiveScreenTest {
         compose.runOnIdle { savedLogin.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
         waitForText("Validando tu acceso con el banco…")
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
-        gate.complete(Unit)
+        compose.runOnIdle { gate.complete(Unit) }
         waitForText("Cuenta del simulador")
         assertEquals(1, savedLogin.unlockRequests)
     }
@@ -716,7 +716,7 @@ class LiveScreenTest {
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
         compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
         assertEquals(0, exits)
-        gate.complete(Unit)
+        compose.runOnIdle { gate.complete(Unit) }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, exits)
         compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
@@ -786,6 +786,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-account-reveal").performScrollTo().performClick()
         compose.onNodeWithTag("live-account-number").assertTextContains("00123456")
         compose.onNodeWithTag("live-history-search").performTextInput("compra")
+        hideFixtureKeyboard(compose.activity, compose)
         scrollTo(hasText("Compra del simulador"))
         compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
         scrollTo(hasTestTag("live-history-IN"))
@@ -793,7 +794,9 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-history-IN").assertIsSelected()
         compose.onNodeWithText("0 visibles · 1 cargado").assertExists()
         compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
-        compose.onNodeWithTag("live-history-OUT").performClick()
+        compose.onNodeWithTag("live-history-OUT").performScrollTo().performClick()
+        compose.onNodeWithTag("live-history-OUT").assertIsSelected()
+        waitForText("1 visible · 1 cargado")
         compose.onNodeWithText("1 visible · 1 cargado").assertExists()
         scrollTo(hasText("Compra del simulador"))
         compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
@@ -828,8 +831,8 @@ class LiveScreenTest {
         launch(bank); signIn(); waitForText("Cuenta del simulador")
         compose.onNodeWithText("Cuenta del simulador").performClick()
         compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
-        waitForText("Origen del simulador")
-        compose.onNode(hasText("Origen del simulador", substring = true) and hasAnyAncestor(hasTestTag("live-transfer-source"))).assertExists()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-transfer-source").assertDoesNotExist()
         assertTrue(bank.businessPosts.isEmpty())
     }
 
@@ -848,7 +851,7 @@ class LiveScreenTest {
         compose.onNodeWithText("Espera la respuesta del banco.").assertIsDisplayed()
         assertEquals(1, bank.paths.count { it.endsWith("payee/getAccountsThirdPartyPayees") })
         assertTrue(bank.businessPosts.isEmpty())
-        gate.complete(Unit)
+        compose.runOnIdle { gate.complete(Unit) }
         waitForText("María Pérez")
         val input = hasSetTextAction() and hasAnyAncestor(hasTestTag("live-transfer-destination"))
         compose.onNode(input).performTextInput("maria 7766 RD")

@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "package": "com.santacruz.modern",
+  "certificateSha256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
+  "ownerBuildFloor": 32,
+  "baselines": [
+    {
+      "id": "owner-build-32",
+      "versionName": "1.11.0",
+      "versionCode": 32,
+      "sha256": "2fc70370083c1ffdc067df1c70a8cf3b34f9154f4aff4d4ddc21c86ed848a47e",
+      "releaseTag": "upgrade-baselines",
+      "asset": "owner-build-32.apk",
+      "role": "previous-owner-build",
+      "source": {
+        "kind": "uncommitted",
+        "description": "Retained configured owner APK; no reproducible source revision is claimed."
+      },
+      "fixtureSource": "ab11715dcc734e88e14b956e0b2163473f110f16",
+      "fixtureSourceNote": "Previous committed distribution source (1.12.2/29), not the source of owner build 32."
+    },
+    {
+      "id": "shipped-1.12.2",
+      "versionName": "1.12.2",
+      "versionCode": 29,
+      "sha256": "4067941955a750c12cad016fb56bf03a6af8a7ee872b5b5032a03dd3b2fd8b44",
+      "releaseTag": "upgrade-baselines",
+      "asset": "shipped-1.12.2.apk",
+      "role": "previous-shipped-release",
+      "source": {
+        "kind": "commit",
+        "sha": "ab11715dcc734e88e14b956e0b2163473f110f16",
+        "originalRelease": "https://github.com/dk-bluegrain/bsc-pages/releases/tag/v1.12.2-preview.1",
+        "description": "Retained published live APK; source recorded by the existing distribution release, not rebuilt here."
+      },
+      "fixtureSource": "ab11715dcc734e88e14b956e0b2163473f110f16"
+    }
+  ],
+  "persistenceBoundaries": [
+    {
+      "baseline": "shipped-1.12.2",
+      "formats": [
+        "saved-login-v1",
+        "native-token-v1",
+        "submission-safety-scopes",
+        "app-locales",
+        "terms-and-sms-settings"
+      ],
+      "reason": "Oldest retained shipped APK registered for these formats. Keep this baseline when advancing the previous release; add an older original when a distinct supported format is identified."
+    }
+  ]
+}

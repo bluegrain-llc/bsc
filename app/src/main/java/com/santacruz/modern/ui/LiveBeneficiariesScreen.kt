@@ -40,17 +40,18 @@ import kotlinx.serialization.json.*
 @Composable
 fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChanged: () -> Unit, onSessionExpired: (() -> Unit)? = null,
     initialRecipient: com.santacruz.modern.data.ScannedRecipient? = null, onScan: (() -> Unit)? = null,
-    onTransfer: ((LiveBeneficiaryKind) -> Unit)? = null) {
+    onTransfer: ((LiveBeneficiaryKind) -> Unit)? = null,
+    startAdding: Boolean = false, initialKind: LiveBeneficiaryKind = LiveBeneficiaryKind.SAME_BANK) {
     val context = LocalContext.current
     val service = remember(client) { LiveBeneficiaryService(client, PersistentSubmissionGuard(context.applicationContext, scope = "beneficiaries")) }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val lifetime = remember(service) { BeneficiaryUiLifetime() }
-    var kind by remember { mutableStateOf(if (initialRecipient?.kind == com.santacruz.modern.data.BeneficiaryKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else LiveBeneficiaryKind.SAME_BANK) }
+    var kind by remember { mutableStateOf(if (initialRecipient?.kind == com.santacruz.modern.data.BeneficiaryKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else initialKind) }
     var rows by remember { mutableStateOf<List<LiveBankBeneficiary>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
     var search by remember { mutableStateOf("") }
-    var adding by remember { mutableStateOf(initialRecipient != null) }
+    var adding by remember { mutableStateOf(startAdding || initialRecipient != null) }
     var options by remember { mutableStateOf<LiveBeneficiaryOptions?>(null) }
     var contractNumber by remember { mutableStateOf(initialRecipient?.accountNumber ?: "") }
     var alias by remember { mutableStateOf(initialRecipient?.holder ?: "") }
@@ -137,6 +138,11 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
         if (result is LiveBeneficiaryResult.Completed) onChanged() else onBack()
     }
 
+    fun cancelAdding() {
+        if (busy) return
+        if (startAdding) onBack() else { adding = false; error = null }
+    }
+
     fun editAgain() {
         if (!busy) {
             service.cancel(); result = service.snapshot(); answer = ""; tokenAnswer = ""; info = null; error = null
@@ -160,7 +166,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
         }
     }
     BackHandler {
-        if (!busy && adding && result is LiveBeneficiaryResult.Idle) { adding = false; error = null }
+        if (!busy && adding && result is LiveBeneficiaryResult.Idle) cancelAdding()
         else leave()
     }
 
@@ -367,7 +373,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
             }
             else -> {
                 if (adding) {
-                    Page(message(R.string.msg_new_beneficiary), message(R.string.msg_recipient_of_your_bank_account), onBack = { if (!busy) { adding = false; error = null } }) {
+                    Page(message(R.string.msg_new_beneficiary), message(R.string.msg_recipient_of_your_bank_account), onBack = ::cancelAdding) {
                         if (initialRecipient != null) InfoBanner(message(R.string.msg_data_received_from_a_code_check_bank_account_type))
                         BeneficiaryKinds(kind, !busy) { selected ->
                             service.cancel(); result = service.snapshot(); kind = selected; options = null; bankKey = ""; accountTypeKey = ""; currencyKeys = emptySet(); identificationKey = ""; error = null

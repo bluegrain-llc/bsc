@@ -28,8 +28,10 @@ research/**/*logcat*.log
 # Independently issued integration credentials must remain private.
 bank-integration.json
 
-# Distribution outputs and private staging never belong in source.
-distribution/
+# CI reports and temporary release material are never source inputs.
+artifacts/ci/
+.release-work/
 *.p12
+distribution/
 .env*
 media-work/

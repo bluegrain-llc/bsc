@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live and offline demo home. Display: Section heading above transfer and payment entry actions. Source: ui/BankingApp.kt:236, ui/LiveBankScreen.kt:1138. Args: none. -->
+    <!-- Context: Live and offline demo home. Display: Section heading above transfer and payment entry actions. Source: ui/BankingApp.kt:236, ui/LiveBankScreen.kt:1134. Args: none. -->
     <string name="home_services">Serviços</string>
-    <!-- Context: Live and offline demo home. Display: Final section heading above Beneficiaries, after accounts and services. Source: ui/BankingApp.kt:242, ui/LiveBankScreen.kt:1147. Args: none. -->
+    <!-- Context: Live and offline demo home. Display: Final section heading above Beneficiaries, after accounts and services. Source: ui/BankingApp.kt:242, ui/LiveBankScreen.kt:1143. Args: none. -->
     <string name="home_recipients">Destinatários</string>
     <!-- Context: Live card services opened from card details. Display: Body explaining activation, blocking, loss/theft and travel are unimplemented here and no bank request was sent. Source: ui/LiveCardsUi.kt:233. Args: none. -->
     <string name="card_services_unavailable">Os serviços de cartões ainda não estão implementados neste app. Você não pode ativar, bloquear, comunicar perda ou roubo nem cadastrar viagens aqui. Nenhuma solicitação foi enviada ao banco.</string>

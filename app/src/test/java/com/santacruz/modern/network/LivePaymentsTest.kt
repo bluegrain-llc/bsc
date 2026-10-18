@@ -138,7 +138,7 @@ class LivePaymentsTest {
 
     @Test
     fun serviceBalanceMissingResolvedRecipientFailsWithoutPaymentRequest() = runBlocking {
-        for (missing in listOf("payeeNumber", "billerAccountType", "currency")) {
+        for (missing in listOf("payeeNumber")) {
             val api = FakeApi().apply {
                 contextResponse = paymentContext(LiveTransferKind.SERVICE)
                 billBalanceResponse = billBalance().let { raw ->
@@ -147,7 +147,87 @@ class LivePaymentsTest {
             }
             val service = api.service()
             val options = service.options(LiveTransferKind.SERVICE)
-            expectBankError("INVALID_RESPONSE") { service.balance(options.kind, options.payees.single()) }
+            expectBankError("SERVICE_BALANCE_" + missing.uppercase(java.util.Locale.ROOT)) { service.balance(options.kind, options.payees.single()) }
+            expectBankError("BALANCE_REQUIRED") { service.preflight(draft(options)) }
+            assertTrue(api.calls.none { it.path.endsWith("checkTransaction") || it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test
+    fun registeredServiceUsesExplicitContextContractWhenBalanceOmitsIdentity() = runBlocking {
+        val api = FakeApi().apply {
+            val context = paymentContext(LiveTransferKind.SERVICE)
+            val payee = context["Payees"]!!.jsonArray.single().jsonObject
+            contextResponse = JsonObject(context + ("Payees" to JsonArray(listOf(JsonObject(payee + mapOf(
+                "contractNumber" to JsonPrimitive("registered-contract-42"),
+                "billerAccountType" to JsonPrimitive("BILLER-ACCOUNT"),
+            ))))))
+            billBalanceResponse = JsonObject(billBalance() + ("generalInfo" to buildJsonObject {}))
+        }
+        val service = api.service()
+        val options = service.options(LiveTransferKind.SERVICE)
+        val values = service.balance(options.kind, options.payees.single())
+        assertEquals("registered-contract-42", values["payeeNumber"]!!.jsonPrimitive.content)
+        assertEquals("BILLER-ACCOUNT", values["billerAccountType"]!!.jsonPrimitive.content)
+        assertEquals("DOP", values["currency"]!!.jsonPrimitive.content)
+        assertTrue(service.preflight(draft(options)) is LivePaymentResult.Review)
+        val body = api.calls.last().body!!
+        assertEquals("registered-contract-42", body["payeeNumber"]!!.jsonPrimitive.content)
+        assertEquals("200002", body["payeeID"]!!.jsonPrimitive.content)
+        assertEquals("BILLER-ACCOUNT", body["payeeType"]!!.jsonPrimitive.content)
+        assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+    }
+
+    @Test
+    fun balanceContractAliasesTakePriorityOverRegisteredMetadata() = runBlocking {
+        val api = FakeApi().apply {
+            contextResponse = paymentContext(LiveTransferKind.SERVICE)
+            billBalanceResponse = JsonObject(billBalance() + ("generalInfo" to buildJsonObject {
+                put("contractNumber", "balance-contract-42"); put("payeeType", "BANK-SERVICE"); put("payeeCurrency", "USD")
+            }))
+        }
+        val service = api.service()
+        val options = service.options(LiveTransferKind.SERVICE)
+        val values = service.balance(options.kind, options.payees.single())
+        assertEquals("balance-contract-42", values["payeeNumber"]!!.jsonPrimitive.content)
+        assertEquals("BANK-SERVICE", values["billerAccountType"]!!.jsonPrimitive.content)
+        assertEquals("USD", values["currency"]!!.jsonPrimitive.content)
+        assertTrue(api.calls.none { it.path.endsWith("checkTransaction") || it.path.endsWith("submitTransaction") })
+    }
+
+    @Test
+    fun resolvedBalanceIdentityWinsOverRegisteredContextMetadata() = runBlocking {
+        val api = FakeApi().apply {
+            val context = paymentContext(LiveTransferKind.SERVICE)
+            val payee = context["Payees"]!!.jsonArray.single().jsonObject
+            contextResponse = JsonObject(context + ("Payees" to JsonArray(listOf(JsonObject(payee + mapOf(
+                "contractNumber" to JsonPrimitive("context-contract"), "billerAccountType" to JsonPrimitive("CONTEXT-TYPE"),
+            ))))))
+        }
+        val service = api.service()
+        val options = service.options(LiveTransferKind.SERVICE)
+        val values = service.balance(options.kind, options.payees.single())
+        assertEquals("contract-801244", values["payeeNumber"]!!.jsonPrimitive.content)
+        assertEquals("SERVICE-ACCOUNT", values["billerAccountType"]!!.jsonPrimitive.content)
+        assertTrue(api.calls.none { it.path.endsWith("checkTransaction") || it.path.endsWith("submitTransaction") })
+    }
+
+    @Test
+    fun malformedServiceBalanceReportsOnlySchemaFieldAndNeverStartsPayment() = runBlocking {
+        for ((field, code) in listOf("monetaryInfo" to "MONETARY", "generalInfo" to "GENERALINFO", "turnFieldInfo" to "TURNFIELDINFO")) {
+            val api = FakeApi().apply {
+                contextResponse = paymentContext(LiveTransferKind.SERVICE)
+                billBalanceResponse = JsonObject(billBalance() + (field to JsonPrimitive("private-fixture-value")))
+            }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.SERVICE)
+            try {
+                service.balance(options.kind, options.payees.single())
+                fail("Expected schema validation")
+            } catch (failure: BankApiException) {
+                assertEquals("SERVICE_BALANCE_" + code, failure.code)
+                assertFalse(failure.code.contains("private-fixture-value"))
+            }
             expectBankError("BALANCE_REQUIRED") { service.preflight(draft(options)) }
             assertTrue(api.calls.none { it.path.endsWith("checkTransaction") || it.path.endsWith("submitTransaction") })
         }

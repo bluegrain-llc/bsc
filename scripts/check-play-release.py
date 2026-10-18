@@ -51,20 +51,11 @@ def check_manifest(path):
     assert all('DemoActivity' not in a.get(ANDROID + 'name', '') for a in app.findall('activity')), 'Development demo must not be exported in release'
     assert not root.findall('instrumentation'), 'Instrumentation must not be bundled'
 
-def main():
-    manifest = ROOT / 'app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml'
-    check_manifest(manifest)
-    sdk = next(line.split('=', 1)[1] for line in (ROOT / 'local.properties').read_text().splitlines() if line.startswith('sdk.dir='))
+def check_native(path, sdk):
     tool = Path(sdk) / 'build-tools/36.0.0/zipalign'
-    apks = list((ROOT / 'app/build/outputs/apk/release').glob('*.apk'))
-    assert len(apks) == 1, 'Expected one release APK'
-    bundles = list((ROOT / 'app/build/outputs/bundle/release').glob('*.aab'))
-    assert len(bundles) == 1, 'Expected one release bundle'
-    for path in apks + bundles:
-        check_archive(path)
-    subprocess.run([str(tool), '-c', '-P', '16', '4', str(apks[0])], check=True)
+    subprocess.run([str(tool), '-c', '-P', '16', '4', str(path)], check=True, capture_output=True)
     count = 0
-    with zipfile.ZipFile(apks[0]) as archive, tempfile.TemporaryDirectory() as temp:
+    with zipfile.ZipFile(path) as archive, tempfile.TemporaryDirectory() as temp:
         for name in archive.namelist():
             if not name.endswith('.so') or not any('/' + abi + '/' in name for abi in ('arm64-v8a', 'x86_64')):
                 continue
@@ -74,6 +65,22 @@ def main():
             segments = [line.split() for line in result.stdout.splitlines() if line.strip().startswith('LOAD')]
             assert segments and all(int(row[-1], 16) >= 0x4000 for row in segments), 'Native alignment failed: ' + name
             count += 1
+    return count
+
+
+def main():
+    import os
+    manifest = ROOT / 'app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml'
+    check_manifest(manifest)
+    sdk = os.environ.get('ANDROID_HOME')
+    if not sdk:
+        sdk = next(line.split('=', 1)[1] for line in (ROOT / 'local.properties').read_text().splitlines() if line.startswith('sdk.dir='))
+    apks = list((ROOT / 'app/build/outputs/apk/release').glob('*.apk'))
+    bundles = list((ROOT / 'app/build/outputs/bundle/release').glob('*.aab'))
+    assert len(apks) == len(bundles) == 1, 'Expected one release APK and bundle'
+    for path in apks + bundles:
+        check_archive(path)
+    count = check_native(apks[0], sdk)
     print(f'Release manifest, asset inventory, ZIP alignment and {count} 64-bit native libraries passed; signing and live behavior require separate verification.')
 
 if __name__ == '__main__':

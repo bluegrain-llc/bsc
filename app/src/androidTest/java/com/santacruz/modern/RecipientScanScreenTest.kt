@@ -17,7 +17,7 @@ class RecipientScanScreenTest {
         var selected: ScannedRecipient? = null
         val payload = PaymentRecipientCode.encode(ScannedRecipient("0000123456", BeneficiaryKind.OTHER_BANK,
             "Otro banco dominicano", Currency.USD, "Persona de prueba", false))
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishTestTheme {
             RecipientScanScreen(false, {}, { selected = it }, scannerFactory = {
                 RecipientScanner { onRead, _, _ -> onRead(payload) }
             })
@@ -33,7 +33,7 @@ class RecipientScanScreenTest {
         var selected: ScannedRecipient? = null
         val payload = PaymentRecipientCode.encode(ScannedRecipient("0000123456", BeneficiaryKind.SAME_BANK,
             "Banco Santa Cruz", Currency.DOP, "Persona ficticia", false, RecipientPaymentRequest("Servicio ficticio", 12345)))
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishTestTheme {
             RecipientScanScreen(false, {}, { selected = it }, scannerFactory = { RecipientScanner { read, _, _ -> read(payload) } })
         } }
         compose.onNodeWithText("Servicio ficticio").assertExists()
@@ -44,7 +44,7 @@ class RecipientScanScreenTest {
     }
     @Test fun plainBarcodeRequiresBankAndCurrencyBeforeProceeding() {
         var selected: ScannedRecipient? = null
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishTestTheme {
             RecipientScanScreen(false, {}, { selected = it }, scannerFactory = {
                 RecipientScanner { onRead, _, _ -> onRead("0000123456") }
             })
@@ -54,7 +54,7 @@ class RecipientScanScreenTest {
     }
     @Test fun incompatibleAndInternationalCodesShowErrorWithoutContinuing() {
         var selected: ScannedRecipient? = null
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishTestTheme {
             RecipientScanScreen(false, {}, { selected = it }, scannerFactory = {
                 RecipientScanner { onRead, _, _ -> onRead("US120000123456789") }
             })
@@ -65,7 +65,7 @@ class RecipientScanScreenTest {
     }
     @Test fun automaticScannerLaunchRunsOnceAndKeepsManualFallback() {
         var scans = 0
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishTestTheme {
             RecipientScanScreen(false, {}, {}, scannerFactory = {
                 RecipientScanner { _, cancelled, _ -> scans++; cancelled() }
             })
@@ -81,7 +81,7 @@ class RecipientScanScreenTest {
     }
     @Test fun scanAnotherCodeStartsCameraWithoutAnotherEntryTap() {
         var scans = 0
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishTestTheme {
             RecipientScanScreen(false, {}, {}, scannerFactory = {
                 RecipientScanner { read, _, _ -> scans++; read(if (scans == 1) "0000123456" else "0000234567") }
             })
@@ -95,7 +95,7 @@ class RecipientScanScreenTest {
         val visible = mutableStateOf(true)
         var read: ((String) -> Unit)? = null
         var cancellations = 0
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishTestTheme {
             if (visible.value) RecipientScanScreen(false, {}, {}, scannerFactory = {
                 object : RecipientScanner {
                     override fun scan(onRead: (String) -> Unit, onCancelled: () -> Unit, onError: (CharSequence) -> Unit) { read = onRead }

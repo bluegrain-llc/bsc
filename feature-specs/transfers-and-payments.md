@@ -13,14 +13,32 @@ credit cards and services. Server-returned raw payer/payee records remain the
 authoritative inputs. Reconstructed or stale selections cannot reach preflight.
 Both card and service payments require a fresh balance lookup. Service payments
 use its bank-resolved contract, account type and currency with the selected
-service's company ID. Card payments retain the number/type/currency of the
+service's company ID. When a registered biller omits identity fields from its
+balance response, only explicit bank-supplied `payeeNumber`/`contractNumber`,
+account type and currency from the same selected service may fill missing fields.
+The registration ID never substitutes for a contract; returned balance identity
+wins, and unresolved contracts still block quoting. Card payments retain the number/type/currency of the
 bank-offered card context instead of replacing them with balance metadata.
 Reward points are not monetary funding accounts.
+
+Opening Pay or Transfer from an account fixes that account as the payer and hides
+the source picker, including when changing transfer kind or switching between
+cards and services. Resolve its complete account number and currency to exactly
+one current bank-offered payer; equivalent zero-padded identifiers and currency
+aliases do not require selection again. Missing, ambiguous or reward funding
+blocks quoting instead of selecting another account. General entry without an
+account and card-detail payments retain their funding selection. The review
+still shows the exact bank payer before any submission. Demo account actions
+also hide the source picker and never replace a missing selected account.
 
 Origin/destination pickers support tapping or typing across names, aliases,
 account digits, currency and bank with case/accent-insensitive all-term matching.
 Own choices show short type, masked digits, currency and available money respecting
 privacy. Recipients show holder, bank when supplied, masked digits and currency.
+Identical slash-separated recipient names are displayed once, retaining distinct
+names and the original bank record. A small add-beneficiary icon beside the live
+transfer destination opens the new-beneficiary form. Returning refreshes bank
+choices and retains the entered transfer amount and memo without submitting funds.
 Editing clears identity until a result is chosen; pending preselection cannot
 overwrite an active search.
 
@@ -114,7 +132,7 @@ Verify raw selections, balances, quotes, exact submission and durable uncertaint
 #### Test cases
 
 - Context/balance inputs remain bank-owned and forged selections fail before network: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:loadsExactBankContextsWithoutInventingRecipients,paymentBalanceIsRequiredAndContextRefreshInvalidatesOldBalance,rejectsUnloadedOrReconstructedBankSelectionsBeforeNetworkCalls
-- Card and service balance lookups retain their distinct destination contracts: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:cardBalanceQueriesContextIdentifierAndPaymentRetainsContextRecipient,serviceBalanceFlattensOriginalSectionsAndUsesBankResolvedTargetAndCompany
+- Card and service balance lookups retain their distinct destination contracts: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:cardBalanceQueriesContextIdentifierAndPaymentRetainsContextRecipient,serviceBalanceFlattensOriginalSectionsAndUsesBankResolvedTargetAndCompany,malformedServiceBalanceReportsOnlySchemaFieldAndNeverStartsPayment,registeredServiceUsesExplicitContextContractWhenBalanceOmitsIdentity,balanceContractAliasesTakePriorityOverRegisteredMetadata,resolvedBalanceIdentityWinsOverRegisteredContextMetadata
 - Quotes retain exact amounts and require real fees/source FX debit: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:preflightDoesNotRoundLongMaximumThroughDouble,missingFeesRejectQuoteRatherThanDefaultingToZero,crossCurrencyRequiresAndPreservesActualBankExchangeQuote,crossCurrencyQuoteWithoutBankDebitNeverInheritsDestinationAmount
 - Explicit submission preserves review and malformed receipts stay unknown: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:explicitSubmitUsesReviewedEnvelopeAndReturnsActualReceiptAndCode,bankCannotChangeReviewedRecipientNumberOrSameCurrencyPrincipal,malformedFinalReceiptIsUnknownRatherThanFabricatedSuccessOrRetry
 - Durable guards prevent retries across recreation/storage failure: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:submitTimeoutLatchesUnknownWithoutRetryUntilExplicitReconciliation,durableGuardRetainsUnknownAcrossServiceRecreation,guardStorageFailurePreventsAnyMonetaryNetworkCall,guardCleanupFailureRetainsAcknowledgedBankReceiptAndBlocksFurtherSubmission
@@ -131,6 +149,10 @@ Verify bank choice labels, search and missing-balance handling.
 #### Test cases
 
 - Own/recipient summaries preserve masked identity/currency and accent-insensitive search: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:ownAccountShowsShortTypeMaskedDigitsCurrencyAndAvailableMoney,beneficiaryUsesNameBankCurrencyAndMaskedNumberWithAccentInsensitiveSearch,missingOrMalformedBalanceNeverInventsMoney
+- Repeated recipient display names collapse without changing bank records or distinct names: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:repeatedRecipientNameIsCollapsedOnlyForDisplay
+
+- Full account/currency matching never uses a suffix, ambiguous payer or reward funding: app/src/test/java/com/santacruz/modern/ui/AccountSourceTest.kt:matchesFullAccountAndCurrencyInsteadOfFirstPayerOrSuffix,bankFormattingDoesNotRequireReselectingTheAccount,missingAmbiguousOrRewardFundingNeverSelectsAnotherAccount
+
 
 ### android-instrumentation (Compose flows and Android platform integration)
 
@@ -140,6 +162,8 @@ Exercise selection identity, review/confirmation, visible currency and independe
 
 #### Test cases
 
+- Account-scoped form entry hides the payer picker, preserves it across transfer/payment kinds and blocks unavailable funding: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers,accountEntryKeepsSamePayerForCardAndServicePayments,unavailableAccountBlocksQuoteAndNeverFallsBackToOtherPayer,generalEntryStillOffersSourceSelection
+- Adding a beneficiary opens its form, returns with the transfer amount intact and never submits money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney
 - Typing invalidates selected identity and pending preselection cannot overwrite search: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:typingClearsSelectionAndOnlyChoosingAResultRestoresIt,pendingInitialSelectionCannotOverrideAnActiveSearch
 - Destination currency follows transfers and resolved payment targets: app/src/androidTest/java/com/santacruz/modern/AmountCurrencyScreenTest.kt:ownTransferUsesRecipientCurrencyAndUpdatesOnSelection,cardPaymentShowsCardCurrencyInsteadOfFundingCurrency,servicePaymentUsesCurrencyResolvedByBillBalance,emptyAmountKeepsCurrencyVisibleAtLargeFontSize
 - Reviewed operations require explicit verification after system SMS autofill: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:transferRetainsExplicitReviewThenFillsSmsAndWaitsForVerify,paymentRetainsExplicitReviewThenFillsSmsAndWaitsForVerify

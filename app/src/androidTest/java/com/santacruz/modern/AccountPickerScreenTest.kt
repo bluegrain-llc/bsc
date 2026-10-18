@@ -15,11 +15,28 @@ import com.santacruz.modern.data.Currency
 import androidx.test.platform.app.InstrumentationRegistry
 import android.graphics.Bitmap
 import java.io.File
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class AccountPickerScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Before fun spanishFixtureLocale() { com.santacruz.modern.i18n.DisplayLocale.current = java.util.Locale.forLanguageTag("es-DO") }
+
+    @androidx.compose.runtime.Composable
+    private fun SpanishFixture(content: @androidx.compose.runtime.Composable () -> Unit) {
+        val host = androidx.compose.ui.platform.LocalContext.current
+        val locale = java.util.Locale.forLanguageTag("es-DO")
+        val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
+        val context = androidx.compose.runtime.remember(host) { host.createConfigurationContext(configuration) }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides context,
+            androidx.compose.ui.platform.LocalConfiguration provides configuration,
+            com.santacruz.modern.i18n.LocalAppLocale provides locale,
+        ) { SantaCruzTheme(content) }
+    }
+
 
     private fun screenshot(name: String) {
         if (InstrumentationRegistry.getArguments().getString("capturePickerScreenshots") != "true") return
@@ -33,7 +50,7 @@ class AccountPickerScreenTest {
             ownAccountOption("dop", Account("dop", "Cuenta de ahorro", "001234567890", Currency.DOP, 12505000)),
             ownAccountOption("usd", Account("usd", "Cuenta corriente", "009876543210", Currency.USD, 247850)),
         )
-        compose.setContent { SantaCruzTheme { Column(Modifier.safeDrawingPadding()) {
+        compose.setContent { SpanishFixture { Column(Modifier.safeDrawingPadding()) {
             var selected by remember { mutableStateOf("dop") }
             Page("Transferir", "Entre mis cuentas") {
                 AccountPicker("Cuenta de origen", selected, options, { selected = it }, Modifier.testTag("picker"))
@@ -56,7 +73,7 @@ class AccountPickerScreenTest {
             AccountPickerOption("first", "María Pérez", "Banco Santa Cruz · •••• 123456 · RD$", "maria 00123456 DOP alquiler"),
             AccountPickerOption("second", "Luis Gómez", "Banco Popular · •••• 654321 · USD", "luis 00654321 USD"),
         )
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishFixture {
             var selected by remember { mutableStateOf("first") }
             Column(Modifier.safeDrawingPadding()) {
                 Page("Transferir", "A un beneficiario") {
@@ -85,7 +102,7 @@ class AccountPickerScreenTest {
         val ready = mutableStateOf(false)
         val selected = mutableStateOf("")
         val options = listOf(AccountPickerOption("first", "María Pérez", "RD$", "maria"))
-        compose.setContent { SantaCruzTheme {
+        compose.setContent { SpanishFixture {
             AccountPicker("Destino", selected.value, if (ready.value) options else emptyList(), { selected.value = it },
                 Modifier.testTag("picker"), ready = ready.value)
         } }

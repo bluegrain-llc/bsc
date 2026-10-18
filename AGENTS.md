@@ -13,3 +13,11 @@ Preserve bank/user text, formatting arguments, consent and operation-outcome
 meaning. Use explicit emulator targets and fake banking data for UI tests.
 
 See [README.md](README.md) for build instructions and integration boundaries.
+
+For owner-device updates, follow [publishing/UPDATES.md](publishing/UPDATES.md)
+and use `scripts/update-app.py` with an explicit serial. Test upgrade paths on
+an emulator before installing a new version. Preserve the configured integration,
+package/signing identity and persisted state. Never uninstall, clear data, change
+signing keys, downgrade or substitute an unconfigured QA APK to bypass a failed
+update. Missing private configuration is a packaging failure, not a reason to
+reset owner state.

@@ -181,19 +181,37 @@ class LivePaymentService internal constructor(
             else -> throw BankApiException("UNSUPPORTED_BALANCE", message(R.string.msg_this_operation_does_not_have_a_payment_balance_inquiry))
         }
         val route = if (kind == LiveTransferKind.CREDIT_CARD) "getCreditCardBalance" else "getBillBalance"
-        val raw = liveData(request("GET", BankProtocol.API + "payee/$route", parameters = parameters)).second.liveObject()
+        val response = liveData(request("GET", BankProtocol.API + "payee/$route", parameters = parameters)).second
+        val raw = response as? JsonObject ?: if (kind == LiveTransferKind.SERVICE) throw invalidBillBalance("ROOT") else throw invalidLiveResponse()
         val values = if (kind == LiveTransferKind.SERVICE) {
             val flattened = raw.toMutableMap()
-            val monetary = raw["monetaryInfo"] as? JsonObject ?: throw invalidLiveResponse()
+            val monetary = raw["monetaryInfo"] as? JsonObject ?: throw invalidBillBalance("MONETARY")
             flattened.putAll(monetary)
             for (section in listOf("commisionInfo", "dateInfo", "generalInfo", "turnFieldInfo")) {
                 val value = raw[section] ?: continue
                 if (value == JsonNull) continue
-                flattened.putAll(value.liveObject())
+                flattened.putAll(value as? JsonObject ?: throw invalidBillBalance(section.uppercase(Locale.ROOT)))
             }
             if (raw.containsKey("PaymentDetail")) flattened["PaymentDetail"] = raw.getValue("PaymentDetail") else flattened.remove("PaymentDetail")
+            // Some registered billers omit identity fields from the balance response.
+            // Reuse only explicit bank-owned contract metadata from this selected payee;
+            // its registration `number` is an ID and must never become the contract.
+            fun supply(field: String, vararg contextFields: String) {
+                if (!(flattened[field] as? JsonPrimitive)?.contentOrNull.isNullOrBlank()) return
+                val supplied = listOf(flattened, payee.raw).firstNotNullOfOrNull { fields ->
+                    contextFields.firstNotNullOfOrNull { name ->
+                        fields[name]?.takeIf { it is JsonPrimitive && !it.contentOrNull.isNullOrBlank() }
+                    }
+                }
+                if (supplied != null) flattened[field] = supplied
+            }
+            supply("payeeNumber", "payeeNumber", "contractNumber")
+            supply("billerAccountType", "billerAccountType", "payeeType")
+            supply("currency", "currency", "payeeCurrency")
             JsonObject(flattened).also {
-                if (it.liveText("payeeNumber").isNullOrBlank() || it.liveText("billerAccountType").isNullOrBlank() || it.liveText("currency").isNullOrBlank()) throw invalidLiveResponse()
+                for (field in listOf("payeeNumber", "billerAccountType", "currency")) {
+                    if (it.liveText(field).isNullOrBlank()) throw invalidBillBalance(field.uppercase(Locale.ROOT))
+                }
             }
         } else raw
         synchronized(lock) {
@@ -655,6 +673,8 @@ internal suspend fun readLiveTransferOptions(kind: LiveTransferKind, read: suspe
 private fun JsonElement.liveObject(): JsonObject = this as? JsonObject ?: throw invalidLiveResponse()
 private fun JsonObject.liveText(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull
 private fun invalidLiveResponse() = BankApiException("INVALID_RESPONSE", message(R.string.msg_the_bank_returned_an_unacknowledged_response_an_operation_with))
+// Only a fixed schema field name enters this code; no bank values, identifiers or response body.
+private fun invalidBillBalance(field: String) = BankApiException("SERVICE_BALANCE_" + field, message(R.string.msg_the_bank_returned_an_unacknowledged_response_an_operation_with))
 private fun normalizedCurrency(value: String): String = when (val code = value.trim().uppercase(Locale.ROOT)) {
     "RD$", "PESOS" -> "DOP"
     "US$", "DOLARES", "DÓLARES" -> "USD"

@@ -112,6 +112,12 @@ private fun JsonObject.pickerText(vararg keys: String): String? = keys.firstNotN
     (get(key) as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
 }
 
+/** Collapse only identical slash-separated names for display; keep the bank record intact. */
+internal fun recipientDisplayName(value: String): String {
+    val names = value.split('/').map(String::trim)
+    return if (names.size > 1 && names.first().isNotEmpty() && names.all { it == names.first() }) names.first() else value
+}
+
 internal fun compactAccountType(value: CharSequence): CharSequence = when (searchable(value).trim()) {
     "savings", "ahorros", "cuenta de ahorro", "cuenta de ahorros" -> message(R.string.msg_savings)
     "checking", "corriente", "cuenta corriente" -> message(R.string.msg_current)
@@ -149,7 +155,7 @@ fun liveAccountOption(id: String, party: LiveParty, own: Boolean, products: List
     val product = if (own) products.filter { it.account.number == party.number && it.account.currency.name == party.currency }.singleOrNull() else null
     val type = raw.pickerText("typeName", "typeShortName", "accountType")
         ?: product?.raw?.pickerText("accountType", "productName") ?: raw.pickerText("alias") ?: product?.account?.name ?: message(R.string.msg_account)
-    val name = if (own) compactAccountType(type) else raw.pickerText("customerName", "name", "alias") ?: message(R.string.msg_beneficiary)
+    val name = if (own) compactAccountType(type) else raw.pickerText("customerName", "name", "alias")?.let(::recipientDisplayName) ?: message(R.string.msg_beneficiary)
     val bank = raw.pickerText("bankName") ?: if (sameBank) "Banco Santa Cruz" else null
     val balance = if (own) {
         val minor = raw.availableMinor() ?: product?.raw?.availableMinor()

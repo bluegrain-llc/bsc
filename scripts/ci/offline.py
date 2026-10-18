@@ -69,6 +69,8 @@ counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'fa
 actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
 report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
     unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])
+disabled = run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d']).splitlines()
+report['disabledGuestLaunchers'] = [name for name in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher'] if 'package:' + name in disabled]
 write(a.output / 'offline.json', report)
 # These locations contain only screenshots taken by fictional fixtures.
 for folder in ['language-qa', 'revision-language-qa', 'publishing-qa', 'publishing-assets']:

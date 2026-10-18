@@ -141,6 +141,8 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-username").performTextClearance()
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performTextInput("fake-password")
+        hideFixtureKeyboard(compose.activity, compose)
+        scrollTo(hasTestTag("live-login"))
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
     }
 

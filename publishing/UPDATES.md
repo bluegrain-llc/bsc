@@ -87,7 +87,13 @@ extra Google services during offline fixtures. Hosted jobs compile UI fixtures
 before booting the guest: cold compilation alongside a running guest can starve
 its launcher and produce an ANR dialog that takes focus from the tests. The
 in-guest build is then an incremental check. Failures retain bounded logcat,
-window and process diagnostics from the fictional guest.
+window and process diagnostics from the fictional guest. Disposable guests disable
+the system home/recents launcher before testing: its persistent ANR dialog also
+occurred without concurrent compilation and covered app clipboard, accessibility
+and print checks. The offline report records the disabled launcher. App and system
+error dialogs remain enabled; no selected test is skipped. The suite launches
+Activities explicitly and does not test home/recents. Use `--keep-launcher` for
+separate launcher-dependent checks.
 Use `--image-tag google_apis` explicitly for separate Play Services
 device checks. The specialized 16 KB image remains Google APIs-based.
 Disposable guests retain the SDK image's default storage sizing.

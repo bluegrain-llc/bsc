@@ -87,6 +87,10 @@ class LanguageIntegrationTest {
         content { LiveBankScreen({}, { client }, { noSavedLogin }) }
     }
     private fun signIn() {
+        // Locale callbacks and the first lazy-list layout may finish after setContent.
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().size == 1
+        }
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         compose.onNodeWithText("Acceder al banco").performScrollTo().performClick()

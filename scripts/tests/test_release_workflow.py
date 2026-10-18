@@ -41,7 +41,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
                         baseline=b['id'], baselineSha256=b['sha256'], candidateSha256=self.lock['assets']['candidate.apk'],
                         testApkSha256=self.lock['assets']['upgrade-test.apk'], workflowRunId='22', uidPreserved=True,
                         networkBlocked=True, rejections=EXPECTED_REJECTIONS))
-        with patch.object(release, 'api', return_value={'assets': []}), patch.object(release, 'run'), patch('builtins.print'):
+        with patch.object(release, 'find_release', return_value={'assets': []}), patch.object(release, 'run'), patch('builtins.print'):
             release.seal(self.folder)
         self.expected = digest(self.folder / 'release-manifest.json')
         self.report = reports[0]
@@ -130,12 +130,31 @@ class ReleaseWorkflowTest(unittest.TestCase):
     def test_promotion_rehearsal_and_retry_never_rebuild_or_publish(self):
         for draft in [True, False]:
             r = dict(tag_name='v1.12.4', draft=draft, prerelease=True, name='v1.12.4 private preview', body=(self.folder / 'RELEASE-NOTES.md').read_text())
-            with patch.object(release, 'private_repository'), patch.object(release,'api',return_value=r) as gh, \
+            with patch.object(release, 'private_repository'), patch.object(release,'find_release',return_value=r), patch.object(release,'api') as gh, \
                     patch.object(release,'download',side_effect=lambda _, out: __import__('shutil').copytree(self.folder,out,dirs_exist_ok=True)), \
                     patch.object(release,'successful_run'), patch.object(release,'check_tag'), \
                     patch.object(release,'run',return_value='a'*40+'\n'):
                 release.promote('v1.12.4', self.expected, True)
-                self.assertEqual(1, gh.call_count)
+                self.assertEqual(0, gh.call_count)
+
+
+class DraftReleaseLookupTest(unittest.TestCase):
+    def test_paginated_releases_and_nested_job_items_keep_their_actual_shapes(self):
+        jobs = [{'id': 1, 'name': 'gate', 'conclusion': 'success'}]
+        with patch.object(release, 'run', return_value=json.dumps([{'total_count': 1, 'jobs': jobs}])):
+            self.assertEqual(jobs, release.pages('actions/runs/1/jobs', key='jobs'))
+            with self.assertRaisesRegex(ValueError, 'item list'):
+                release.pages('actions/runs/1/jobs')
+        releases = [{'id': 2, 'tag_name': 'v1.12.4', 'draft': True}]
+        with patch.object(release, 'run', return_value=json.dumps([releases])):
+            self.assertEqual(releases, release.pages('releases'))
+
+    def test_draft_lookup_uses_the_authenticated_inventory_instead_of_by_tag(self):
+        draft = {'id': 42, 'tag_name': 'v1.12.4', 'draft': True}
+        with patch.object(release, 'pages', return_value=[draft]), patch.object(release, 'api', side_effect=AssertionError('By-tag lookup cannot read a draft')):
+            self.assertEqual(draft, release.find_release('v1.12.4'))
+            with self.assertRaisesRegex(ValueError, 'not found'):
+                release.find_release('v1.12.5')
 
 
 class OfflineInventoryTest(unittest.TestCase):

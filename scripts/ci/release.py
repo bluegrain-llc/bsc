@@ -26,8 +26,23 @@ def api(endpoint, method='GET', value=None):
         return json.loads(run(command + ['--input', path]))
 
 
-def pages(endpoint):
-    return [row for page in json.loads(run(['gh', 'api', '--paginate', '--slurp', 'repos/' + REPO + '/' + endpoint])) for row in page]
+def pages(endpoint, key=None):
+    result = []
+    for page in json.loads(run(['gh', 'api', '--paginate', '--slurp', 'repos/' + REPO + '/' + endpoint])):
+        rows = page[key] if key else page
+        if not isinstance(rows, list):
+            raise ValueError('GitHub pagination did not return the expected item list.')
+        result.extend(rows)
+    return result
+
+
+def find_release(tag):
+    # GitHub's by-tag endpoint exposes published releases; drafts are listed by
+    # authenticated repository writers and addressed by their immutable release ID.
+    result = next((r for r in pages('releases?per_page=100') if r['tag_name'] == tag), None)
+    if result is None:
+        raise ValueError('Required private release draft or publication was not found.')
+    return result
 
 
 def private_repository():
@@ -42,7 +57,7 @@ def successful_run(run_id, sha, workflow):
             or value['path'] != '.github/workflows/' + workflow or value['conclusion'] != 'success'
             or value['status'] != 'completed' or (workflow == 'ci.yml' and value['event'] != 'push')):
         raise ValueError('Required workflow did not succeed for this exact trusted main source.')
-    jobs = pages(f'actions/runs/{int(run_id)}/jobs?filter=latest&per_page=100')
+    jobs = pages(f'actions/runs/{int(run_id)}/jobs?filter=latest&per_page=100', key='jobs')
     if not jobs or any(j['conclusion'] not in ('success', 'skipped') for j in jobs):
         raise ValueError('Required workflow jobs are incomplete or failed.')
     if not any(j['name'] == 'gate' and j['conclusion'] == 'success' for j in jobs) and workflow == 'ci.yml':
@@ -152,7 +167,7 @@ def prepare(folder, sha, ci_run):
     if not base64.b64decode(os.environ['BSC_DISTRIBUTION_KEYSTORE_BASE64'], validate=True):
         raise ValueError('Distribution keystore secret is empty.')
     for b in policy()['baselines']:
-        retained = api('releases/tags/' + b['releaseTag'])
+        retained = find_release(b['releaseTag'])
         if not any(a['name'] == b['asset'] for a in retained['assets']):
             raise ValueError('Required original baseline has not been imported privately.')
     # Ref creation fails on existing tags, even when there is no corresponding release.
@@ -224,7 +239,7 @@ def seal(folder):
     sums = assets | {'release-manifest.json': digest(folder / 'release-manifest.json')}
     (folder / 'SHA256SUMS').write_text(''.join(f'{value}  {name}\n' for name, value in sorted(sums.items())))
     tag = 'v' + lock['version']['versionName']
-    current = api('releases/tags/' + tag)
+    current = find_release(tag)
     names = {a['name'] for a in current['assets']}
     additions = [*reports, 'release-manifest.json', 'SHA256SUMS']
     if names & set(additions):
@@ -268,7 +283,7 @@ def verify_bundle(folder, expected):
 
 def promote(tag, expected, dry_run):
     private_repository()
-    r = api('releases/tags/' + tag)
+    r = find_release(tag)
     with tempfile.TemporaryDirectory(prefix='bsc-promotion-') as temp:
         folder = Path(temp)
         download(r, folder)

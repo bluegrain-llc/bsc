@@ -19,6 +19,10 @@ api = int(run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.build.version.sdk'])
 selection = read(ROOT / 'scripts/ci/offline-tests.json')
 selected = [t for t in selection['tests'] if api >= selection['minimumApi'].get(t, 26)]
 if a.only:
+    available = set(selection['tests']) | {t.split('#')[0] for t in selection['tests']}
+    unknown = set(a.only) - available
+    if unknown:
+        p.error('Unknown offline test selection: ' + ', '.join(sorted(unknown)))
     selected = [t for t in selected if t.split('#')[0] in a.only or t in a.only]
     if not selected:
         p.error('No reviewed tests selected.')

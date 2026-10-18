@@ -85,3 +85,8 @@ def gradle(*arguments, root=ROOT):
     # Keep the hosted runner's JVM + compiler + guest within its memory budget.
     return [root / 'gradlew', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8',
         '-Pkotlin.compiler.execution.strategy=in-process', *arguments]
+
+
+def fixture_code(committed_code, previous_codes):
+    """Only fictional, temporary-key APKs may simulate the next Android version."""
+    return max(committed_code, max(previous_codes) + 1)

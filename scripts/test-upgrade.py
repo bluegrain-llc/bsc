@@ -118,6 +118,8 @@ def main():
         rejected(a.baseline_apk, 'version')
     write(a.report, dict(schema=1, mode=a.mode, status='passed', baseline=a.baseline_id,
         baselineSha256=digest(a.baseline_apk), candidateSha256=digest(a.candidate_apk),
+        baselineVersion=dict(versionName=old.name, versionCode=old.code),
+        candidateVersion=dict(versionName=candidate.name, versionCode=candidate.code),
         testApkSha256=digest(a.test_apk), tokenPhase=a.token_phase,
         api=int(run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.build.version.sdk'])),
         uidPreserved=True, networkBlocked=True, rejections=rejections,

@@ -155,6 +155,24 @@ class OfflineInventoryTest(unittest.TestCase):
 
 
 class InstrumentationResultsTest(unittest.TestCase):
+    def test_ordinary_ci_accepts_the_current_shipped_version(self):
+        import runpy
+        import common
+        value = copy.deepcopy(policy())
+        value['ownerBuildFloor'] = release.version()['versionCode']
+        with patch.object(common, 'policy', return_value=value), patch.object(sys, 'argv', ['check-version.py']), patch('builtins.print'):
+            runpy.run_path(str(common.ROOT / 'scripts/ci/check-version.py'), run_name='__main__')
+        value['ownerBuildFloor'] += 1
+        with patch.object(common, 'policy', return_value=value), patch.object(sys, 'argv', ['check-version.py']), patch('sys.stderr'), self.assertRaises(SystemExit):
+            runpy.run_path(str(common.ROOT / 'scripts/ci/check-version.py'), run_name='__main__')
+
+    def test_fictional_upgrade_code_advances_without_changing_release_metadata(self):
+        from common import fixture_code, version
+        before = version()
+        self.assertGreater(fixture_code(33, [33]), 33)
+        self.assertEqual(35, fixture_code(35, [29, 33]))
+        self.assertEqual(before, version())
+
     def test_batches_preserve_every_selection_and_isolate_legacy_pdf_state(self):
         from instrumentation import batches
         selected = ['Example#a', 'Example#b', 'StatementPdfTest#damaged', 'StatementPdfTest#plain', 'Other#x']

@@ -35,6 +35,13 @@ manifest/asset/16 KB alignment checks. API 35 runs the reviewed allowlist in
 `scripts/ci/offline-tests.json`, including seven languages and large text. Previous
 committed source is built with fictional configuration and a temporary signing
 key, then replaced with candidate source for pending and active token cases.
+When the committed version is still the shipped version, only the temporary-key
+candidate fixture receives a test-only code above its previous-source fixtures.
+`fixtures.json` records both the unchanged committed version and simulated code;
+production builds, tags, release manifests and owner installs use committed metadata.
+Ordinary CI may match the registered shipped code; preparation of a new private
+candidate always requires a strictly greater committed code.
+
 Each baseline/state uses its own fresh emulator. Offline UI classes use separate
 instrumentation processes while retaining app data. API 26 PDF cases additionally
 use a separate process per case to isolate native renderer errors. On API 26,

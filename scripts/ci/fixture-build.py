@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
-from common import ROOT, digest, policy, run, write, gradle
+from common import ROOT, digest, policy, run, write, gradle, fixture_code, module, version
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--output', type=Path, required=True)
@@ -39,6 +39,9 @@ init.write_text('''gradle.beforeProject { p ->
     }
 }
 ''' % json.dumps(str(key)))
+updater = module('fixture_identity', 'scripts/update-app.py')
+_, aapt, signer = updater.tools()
+previous_codes = []
 seen = set()
 for baseline in policy()['baselines']:
     source = baseline['fixtureSource']
@@ -55,8 +58,14 @@ for baseline in policy()['baselines']:
         archive.unlink()
         run(gradle('--no-daemon', '--no-build-cache', '--console=plain', '-I', init, ':app:assembleDebug', root=previous), cwd=previous, env=env)
         shutil.copyfile(previous / 'app/build/outputs/apk/debug/app-debug.apk', folder / (source + '.apk'))
-run(gradle('--no-build-cache', '--console=plain', '-I', init, ':app:assembleDebug', ':app:assembleDebugAndroidTest'), cwd=ROOT, env=env)
+        previous_codes.append(updater.identity(folder / (source + '.apk'), aapt, signer).code)
+test_code = fixture_code(version()['versionCode'], previous_codes)
+candidate_init = folder / 'candidate-fixture.gradle'
+candidate_init.write_text(init.read_text().replace(
+    "a.signingConfigs.getByName('debug').storeFile", f"a.defaultConfig.versionCode = {test_code}\n            a.signingConfigs.getByName('debug').storeFile"))
+run(gradle('--no-build-cache', '--console=plain', '-I', candidate_init, ':app:assembleDebug', ':app:assembleDebugAndroidTest'), cwd=ROOT, env=env)
 shutil.copyfile(ROOT / 'app/build/outputs/apk/debug/app-debug.apk', folder / 'candidate.apk')
 shutil.copyfile(ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk', folder / 'test.apk')
-write(folder / 'fixtures.json', {'sources': sorted(seen), 'candidateSha256': digest(folder / 'candidate.apk')})
+write(folder / 'fixtures.json', {'sources': sorted(seen), 'candidateSha256': digest(folder / 'candidate.apk'),
+    'committedVersion': version(), 'fictionalCandidateCode': test_code, 'previousSourceCodes': previous_codes})
 print('Previous-source fixtures built with fictional configuration and a temporary signing key.')

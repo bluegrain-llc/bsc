@@ -61,10 +61,18 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
                         if 'package:' + launcher not in run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d', launcher]).splitlines():
                             raise RuntimeError('Disposable guest launcher was not disabled.')
                         print('Disabled disposable guest home app: ' + launcher, flush=True)
-            # Google APIs images support adb root. Block IPv4 AND IPv6 outside loopback.
-            for command in ['svc wifi disable', 'svc data disable', 'settings put global airplane_mode_on 1',
-                    'iptables -I OUTPUT ! -o lo -j REJECT', 'ip6tables -I OUTPUT ! -o lo -j REJECT',
+            mobile_data = ['settings put global mobile_data 0']
+            phone = run([adb, '-s', a.serial, 'shell', 'service', 'check', 'phone']).strip()
+            if phone == 'Service phone: found':
+                mobile_data.append('svc data disable')
+            elif phone == 'Service phone: not found':
+                print('Guest has no phone service; mobile_data=0 and verified IPv4/IPv6 firewall are required.', flush=True)
+            else:
+                raise RuntimeError('Unexpected guest phone-service status: ' + phone)
+            # The firewall is mandatory even when a specialized image lacks telephony.
+            for command in ['iptables -I OUTPUT ! -o lo -j REJECT', 'ip6tables -I OUTPUT ! -o lo -j REJECT',
                     'iptables -C OUTPUT ! -o lo -j REJECT', 'ip6tables -C OUTPUT ! -o lo -j REJECT',
+                    'svc wifi disable', *mobile_data, 'settings put global airplane_mode_on 1',
                     'settings put global window_animation_scale 0', 'settings put global transition_animation_scale 0',
                     'settings put global animator_duration_scale 0', 'input keyevent 82']:
                 for attempt in range(5):

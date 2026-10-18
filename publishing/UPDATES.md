@@ -83,6 +83,10 @@ SDK packages are `platforms;android-36`, `build-tools;36.0.0`, `emulator`,
 `system-images;android-{26,35,36};google_apis;x86_64` and
 `system-images;android-36;google_apis_ps16k;x86_64`. The local wrapper can use an
 installed AOSP image with `--image-tag default`; CI uses Google APIs images.
+Disposable guests retain the SDK image's default storage sizing.
+Hosted emulator jobs remove unused preinstalled NDK, CMake and .NET toolchains;
+local SDK installations remain intact. Early boot failures report emulator diagnostics and
+remaining disk space before any APK or fictional state is installed.
 
 ## One-time private setup
 

@@ -56,6 +56,7 @@ jobs:
           java-version: '17'
       - name: Install SDK and compatibility guests
         run: |
+          scripts/ci/hosted-sdk-space.sh
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'system-images;android-26;google_apis;x86_64' 'system-images;android-35;google_apis;x86_64' 'system-images;android-36;google_apis;x86_64'
       - name: Archive once, test exact signed APK, seal private draft

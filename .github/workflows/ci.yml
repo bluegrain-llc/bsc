@@ -73,6 +73,7 @@ jobs:
         env:
           API: ${{ matrix.api }}
         run: |
+          scripts/ci/hosted-sdk-space.sh
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;google_apis;x86_64"
       - name: Offline suite, seven languages and large text
@@ -109,6 +110,7 @@ jobs:
           java-version: '17'
       - name: Install actual 16 KB system image
         run: |
+          scripts/ci/hosted-sdk-space.sh
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'system-images;android-36;google_apis_ps16k;x86_64'
       - name: Assert guest page size and load packaged native libraries

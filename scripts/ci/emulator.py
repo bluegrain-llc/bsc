@@ -25,7 +25,7 @@ image = f'system-images;android-{a.api};' + ('google_apis_ps16k' if a.page_size_
 with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
     folder = Path(temp)
     env = dict(os.environ, ANDROID_AVD_HOME=str(folder), ANDROID_SERIAL=a.serial)
-    avd = 'bsc-ci'
+    avd = 'bsc-ci-' + folder.name.removeprefix('bsc-ci-avd-')
     run([sdk() / 'cmdline-tools/latest/bin/avdmanager', 'create', 'avd', '-n', avd, '-k', image, '-p', folder / 'guest.avd', '--device', 'pixel_2'], input='no\n', env=env)
     with (folder / 'emulator.log').open('w') as log:
         process = subprocess.Popen([str(sdk() / 'emulator/emulator'), '-avd', avd, '-port', port, '-no-window', '-no-audio',
@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
             deadline = time.monotonic() + 300
             while time.monotonic() < deadline:
                 if process.poll() is not None:
-                    raise RuntimeError('Disposable emulator exited during boot.')
+                    raise RuntimeError('Disposable emulator exited during boot; free disk bytes: ' + str(__import__('shutil').disk_usage(folder).free) + '\n' + (folder / 'emulator.log').read_text(errors='replace')[-12000:])
                 result = subprocess.run([str(adb), '-s', a.serial, 'shell', 'getprop', 'sys.boot_completed'], capture_output=True, text=True, timeout=15)
                 if result.stdout.strip() == '1':
                     break

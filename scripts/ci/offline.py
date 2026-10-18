@@ -67,7 +67,7 @@ cases = results((a.output / 'instrumentation.txt').read_text())
 junit(cases, a.output / 'junit.xml')
 counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'failed', 'skipped']}
 actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
-report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'],
+report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
     unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])
 write(a.output / 'offline.json', report)
 # These locations contain only screenshots taken by fictional fixtures.

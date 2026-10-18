@@ -61,7 +61,7 @@ require explicit emulator serials. No personal phone is selected implicitly.
 Skipped checks are never passes. The offline report lists excluded network,
 hardware and interactive checks, API-specific exclusions, and actual outcome
 counts. A selected unexpected skip fails the gate. Separate device checks cover
-strong-biometric key authentication/prompts, real folder selection, the Play
+strong-biometric key authentication/prompts, real folder selection, real Play Services SMS consent, the Play
 Services camera scanner, translation-model download, public TLS probing and
 owner-account banking validation. They do not run as an implicit offline suite.
 
@@ -80,9 +80,11 @@ python3 scripts/ci/emulator.py --api 36 --page-size-16k -- \
 ```
 
 SDK packages are `platforms;android-36`, `build-tools;36.0.0`, `emulator`,
-`system-images;android-{26,35,36};google_apis;x86_64` and
-`system-images;android-36;google_apis_ps16k;x86_64`. The local wrapper can use an
-installed AOSP image with `--image-tag default`; CI uses Google APIs images.
+`system-images;android-{26,35,36};default;x86_64` and
+`system-images;android-36;google_apis_ps16k;x86_64`. The ordinary offline and signed-upgrade suites use AOSP images. This avoids
+unrelated Google/Pixel launcher services taking foreground focus during offline
+fixtures. Use `--image-tag google_apis` explicitly for separate Play Services
+device checks. The specialized 16 KB image remains Google APIs-based.
 Disposable guests retain the SDK image's default storage sizing.
 Hosted emulator jobs remove unused preinstalled NDK, CMake and .NET toolchains;
 local SDK installations remain intact. Early boot failures report emulator diagnostics and

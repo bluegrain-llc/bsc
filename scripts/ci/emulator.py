@@ -11,7 +11,7 @@ from common import run, sdk
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--api', required=True, type=int, choices=[26, 35, 36])
 p.add_argument('--page-size-16k', action='store_true')
-p.add_argument('--image-tag', choices=['google_apis', 'default'], default='google_apis')
+p.add_argument('--image-tag', choices=['google_apis', 'default'], default='default')
 p.add_argument('--serial', default='emulator-5580')
 p.add_argument('command', nargs=argparse.REMAINDER, help='Replace {serial} in the command with this fresh emulator serial.')
 a = p.parse_args()

@@ -185,5 +185,10 @@
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,
     "LanguageIntegrationTest#externalAndroidLanguageSelectionUpdatesThePicker": 33
+  },
+  "manualChecks": {
+    "ownerAccountBanking": "not-run: owner account and explicit device validation required",
+    "realSmsUserConsent": "not-run: eligible incoming SMS, Play Services and explicit message approval required",
+    "interactiveBiometrics": "not-run: enrolled strong biometric and explicit prompt approval required"
   }
 }

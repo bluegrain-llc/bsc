@@ -3,6 +3,23 @@ import re
 import xml.etree.ElementTree as ET
 
 
+def batches(selected, api):
+    """Keep normal test classes together; isolate the legacy native PDF process state."""
+    isolated = {'StatementPdfTest', 'StatementSavingScreenTest', 'StatementsScreenTest'} if api < 28 else set()
+    result = []
+    classes = {}
+    for test in selected:
+        name = test.split('#')[0]
+        if name in isolated:
+            result.append([test])
+        elif name in classes:
+            result[classes[name]].append(test)
+        else:
+            classes[name] = len(result)
+            result.append([test])
+    return result
+
+
 def results(output):
     cases = []
     bundle = {}

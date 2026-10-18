@@ -155,6 +155,14 @@ class OfflineInventoryTest(unittest.TestCase):
 
 
 class InstrumentationResultsTest(unittest.TestCase):
+    def test_batches_preserve_every_selection_and_isolate_legacy_pdf_state(self):
+        from instrumentation import batches
+        selected = ['Example#a', 'Example#b', 'StatementPdfTest#damaged', 'StatementPdfTest#plain', 'Other#x']
+        self.assertEqual([['Example#a', 'Example#b'], ['StatementPdfTest#damaged'], ['StatementPdfTest#plain'], ['Other#x']], batches(selected, 26))
+        self.assertEqual([['Example#a', 'Example#b'], ['StatementPdfTest#damaged', 'StatementPdfTest#plain'], ['Other#x']], batches(selected, 35))
+        for api in [26, 35, 36]:
+            self.assertEqual(sorted(selected), sorted(t for group in batches(selected, api) for t in group))
+
     def test_raw_status_preserves_failures_and_assumption_skips(self):
         from instrumentation import results
         output = """INSTRUMENTATION_STATUS: class=Example

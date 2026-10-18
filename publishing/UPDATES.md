@@ -35,9 +35,10 @@ manifest/asset/16 KB alignment checks. API 35 runs the reviewed allowlist in
 `scripts/ci/offline-tests.json`, including seven languages and large text. Previous
 committed source is built with fictional configuration and a temporary signing
 key, then replaced with candidate source for pending and active token cases.
-Each baseline/state uses its own fresh emulator. Offline UI cases use separate
-instrumentation processes while retaining app data, avoiding cross-case locale and
-native singleton state. On API 26, the platform PDF library can retain an error
+Each baseline/state uses its own fresh emulator. Offline UI classes use separate
+instrumentation processes while retaining app data. API 26 PDF cases additionally
+use a separate process per case to isolate native renderer errors. On API 26,
+the platform PDF library can retain an error
 from an earlier malformed document and prevent later documents from opening in
 the same process. The isolated cases verify each path; they do not establish
 same-process recovery from that platform defect. See the

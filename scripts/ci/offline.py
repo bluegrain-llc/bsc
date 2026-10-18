@@ -40,23 +40,23 @@ with (a.output / 'gradle.txt').open('w') as log:
         cwd=ROOT, env=dict(os.environ, ANDROID_SERIAL=a.serial), stdout=log, stderr=subprocess.STDOUT, check=True)
 for apk in ['app/build/outputs/apk/debug/app-debug.apk', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']:
     run([adb, '-s', a.serial, 'install', '--no-incremental', ROOT / apk])
-# Each case gets a fresh instrumentation process (app data and UID are preserved).
-# API 26's native PdfRenderer can retain a previous error across documents in one
-# process. Process isolation also prevents locale/view singleton leakage between cases.
+# Test classes use separate instrumentation processes while preserving app data/UID.
+# API 26 native PDF errors require additional per-case isolation for PDF classes.
+from instrumentation import batches
 result_code = 0
 import time
 deadline = time.monotonic() + 2400
 with (a.output / 'instrumentation.txt').open('w') as log:
-    for selected_test in selected:
+    for batch in batches(selected, api):
         args = [adb, '-s', a.serial, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
-            'com.santacruz.modern.' + selected_test, '-e', 'pageSize16k', str(a.page_size_16k).lower(),
+            ','.join('com.santacruz.modern.' + test for test in batch), '-e', 'pageSize16k', str(a.page_size_16k).lower(),
             'com.santacruz.modern.test/androidx.test.runner.AndroidJUnitRunner']
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             result_code = 1
             break
         try:
-            result = subprocess.run(list(map(str, args)), stdout=log, stderr=subprocess.STDOUT, timeout=min(180, remaining))
+            result = subprocess.run(list(map(str, args)), stdout=log, stderr=subprocess.STDOUT, timeout=min(900, remaining))
             result_code = result_code or result.returncode
         except subprocess.TimeoutExpired:
             result_code = 1

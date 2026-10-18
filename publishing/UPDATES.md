@@ -69,6 +69,7 @@ Local commands (source `scripts/android-env.sh` first when using the local SDK):
 
 ```sh
 scripts/ci/checks.sh
+python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
 python3 scripts/ci/emulator.py --api 35 -- \
   python3 scripts/ci/offline.py --serial '{serial}' --output artifacts/ci/api35
 python3 scripts/ci/fixture-build.py --output /absolute/new/private/fixtures
@@ -82,8 +83,12 @@ python3 scripts/ci/emulator.py --api 36 --page-size-16k -- \
 SDK packages are `platforms;android-36`, `build-tools;36.0.0`, `emulator`,
 `system-images;android-{26,35,36};default;x86_64` and
 `system-images;android-36;google_apis_ps16k;x86_64`. The ordinary offline and signed-upgrade suites use AOSP images. This avoids
-unrelated Google/Pixel launcher services taking foreground focus during offline
-fixtures. Use `--image-tag google_apis` explicitly for separate Play Services
+extra Google services during offline fixtures. Hosted jobs compile UI fixtures
+before booting the guest: cold compilation alongside a running guest can starve
+its launcher and produce an ANR dialog that takes focus from the tests. The
+in-guest build is then an incremental check. Failures retain bounded logcat,
+window and process diagnostics from the fictional guest.
+Use `--image-tag google_apis` explicitly for separate Play Services
 device checks. The specialized 16 KB image remains Google APIs-based.
 Disposable guests retain the SDK image's default storage sizing.
 Hosted emulator jobs remove unused preinstalled NDK, CMake and .NET toolchains;

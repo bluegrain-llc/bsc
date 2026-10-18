@@ -26,3 +26,20 @@ internal fun SpanishTestTheme(content: @Composable () -> Unit) {
         SantaCruzTheme(content)
     }
 }
+
+/** Let IME-driven window resizing finish before tapping a different control. */
+internal fun hideFixtureKeyboard(activity: android.app.Activity, compose: androidx.compose.ui.test.junit4.ComposeContentTestRule) {
+    compose.runOnIdle {
+        activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            .hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
+        activity.currentFocus?.clearFocus()
+    }
+    compose.waitUntil(5_000) {
+        var hidden = false
+        compose.runOnUiThread {
+            hidden = androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)
+                ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) != true
+        }
+        hidden
+    }
+}

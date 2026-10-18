@@ -63,7 +63,7 @@ test_code = fixture_code(version()['versionCode'], previous_codes)
 candidate_init = folder / 'candidate-fixture.gradle'
 candidate_init.write_text(init.read_text().replace(
     "a.signingConfigs.getByName('debug').storeFile", f"a.defaultConfig.versionCode = {test_code}\n            a.signingConfigs.getByName('debug').storeFile"))
-run(gradle('--no-build-cache', '--console=plain', '-I', candidate_init, ':app:assembleDebug', ':app:assembleDebugAndroidTest'), cwd=ROOT, env=env)
+run(gradle('--no-daemon', '--no-build-cache', '--console=plain', '-I', candidate_init, ':app:assembleDebug', ':app:assembleDebugAndroidTest'), cwd=ROOT, env=env)
 shutil.copyfile(ROOT / 'app/build/outputs/apk/debug/app-debug.apk', folder / 'candidate.apk')
 shutil.copyfile(ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk', folder / 'test.apk')
 write(folder / 'fixtures.json', {'sources': sorted(seen), 'candidateSha256': digest(folder / 'candidate.apk'),

@@ -36,7 +36,7 @@ if run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', 'com.santacruz.m
     p.error('Use a fresh emulator with no existing application state.')
 a.output.mkdir(parents=True, exist_ok=True)
 with (a.output / 'gradle.txt').open('w') as log:
-    subprocess.run(list(map(str, gradle('--console=plain', ':app:assembleDebug', ':app:assembleDebugAndroidTest'))),
+    subprocess.run(list(map(str, gradle('--no-daemon', '--console=plain', ':app:assembleDebug', ':app:assembleDebugAndroidTest'))),
         cwd=ROOT, env=dict(os.environ, ANDROID_SERIAL=a.serial), stdout=log, stderr=subprocess.STDOUT, check=True)
 for apk in ['app/build/outputs/apk/debug/app-debug.apk', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']:
     run([adb, '-s', a.serial, 'install', '--no-incremental', ROOT / apk])
@@ -48,6 +48,7 @@ import time
 deadline = time.monotonic() + 2400
 with (a.output / 'instrumentation.txt').open('w') as log:
     for batch in batches(selected, api):
+        print(f"Running {batch[0].split('#')[0]}: {len(batch)} selected tests", flush=True)
         args = [adb, '-s', a.serial, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
             ','.join('com.santacruz.modern.' + test for test in batch), '-e', 'pageSize16k', str(a.page_size_16k).lower(),
             'com.santacruz.modern.test/androidx.test.runner.AndroidJUnitRunner']

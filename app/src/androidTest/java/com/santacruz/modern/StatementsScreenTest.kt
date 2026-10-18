@@ -124,8 +124,12 @@ class StatementsScreenTest {
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
         waitFor("live-accounts")
         assertFalse(bank.calls.any { it.url.contains("StatementDates") })
+        compose.waitUntil(10_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        hideFixtureKeyboard(compose.activity, compose)
         compose.onNodeWithText("Cuenta ficticia").performScrollTo().performClick()
-        compose.onNodeWithTag("live-statements-entry").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isEmpty() }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("live-statements-entry"))
+        compose.onNodeWithTag("live-statements-entry").performClick()
         waitFor("statement-period-0")
         assertEquals(1, bank.calls.count { it.url.contains("StatementDates") })
         compose.onNodeWithTag("statements-back").performClick()

@@ -30,6 +30,7 @@ class FirstUseNoticeTest {
 
     private fun waitForBankEntry() = compose.waitUntil(10_000) {
         compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() ||
+            compose.onAllNodesWithText(context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("es")) }).getString(R.string.msg_bank_configuration_missing)).fetchSemanticsNodes().isNotEmpty() ||
             compose.onAllNodesWithText(context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("es")) }).getString(R.string.msg_we_could_not_prepare_the_connection_reopen_the_app)).fetchSemanticsNodes().isNotEmpty()
     }
 

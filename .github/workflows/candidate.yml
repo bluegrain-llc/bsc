@@ -1,0 +1,70 @@
+name: Private candidate
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: private-release
+  cancel-in-progress: false
+jobs:
+  eligible:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.eligible.outputs.needed }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - id: eligible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python3 scripts/ci/eligible.py
+  compatibility:
+    needs: eligible
+    if: needs.eligible.outputs.needed == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      source: ${{ github.event.workflow_run.head_sha }}
+      extended: true
+  candidate:
+    needs: compatibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install SDK and compatibility guests
+        run: |
+          sudo chmod a+rw /dev/kvm
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'system-images;android-26;google_apis;x86_64' 'system-images;android-35;google_apis;x86_64' 'system-images;android-36;google_apis;x86_64'
+      - name: Archive once, test exact signed APK, seal private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_RUN: ${{ github.event.workflow_run.id }}
+          BSC_DISTRIBUTION_KEYSTORE_BASE64: ${{ secrets.BSC_DISTRIBUTION_KEYSTORE_BASE64 }}
+          BSC_DISTRIBUTION_STORE_PASSWORD: ${{ secrets.BSC_DISTRIBUTION_STORE_PASSWORD }}
+          BSC_DISTRIBUTION_KEY_PASSWORD: ${{ secrets.BSC_DISTRIBUTION_KEY_PASSWORD }}
+          BSC_SIDELOAD_INTEGRATION_JSON: ${{ secrets.BSC_SIDELOAD_INTEGRATION_JSON }}
+        run: python3 scripts/ci/candidate.py --source "$SOURCE_SHA" --ci-run "$CI_RUN"

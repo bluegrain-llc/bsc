@@ -894,6 +894,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     if (transferOpen && authenticated && client != null && !terminating) {
         Box(Modifier.fillMaxSize().then(interactionModifier)) {
             LiveTransferScreen(client = client, paymentMode = paymentMode, initialSourceAccount = selectedAccount, initialKind = transferKind,
+                onSessionExpired = { closeSession(exit = false, message = message(R.string.msg_your_banking_session_has_been_closed_log_in_again)) },
                 optionsCache = transferOptionsCache, accountProducts = products, balancesHidden = balancesHidden,
                 initialCard = if (paymentMode) selectedCard else null,
                 initialFundingProduct = if (paymentMode && selectedCard != null) selectedCard!!.linkedProducts(products).filter { it.type == LiveProductType.DEPOSIT }.singleOrNull() else null,
@@ -971,7 +972,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         }
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(scaffoldPadding).imePadding(),
+            modifier = Modifier.fillMaxSize().padding(scaffoldPadding).imePadding()
+                .then(if (authenticated && !terminating && !faqOpen && selectedAccount == null && selectedCard == null) Modifier.testTag("live-accounts") else Modifier),
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
@@ -982,7 +984,9 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 // The modal is the only progress indicator during session closure.
             } else if (setup.isFailure) {
                 item {
-                    LiveIntro(message(R.string.msg_connect_with_your_bank), message(R.string.msg_we_could_not_prepare_the_connection_reopen_the_app))
+                    LiveIntro(message(R.string.msg_connect_with_your_bank),
+                        if (setup.exceptionOrNull() is MissingBankIntegrationException) message(R.string.msg_bank_configuration_missing)
+                        else message(R.string.msg_we_could_not_prepare_the_connection_reopen_the_app))
                     Spacer(Modifier.height(22.dp))
                     PortalButton(context)
                 }
@@ -1065,19 +1069,13 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 val account = selectedAccount
                 item {
                     if (account == null) {
-                        LocalizedText(message(R.string.msg_available_balances_reported_by_the_bank), color = Muted, modifier = Modifier.testTag("live-accounts"))
+                        LocalizedText(message(R.string.msg_your_accounts), style = MaterialTheme.typography.headlineLarge, color = Forest)
                     } else {
-                        LiveIntro(if (historyOpen) message(R.string.msg_movements) else bankAccountTitle(account, products),
-                            if (historyOpen) message(R.string.msg_last_days, bankAccountTitle(account, products)) else "${maskAccount(account.number)} · ${account.currency.name}")
-                        Spacer(Modifier.height(20.dp))
-                        if (historyOpen) {
-                            LocalizedText(message(R.string.msg_movements_of_this_account), style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier.testTag("live-history"))
-                        } else {
-                            LiveBalanceCard(account, balancesHidden, products.firstOrNull { it.account == account }?.type == LiveProductType.CREDIT_CARD)
-                        }
+                        LiveIntro(account.name, "${maskAccount(account.number)} · ${account.currency.name}")
+                        if (historyOpen) LocalizedText(message(R.string.msg_movements_of_this_account),
+                            style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("live-history"))
+                        LiveBalanceCard(account, balancesHidden, products.firstOrNull { it.account == account }?.type == LiveProductType.CREDIT_CARD)
                     }
-
                 }
                 val accountCards = if (account != null) cards.filter { card -> card.linkedProducts(products).any { it.account == account } } else emptyList()
                 if (account != null && !historyOpen && accountCards.isNotEmpty()) item {
@@ -1442,8 +1440,12 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
 
 private class LiveScreenLifetime(var active: Boolean = true)
 
+internal class MissingBankIntegrationException : IllegalStateException("Bank connection configuration is missing")
+
 private fun createLiveClient(context: Context): MobileBankClient {
-    val configuration = context.assets.open("bank-integration.json").bufferedReader().use { reader ->
+    val integration = try { context.assets.open("bank-integration.json") }
+        catch (_: java.io.FileNotFoundException) { throw MissingBankIntegrationException() }
+    val configuration = integration.bufferedReader().use { reader ->
         val json = BankProtocol.json.parseToJsonElement(reader.readText()).jsonObject
         ClientSigningConfiguration(json.getValue("appId").jsonPrimitive.content,
             json.getValue("signingSecret").jsonPrimitive.content)

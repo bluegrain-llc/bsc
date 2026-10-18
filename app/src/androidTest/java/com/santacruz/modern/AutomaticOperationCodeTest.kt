@@ -22,6 +22,18 @@ import org.junit.Test
 /** Real state machines under fake transports and injected system OTP autofill. */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 class AutomaticOperationCodeTest {
+    @androidx.compose.runtime.Composable
+    private fun SpanishFixture(content: @androidx.compose.runtime.Composable () -> Unit) {
+        val host = androidx.compose.ui.platform.LocalContext.current
+        val locale = java.util.Locale.forLanguageTag("es")
+        val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
+        val translated = androidx.compose.runtime.remember(host) { host.createConfigurationContext(configuration) }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides translated,
+            androidx.compose.ui.platform.LocalConfiguration provides configuration,
+            com.santacruz.modern.i18n.LocalAppLocale provides locale,
+        ) { SantaCruzTheme(content = content) }
+    }
     private lateinit var autofillTree: androidx.compose.ui.autofill.AutofillTree
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
@@ -84,7 +96,7 @@ class AutomaticOperationCodeTest {
     private fun moneyFlow(payment: Boolean, ambiguous: Boolean = false, tokenType: String? = null, nativeToken: Boolean = false) {
         prepare(); val bank = Bank(ambiguous, tokenType, nativeToken); val client = client(bank)
         val prefix = if (payment) "live-payment" else "live-transfer"
-        compose.setContent { autofillTree = androidx.compose.ui.platform.LocalAutofillTree.current; SantaCruzTheme {
+        compose.setContent { autofillTree = androidx.compose.ui.platform.LocalAutofillTree.current; SpanishFixture {
             LiveTransferScreen(client, {}, {}, paymentMode = payment, initialSourceAccount = Account("100001", "Origen ficticio", "100001", Currency.DOP, 1000000))
         } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("$prefix-destination").fetchSemanticsNodes().isNotEmpty() }
@@ -131,7 +143,7 @@ class AutomaticOperationCodeTest {
     @Test fun uncertainExplicitAnswerKeepsMoneyGuardWithoutRetry() = moneyFlow(false, true)
     @Test fun beneficiaryDeletionRetainsReviewAndExplicitSmsVerification() {
         prepare(); val bank = Bank(); val client = client(bank)
-        compose.setContent { autofillTree = androidx.compose.ui.platform.LocalAutofillTree.current; SantaCruzTheme { LiveBeneficiariesScreen(client, onBack = {}, onChanged = {}) } }
+        compose.setContent { autofillTree = androidx.compose.ui.platform.LocalAutofillTree.current; SpanishFixture { LiveBeneficiariesScreen(client, onBack = {}, onChanged = {}) } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-beneficiaries-delete-entry-0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-beneficiaries-delete-entry-0").performScrollTo().performClick()
         compose.onNodeWithTag("live-beneficiaries-delete").performScrollTo().performClick()

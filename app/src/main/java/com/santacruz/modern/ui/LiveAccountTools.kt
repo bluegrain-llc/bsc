@@ -17,8 +17,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -49,25 +52,26 @@ fun filterLiveHistory(rows: List<Transaction>, query: String, direction: String)
 fun LiveAccountDetails(account: Account) {
     val context = LocalContext.current
     var numberVisible by remember(account.id) { mutableStateOf(false) }
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            LocalizedText(message(R.string.msg_account_number), style = MaterialTheme.typography.labelMedium, color = Muted)
-            LocalizedText(if (numberVisible) account.number else "•••• ${account.number.takeLast(4)}", style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.testTag("live-account-number"))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { numberVisible = !numberVisible }, modifier = Modifier.testTag("live-account-reveal")) {
-                    LocalizedText(if (numberVisible) message(R.string.msg_hide_number) else message(R.string.msg_show_number))
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LocalizedText(message(R.string.msg_account_number), style = MaterialTheme.typography.labelMedium, color = Muted)
+                LocalizedText(if (numberVisible) account.number else "•••• ${account.number.takeLast(4)}", style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.testTag("live-account-number"))
+            }
+            IconButton(onClick = { numberVisible = !numberVisible }, modifier = Modifier.size(48.dp).testTag("live-account-reveal")) {
+                LocalizedIcon(if (numberVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    if (numberVisible) message(R.string.msg_hide_number) else message(R.string.msg_show_number), Modifier.size(20.dp))
+            }
+            IconButton(onClick = {
+                val clip = ClipData.newPlainText(message(R.string.msg_santa_cruz_bank_account).resolve(context), account.number)
+                if (Build.VERSION.SDK_INT >= 33) {
+                    clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
                 }
-                TextButton(onClick = {
-                    val clip = ClipData.newPlainText(message(R.string.msg_santa_cruz_bank_account).resolve(context), account.number)
-                    if (Build.VERSION.SDK_INT >= 33) {
-                        clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
-                    }
-                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
-                    Toast.makeText(context, message(R.string.msg_copied_number).resolve(context), Toast.LENGTH_SHORT).show()
-                }, modifier = Modifier.testTag("live-account-copy")) {
-                    LocalizedIcon(Icons.Default.ContentCopy, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); LocalizedText(message(R.string.msg_copy))
-                }
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(clip)
+                Toast.makeText(context, message(R.string.msg_copied_number).resolve(context), Toast.LENGTH_SHORT).show()
+            }, modifier = Modifier.size(48.dp).testTag("live-account-copy")) {
+                LocalizedIcon(Icons.Default.ContentCopy, message(R.string.msg_copy), Modifier.size(20.dp))
             }
         }
     }

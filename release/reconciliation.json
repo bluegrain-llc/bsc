@@ -1,0 +1,11 @@
+{
+  "localHistoryHead": "8aa2cf5",
+  "githubMain": "ab11715dcc734e88e14b956e0b2163473f110f16",
+  "distributionCheckoutHead": "ab11715dcc734e88e14b956e0b2163473f110f16",
+  "distributionWorkingVersion": "1.12.3 (30)",
+  "retainedOwnerBuild": 32,
+  "releaseFloorChecked": "2026-10-18",
+  "privateReleasesAtReconciliation": [],
+  "publicDistributionVersions": ["1.11.0", "1.12.0", "1.12.1", "1.12.2"],
+  "strategy": "Merge distribution application and feature contracts with local working changes; retain both histories and the adjacent checkout. Public publishing and capture tooling stay separate."
+}

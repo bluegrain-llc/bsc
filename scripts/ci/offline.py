@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Run the reviewed offline allowlist on an explicit emulator; retain real outcomes."""
+import argparse
+import os
+import subprocess
+import xml.etree.ElementTree as ET
+from common import ROOT, read, run, sdk, write, gradle
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument('--serial', required=True)
+p.add_argument('--output', type=__import__('pathlib').Path, required=True)
+p.add_argument('--page-size-16k', action='store_true')
+p.add_argument('--only', action='append', help='Run a subset of reviewed offline classes.')
+a = p.parse_args()
+adb = sdk() / 'platform-tools/adb'
+if not a.serial.startswith('emulator-') or run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.kernel.qemu']).strip() != '1':
+    p.error('Select an emulator explicitly.')
+api = int(run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.build.version.sdk']))
+selection = read(ROOT / 'scripts/ci/offline-tests.json')
+selected = [t for t in selection['tests'] if api >= selection['minimumApi'].get(t, 26)]
+if a.only:
+    selected = [t for t in selected if t.split('#')[0] in a.only or t in a.only]
+    if not selected:
+        p.error('No reviewed tests selected.')
+if a.page_size_16k:
+    if run([adb, '-s', a.serial, 'shell', 'getconf', 'PAGE_SIZE']).strip() != '16384':
+        p.error('This task requires an actual 16 KB guest kernel.')
+    selected = ['ReleaseCompatibilityTest#nativeLibrariesLoadWithSixteenKiBPages']
+if os.environ.get('BSC_BANK_INTEGRATION_CONFIG') or os.environ.get('BSC_SIDELOAD_INTEGRATION_CONFIG'):
+    p.error('The offline suite uses an unconfigured debug build and fictional transports.')
+if run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', 'com.santacruz.modern']).strip():
+    p.error('Use a fresh emulator with no existing application state.')
+a.output.mkdir(parents=True, exist_ok=True)
+with (a.output / 'gradle.txt').open('w') as log:
+    subprocess.run(list(map(str, gradle('--console=plain', ':app:assembleDebug', ':app:assembleDebugAndroidTest'))),
+        cwd=ROOT, env=dict(os.environ, ANDROID_SERIAL=a.serial), stdout=log, stderr=subprocess.STDOUT, check=True)
+for apk in ['app/build/outputs/apk/debug/app-debug.apk', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']:
+    run([adb, '-s', a.serial, 'install', '--no-incremental', ROOT / apk])
+# Each case gets a fresh instrumentation process (app data and UID are preserved).
+# API 26's native PdfRenderer can retain a previous error across documents in one
+# process. Process isolation also prevents locale/view singleton leakage between cases.
+result_code = 0
+import time
+deadline = time.monotonic() + 2400
+with (a.output / 'instrumentation.txt').open('w') as log:
+    for selected_test in selected:
+        args = [adb, '-s', a.serial, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
+            'com.santacruz.modern.' + selected_test, '-e', 'pageSize16k', str(a.page_size_16k).lower(),
+            'com.santacruz.modern.test/androidx.test.runner.AndroidJUnitRunner']
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            result_code = 1
+            break
+        try:
+            result = subprocess.run(list(map(str, args)), stdout=log, stderr=subprocess.STDOUT, timeout=min(180, remaining))
+            result_code = result_code or result.returncode
+        except subprocess.TimeoutExpired:
+            result_code = 1
+            break
+from instrumentation import results, junit
+cases = results((a.output / 'instrumentation.txt').read_text())
+junit(cases, a.output / 'junit.xml')
+counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'failed', 'skipped']}
+actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
+report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'],
+    unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])
+write(a.output / 'offline.json', report)
+# These locations contain only screenshots taken by fictional fixtures.
+for folder in ['language-qa', 'revision-language-qa', 'publishing-qa', 'publishing-assets']:
+    subprocess.run([str(adb), '-s', a.serial, 'pull', '/sdcard/Android/data/com.santacruz.modern/files/' + folder, str(a.output / folder)], capture_output=True)
+print(counts, flush=True)
+if result_code or counts['failed'] or counts['skipped'] or sorted(actual) != sorted(selected):
+    raise SystemExit('Offline test gate failed; inspect reports (skipped checks are never passes).')

@@ -1,7 +1,8 @@
 # Owner-device validation
 
-Prepared for the Android 1.11.0 (26) development build. **Live checks have not
-been run.** Emulator tests use fictitious identities and fake bank transports;
+Historical checklist prepared for the Android 1.11.0 (26) development build.
+The bounded read-only 1.12.3 session appended below supersedes the earlier
+not-run statement only for its explicitly listed checks. Emulator tests use fictitious identities and fake bank transports;
 their results do not establish account eligibility or server compatibility.
 
 ## Build and installation
@@ -80,3 +81,26 @@ For each session retain a sanitized record with these fields:
 Unavailable products or challenges are not passes. Keep enrollment, token
 acceptance, financial writes and card changes marked unverified until their
 specific owner-device checks have actually completed.
+
+## Authorized read-only account/service validation — 2026-10-18
+
+Signed test update **1.12.3 (30)**, Android **15**, installed APK
+SHA-256: `874dca79df6a57f9d1a734fa70e1ab9d99c4ebb1f682059013ac73c1d00496cc`. The installed file was pulled and its hash compared with
+the signed local distribution APK. Existing app data was retained. The owner
+authenticated using the phone's fingerprint prompt; credentials and codes were
+not read or recorded. Screenshot protection stayed enabled.
+
+- Reproduced DOP account → Pay → Services → registered service failure on the
+  previous build (`INVALID_RESPONSE`); field-only diagnostics identified omitted
+  balance-response `payeeNumber` (`SERVICE_BALANCE_PAYEENUMBER`).
+- After correction, two registered services displayed their bank-returned balances
+  without that parser error. Missing echoes use only explicit bank-owned contract
+  metadata; a registration ID is never substituted for a contract number.
+- Pay and Transfer opened from the selected DOP account both hid the source picker
+  and retained that account. The account-list balance subtitle was absent.
+- No amount was entered, quote requested, financial confirmation performed or
+  operation submitted. The phone was left on the selected account's details.
+
+This bounded read-only result does not establish payment/transfer success, token
+acceptance, statement compatibility, settlement or general bank authorization.
+Earlier checklist rows remain historical and must not be treated as passed.

@@ -24,7 +24,9 @@ do not present a partial loaded list as complete history.
 Balance privacy masks account/card summaries, history amounts and picker balances.
 Entered/reviewed transaction amounts remain readable for authorization. Account
 numbers are masked separately; reveal/hide and copy
-are explicit actions. Copy marks account text sensitive on supported Android
+are explicit actions. Live account details and history use a compact row with
+eye and copy icon buttons, localized accessibility labels and 48 dp touch targets.
+Copy marks account text sensitive on supported Android
 versions. Neither setting redacts the original contents of explicitly shared
 CSV/PDF documents.
 

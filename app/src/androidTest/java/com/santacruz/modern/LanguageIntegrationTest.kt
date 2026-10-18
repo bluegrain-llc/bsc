@@ -69,6 +69,10 @@ class LanguageIntegrationTest {
         compose.waitUntil(5_000) { this::displayContext.isInitialized }
         compose.waitForIdle()
     }
+    private fun dialogScreenshot(): android.graphics.Bitmap =
+        if (Build.VERSION.SDK_INT >= 28) compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+        else androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+
     private fun language(tag: String?) {
         val original = activity
         compose.runOnUiThread { AppLanguage.set(tag) }
@@ -192,7 +196,7 @@ class LanguageIntegrationTest {
             language(tag)
             compose.onNodeWithText(message(R.string.msg_token_delivery_unavailable).resolve(displayContext)).assertIsDisplayed()
             compose.onNodeWithText(message(R.string.msg_got_it).resolve(displayContext)).assertIsDisplayed()
-            val screenshot = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+            val screenshot = dialogScreenshot()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             val scale = displayContext.resources.configuration.fontScale
             java.io.File(folder, "$tag-token-delivery-$scale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
@@ -422,6 +426,15 @@ class LanguageIntegrationTest {
             language(tag)
             compose.onNodeWithTag("live-account-actions").assertExists()
             compose.onNodeWithText("Nombre del banco sin traducir").assertExists()
+            compose.onNodeWithTag("live-account-reveal").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithContentDescription(message(R.string.msg_show_number).resolve(displayContext)).assertIsDisplayed()
+            compose.onNodeWithContentDescription(message(R.string.msg_copy).resolve(displayContext)).assertIsDisplayed()
+            val image = compose.onRoot().captureToImage().asAndroidBitmap()
+            val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+            val scale = displayContext.resources.configuration.fontScale
+            java.io.File(folder, "$tag-account-actions-$scale.png").outputStream().use {
+                image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
             assertEquals(requests, bank.requests.toList())
         }
     }
@@ -508,7 +521,7 @@ class LanguageIntegrationTest {
             compose.onNodeWithText(message(R.string.token_bsc_activation).resolve(displayContext)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithText(message(R.string.token_bsc_code_help).resolve(displayContext)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("token-bsc-open-native").assertIsDisplayed()
-            val screenshot = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+            val screenshot = dialogScreenshot()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             java.io.File(folder, "$tag-token-$fontScale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             compose.onNodeWithText(message(R.string.msg_back).resolve(displayContext)).performClick()

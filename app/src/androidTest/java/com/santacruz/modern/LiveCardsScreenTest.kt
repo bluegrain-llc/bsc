@@ -150,7 +150,11 @@ class LiveCardsScreenTest {
         compose.onNodeWithTag("live-card-copy-number").assertDoesNotExist()
         scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
         scroll(hasTestTag("live-card-reveal")); compose.onNodeWithTag("live-card-reveal").performClick()
-        compose.runOnIdle { assertNull(compose.activity.getSystemService(android.content.ClipboardManager::class.java).primaryClip) }
+        compose.runOnIdle {
+            val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
+            if (android.os.Build.VERSION.SDK_INT >= 28) assertNull(clipboard.primaryClip)
+            else assertEquals("", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+        }
         assertTrue(bank.cardBodies.isEmpty())
     }
 

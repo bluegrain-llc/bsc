@@ -58,7 +58,7 @@ class StatementSavingScreenTest {
         val client = bank.client()
         val account = runBlocking { client.login("fake-user", "fake-password"); client.accounts().single() }
         compose.setContent { CompositionLocalProvider(LocalActivityResultRegistryOwner provides picker) {
-            SantaCruzTheme { LiveStatementsScreen(client, account, {}, files) }
+            SpanishTestTheme { LiveStatementsScreen(client, account, {}, files) }
         } }
         compose.waitUntil(5000) { compose.onAllNodesWithTag("statements-save-selected").fetchSemanticsNodes().isNotEmpty() }
         return client
@@ -79,7 +79,7 @@ class StatementSavingScreenTest {
         val destination = object : StatementDestination by androidFiles {
             override fun createPdf(folder: Uri, name: String) = androidFiles.createPdf(folder, name).also { created += it }
         }
-        compose.setContent { SantaCruzTheme { LiveStatementsScreen(client, account, {}, destination) } }
+        compose.setContent { SpanishTestTheme { LiveStatementsScreen(client, account, {}, destination) } }
         compose.waitUntil(5000) { compose.onAllNodesWithTag("statements-select-all").fetchSemanticsNodes().isNotEmpty() }
         scroll("statements-select-all"); compose.onNodeWithTag("statements-select-all").performClick()
         compose.onNodeWithTag("statements-save-selected").performClick()

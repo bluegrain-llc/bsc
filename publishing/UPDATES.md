@@ -1,0 +1,232 @@
+# Private releases and data-preserving updates
+
+The committed `release/version.json` is the sole version source. The first
+pipeline version is **1.12.4 (33)**, above registered owner build 32 and shipped
+1.12.2 (29). Prepare a version-and-changelog PR for every subsequent candidate:
+advance both fields and add `release/notes/<versionName>.md`. Never derive a
+release version from an individual phone. Register every out-of-band owner build
+in `release/baselines.json` before preparing another release. The pipeline also
+checks all existing private drafts and publications; unknown/incomplete version
+records fail closed. A reserved code is never reused for different source/bytes.
+
+## Source reconciliation
+
+`release/reconciliation.json` identifies the local history and private GitHub
+`main`/adjacent distribution checkout. The histories originally differed: this
+workspace retained 1.11.0 plus local changes; GitHub/distribution retained 1.12.x.
+Application and feature contracts are reconciled here, including SMS consent,
+card disclosure, all seven languages, account-source selection and picker work.
+The adjacent checkout and its outstanding edits are preserved. Public website,
+media publication and Google Play remain separate. Changes must enter the private
+repository through a PR based on its existing `main`; do not force-push the older
+local history over GitHub.
+
+## CI and its verification boundary
+
+`.github/workflows/ci.yml` runs on PRs and `main`, nightly, manually and as an
+extended pre-release check. Ubuntu 24.04, JDK 17, the checksum-pinned Gradle wrapper
+and SHA-pinned Actions are used. Job timeouts bound failures. Superseded PR runs
+are canceled. Only explicit reports and fictional screenshots are uploaded for
+14 days. Ordinary CI receives no distribution key or private integration config.
+
+Every PR/main run checks all Python checker tests, translations and feature
+references; assembles debug and its tests; runs JVM tests, release lint and APK/AAB
+manifest/asset/16 KB alignment checks. API 35 runs the reviewed allowlist in
+`scripts/ci/offline-tests.json`, including seven languages and large text. Previous
+committed source is built with fictional configuration and a temporary signing
+key, then replaced with candidate source for pending and active token cases.
+Each baseline/state uses its own fresh emulator. Offline UI cases use separate
+instrumentation processes while retaining app data, avoiding cross-case locale and
+native singleton state. On API 26, the platform PDF library can retain an error
+from an earlier malformed document and prevent later documents from opening in
+the same process. The isolated cases verify each path; they do not establish
+same-process recovery from that platform defect. See the
+[Android 8 PDF initialization/error handling](https://android.googlesource.com/platform/frameworks/base/+/android-8.0.0_r1/core/jni/android/graphics/pdf/PdfUtils.cpp). The local fixtures deliberately
+identify `fixtureSource` separately from an uncommitted owner's APK source.
+
+Nightly, manual and pre-release CI add API 26/36 coverage and an actual API 36
+16 KB emulator. The guest must report `PAGE_SIZE=16384`; instrumentation loads
+both native libraries. The emulator wrapper blocks guest IPv4 and IPv6 outside
+loopback, disables Wi-Fi/data and refuses an occupied serial. Local tests also
+require explicit emulator serials. No personal phone is selected implicitly.
+
+Skipped checks are never passes. The offline report lists excluded network,
+hardware and interactive checks, API-specific exclusions, and actual outcome
+counts. A selected unexpected skip fails the gate. Separate device checks cover
+strong-biometric key authentication/prompts, real folder selection, the Play
+Services camera scanner, translation-model download, public TLS probing and
+owner-account banking validation. They do not run as an implicit offline suite.
+
+Local commands (source `scripts/android-env.sh` first when using the local SDK):
+
+```sh
+scripts/ci/checks.sh
+python3 scripts/ci/emulator.py --api 35 -- \
+  python3 scripts/ci/offline.py --serial '{serial}' --output artifacts/ci/api35
+python3 scripts/ci/fixture-build.py --output /absolute/new/private/fixtures
+python3 scripts/ci/fixture-test.py --fixtures /absolute/new/private/fixtures \
+  --api 35 --output artifacts/ci/upgrades
+python3 scripts/ci/emulator.py --api 36 --page-size-16k -- \
+  python3 scripts/ci/offline.py --serial '{serial}' --page-size-16k \
+  --output artifacts/ci/16k
+```
+
+SDK packages are `platforms;android-36`, `build-tools;36.0.0`, `emulator`,
+`system-images;android-{26,35,36};google_apis;x86_64` and
+`system-images;android-36;google_apis_ps16k;x86_64`. The local wrapper can use an
+installed AOSP image with `--image-tag default`; CI uses Google APIs images.
+
+## One-time private setup
+
+Enable Actions and allow read/write workflow permissions for the candidate and
+promotion jobs. Repository writers remain trusted. GitHub Free private repositories
+cannot enforce the chosen branch/environment approval policy; workflow eligibility
+checks and the separate manual promotion provide the release gate. See
+[GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+and [workflow-run security boundaries](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run).
+Never change the trigger to run private signing on PR code.
+
+Keep the retained key/configuration outside Git with restrictive permissions.
+The key alias is `bsc-distribution`; its certificate SHA-256 is recorded in
+`release/baselines.json`. This signing identity is independent from Play upload
+signing. The explicitly retained owner sideload integration is a personal exception,
+not a bank-issued replacement or evidence of current bank authorization.
+
+Set these repository secrets: `BSC_DISTRIBUTION_KEYSTORE_BASE64`,
+`BSC_DISTRIBUTION_STORE_PASSWORD`, `BSC_DISTRIBUTION_KEY_PASSWORD`, and
+`BSC_SIDELOAD_INTEGRATION_JSON`. To copy existing inputs without printing them:
+
+```sh
+python3 scripts/ci/set-release-secrets.py \
+  --environment /private/path/build-environment.json
+```
+
+The environment JSON contains the existing `BSC_DISTRIBUTION_KEYSTORE`,
+`BSC_DISTRIBUTION_STORE_PASSWORD`, `BSC_DISTRIBUTION_KEY_PASSWORD` and
+`BSC_SIDELOAD_INTEGRATION_CONFIG` paths/values. Do not regenerate the key. Back it
+up privately before changing setup. Configuration is necessarily embedded in the
+live APK; it must never be a server secret or personal banking login.
+
+Import both retained originals into a private `upgrade-baselines` draft:
+
+```sh
+python3 scripts/ci/import-baseline.py --baseline-id owner-build-32 \
+  --apk /private/original-owner-build-32.apk
+python3 scripts/ci/import-baseline.py --baseline-id owner-build-32 \
+  --apk /private/original-owner-build-32.apk --upload
+python3 scripts/ci/import-baseline.py --baseline-id shipped-1.12.2 \
+  --apk /private/original-1.12.2-live.apk --upload
+```
+
+Without `--upload`, these commands only verify. Imports check original checksum,
+configuration, certificate, package and version; retries compare bytes and never
+overwrite assets. Build 32 is explicitly **uncommitted source**, not reproducible
+provenance. The baseline container tag identifies registry source, not APK source.
+Never rebuild or relabel an APK as an older baseline.
+
+## Candidate preparation and manual promotion
+
+After successful push CI for the exact current `main` SHA, `candidate.yml` checks
+whether that version needs preparation and runs the extended CI matrix without
+secrets. Its trusted signing job builds the non-debuggable `live` variant with
+explicit private inputs and the existing key. No caching actions run there;
+Gradle build/configuration caches and configured task cache writes are disabled.
+Keys/configuration exist only in temporary private files; no build tree,
+temporary directory or configured test log is uploaded as an Actions artifact.
+
+The version tag is created once at the tested commit and a private draft reserves
+the code. APK, separately certificate-matched instrumentation APK, notes, packaging
+report and `candidate-lock.json` are archived once. Any complete archive is reused
+on retry. An incomplete reservation blocks rebuilding: preserve/recover the
+original bytes or use a new version/code. Never move the tag or overwrite assets.
+A failed/incomplete draft cannot be promoted.
+
+The exact archived candidate then replaces every registered original signed APK,
+with pending and active token state on fresh API 26, 35 and 36 guests. The harness
+seeds only fictional state, never starts an Activity/bank client, verifies target
+and instrumentation certificates, and uses the guarded updater. It checks UID,
+configuration/package, saved-login ciphertext/username binding/Keystore keys,
+token seed/account/device binding and phase, locales (including pre-33 storage),
+settings, terms records and all independent uncertainty markers. It also checks
+missing/changed configuration, a wrong certificate, legacy assets, incompatible
+package identity, duplicate and older versions. Declared future migrations must
+update these assertions explicitly while preserving the intended state.
+
+Successful reports seal the draft with `release-manifest.json` and `SHA256SUMS`.
+The manifest records source SHA, committed version, package, certificate, every
+payload/report hash, tested baseline records and CI/build/verification run IDs.
+It contains no private configuration or credentials. The manifest hash printed by
+the trusted job is the explicit promotion input.
+
+Dispatch **Promote private preview** on `main` with the release tag and expected
+manifest SHA-256. Leave `dry_run=true` for the first rehearsal. Validation checks
+all asset hashes/inventory, packaging, exact successful source CI, extended
+compatibility/signing/upgrade workflow, baseline evidence, tag target and checksum
+file. Missing checks/reports, altered assets, wrong configuration and reused
+versions block advancement. Review the dry-run result, then dispatch with the
+same tag/hash and `dry_run=false` for the single explicit publishing step.
+
+Promotion publishes the existing private draft as a preview. It never builds or
+signs. A published retry succeeds only if source, preview status, notes and every
+asset still match. The APK is therefore byte-for-byte the tested archived APK.
+This implementation does not publish a public website release or upload to Play.
+
+## Owner installation
+
+Every owner update requires successful emulator upgrade evidence and the promoted
+APK/manifest, downloaded together from the private release. Use the manifest hash
+approved during promotion, independently of the downloaded files:
+
+```sh
+python3 scripts/update-app.py --serial DEVICE_SERIAL \
+  --apk /private/release/santa-cruz-modern-1.12.4-33-live.apk \
+  --manifest /private/release/release-manifest.json \
+  --expected-manifest-sha256 APPROVED_SHA256 --check-only
+python3 scripts/update-app.py --serial DEVICE_SERIAL \
+  --apk /private/release/santa-cruz-modern-1.12.4-33-live.apk \
+  --manifest /private/release/release-manifest.json \
+  --expected-manifest-sha256 APPROVED_SHA256 --archive-dir /private/updates
+```
+
+The updater checks installed and candidate configuration, package, certificate,
+version and the pinned manifest; retains originals privately; runs only
+`adb install --no-incremental -r`; verifies the installed identity and unchanged
+UID; then launches. `install-debug.sh` and the historical `smoke-distribution.py` route to this same
+path. Ad-hoc `build-distribution.py` releases are retired in favor of the candidate
+workflow. There is no
+owner build/install shortcut or phone-based version assignment. `--fixture-test`
+is confined to an explicitly selected network-blocked emulator and cannot bypass
+the owner-device manifest requirement.
+
+Confirm startup, language, remembered username and token availability without
+entering credentials, approving biometrics or making bank requests automatically.
+Sessions, pending reads and unsent in-memory drafts keep their existing
+process-lifetime behavior. A changed terms version may require new consent while
+retaining the previous acceptance record. Biometric enrollment changes can
+invalidate biometric keys independently of an app update.
+
+## Baseline maintenance and recovery
+
+After shipping, add the exact new APK/hash/source to the registry and advance the
+previous-shipped baseline in a PR. Preserve older persistence-boundary records
+and all still-supported owner builds. Register any out-of-band owner version
+before increasing the release version. A configuration change needs an explicit
+migration/review; missing private inputs are a packaging failure.
+
+On any installation or verification failure, stop and inspect without destroying
+state. Never uninstall, clear data, change keys, downgrade, use replacement QA
+APKs or disguise older source by increasing its code. Android backup is disabled;
+uninstall is not recovery. Legacy configuration requires an explicit migration.
+The guard can recognize a missing configuration on an already broken installation,
+but a repair still requires a correctly configured, verified forward release.
+Keep opaque money/beneficiary/card markers independent; administrative migrations
+must never clear a money marker. Unknown/corrupt records must remain visible and
+must not be silently deleted.
+
+If CI fails, fix the source and obtain new exact-source evidence. If candidate
+bytes have already been archived, source changes/replacement builds need a new
+version/code. If a tag, lock, asset or manifest conflicts, retain the evidence,
+investigate, and create a new version rather than overwriting. Lost distribution
+keys cannot be recovered through a data-clearing workaround. First rollout order:
+green reconciled CI, verified baseline imports/secrets, successful private draft,
+promotion dry run and negative-gate tests, then explicit preview promotion.

@@ -1,0 +1,59 @@
+name: Promote private preview
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (v1.12.4)
+        required: true
+        type: string
+      manifest_sha256:
+        description: Expected release-manifest.json SHA-256
+        required: true
+        type: string
+      dry_run:
+        description: Rehearse all promotion checks without publishing
+        default: true
+        type: boolean
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: private-release
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Validate and resolve immutable release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          kind=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.type')
+          [[ "$kind" == commit ]]
+          source=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha')
+          [[ "$source" =~ ^[0-9a-f]{40}$ ]]
+          printf 'source=%s\n' "$source" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.tag.outputs.source }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: sdkmanager 'build-tools;36.0.0'
+      - name: Verify and promote archived bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=()
+          if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
+          python3 scripts/ci/release.py promote --tag "$RELEASE_TAG" --manifest-sha256 "$MANIFEST_SHA" "${args[@]}"

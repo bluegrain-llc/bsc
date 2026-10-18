@@ -57,7 +57,7 @@ class StatementsScreenTest {
         val bank = StatementFakeBank(); val (client, account) = load(bank)
         var shared: Intent? = null
         val wrapper = object : ContextWrapper(compose.activity) { override fun startActivity(intent: Intent) { shared = intent } }
-        compose.setContent { CompositionLocalProvider(LocalContext provides wrapper) { SantaCruzTheme { LiveStatementsScreen(client, account, {}) } } }
+        compose.setContent { CompositionLocalProvider(LocalContext provides wrapper) { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } } }
         waitFor("statement-period-0")
         assertEquals(0, bank.calls.count { it.responseType == BankResponseType.PDF })
         compose.onNodeWithTag("statement-period-1").assertIsNotEnabled()
@@ -92,7 +92,7 @@ class StatementsScreenTest {
     }
     @Test fun logoutClosesPreviewWithoutReissuingTheDownload() {
         val bank = StatementFakeBank(); val (client, account) = load(bank)
-        compose.setContent { SantaCruzTheme { LiveStatementsScreen(client, account, {}) } }
+        compose.setContent { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } }
         waitFor("statement-period-0"); compose.onNodeWithTag("statement-period-0").performScrollTo().performClick(); waitFor("statement-viewer")
         compose.runOnIdle { client.clearSession() }
         compose.waitUntil(5000) { compose.onAllNodesWithTag("statement-viewer").fetchSemanticsNodes().isEmpty() }
@@ -101,7 +101,7 @@ class StatementsScreenTest {
     }
     @Test fun protectedPdfCanBeSharedWithoutInventingAPreviewOrAskingForBankPassword() {
         val bank = StatementFakeBank(protected = true); val (client, account) = load(bank)
-        compose.setContent { SantaCruzTheme { LiveStatementsScreen(client, account, {}) } }
+        compose.setContent { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } }
         waitFor("statement-period-0"); compose.onNodeWithTag("statement-period-0").performScrollTo().performClick()
         waitFor("statement-preview-unavailable")
         compose.onNodeWithTag("statement-share").assertIsEnabled()
@@ -118,7 +118,7 @@ class StatementsScreenTest {
             override fun forget() = Unit
             override fun cancel() = Unit
         }
-        compose.setContent { SantaCruzTheme { LiveBankScreen({}, { client }, { noLogin }) } }
+        compose.setContent { SpanishTestTheme { LiveBankScreen({}, { client }, { noLogin }) } }
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()

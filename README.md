@@ -1,9 +1,8 @@
 # Santa Cruz Modern — Android
 
-This is the clean private distribution source snapshot. See
-[DISTRIBUTION.md](DISTRIBUTION.md) for the separate demo/live sideload variants,
-private signing inputs, verification and repeatable media/publication commands.
-The original working directory and history remain separate and preserved.
+This private repository owns the Android source and private release workflow.
+See [DISTRIBUTION.md](DISTRIBUTION.md) for integration and distribution boundaries,
+and [publishing/UPDATES.md](publishing/UPDATES.md) for verified owner updates.
 
 Independent native Android client for Banco Múltiple Santa Cruz, Dominican Republic. Kotlin and Jetpack Compose replace the original Cordova/AngularJS presentation. Offline Spanish, English, German, French, Russian, Ukrainian and Portuguese interface, forest/ivory palette, accessible forms and separate DOP/USD balances.
 
@@ -17,6 +16,8 @@ Banking-edition launches enter live banking after terms acceptance and ignore st
 Personal account stages require validation on the owner's device. Anonymous session and FAQ were verified against the actual server; this does **not** establish that personal authentication, device enrollment, account reads or money transfers work for a particular account. The bank's exchange-rate endpoint returned an internal error during research. Additional original workflows (Express, international/SIP, scheduled operations, loans, NCF and others) are documented in the research inventory; documentation does not imply implemented native support.
 
 Remembering username and password defaults on for a first login when strong biometrics are available. The owner can uncheck it. Credentials are saved only after approval of the system biometric prompt, as an AES-GCM encrypted blob protected by an Android Keystore key that requires strong biometric authentication for every use. With remembering disabled or biometrics unavailable, credentials stay in memory. Native Token BSC enrollment separately persists its seed, owner/device binding and recovery phase encrypted with an Android Keystore key after explicit contract/storage consent. Generated OTPs and bank session tokens are never written to storage or logs; credentials are never logged. Account/recipient data stays in memory and is never automatically persisted. Explicit statement previews use a separate private cache and are removed on closure or the next launch after interruption. Explicit PDF saving writes persistent copies to the location selected through Android’s file picker; these copies may be synchronized by the selected provider and survive logout/cache cleanup. Explicit PDF sharing and CSV exports create temporary files in the private export cache; files older than a day are removed on the next launch/export. The FileProvider exposes only that export directory to the receiving app selected by the user. Real-bank screens disable screenshots. Login credentials are excluded from autofill; only the current SMS-code field can accept system autofill. Separate durable opaque markers protect money, beneficiary and card writes with uncertain outcomes; administrative reconciliation never clears a money marker. The owner must check actual bank history or recipient lists/status before clearing a marker.
+
+Pay and Transfer opened from account details use that account directly and hide the source picker. The chosen account must resolve to one eligible bank payer; unavailable or ambiguous funding blocks continuation. General entry and card-detail funding retain selection.
 
 Transfer and payment account pickers support tapping to choose or typing to search by name, alias, account digits, currency or bank, ignoring accents and letter case. Own accounts show a short type, the last four to six digits, currency and available balance (respecting balance privacy); recipients show their name, bank when supplied, masked account digits and currency. Typing clears the selection until a result is chosen. Own/same-bank/other-bank transfer contexts preload after the first account read, without a loading modal. Opening a picker joins its pending read and shows the modal only while waiting. Refreshing accounts or returning from beneficiary management invalidates the contexts; logout cancels and clears them. Preloading performs reads only and never requests recipient validation, authorization or a transfer.
 
@@ -34,7 +35,48 @@ once; it never silently replays a retained password. Recovery uses the official 
 Use the [owner-device validation checklist](research/LIVE-VALIDATION.md) to record
 login, token and read-only account/statement checks against the exact installed APK.
 
+## Website and public distribution
+
+The public showcase is [dk-bluegrain.github.io/bsc-pages](https://dk-bluegrain.github.io/bsc-pages/)
+([English](https://dk-bluegrain.github.io/bsc-pages/en/)). Its source lives in the
+separate [bsc-pages repository](https://github.com/dk-bluegrain/bsc-pages), checked
+out locally alongside this repository at `../bsc-pages`.
+
+This `bsc` repository owns the Android application, builds and banking behavior.
+`bsc-pages` owns the seven-language website, fictional walkthrough videos,
+screenshots, captions and public download links. Historical signed APKs and checksums were
+distributed through [bsc-pages Releases](https://github.com/dk-bluegrain/bsc-pages/releases),
+outside website Git history. New CI candidates and previews stay in this private
+repository until a separately authorized public handoff. The site has no banking login or backend and is not
+an Android build dependency.
+
+The connection is an explicit publishing handoff: prepare and verify Android
+artifacts here, then update the website's version/download metadata and media in
+`bsc-pages`. App privacy pages originate in the seven-language Android resources;
+`scripts/export-privacy-policy.py` exports them to `publishing/privacy/` for
+synchronization with `bsc-pages/docs/privacy/app/`. Capture provenance records
+the Android source and QA APK hashes separately from the distributed APKs.
+
+Website source and generators live under `bsc-pages/src/` and `bsc-pages/scripts/`;
+GitHub Pages serves `bsc-pages/docs/` from its `main` branch. Build/check with
+`python3 scripts/build.py` and `python3 scripts/check.py` from that checkout.
+The repositories have separate Git histories: committing Android changes does
+not update the site. Follow the [website build, verification and publishing guide](https://github.com/dk-bluegrain/bsc-pages#readme)
+for deployment; a website-only update preserves existing APK releases and tags.
+
 ## Build and run
+
+The current release source is **1.12.4 (33)** in `release/version.json`.
+[Private release and update workflow](publishing/UPDATES.md) documents CI, exact
+signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
+promotion. Prepare versions and release notes through a PR. Owner installation
+consumes the verified archived APK and pinned manifest through `update-app.py`;
+it never builds or assigns a version from a phone.
+
+The reconciled 1.12.x behavior includes optional one-message SMS consent, explicit
+verification for operations, read-only card presentation and the current
+seven-language resources. The following older version notes describe historical
+behavior where later versions supersede it.
 
 Version **1.12.2 (29)** corrects translations in all seven interface languages, including bank quote requests, loaded transaction history, recipient identity, saved login, token guidance and composed demo messages. Adjacent translator comments identify display context, arguments and current source references. Existing distribution SMS consent, read-only card services, signing and operation guards remain unchanged.
 
@@ -53,13 +95,6 @@ Google Play services and message eligibility; per-message approval cannot be
 replaced by a permanent first-use grant. Terms version **2026-10-16.2** requires
 renewed acceptance for this behavior change.
 
-Home drops the former heading, puts Refresh in the top bar and groups services
-above the final Beneficiaries section. Authentication transitions reset scroll
-position. Logout returns to login inside the app. Videos follow the scripts in
-[publishing/VIDEO-SCRIPTS.md](publishing/VIDEO-SCRIPTS.md), including explicit
-reading holds, enabled SMS assistance and a separate configuration demonstration.
-
-The following version notes describe superseded behavior.
 
 Version **1.11.0 (26)** targets Android 16/API 36 with Android Gradle Plugin
 8.10.1 and Gradle 8.11.1. It removes broad SMS permissions, inbox reading and
@@ -188,11 +223,25 @@ BSC_BANK_INTEGRATION_CONFIG=/private/path/bank-integration.json ./scripts/build-
 
 The same variable applies to release builds. Gradle stages only the validated fields
 as `bank-integration.json`; the legacy `client-config.json` is never packaged or
-loaded. Do not reuse credentials extracted from another app. The configuration is
+loaded. Do not reuse credentials extracted from another app for general builds.
+The owner explicitly authorized restoring the already retained private sideload
+configuration for this personal installation. Supply it explicitly through
+`BSC_BANK_INTEGRATION_CONFIG`; this exception does not make it bank-issued or
+authorize publishing it, committing it, extracting new credentials or choosing it
+automatically for other builds. The configuration is
 embedded in the APK, so it must be a bank-approved public-client credential, never
 a server secret or personal login. Without it, builds and fake-transport tests work,
 but live setup fails visibly before bank requests. No usable bank-issued replacement
 has been supplied. Signing-key setup for Play publication is a separate requirement.
+
+Before installing an APK for live use, run
+`python3 scripts/check-live-apk.py /path/to/candidate.apk`. It rejects missing,
+malformed or legacy connection assets without printing their contents; it does
+not verify credential provenance or server compatibility. Preserve the installed
+signing certificate and use a strictly higher committed version code so app data survives
+the update. An unconfigured QA build must not replace the owner's live build.
+Use the [tested update protocol](publishing/UPDATES.md) and
+`scripts/update-app.py` for owner-device updates; do not install ad hoc debug APKs.
 
 Retain TLS hostname/chain verification and all bank challenge/device controls.
 Native Token BSC implements the compatible wire behavior without loading the

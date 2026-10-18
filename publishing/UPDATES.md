@@ -155,6 +155,12 @@ on retry. An incomplete reservation blocks rebuilding: preserve/recover the
 original bytes or use a new version/code. Never move the tag or overwrite assets.
 A failed/incomplete draft cannot be promoted.
 
+Distribution-signed instrumentation contains only `UpgradeStateTest` and generated
+resource classes. Its emulator guard runs before any fixture reads or writes.
+The trusted job verifies the APK's defined classes and rejects full UI/checker
+fixtures or test assets before archiving it. Fixture-upgrade CI exercises the same
+restricted build profile; ordinary UI CI retains its full suite.
+
 The exact archived candidate then replaces every registered original signed APK,
 with pending and active token state on fresh API 26, 35 and 36 guests. The harness
 seeds only fictional state, never starts an Activity/bank client, verifies target

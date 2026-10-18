@@ -22,6 +22,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.env = patch.dict(os.environ, GITHUB_RUN_ID='22', EVIDENCE_RUN_ID='22')
         self.env.start()
         self.addCleanup(self.env.stop)
+        self.test_apk_check = patch.object(release, 'verify_upgrade_test_apk')
+        self.test_apk_check.start()
+        self.addCleanup(self.test_apk_check.stop)
         self.apk_check = patch.object(release, 'verify_apk')
         self.apk_check.start()
         self.addCleanup(self.apk_check.stop)
@@ -136,6 +139,33 @@ class ReleaseWorkflowTest(unittest.TestCase):
                     patch.object(release,'run',return_value='a'*40+'\n'):
                 release.promote('v1.12.4', self.expected, True)
                 self.assertEqual(0, gh.call_count)
+
+
+class UpgradeInstrumentationInventoryTest(unittest.TestCase):
+    def test_guarded_upgrade_class_and_generated_resources_are_allowed(self):
+        output = """P d 1 1 1 com.santacruz.modern
+C d 1 1 1 com.santacruz.modern.UpgradeStateTest
+C d 1 1 1 com.santacruz.modern.UpgradeStateTest$Nested
+C d 1 1 1 com.santacruz.modern.test.R$string
+M d 1 1 1 com.santacruz.modern.LiveScreenTest referencedOnly()
+"""
+        self.assertEqual(3, len(release.upgrade_test_classes(output)))
+
+    def test_connection_or_fixture_assets_are_rejected_even_with_the_correct_class(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'test.apk'
+            with zipfile.ZipFile(path, 'w') as archive:
+                archive.writestr('assets/bank-integration.json', '{}')
+            with patch.object(release, 'run', return_value='C d 1 1 1 com.santacruz.modern.UpgradeStateTest'), self.assertRaisesRegex(ValueError, 'test assets'):
+                release.verify_upgrade_test_apk(path)
+
+    def test_missing_guard_or_other_state_changing_test_classes_are_rejected(self):
+        guarded = 'C d 1 1 1 com.santacruz.modern.UpgradeStateTest\n'
+        for output in ['', guarded + 'C d 1 1 1 com.santacruz.modern.BiometricCredentialStoreTest',
+                guarded + 'C d 1 1 1 com.santacruz.modern.UpgradeStateTestOther']:
+            with self.assertRaises(ValueError):
+                release.upgrade_test_classes(output)
 
 
 class DraftReleaseLookupTest(unittest.TestCase):

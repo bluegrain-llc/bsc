@@ -104,3 +104,19 @@ not read or recorded. Screenshot protection stayed enabled.
 This bounded read-only result does not establish payment/transfer success, token
 acceptance, statement compatibility, settlement or general bank authorization.
 Earlier checklist rows remain historical and must not be treated as passed.
+
+## Owner-authorized service-payment reproduction — 2026-10-19
+
+Private preview **1.12.4 (33)**, APK SHA-256
+`b781b27fcb831ecbd49254dde83bde93809cf3f7eac113d9d10f534b9d1c7d7c`.
+The owner authorized a registered service's total-balance payment from the
+specified account and prepared its form on the phone. The agent pressed
+**Continue and request quote** once. The app displayed its generic
+`INVALID_RESPONSE` failure before a quote/review appeared.
+
+No final confirmation, payment submission, challenge answer or financial retry
+was performed. The installed error does not identify whether input preparation,
+transport response validation or quote interpretation failed. It does not prove
+that the bank declined the payment, and the exact failing field remains unknown.
+The local null-network parser correction and field-only diagnostics require
+verification in a new forward release before any claim of live compatibility.

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.santacruz.modern.data.Account
 import com.santacruz.modern.data.Currency
+import com.santacruz.modern.data.Money
 import com.santacruz.modern.i18n.LocalAppLocale
 import com.santacruz.modern.network.*
 import com.santacruz.modern.ui.*
@@ -48,6 +49,7 @@ class AccountSourceScreenTest {
                     JsonObject(input + buildJsonObject {
                         put("currencyFrom", "DOP"); put("currencyTo", "DOP"); put("commissionAmount", 0)
                         put("electronicTaxAmount", 0); put("electronicTaxPercent", 0); put("exchangeRate", 1)
+                        if (input["transactionType"]?.jsonPrimitive?.content == "PAYSERVICE") put("networks", JsonNull)
                     }).toString()
                 }
                 else -> error("Unexpected fake route $route")
@@ -69,13 +71,18 @@ class AccountSourceScreenTest {
         } }
     }
     private fun waitFor(tag: String) = compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-    private fun review(prefix: String) {
+    private fun review(prefix: String, totalBalance: Boolean = false) {
         waitFor("$prefix-amount")
         compose.onNodeWithTag("$prefix-source").assertDoesNotExist()
         compose.onNodeWithTag("$prefix-destination").performScrollTo().performClick()
         compose.onNodeWithText("Fictional destination", substring = true).performClick()
-        compose.onNodeWithTag("$prefix-amount").performScrollTo().performTextClearance()
-        compose.onNodeWithTag("$prefix-amount").performTextInput("10.00")
+        if (totalBalance) {
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("Saldo total").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Saldo total").performScrollTo().performClick()
+        } else {
+            compose.onNodeWithTag("$prefix-amount").performScrollTo().performTextClearance()
+            compose.onNodeWithTag("$prefix-amount").performTextInput("10.00")
+        }
         compose.onNodeWithTag("$prefix-next").performScrollTo().performClick()
         waitFor("$prefix-submit")
         compose.onNodeWithText("Chosen bank account", substring = true).assertExists()
@@ -95,8 +102,9 @@ class AccountSourceScreenTest {
         val bank = Bank(); launch(bank, payment = true)
         for ((index, label) in listOf("Mis tarjetas", "Servicios").withIndex()) {
             if (index > 0) compose.onNodeWithText(label).performScrollTo().performClick()
-            review("live-payment")
+            review("live-payment", totalBalance = index == 1)
             assertEquals("123456", bank.quotes.last()["accountFrom"]!!.jsonPrimitive.content)
+            assertEquals(if (index == 1) 10000L else 1000L, Money.parseMinor(bank.quotes.last()["amountTo"]!!.jsonPrimitive.content))
             assertFalse(bank.routes.contains("submitTransaction"))
             compose.onNodeWithText("Volver").performScrollTo().performClick()
         }

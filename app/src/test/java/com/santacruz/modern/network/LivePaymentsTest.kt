@@ -324,6 +324,119 @@ class LivePaymentsTest {
     }
 
     @Test
+    fun serviceQuoteAcceptsAbsentNullAndEmptyNetworkChoicesWithoutChangingBankAmounts() = runBlocking {
+        for (networks in listOf(null, JsonNull, JsonArray(emptyList()))) {
+            val api = FakeApi().apply {
+                contextResponse = paymentContext(LiveTransferKind.SERVICE)
+                checkResponse = if (networks == null) quote() else JsonObject(quote() + ("networks" to networks))
+            }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.SERVICE)
+            service.balance(options.kind, options.payees.single())
+            val review = (service.preflight(draft(options)) as LivePaymentResult.Review).quote
+            assertEquals(api.checkResponse, review.raw)
+            assertTrue(review.networks.isEmpty())
+            assertEquals("1250.50", review.transactionInfo["amountTo"]!!.jsonPrimitive.content)
+            assertEquals("2.75", review.transactionInfo["commissionAmount"]!!.jsonPrimitive.content)
+            assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+            assertTrue(service.submit(review.id) is LivePaymentResult.Completed)
+            assertEquals(review.payeeInfo, api.calls.last().body!!["payeeInfo"])
+        }
+    }
+
+    @Test
+    fun nullNetworksNeverSubstituteForUnreportedCosts() = runBlocking {
+        for (missing in listOf("commissionAmount", "electronicTaxAmount")) {
+            val api = FakeApi().apply {
+                contextResponse = paymentContext(LiveTransferKind.SERVICE)
+                checkResponse = JsonObject(quote().filterKeys { it != missing } + ("networks" to JsonNull))
+            }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.SERVICE)
+            service.balance(options.kind, options.payees.single())
+            val review = (service.preflight(draft(options)) as LivePaymentResult.Review).quote
+            expectBankError("INCOMPLETE_QUOTE") { service.submit(review.id) }
+            assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test
+    fun malformedQuoteDiagnosticsIdentifyOnlyTheFieldAndNeverStartPayment() = runBlocking {
+        val replacements = listOf(
+            Triple("networks", JsonPrimitive("private-fixture-value"), "QUOTE_NETWORKS"),
+            Triple("payeeType", JsonPrimitive("private-fixture-value"), "QUOTE_PAYEE_TYPE"),
+            Triple("payeeID", JsonPrimitive("private-fixture-value"), "QUOTE_PAYEE_ID"),
+            Triple("payeeNumber", JsonPrimitive("private-fixture-value"), "QUOTE_PAYEE_NUMBER"),
+            Triple("accountFrom", JsonPrimitive("private-fixture-value"), "QUOTE_SOURCE"),
+            Triple("currencyFrom", JsonPrimitive("private-fixture-value"), "QUOTE_SOURCE_CURRENCY"),
+            Triple("currencyTo", JsonPrimitive("private-fixture-value"), "QUOTE_DESTINATION_CURRENCY"),
+            Triple("companyServiceID", JsonPrimitive("private-fixture-value"), "QUOTE_COMPANY"),
+            Triple("commissionAmount", JsonPrimitive("private-fixture-value"), "QUOTE_COMMISSIONAMOUNT"),
+        )
+        for ((field, value, diagnostic) in replacements) {
+            val api = FakeApi().apply {
+                contextResponse = paymentContext(LiveTransferKind.SERVICE)
+                checkResponse = JsonObject(quote() + (field to value))
+            }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.SERVICE)
+            service.balance(options.kind, options.payees.single())
+            val rejected = service.preflight(draft(options)) as LivePaymentResult.Rejected
+            assertEquals("INVALID_RESPONSE", rejected.bankCode)
+            assertTrue(rejected.message.toString().contains("[$diagnostic]"))
+            assertFalse(rejected.message.toString().contains("private-fixture-value"))
+            assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test
+    fun quoteShapeDiagnosticsDistinguishResponseRootEnvelopeAndDataWithoutBankValues() = runBlocking {
+        for ((response, diagnostic) in listOf(
+            JsonArray(emptyList()) to "QUOTE_ROOT",
+            buildJsonObject { put("Code", "0000") } to "QUOTE_ENVELOPE",
+            envelope(JsonArray(emptyList())) to "QUOTE_DATA",
+        )) {
+            val api = FakeApi().apply { checkResponse = response }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.OWN)
+            val rejected = service.preflight(draft(options)) as LivePaymentResult.Rejected
+            assertEquals("INVALID_RESPONSE", rejected.bankCode)
+            assertTrue(rejected.message.toString().contains("[$diagnostic]"))
+            assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test
+    fun invalidPreparationInputsAndTransportShapesHaveSeparateDiagnostics() = runBlocking {
+        val invalid = "private-fixture-value"
+        val sourceApi = FakeApi().apply {
+            val original = context()
+            contextResponse = JsonObject(original + ("Accounts" to buildJsonArray {
+                add(JsonObject(original["Accounts"]!!.jsonArray.single().jsonObject + ("number" to JsonPrimitive(invalid))))
+            }))
+        }
+        val sourceService = sourceApi.service()
+        val sourceOptions = sourceService.options(LiveTransferKind.OWN)
+        try {
+            sourceService.preflight(draft(sourceOptions)); fail("Expected invalid source")
+        } catch (failure: BankApiException) {
+            assertEquals("INVALID_RESPONSE", failure.code)
+            assertTrue(failure.displayMessage.toString().contains("[INPUT_SOURCE]"))
+            assertFalse(failure.displayMessage.toString().contains(invalid))
+        }
+        assertTrue(sourceApi.calls.none { it.path.endsWith("checkTransaction") || it.path.endsWith("submitTransaction") })
+
+        val api = FakeApi().apply { beforeCheck = { throw BankApiException("INVALID_RESPONSE", invalid) } }
+        val service = api.service()
+        val options = service.options(LiveTransferKind.OWN)
+        val rejected = service.preflight(draft(options)) as LivePaymentResult.Rejected
+        assertEquals("INVALID_RESPONSE", rejected.bankCode)
+        assertTrue(rejected.message.toString().contains("[QUOTE_RESPONSE]"))
+        assertFalse(rejected.message.toString().contains(invalid))
+        assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+    }
+
+    @Test
     fun wrongCurrencyNegativeFeeAndInvalidQuoteShapesAreRejected() = runBlocking {
         val badQuotes = listOf(
             JsonObject(quote() + ("currencyFrom" to JsonPrimitive("USD"))),

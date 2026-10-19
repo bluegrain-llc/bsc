@@ -424,7 +424,11 @@ class LivePaymentService internal constructor(
             // A durable opaque marker must exist before any monetary request/replay is sent.
             if (call.submission) marker = guard.begin()
             sent = true
-            val raw = request("POST", call.path, call.body)
+            val raw = try { request("POST", call.path, call.body) }
+            catch (failure: BankApiException) {
+                if (!call.submission && failure.code == "INVALID_RESPONSE") throw invalidLiveResponse("QUOTE_RESPONSE")
+                throw failure
+            }
             synchronized(lock) {
                 ensureRevision(call.revision)
                 val interpreted = interpret(call, raw)
@@ -466,7 +470,7 @@ class LivePaymentService internal constructor(
 
     private fun interpret(call: Pending, raw: JsonElement): LivePaymentResult {
         deliverySelection = null
-        val response = raw.liveObject()
+        val response = raw as? JsonObject ?: throw invalidLiveResponse(if (call.submission) null else "QUOTE_ROOT")
         val code = response.liveText("Code")
         if (code in setOf("SEC-0001", "SEC-0002", "SEC-0003")) {
             val challenge = response["Data"]?.liveObject() ?: throw invalidLiveResponse()
@@ -484,8 +488,12 @@ class LivePaymentService internal constructor(
                 && (challenge["__challengeContent"] as? JsonPrimitive)?.let { it.isString && !it.contentOrNull.isNullOrBlank() } == true)
             return LivePaymentResult.Challenge(code!!, description, challenge, supported, call.submission, receivedSinceMillis = call.startedAtMillis)
         }
-        val (bankCode, data) = liveData(raw)
-        val body = data.liveObject()
+        val (bankCode, data) = try { liveData(raw) }
+        catch (failure: BankApiException) {
+            if (!call.submission && failure.code == "INVALID_RESPONSE") throw invalidLiveResponse("QUOTE_ENVELOPE")
+            throw failure
+        }
+        val body = data as? JsonObject ?: throw invalidLiveResponse(if (call.submission) null else "QUOTE_DATA")
         if (!call.submission) {
             val quote = buildQuote(call.draft, body)
             pending = call.copy(quote = quote, challenge = null)
@@ -519,7 +527,7 @@ class LivePaymentService internal constructor(
         }
         if (draft.kind == LiveTransferKind.SERVICE) {
             val companyId = preflight["companyServiceID"] ?: throw invalidLiveResponse()
-            raw["companyServiceID"]?.let { if (!samePartyNumber(it, companyId)) throw invalidLiveResponse() }
+            raw["companyServiceID"]?.let { if (!samePartyNumber(it, companyId)) throw invalidLiveResponse("QUOTE_COMPANY") }
             // Original PAYSERVICE submit restores selectedPayee.companyId after quote overlays.
             payee["companyServiceID"] = companyId
         }
@@ -527,19 +535,20 @@ class LivePaymentService internal constructor(
         transaction["transactionDate"] = JsonPrimitive(draft.transactionDate)
         val info = JsonObject(transaction)
         val payeeInfo = JsonObject(payee)
-        if (info.liveText("transactionType") != draft.kind.transactionType || numericId(info["accountFrom"] ?: throw invalidLiveResponse()) != numericId(preflight["accountFrom"]!!)) throw invalidLiveResponse()
-        if (numericId(payeeInfo["payeeID"] ?: throw invalidLiveResponse()) != numericId(preflight["payeeID"]!!)
-            || payeeInfo.liveText("payeeCurrency")?.let(::normalizedCurrency) != preflight.liveText("payeeCurrency")?.let(::normalizedCurrency)
-            || payeeInfo.liveText("payeeType") != preflight.liveText("payeeType")
-            || !samePartyNumber(payeeInfo["payeeNumber"] ?: throw invalidLiveResponse(), preflight["payeeNumber"]!!)) throw invalidLiveResponse()
-        if (draft.kind == LiveTransferKind.SERVICE && !samePartyNumber(payeeInfo["companyServiceID"] ?: throw invalidLiveResponse(), preflight["companyServiceID"]!!)) throw invalidLiveResponse()
+        if (info.liveText("transactionType") != draft.kind.transactionType) throw invalidLiveResponse("QUOTE_TRANSACTION_TYPE")
+        if (numericId(info["accountFrom"] ?: throw invalidLiveResponse("QUOTE_SOURCE"), "QUOTE_SOURCE") != numericId(preflight["accountFrom"]!!)) throw invalidLiveResponse("QUOTE_SOURCE")
+        if (numericId(payeeInfo["payeeID"] ?: throw invalidLiveResponse("QUOTE_PAYEE_ID"), "QUOTE_PAYEE_ID") != numericId(preflight["payeeID"]!!)) throw invalidLiveResponse("QUOTE_PAYEE_ID")
+        if (payeeInfo.liveText("payeeCurrency")?.let(::normalizedCurrency) != preflight.liveText("payeeCurrency")?.let(::normalizedCurrency)) throw invalidLiveResponse("QUOTE_PAYEE_CURRENCY")
+        if (payeeInfo.liveText("payeeType") != preflight.liveText("payeeType")) throw invalidLiveResponse("QUOTE_PAYEE_TYPE")
+        if (!samePartyNumber(payeeInfo["payeeNumber"] ?: throw invalidLiveResponse("QUOTE_PAYEE_NUMBER"), preflight["payeeNumber"]!!)) throw invalidLiveResponse("QUOTE_PAYEE_NUMBER")
+        if (draft.kind == LiveTransferKind.SERVICE && !samePartyNumber(payeeInfo["companyServiceID"] ?: throw invalidLiveResponse("QUOTE_COMPANY"), preflight["companyServiceID"]!!)) throw invalidLiveResponse("QUOTE_COMPANY")
         validateFinancialQuote(raw, info, draft, preflight.liveText("payeeCurrency") ?: throw invalidLiveResponse(), finalConfirmation = false)
         return LivePaymentQuote(UUID.randomUUID().toString(), draft, raw, info, payeeInfo)
     }
 
     private fun validateFinancialQuote(raw: JsonObject, info: JsonObject, draft: LiveTransferDraft, destinationCurrency: String, finalConfirmation: Boolean) {
-        if ((raw.containsKey("currencyFrom") && raw.liveText("currencyFrom")?.let(::normalizedCurrency) != normalizedCurrency(draft.source.currency))
-            || (raw.containsKey("currencyTo") && raw.liveText("currencyTo")?.let(::normalizedCurrency) != normalizedCurrency(destinationCurrency))) throw invalidLiveResponse()
+        if (raw.containsKey("currencyFrom") && raw.liveText("currencyFrom")?.let(::normalizedCurrency) != normalizedCurrency(draft.source.currency)) throw invalidLiveResponse("QUOTE_SOURCE_CURRENCY")
+        if (raw.containsKey("currencyTo") && raw.liveText("currencyTo")?.let(::normalizedCurrency) != normalizedCurrency(destinationCurrency)) throw invalidLiveResponse("QUOTE_DESTINATION_CURRENCY")
         for (field in FINANCIAL_FIELDS) {
             // Same-currency principal may come from the exact request. A foreign-currency
             // debit must be explicitly quoted below. Costs never receive invented defaults.
@@ -549,7 +558,7 @@ class LivePaymentService internal constructor(
                 if (required) throw BankApiException("INCOMPLETE_QUOTE", message(R.string.msg_the_bank_s_quote_does_not_include_all_amounts))
                 continue
             }
-            validateDecimal(value, monetary = field !in setOf("exchangeRate", "electronicTaxPercent"), positive = field in setOf("amountFrom", "amountTo"))
+            validateDecimal(value, monetary = field !in setOf("exchangeRate", "electronicTaxPercent"), positive = field in setOf("amountFrom", "amountTo"), diagnostic = "QUOTE_" + field.uppercase(Locale.ROOT))
         }
         if (minorFromQuote(info["amountTo"] ?: throw invalidLiveResponse()) != draft.amountToMinor) {
             throw BankApiException("QUOTE_AMOUNT_CHANGED", message(R.string.msg_the_bank_changed_the_destination_amount_review_the_amount))
@@ -562,7 +571,11 @@ class LivePaymentService internal constructor(
         } else if (minorFromQuote(info["amountFrom"] ?: throw invalidLiveResponse()) != draft.amountMinor) {
             throw BankApiException("QUOTE_AMOUNT_CHANGED", message(R.string.msg_the_bank_changed_the_original_amount_review_the_amount))
         }
-        if (raw["networks"] != null && raw["networks"] !is JsonArray) throw invalidLiveResponse()
+        // The reference client offers network selection only for a nonempty array.
+        // JSON null, like an omitted value, declares no network choices; costs must
+        // still be supplied by the bank before final confirmation.
+        val networks = raw["networks"]
+        if (networks != null && networks != JsonNull && networks !is JsonArray) throw invalidLiveResponse("QUOTE_NETWORKS")
     }
 
     private fun validateDraft(draft: LiveTransferDraft) {
@@ -577,7 +590,7 @@ class LivePaymentService internal constructor(
         if (isRewardAccount(draft.source)) throw BankApiException("UNSUPPORTED_FUNDING", message(R.string.msg_payment_with_points_requires_the_bank_s_official_channel))
         val recipient = recipient(draft)
         if (draft.source.currency.isBlank() || recipient.currency.isBlank() || recipient.type.isBlank()) throw invalidLiveResponse()
-        if (numericId(JsonPrimitive(draft.source.number)) == numericId(JsonPrimitive(draft.payee.number))) {
+        if (numericId(JsonPrimitive(draft.source.number), "INPUT_SOURCE") == numericId(JsonPrimitive(draft.payee.number), "INPUT_PAYEE_ID")) {
             throw BankApiException("SAME_ACCOUNT", message(R.string.msg_the_source_and_destination_account_must_be_different))
         }
         try { LocalDate.parse(draft.transactionDate, DateTimeFormatter.ofPattern("yyyy/MM/dd")) }
@@ -607,9 +620,9 @@ class LivePaymentService internal constructor(
         val recipient = recipient(draft)
         return buildJsonObject {
             put("transactionType", draft.kind.transactionType)
-            put("accountFrom", numericId(JsonPrimitive(draft.source.number)))
+            put("accountFrom", numericId(JsonPrimitive(draft.source.number), "INPUT_SOURCE"))
             put("amountFrom", decimalMinor(draft.amountMinor))
-            put("payeeID", numericId(JsonPrimitive(draft.payee.number)))
+            put("payeeID", numericId(JsonPrimitive(draft.payee.number), "INPUT_PAYEE_ID"))
             put("payeeNumber", recipient.number)
             put("payeeType", recipient.type)
             put("payeeCurrency", recipient.currency)
@@ -672,7 +685,12 @@ internal suspend fun readLiveTransferOptions(kind: LiveTransferKind, read: suspe
 
 private fun JsonElement.liveObject(): JsonObject = this as? JsonObject ?: throw invalidLiveResponse()
 private fun JsonObject.liveText(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull
-private fun invalidLiveResponse() = BankApiException("INVALID_RESPONSE", message(R.string.msg_the_bank_returned_an_unacknowledged_response_an_operation_with))
+// Diagnostics are fixed schema identifiers, never response values or bank data.
+// Keep the error code unchanged: post-send INVALID_RESPONSE remains uncertain.
+private fun invalidLiveResponse(diagnostic: String? = null) = BankApiException("INVALID_RESPONSE",
+    message(R.string.msg_the_bank_returned_an_unacknowledged_response_an_operation_with).let {
+        if (diagnostic == null) it else joinedText(it, " [", diagnostic, "]")
+    })
 // Only a fixed schema field name enters this code; no bank values, identifiers or response body.
 private fun invalidBillBalance(field: String) = BankApiException("SERVICE_BALANCE_" + field, message(R.string.msg_the_bank_returned_an_unacknowledged_response_an_operation_with))
 private fun normalizedCurrency(value: String): String = when (val code = value.trim().uppercase(Locale.ROOT)) {
@@ -681,9 +699,9 @@ private fun normalizedCurrency(value: String): String = when (val code = value.t
     else -> code
 }
 private fun decimalMinor(minor: Long): JsonPrimitive = JsonPrimitive(BigDecimal.valueOf(minor, 2))
-private fun numericId(value: JsonElement): JsonPrimitive {
-    val text = (value as? JsonPrimitive)?.contentOrNull ?: throw invalidLiveResponse()
-    if (!text.matches(Regex("^[0-9]{1,34}$"))) throw invalidLiveResponse()
+private fun numericId(value: JsonElement, diagnostic: String? = null): JsonPrimitive {
+    val text = (value as? JsonPrimitive)?.contentOrNull ?: throw invalidLiveResponse(diagnostic)
+    if (!text.matches(Regex("^[0-9]{1,34}$"))) throw invalidLiveResponse(diagnostic)
     return JsonPrimitive(BigInteger(text))
 }
 private fun samePartyNumber(first: JsonElement, second: JsonElement): Boolean {
@@ -696,13 +714,13 @@ private fun samePartyNumber(first: JsonElement, second: JsonElement): Boolean {
 }
 private fun minorFromQuote(value: JsonElement): Long = try { BigDecimal(value.jsonPrimitive.content).movePointRight(2).longValueExact() }
 catch (_: Exception) { throw invalidLiveResponse() }
-private fun validateDecimal(value: JsonElement, monetary: Boolean, positive: Boolean = false) {
+private fun validateDecimal(value: JsonElement, monetary: Boolean, positive: Boolean = false, diagnostic: String? = null) {
     try {
-        val number = BigDecimal((value as? JsonPrimitive)?.contentOrNull ?: throw invalidLiveResponse())
-        if (number.signum() < 0 || (positive && number.signum() == 0)) throw invalidLiveResponse()
+        val number = BigDecimal((value as? JsonPrimitive)?.contentOrNull ?: throw invalidLiveResponse(diagnostic))
+        if (number.signum() < 0 || (positive && number.signum() == 0)) throw invalidLiveResponse(diagnostic)
         if (monetary) number.movePointRight(2).longValueExact()
     } catch (cause: BankApiException) { throw cause }
-    catch (_: Exception) { throw invalidLiveResponse() }
+    catch (_: Exception) { throw invalidLiveResponse(diagnostic) }
 }
 /** Recognizes raw business objects plus envelopes without treating Success=false as success. */
 private fun liveData(raw: JsonElement): Pair<String?, JsonElement> {

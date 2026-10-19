@@ -54,6 +54,11 @@ with empty input. The optional memo is trimmed; when supplied it has 3–100
 characters and no control characters. Preflight must return valid amounts/costs.
 A review may still await network selection or charges; submission requires the
 commission and electronic tax to be known. Missing fees are not zero.
+An omitted, null or empty `networks` field means no network selection is offered;
+non-array network metadata remains invalid. A null network field never supplies
+missing fees or changes the selected recipient, amount or currency. Malformed
+quote diagnostics may identify a fixed schema field or preparation phase, while
+keeping the `INVALID_RESPONSE` classification and never exposing bank values.
 Cross-currency operations require an actual bank quote and source debit;
 the demo rejects them. Choosing a network updates its actual fee and invalidates
 earlier review identity.
@@ -134,6 +139,7 @@ Verify raw selections, balances, quotes, exact submission and durable uncertaint
 - Context/balance inputs remain bank-owned and forged selections fail before network: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:loadsExactBankContextsWithoutInventingRecipients,paymentBalanceIsRequiredAndContextRefreshInvalidatesOldBalance,rejectsUnloadedOrReconstructedBankSelectionsBeforeNetworkCalls
 - Card and service balance lookups retain their distinct destination contracts: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:cardBalanceQueriesContextIdentifierAndPaymentRetainsContextRecipient,serviceBalanceFlattensOriginalSectionsAndUsesBankResolvedTargetAndCompany,malformedServiceBalanceReportsOnlySchemaFieldAndNeverStartsPayment,registeredServiceUsesExplicitContextContractWhenBalanceOmitsIdentity,balanceContractAliasesTakePriorityOverRegisteredMetadata,resolvedBalanceIdentityWinsOverRegisteredContextMetadata
 - Quotes retain exact amounts and require real fees/source FX debit: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:preflightDoesNotRoundLongMaximumThroughDouble,missingFeesRejectQuoteRatherThanDefaultingToZero,crossCurrencyRequiresAndPreservesActualBankExchangeQuote,crossCurrencyQuoteWithoutBankDebitNeverInheritsDestinationAmount
+- Null network choices retain bank costs and malformed quote diagnostics contain only fixed fields: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:serviceQuoteAcceptsAbsentNullAndEmptyNetworkChoicesWithoutChangingBankAmounts,nullNetworksNeverSubstituteForUnreportedCosts,malformedQuoteDiagnosticsIdentifyOnlyTheFieldAndNeverStartPayment,quoteShapeDiagnosticsDistinguishResponseRootEnvelopeAndDataWithoutBankValues,invalidPreparationInputsAndTransportShapesHaveSeparateDiagnostics
 - Explicit submission preserves review and malformed receipts stay unknown: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:explicitSubmitUsesReviewedEnvelopeAndReturnsActualReceiptAndCode,bankCannotChangeReviewedRecipientNumberOrSameCurrencyPrincipal,malformedFinalReceiptIsUnknownRatherThanFabricatedSuccessOrRetry
 - Durable guards prevent retries across recreation/storage failure: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:submitTimeoutLatchesUnknownWithoutRetryUntilExplicitReconciliation,durableGuardRetainsUnknownAcrossServiceRecreation,guardStorageFailurePreventsAnyMonetaryNetworkCall,guardCleanupFailureRetainsAcknowledgedBankReceiptAndBlocksFurtherSubmission
 - Canceled quote/submit responses cannot restore review or erase uncertainty: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:cancellationWhileQuoteRequestRunsCannotRestoreReview,cancellationWhileSubmitRunsConservativelyLatchesUnknown

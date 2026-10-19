@@ -477,7 +477,7 @@
     <string name="msg_i_have_already_checked_the_bank_lists_and_the">J’ai vérifié les listes de bénéficiaires de la banque et le résultat de la demande précédente. Cela ne renvoie pas la demande.</string>
     <!-- Context: Live beneficiary management. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveBeneficiariesScreen.kt:446. -->
     <string name="msg_confirm_bank_review">Confirmer la vérification du résultat</string>
-    <!-- Context: Demo/live confirmation dialogs and reviews, bank-channel handoff, native card-operation draft review, Token BSC enrollment/unlink/translation and statement bulk selection. Display: Cancel button dismisses the current dialog/review or clears that local draft/selection; it does not cancel an already submitted bank operation. Translation cancellation retains the bank original. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:793, ui/LiveBeneficiariesScreen.kt:443, ui/LiveCardOperationsScreen.kt:114, ui/LiveCardsUi.kt:138, ui/LiveStatementsScreen.kt:254, ui/LiveTransferScreen.kt:415, ui/LiveTransferScreen.kt:438, ui/NativeTokenScreen.kt:231, ui/NativeTokenScreen.kt:258, ui/People.kt:88, ui/TokenContractContent.kt:42. Args: none. -->
+    <!-- Context: Secure live login cancellation; demo/live confirmation dialogs and reviews, bank-channel handoff, native card-operation draft review, Token BSC enrollment/unlink/translation and statement bulk selection. Display: Cancel button dismisses the current dialog/review or clears that local draft/selection; closing the login dialog discards manually entered credentials without deleting remembered access; it does not cancel an already submitted bank operation. Translation cancellation retains the bank original. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:793, ui/LiveBankScreen.kt:1372, ui/LiveBeneficiariesScreen.kt:443, ui/LiveCardOperationsScreen.kt:114, ui/LiveCardsUi.kt:138, ui/LiveStatementsScreen.kt:254, ui/LiveTransferScreen.kt:415, ui/LiveTransferScreen.kt:438, ui/NativeTokenScreen.kt:231, ui/NativeTokenScreen.kt:258, ui/People.kt:88, ui/TokenContractContent.kt:42. Args: none. -->
     <string name="msg_cancel">Annuler</string>
     <!-- Context: Live beneficiary management. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBeneficiariesScreen.kt:442. -->
     <string name="msg_save_to_bank">Enregistrer en banque</string>
@@ -1295,13 +1295,13 @@
     <string name="msg_failed_to_delete_saved_access_try_again">Échec de la suppression de l’accès enregistré. Réessayez.</string>
     <!-- Context: Live login, accounts and history. Display: Feedback after a local action (copy, saved-login deletion, logout or reconciliation). Do not claim an additional bank-side result. Source: ui/LiveBankScreen.kt:1424. -->
     <string name="msg_saved_access_removed_from_this_device">Accès enregistré supprimé de cet appareil.</string>
-    <!-- Context: Live login with manually entered credentials or an encrypted saved login selected. Display: Primary button initiates authentication; saving/unlocking credentials may first show the biometric prompt, and bank challenges may follow. Source: ui/LiveBankScreen.kt:1407. Args: none. -->
+    <!-- Context: Live username/password dialog. Display: Submit button; manual credentials may first require biometric storage consent when Remember login is selected. With remembered credentials selected, biometric unlock precedes a bank login request. Opening the home login button alone does not authenticate. Source: ui/LiveBankScreen.kt:1418. Args: none. -->
     <string name="msg_access_the_bank">Accéder à la banque</string>
     <!-- Context: Live login form when the remember-username-and-password checkbox is disabled because strong Android biometrics are unavailable. Display: Help below the checkbox points to device Settings, not app Settings; configure a supported strong biometric method, such as fingerprint. Does not promise every phone supports it or that setup itself authorizes bank access. Source: ui/LiveBankScreen.kt:1400. Args: none. -->
     <string name="msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41">Configurez une méthode biométrique sécurisée, comme une empreinte digitale, dans les paramètres de l’appareil pour activer cette option.</string>
     <!-- Context: Live login below the Remember login checkbox, including when manual login remains available. Display: Help explains that saved username AND password are encrypted and require biometric unlock; this does not require biometrics for manually entered credentials or satisfy bank checks. Source: ui/LiveBankScreen.kt:1397. Args: none. -->
     <string name="msg_encrypted_access_on_this_device_every_startup_requires_biometrics">Les identifiants mémorisés sont chiffrés sur cet appareil et se déverrouillent par biométrie. La banque peut aussi demander un code SMS ou l’approbation de l’appareil.</string>
-    <!-- Context: Live login remember-access checkbox; first unsaved login defaults checked only when strong biometrics are available. Display: Compact checkbox label remembers BOTH username and password, after biometric storage approval; not only the username and not bank acceptance. Source: ui/LiveBankScreen.kt:1395. Args: none. -->
+    <!-- Context: Secure live login dialog. Display: Checkbox remembers both username and password after biometric storage approval, not bank acceptance. Defaults checked for saved access or first login with strong biometrics available; manual entry can opt out. Source: ui/LiveBankScreen.kt:1406. Args: none. -->
     <string name="msg_remember_user">Mémoriser les identifiants</string>
     <!-- Context: Live login during manual password entry, while the field is masked. Display: Password-icon accessibility action reveals the manually entered characters; unavailable for the fixed saved-access placeholder. Source: ui/LiveBankScreen.kt:1383. Args: none. -->
     <string name="msg_show_password">Afficher le mot de passe</string>
@@ -1309,17 +1309,17 @@
     <string name="msg_hide_password">Masquer le mot de passe</string>
     <!-- Context: Live login with a saved-access placeholder selected in the read-only password field. Display: Edit-icon TalkBack action clears the saved-password placeholder and opens manual password entry; it does not change the password at the bank. Source: ui/LiveBankScreen.kt:1380. Args: none. -->
     <string name="msg_enter_another_password">Saisir un autre mot de passe</string>
-    <!-- Context: Live login, accounts and history. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveBankScreen.kt:1371. -->
+    <!-- Context: Secure live login dialog. Display: Password input label. Saved access uses a fixed masked placeholder and requires biometric unlock; the placeholder is not a decrypted password. Manual passwords remain memory-only. Source: ui/LiveBankScreen.kt:1390. Args: none. -->
     <string name="msg_password">Mot de passe</string>
-    <!-- Context: Live login, accounts and history. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveBankScreen.kt:1362. -->
+    <!-- Context: Secure live login dialog. Display: Username input label; remembered username may be prefilled from the credential-bound preview. Changing it selects manual password entry and does not alter stored credentials. Source: ui/LiveBankScreen.kt:1381. Args: none. -->
     <string name="msg_user">Nom d’utilisateur</string>
-    <!-- Context: Live login, accounts and history. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/LiveBankScreen.kt:1352. -->
+    <!-- Context: Removed live login connection widget; currently unused. Display: Retained widget helper. Source: unused. Args: none. -->
     <string name="msg_save_your_access_only_if_you_choose_to_use">Enregistrez votre accès uniquement si vous choisissez d\'utiliser la biométrie.</string>
-    <!-- Context: Live login, accounts and history. Display: Login feature label describing the native bank connection, not the external browser portal. Source: ui/LiveBankScreen.kt:1351. -->
+    <!-- Context: Removed live login connection widget; currently unused. Display: Retained widget heading. Source: unused. Args: none. -->
     <string name="msg_direct_connection_to_the_bank">Connexion directe à la banque</string>
-    <!-- Context: Live login, accounts and history. Display: Supporting explanation on the live bank screen. Preserve whether information comes from the bank and which verification or device step is required. Source: ui/LiveBankScreen.kt:1344. -->
+    <!-- Context: Removed live login marketing introduction; currently unused. Display: Retained supporting marketing copy. Source: unused. Args: none. -->
     <string name="msg_access_your_personal_banco_santa_cruz_accounts">Accédez à vos comptes personnels Banco Santa Cruz.</string>
-    <!-- Context: Live login, accounts and history. Display: Large welcome/login headline with an intentional line break. Preserve a natural short phrase on each line. Source: ui/LiveBankScreen.kt:1344. -->
+    <!-- Context: Removed live login marketing introduction; currently unused. Display: Retained short marketing heading. Source: unused. Args: none. -->
     <string name="msg_your_bank_closest">Votre banque,\nplus proche de vous.</string>
     <!-- Context: Live login, accounts and history. Display: Back button from device validation/registration to bank sign-in. Source: ui/LiveBankScreen.kt:1225, ui/LiveBankScreen.kt:1250, ui/LiveBankScreen.kt:1338. -->
     <string name="msg_return_to_access">Retour à la connexion</string>
@@ -1969,4 +1969,6 @@
     <string name="msg_selected_source_unavailable">Ce compte ne peut pas être débité pour cette opération. Revenez en arrière et choisissez un autre compte.</string>
     <!-- Context: Live startup when the installed APK lacks its bank connection configuration; no login or bank request can start. Display: Setup failure explanation and recovery instruction; install a configured version rather than reopen this one. Source: ui/LiveBankScreen.kt:971. Args: none. -->
     <string name="msg_bank_configuration_missing">Cette version ne contient pas la configuration de connexion à la banque. Installez une version configurée pour vous connecter.</string>
+    <!-- Context: Signed-out live home and credential dialog. Display: Login entry button and dialog heading. The entry button opens the username/password/remember-login modal, without starting biometrics or a bank request; a saved username preview appears only when credentials exist. Source: ui/LiveBankScreen.kt:1331, ui/LiveBankScreen.kt:1366. Args: none. -->
+    <string name="msg_log_in">Se connecter</string>
 </resources>

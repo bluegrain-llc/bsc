@@ -95,6 +95,7 @@ class LanguageIntegrationTest {
     private fun bankScreen(bank: FakeBank) {
         val client = bank.client()
         content { LiveBankScreen({}, { client }, { noSavedLogin }) }
+        openFixtureLogin(compose)
     }
     private fun signIn() {
         // Locale callbacks and the first lazy-list layout may finish after setContent.
@@ -188,6 +189,50 @@ class LanguageIntegrationTest {
                 java.io.File(folder, "$tag-settings-$scale.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             }
         }
+    }
+
+    @Test fun loginDialogFitsEveryLanguageAtNormalAndLargeTextWithoutRequests() {
+        val bank = FakeBank()
+        val client = bank.client()
+        var textScale by mutableStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, textScale)) {
+                LiveBankScreen({}, { client }, { noSavedLogin })
+            }
+        }
+        compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("live-username").assertDoesNotExist()
+        openFixtureLogin(compose)
+        compose.onNodeWithTag("live-username").performTextInput("fictional-user")
+        compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fictional-password")
+        hideFixtureKeyboard(compose)
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (scale in listOf(1f, 1.5f)) {
+                compose.runOnIdle { textScale = scale }
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                compose.onNode(hasText(message(R.string.msg_log_in).resolve(displayContext)) and hasAnyAncestor(isDialog()))
+                    .performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                assertEquals(scale, layouts.single().layoutInput.density.fontScale, 0.01f)
+                compose.onNodeWithTag("live-username").performScrollTo().assertIsDisplayed().assertTextContains("fictional-user")
+                compose.onNodeWithTag("live-password").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("live-remember-access").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("live-login-dialog").captureToImage().asAndroidBitmap().let { image ->
+                    java.io.File(folder, "$tag-login-fields-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+                compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("live-login-dialog").captureToImage().asAndroidBitmap().let { image ->
+                    java.io.File(folder, "$tag-login-submit-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+                assertTrue(bank.requests.isEmpty())
+            }
+        }
+        compose.onNodeWithTag("live-login-close").performScrollTo().performClick()
+        compose.onNodeWithTag("live-password").assertDoesNotExist()
+        compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertDoesNotExist()
+        assertTrue(bank.requests.isEmpty())
     }
 
     @Test fun switchingAllLanguagesRetainsLoginInputsAndMakesNoRequests() {

@@ -119,6 +119,7 @@ class StatementsScreenTest {
             override fun cancel() = Unit
         }
         compose.setContent { SpanishTestTheme { LiveBankScreen({}, { client }, { noLogin }) } }
+        openFixtureLogin(compose)
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()

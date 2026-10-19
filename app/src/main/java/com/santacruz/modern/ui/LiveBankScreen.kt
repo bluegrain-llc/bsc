@@ -10,6 +10,12 @@ import android.provider.Settings
 import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +51,6 @@ import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
@@ -78,10 +83,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -193,7 +198,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     var rememberAccess by remember { mutableStateOf(savedAccess || savedLogin.available()) }
     var savedPasswordSelected by remember { mutableStateOf(savedAccess) }
     var biometricBusy by remember { mutableStateOf(false) }
-    var automaticUnlockAttempted by remember { mutableStateOf(false) }
+    var loginOpen by remember { mutableStateOf(false) }
     var username by remember { mutableStateOf(savedLogin.savedUsername().orEmpty()) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -262,6 +267,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     fun clearPrivateState() {
         transferOptionsCache?.clear()
         settingsOpen = false
+        loginOpen = false
         statementsAccount = null
         password = ""
         passwordVisible = false
@@ -470,6 +476,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     suspend fun handleLogin(bank: MobileBankClient, result: LoginResult) {
         currentCoroutineContext().ensureActive()
         if (terminating) throw CancellationException("Session closing")
+        loginOpen = false
         password = ""
         passwordVisible = false
         answer = ""
@@ -514,7 +521,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     clearPrivateState()
                     info = plainText(result.description)
                     restoreSavedLoginForm()
-                    automaticUnlockAttempted = false
                 } else {
                     authenticated = false
                     challenge = null
@@ -585,12 +591,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         }
     }
 
-    LaunchedEffect(savedLogin, client, automaticUnlockAttempted, busy) {
-        if (savedAccess && client != null && !automaticUnlockAttempted && !busy) {
-            automaticUnlockAttempted = true
-            unlockSavedLogin()
-        }
-    }
     DisposableEffect(savedLogin) {
         onDispose { savedLogin.cancel() }
     }
@@ -1331,98 +1331,14 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 if (info != null) item { LiveMessageCard(info!!) }
             } else {
                 item {
-                    LiveIntro(message(R.string.msg_your_bank_closest), message(R.string.msg_access_your_personal_banco_santa_cruz_accounts))
-                    Spacer(Modifier.height(28.dp))
-                    Surface(color = Forest, shape = RoundedCornerShape(24.dp)) {
-                        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-                            LocalizedIcon(Icons.Default.Lock, null, tint = Lime, modifier = Modifier.size(24.dp))
-                            Spacer(Modifier.width(14.dp))
-                            Column {
-                                LocalizedText(message(R.string.msg_direct_connection_to_the_bank), color = Color.White, fontWeight = FontWeight.SemiBold)
-                                LocalizedText(message(R.string.msg_save_your_access_only_if_you_choose_to_use), color = Lime, style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { error = null; loginOpen = true }, enabled = !busy && !biometricBusy,
+                        modifier = Modifier.fillMaxWidth().testTag("live-login-entry"), contentPadding = PaddingValues(20.dp)) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            LocalizedText(message(R.string.msg_log_in), style = MaterialTheme.typography.titleMedium)
+                            if (savedAccess) savedLogin.savedUsername()?.takeIf { it.isNotBlank() }?.let { preview ->
+                                LocalizedText(preview, modifier = Modifier.testTag("live-login-preview"), style = MaterialTheme.typography.bodyMedium)
                             }
                         }
-                    }
-                    Spacer(Modifier.height(24.dp))
-                    OutlinedTextField(
-                        value = username, onValueChange = {
-                            if (it != username) { savedPasswordSelected = false; password = ""; passwordVisible = false }
-                            username = it; error = null
-                        },
-                        label = { LocalizedText(message(R.string.msg_user)) }, modifier = Modifier.fillMaxWidth().testTag("live-username"),
-                        enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(16.dp),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None,
-                            autoCorrectEnabled = false, imeAction = ImeAction.Next),
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    OutlinedTextField(
-                        value = if (savedPasswordSelected && savedAccess) "********" else password,
-                        onValueChange = { password = it; error = null },
-                        label = { LocalizedText(message(R.string.msg_password)) }, modifier = Modifier.fillMaxWidth().testTag("live-password"),
-                        enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(16.dp),
-                        readOnly = savedPasswordSelected && savedAccess,
-                        visualTransformation = if (savedPasswordSelected && savedAccess) PasswordVisualTransformation('*')
-                            else if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            if (savedPasswordSelected && savedAccess) IconButton(onClick = {
-                                savedPasswordSelected = false; password = ""; passwordVisible = false
-                            }, enabled = !busy && !biometricBusy, modifier = Modifier.testTag("live-edit-saved-password")) {
-                                LocalizedIcon(Icons.Default.Edit, message(R.string.msg_enter_another_password))
-                            } else IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy && !biometricBusy) {
-                                LocalizedIcon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    if (passwordVisible) message(R.string.msg_hide_password) else message(R.string.msg_show_password))
-                            }
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { if (!busy) logIn() }),
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = rememberAccess, onCheckedChange = {
-                            rememberAccess = it
-                            if (!it && savedPasswordSelected) { savedPasswordSelected = false; password = "" }
-                        },
-                            enabled = !busy && !biometricBusy && savedLogin.available(), modifier = Modifier.testTag("live-remember-access"))
-                        LocalizedText(message(R.string.msg_remember_user), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    LocalizedText(message(R.string.msg_encrypted_access_on_this_device_every_startup_requires_biometrics),
-                        style = MaterialTheme.typography.bodySmall, color = Muted)
-                    if (!savedLogin.available()) {
-                        LocalizedText(message(R.string.msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41),
-                            style = MaterialTheme.typography.bodySmall, color = Muted)
-                    }
-                    Spacer(Modifier.height(20.dp))
-                    Button(onClick = { logIn() }, enabled = !busy && !biometricBusy &&
-                        ((savedAccess && savedPasswordSelected) || (username.isNotBlank() && password.isNotEmpty())),
-                        modifier = Modifier.fillMaxWidth().testTag("live-login"), contentPadding = PaddingValues(18.dp)) {
-                        LocalizedText(message(R.string.msg_access_the_bank))
-                    }
-                    if (savedAccess) {
-                        OutlinedButton(onClick = { unlockSavedLogin() }, enabled = !busy && !biometricBusy,
-                            modifier = Modifier.fillMaxWidth().testTag("live-biometric-login")) {
-                            LocalizedText(message(R.string.msg_access_with_fingerprint))
-                        }
-                        TextButton(onClick = {
-                            try {
-                                savedLogin.forget()
-                                savedAccess = false
-                                rememberAccess = false
-                                savedPasswordSelected = false
-                                username = ""
-                                password = ""
-                                passwordVisible = false
-                                biometricBusy = false
-                                info = message(R.string.msg_saved_access_removed_from_this_device)
-                            } catch (_: Exception) {
-                                savedAccess = savedLogin.hasSavedCredentials()
-                                error = message(R.string.msg_failed_to_delete_saved_access_try_again)
-                            }
-                        }, enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().testTag("live-forget-access")) {
-                            LocalizedText(message(R.string.msg_delete_saved_access))
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    TextButton(onClick = { openOfficial(context, BANK_RECOVERY) }, modifier = Modifier.fillMaxWidth()) {
-                        LocalizedText(message(R.string.msg_recover_access_to_bsc_online))
                     }
                 }
                 if (info != null) item { LiveMessageCard(info!!) }
@@ -1435,6 +1351,121 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             }
         }
     }
+    if (loginOpen && !authenticated && challenge == null && devicePending == null && loginSetup == null && !terminating && !faqOpen && client != null) {
+        fun dismissLogin() {
+            if (!busy && !biometricBusy) {
+                focus.clearFocus()
+                restoreSavedLoginForm()
+                loginOpen = false
+            }
+        }
+        val loginDensity = LocalDensity.current
+        Dialog(onDismissRequest = ::dismissLogin, properties = DialogProperties(
+            usePlatformDefaultWidth = false, dismissOnBackPress = !busy && !biometricBusy,
+            dismissOnClickOutside = !busy && !biometricBusy, securePolicy = SecureFlagPolicy.SecureOn)) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides loginDensity) {
+                val loginView = LocalView.current
+                DisposableEffect(loginView) {
+                    val formerAutofill = loginView.importantForAutofill
+                    loginView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                    onDispose { loginView.importantForAutofill = formerAutofill }
+                }
+                Surface(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(16.dp).imePadding().testTag("live-login-dialog"),
+                    shape = RoundedCornerShape(24.dp), color = Ivory) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(22.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            LocalizedText(message(R.string.msg_log_in), modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                            TextButton(onClick = ::dismissLogin, enabled = !busy && !biometricBusy, modifier = Modifier.testTag("live-login-close")) {
+                                LocalizedText(message(R.string.msg_cancel))
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = username, onValueChange = {
+                                if (it != username) { savedPasswordSelected = false; password = ""; passwordVisible = false }
+                                username = it; error = null
+                            },
+                            label = { LocalizedText(message(R.string.msg_user)) }, modifier = Modifier.fillMaxWidth().testTag("live-username"),
+                            enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(16.dp),
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None,
+                                autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        OutlinedTextField(
+                            value = if (savedPasswordSelected && savedAccess) "********" else password,
+                            onValueChange = { password = it; error = null },
+                            label = { LocalizedText(message(R.string.msg_password)) }, modifier = Modifier.fillMaxWidth().testTag("live-password"),
+                            enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(16.dp),
+                            readOnly = savedPasswordSelected && savedAccess,
+                            visualTransformation = if (savedPasswordSelected && savedAccess) PasswordVisualTransformation('*')
+                                else if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                if (savedPasswordSelected && savedAccess) IconButton(onClick = {
+                                    savedPasswordSelected = false; password = ""; passwordVisible = false
+                                }, enabled = !busy && !biometricBusy, modifier = Modifier.testTag("live-edit-saved-password")) {
+                                    LocalizedIcon(Icons.Default.Edit, message(R.string.msg_enter_another_password))
+                                } else IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy && !biometricBusy) {
+                                    LocalizedIcon(if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        if (passwordVisible) message(R.string.msg_hide_password) else message(R.string.msg_show_password))
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { if (!busy) logIn() }),
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = rememberAccess, onCheckedChange = {
+                                rememberAccess = it
+                                if (!it && savedPasswordSelected) { savedPasswordSelected = false; password = "" }
+                            },
+                                enabled = !busy && !biometricBusy && savedLogin.available(), modifier = Modifier.testTag("live-remember-access"))
+                            LocalizedText(message(R.string.msg_remember_user), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        LocalizedText(message(R.string.msg_encrypted_access_on_this_device_every_startup_requires_biometrics),
+                            style = MaterialTheme.typography.bodySmall, color = Muted)
+                        if (!savedLogin.available()) {
+                            LocalizedText(message(R.string.msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41),
+                                style = MaterialTheme.typography.bodySmall, color = Muted)
+                        }
+                        Spacer(Modifier.height(20.dp))
+                        Button(onClick = { logIn() }, enabled = !busy && !biometricBusy &&
+                            ((savedAccess && savedPasswordSelected) || (username.isNotBlank() && password.isNotEmpty())),
+                            modifier = Modifier.fillMaxWidth().testTag("live-login"), contentPadding = PaddingValues(18.dp)) {
+                            LocalizedText(message(R.string.msg_access_the_bank))
+                        }
+                        if (savedAccess) {
+                            OutlinedButton(onClick = { unlockSavedLogin() }, enabled = !busy && !biometricBusy,
+                                modifier = Modifier.fillMaxWidth().testTag("live-biometric-login")) {
+                                LocalizedText(message(R.string.msg_access_with_fingerprint))
+                            }
+                            TextButton(onClick = {
+                                try {
+                                    savedLogin.forget()
+                                    savedAccess = false
+                                    rememberAccess = false
+                                    savedPasswordSelected = false
+                                    username = ""
+                                    password = ""
+                                    passwordVisible = false
+                                    biometricBusy = false
+                                    info = message(R.string.msg_saved_access_removed_from_this_device)
+                                } catch (_: Exception) {
+                                    savedAccess = savedLogin.hasSavedCredentials()
+                                    error = message(R.string.msg_failed_to_delete_saved_access_try_again)
+                                }
+                            }, enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().testTag("live-forget-access")) {
+                                LocalizedText(message(R.string.msg_delete_saved_access))
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        TextButton(onClick = { openOfficial(context, BANK_RECOVERY) }, modifier = Modifier.fillMaxWidth()) {
+                            LocalizedText(message(R.string.msg_recover_access_to_bsc_online))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     }
 }
 

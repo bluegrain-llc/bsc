@@ -9,7 +9,7 @@ in `release/baselines.json` before preparing another release. The pipeline also
 checks all existing private drafts and publications; unknown/incomplete version
 records fail closed. A reserved code is never reused for different source/bytes.
 
-The current registry also requires the promoted **1.12.4 (33)** owner APK as the
+The current registry also requires the promoted **1.12.5 (34)** owner APK as the
 previous shipped release. Retain owner build 32 and shipped 1.12.2 as older
 compatibility/persistence boundaries when preparing the next forward update.
 

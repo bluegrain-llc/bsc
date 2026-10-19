@@ -1,6 +1,7 @@
 package com.santacruz.modern
 
 import android.content.res.Configuration
+import androidx.compose.ui.test.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
@@ -32,4 +33,16 @@ internal fun hideFixtureKeyboard(compose: androidx.compose.ui.test.junit4.Compos
     compose.waitForIdle()
     androidx.test.espresso.Espresso.closeSoftKeyboard()
     compose.waitForIdle()
+}
+
+/** Open the public login entry before interacting with the credential modal. */
+internal fun openFixtureLogin(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
+    compose.waitUntil(10_000) {
+        compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() ||
+            compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty()
+    }
+    if (compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isEmpty()) {
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+    }
+    compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
 }

@@ -97,7 +97,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
             self.verify()
 
     def test_reused_version_or_different_source_conflicts_with_lock(self):
-        for sha, version in [('b'*40, self.lock['version']), ('a'*40, {'versionName':'1.12.4','versionCode':34})]:
+        changed_version = self.lock['version'] | {'versionCode': self.lock['version']['versionCode'] + 1}
+        for sha, version in [('b'*40, self.lock['version']), ('a'*40, changed_version)]:
             with self.assertRaisesRegex(ValueError, 'conflicts'):
                 release.validate_lock(self.folder, self.lock, sha, version)
 
@@ -124,20 +125,22 @@ class ReleaseWorkflowTest(unittest.TestCase):
                 release.check_tag('v1.12.4','a'*40)
 
     def test_wrong_private_configuration_blocks_before_packaging(self):
-        i = release.updater.Apk(release.PACKAGE, 33, '1.12.4', frozenset({policy()['certificateSha256']}), {'appId':'wrong','signingSecret':'wrong'})
+        version = self.lock['version']
+        i = release.updater.Apk(release.PACKAGE, version['versionCode'], version['versionName'], frozenset({policy()['certificateSha256']}), {'appId':'wrong','signingSecret':'wrong'})
         self.apk_check.stop()
         with patch.object(release.updater,'identity',return_value=i), self.assertRaisesRegex(ValueError, 'configuration'):
             release.verify_apk(self.folder / 'candidate.apk', release.version(), {'appId':'fixture','signingSecret':'fixture'})
         self.apk_check.start()
 
     def test_promotion_rehearsal_and_retry_never_rebuild_or_publish(self):
+        tag = 'v' + self.lock['version']['versionName']
         for draft in [True, False]:
-            r = dict(tag_name='v1.12.4', draft=draft, prerelease=True, name='v1.12.4 private preview', body=(self.folder / 'RELEASE-NOTES.md').read_text())
+            r = dict(tag_name=tag, draft=draft, prerelease=True, name=tag + ' private preview', body=(self.folder / 'RELEASE-NOTES.md').read_text())
             with patch.object(release, 'private_repository'), patch.object(release,'find_release',return_value=r), patch.object(release,'api') as gh, \
                     patch.object(release,'download',side_effect=lambda _, out: __import__('shutil').copytree(self.folder,out,dirs_exist_ok=True)), \
                     patch.object(release,'successful_run'), patch.object(release,'check_tag'), \
                     patch.object(release,'run',return_value='a'*40+'\n'):
-                release.promote('v1.12.4', self.expected, True)
+                release.promote(tag, self.expected, True)
                 self.assertEqual(0, gh.call_count)
 
 

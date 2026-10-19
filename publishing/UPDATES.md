@@ -11,7 +11,7 @@ records fail closed. A reserved code is never reused for different source/bytes.
 
 The current registry also requires the promoted **1.12.4 (33)** owner APK as the
 previous shipped release. Retain owner build 32 and shipped 1.12.2 as older
-compatibility/persistence boundaries when preparing the 1.12.5 forward update.
+compatibility/persistence boundaries when preparing the next forward update.
 
 ## Source reconciliation
 

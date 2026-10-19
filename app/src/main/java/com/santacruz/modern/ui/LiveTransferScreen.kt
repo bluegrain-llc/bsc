@@ -412,7 +412,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         OutlinedTextField(note, { note = it; error = null }, Modifier.fillMaxWidth().testTag("$tagPrefix-note"), label = { LocalizedText(message(R.string.msg_concept_optional)) },
                             shape = RoundedCornerShape(17.dp), maxLines = 3, enabled = !busy, supportingText = { LocalizedText(message(R.string.msg_if_you_write_a_concept_use_to_characters)) })
                         InfoBanner(message(R.string.msg_continue_request_a_quote_from_the_bank_review_the))
-                        LargeButton(message(R.string.msg_continue_and_check_quote), {
+                        LargeButton(if (paymentMode) message(R.string.msg_pay) else message(R.string.msg_continue_and_check_quote), {
                             focus.clearFocus()
                             if (source == null || payee == null) error = message(R.string.msg_select_a_source_and_destination_account)
                             else {
@@ -482,17 +482,26 @@ private fun LiveBalanceCard(balance: JsonObject?, error: CharSequence?, selected
                 }
                 else -> {
                     val currency = balance.liveString("currency")?.takeIf { it.isNotBlank() } ?: selectedCurrency
-                    val fields = listOf("minPayment" to message(R.string.msg_minimum_payment), "currentBalance" to message(R.string.msg_current_balance), "duePayment" to if (isCard) message(R.string.msg_cash_payment) else message(R.string.msg_balance_at_cut_off), "balanceAtCutoff" to message(R.string.msg_balance_at_cut_off))
-                    fields.forEach { (key, label) ->
-                        balance.liveSignedDecimal(key)?.let { value -> DetailLine(label, decimalText(value, currency)) }
-                    }
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        fun allowed(field: String) = !balance.containsKey(field) || (balance[field] as? JsonPrimitive)?.booleanOrNull == true
-                        val minimum = balance.liveDecimal("minPayment")?.takeIf { it.signum() > 0 && allowed(if (isCard) "activateMinPayment" else "activateMinimalPayment") }
-                        val total = balance.liveDecimal("currentBalance")?.takeIf { it.signum() > 0 && allowed("activateCurrentBalance") }
-                            ?: balance.liveDecimal("duePayment")?.takeIf { it.signum() > 0 && allowed("activateDuePayment") }
-                        if (minimum != null) AssistChip(onClick = { onAmount(minimum.toPlainString()) }, label = { LocalizedText(message(R.string.msg_minimum_payment)) }, enabled = enabled)
-                        if (total != null) AssistChip(onClick = { onAmount(total.toPlainString()) }, label = { LocalizedText(message(R.string.msg_total_balance)) }, enabled = enabled)
+                    val fields = listOf(
+                        Triple("minPayment", message(R.string.msg_minimum_payment), if (isCard) "activateMinPayment" else "activateMinimalPayment"),
+                        Triple("currentBalance", message(R.string.msg_total_balance), "activateCurrentBalance"),
+                        Triple("duePayment", if (isCard) message(R.string.msg_cash_payment) else message(R.string.msg_balance_at_cut_off), "activateDuePayment"),
+                        Triple("balanceAtCutoff", message(R.string.msg_balance_at_cut_off), "activateBalanceAtCutoff"),
+                    )
+                    fields.forEach { (key, label, activation) ->
+                        balance.liveSignedDecimal(key)?.let { value ->
+                            val allowed = !balance.containsKey(activation) || (balance[activation] as? JsonPrimitive)?.booleanOrNull == true
+                            val payable = runCatching { Money.parseMinor(value.toPlainString()) > 0 }.getOrDefault(false)
+                            OutlinedButton(onClick = { onAmount(value.toPlainString()) },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("live-balance-$key"),
+                                enabled = enabled && allowed && payable, shape = RoundedCornerShape(14.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    LocalizedText(label, style = MaterialTheme.typography.bodyMedium)
+                                    LocalizedText(decimalText(value, currency), style = MaterialTheme.typography.titleLarge)
+                                }
+                            }
+                        }
                     }
                     LocalizedText(message(R.string.msg_you_can_also_write_an_amount_the_bank_will), color = Muted, style = MaterialTheme.typography.bodySmall)
                 }

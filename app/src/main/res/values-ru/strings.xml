@@ -791,7 +791,7 @@
     <string name="msg_share_my_qr">Поделиться моим QR</string>
     <!-- Context: Demo account details and action shortcuts; Live login, accounts and history. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/BankingApp.kt:297, ui/LiveBankScreen.kt:1183. -->
     <string name="msg_see_movements">Посмотреть операции</string>
-    <!-- Context: Demo account details and action shortcuts; Live login, accounts and history. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/BankingApp.kt:295, ui/LiveBankScreen.kt:1178. -->
+    <!-- Context: Demo account payment shortcut; live home/account payment entry; live card/service payment form. Display: Pay action label. Entry opens the payment form; on that form it requests a bank quote and opens review, without submitting money. The adjacent banner explains the quote and confirmation steps. Source: ui/BankingApp.kt:295, ui/LiveBankScreen.kt:1141, ui/LiveBankScreen.kt:1178, ui/LiveTransferScreen.kt:415. Args: none. -->
     <string name="msg_pay">Оплатить</string>
     <!-- Context: Demo account details and action shortcuts. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/BankingApp.kt:287. -->
     <string name="msg_test_holder">Владелец тестового счёта</string>
@@ -1037,17 +1037,17 @@
     <string name="msg_could_not_obtain_terms_from_bank">Не удалось получить условия от банка.</string>
     <!-- Context: Live transfer and payment flow. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveTransferScreen.kt:492. -->
     <string name="msg_loading_terms_sent_by_the_bank">Загрузка условий, отправленных банком…</string>
-    <!-- Context: Live card/service balance and payment amount choices. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/LiveTransferScreen.kt:472. -->
-    <string name="msg_you_can_also_write_an_amount_the_bank_will">Вы также можете ввести сумму вручную. Банк проверит допустимые варианты перед расчётом.</string>
-    <!-- Context: Live card/service balance and payment amount choices; Demo service/card payment entry. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveTransferScreen.kt:470, ui/Operations.kt:157. -->
+    <!-- Context: Live card/service payment balance choices. Display: Helper below balance buttons; tapping a balance fills the amount field and manual entry remains possible. Bank validation occurs when requesting a quote, before final confirmation. Source: ui/LiveTransferScreen.kt:509. Args: none. -->
+    <string name="msg_you_can_also_write_an_amount_the_bank_will">Нажмите на остаток, чтобы подставить эту сумму, или введите другую. Банк проверит её перед расчётом.</string>
+    <!-- Context: Live card/service balance choices and demo payment entry. Display: Amount-choice button label for the current total balance; the live button also shows the exact bank amount and currency. Tapping fills the amount field, without submitting payment. Source: ui/LiveTransferScreen.kt:487, ui/Operations.kt:157. Args: none. -->
     <string name="msg_total_balance">Общий баланс</string>
-    <!-- Context: Live card details with bank-provided balances and actions; Live card/service balance and payment amount choices; Demo service/card payment entry. Display: Card payment balance label or amount-choice chip. Distinguish minimum payment, statement balance, full repayment and current balance. Source: ui/LiveCardsUi.kt:100, ui/LiveTransferScreen.kt:460, ui/LiveTransferScreen.kt:469, ui/Operations.kt:150, ui/Operations.kt:156. -->
+    <!-- Context: Live card details, live card/service balance choices and demo payment entry. Display: Minimum-payment balance label or amount-choice button. Live balance buttons show bank amount and currency and fill the amount field without submitting. Source: ui/LiveCardsUi.kt:101, ui/LiveTransferScreen.kt:486, ui/Operations.kt:150, ui/Operations.kt:156. Args: none. -->
     <string name="msg_minimum_payment">Минимальный платеж</string>
-    <!-- Context: Live payment balance panel for bank balanceAtCutoff, and duePayment when the destination is a service rather than a credit card. Display: Detail label for the statement/cutoff balance; distinguish it from current balance, minimum payment and card full repayment. Source: ui/LiveTransferScreen.kt:460. Args: none. -->
+    <!-- Context: Live card/service payment balance choices; bank balanceAtCutoff, or duePayment for a service. Display: Statement/cutoff balance button label, distinct from current total and minimum payment. Button includes the bank amount and currency; tapping fills the amount field only. Source: ui/LiveTransferScreen.kt:488, ui/LiveTransferScreen.kt:489. Args: none. -->
     <string name="msg_balance_at_cut_off">Задолженность на дату выписки</string>
-    <!-- Context: Live credit-card payment balance panel; this label maps the bank duePayment field when isCard is true. Display: Detail-row label meaning full repayment amount, not a cash/physical-banknote payment method, money already paid or minimum payment. Source: ui/LiveTransferScreen.kt:460. Args: none. -->
+    <!-- Context: Live credit-card payment balance choices, mapping the bank duePayment field. Display: Full-repayment amount button label; does not mean a cash payment method, amount already paid or minimum payment. Tapping fills the amount field only. Source: ui/LiveTransferScreen.kt:488. Args: none. -->
     <string name="msg_cash_payment">Полное погашение</string>
-    <!-- Context: Live card/service balance and payment amount choices. Display: Card payment balance label or amount-choice chip. Distinguish minimum payment, statement balance, full repayment and current balance. Source: ui/LiveTransferScreen.kt:460. -->
+    <!-- Context: Retained current-balance label; currently unused. Live payment amount choices use the total-balance label. Display: Short balance label. Source: unused. Args: none. -->
     <string name="msg_current_balance">Текущий баланс</string>
     <!-- Context: Live card/service balance and payment amount choices. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveTransferScreen.kt:456. -->
     <string name="msg_check_balance">Проверить баланс</string>
@@ -1057,8 +1057,8 @@
     <string name="msg_check_balance_again">Проверить баланс ещё раз</string>
     <!-- Context: Live transfer and payment flow; Live card/service balance and payment amount choices. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveTransferScreen.kt:156, ui/LiveTransferScreen.kt:379, ui/LiveTransferScreen.kt:380, ui/LiveTransferScreen.kt:449. -->
     <string name="msg_checking_destination_balance">Проверка баланса получателя…</string>
-    <!-- Context: Live card/service balance and payment amount choices. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/LiveTransferScreen.kt:447. -->
-    <string name="msg_balance_sent_by_the_bank">Баланс отправлен банком</string>
+    <!-- Context: Live card/service payment form with bank-provided balances. Display: Short heading introducing balance amount-choice buttons; choosing one fills the amount field without making a request or payment. Source: ui/LiveTransferScreen.kt:471. Args: none. -->
+    <string name="msg_balance_sent_by_the_bank">Выберите сумму</string>
     <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:123, ui/LiveTransferScreen.kt:219, ui/LiveTransferScreen.kt:435. -->
     <string name="msg_loading_accounts_and_recipients">Загрузка счетов и получателей…</string>
     <!-- Context: Live transfer and payment flow. Display: Reconciliation checkbox: user attests to checking an uncertain operation or card-setting change with the bank. Source: ui/LiveTransferScreen.kt:424. -->
@@ -1089,10 +1089,10 @@
     <string name="msg_consulting_amount_charges_and_quote">Расчёт суммы, комиссий и курса…</string>
     <!-- Context: Live transfer and payment flow. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: ui/LiveTransferScreen.kt:392. -->
     <string name="msg_select_a_source_and_destination_account">Выберите счёт списания и получателя.</string>
-    <!-- Context: Live transfer/card/service-payment entry after selecting server-offered source and destination and entering an amount. Display: Primary button requests a fresh bank preflight calculation of amounts, currencies, taxes and fees; opens review and does not submit the money operation. Source: ui/LiveTransferScreen.kt:390. Args: none. -->
+    <!-- Context: Live transfer entry after selecting bank-offered source and destination and entering an amount. Display: Primary button requests a fresh bank quote for review; it does not submit money. Payment forms use the separate Pay action label. Source: ui/LiveTransferScreen.kt:415. Args: none. -->
     <string name="msg_continue_and_check_quote">Продолжить и запросить расчёт</string>
-    <!-- Context: Live transfer and payment flow. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/LiveTransferScreen.kt:389. -->
-    <string name="msg_continue_request_a_quote_from_the_bank_review_the">Нажатие «Продолжить» запросит расчёт у банка. Проверьте суммы, комиссии и обменный курс перед подтверждением отправки.</string>
+    <!-- Context: Live transfer/card/service payment entry. Display: Informational banner beside Pay or Continue and request quote. Explains that this step obtains a bank quote and that reviewing amounts, fees and exchange rate precedes final confirmation. Source: ui/LiveTransferScreen.kt:414. Args: none. -->
+    <string name="msg_continue_request_a_quote_from_the_bank_review_the">Банк выполнит предварительный расчёт. Проверьте суммы, комиссии и курс обмена перед подтверждением.</string>
     <!-- Context: Live transfer and payment flow. Display: Supporting text beneath memo, account-number or verification-code input. Preserve the allowed lengths and character/digit constraints. Source: ui/LiveTransferScreen.kt:388. -->
     <string name="msg_if_you_write_a_concept_use_to_characters">Назначение платежа должно содержать от 3 до 100 символов, если оно указано.</string>
     <!-- Context: Live transfer and payment flow. Display: Supporting text below live amount input. Currency fragment may be absent. Do not imply a debit happens before explicit confirmation. Source: ui/LiveTransferScreen.kt:385. Args: %1$s = optional currency phrase, including its leading space (msg_in), or empty text; sentence must work in both cases. -->

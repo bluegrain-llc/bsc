@@ -272,8 +272,8 @@ class LiveScreenTest {
         launch(bank)
         val directory = java.io.File(compose.activity.getExternalFilesDir(null), "publishing-assets").apply { mkdirs() }
         fun capture(name: String) {
-            val target = if (compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isNotEmpty()) compose.onNodeWithTag("live-login-dialog") else compose.onRoot()
-            val bitmap = target.captureToImage().asAndroidBitmap()
+            val bitmap = if (compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isNotEmpty())
+                captureFictionalLoginDialog(compose) else compose.onRoot().captureToImage().asAndroidBitmap()
             val crop = android.graphics.Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, minOf(bitmap.height, bitmap.width * 2))
             java.io.File(directory, name).outputStream().use { crop.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }

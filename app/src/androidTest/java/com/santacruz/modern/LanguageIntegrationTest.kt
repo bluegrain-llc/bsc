@@ -219,11 +219,11 @@ class LanguageIntegrationTest {
                 compose.onNodeWithTag("live-username").performScrollTo().assertIsDisplayed().assertTextContains("fictional-user")
                 compose.onNodeWithTag("live-password").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("live-remember-access").performScrollTo().assertIsDisplayed()
-                compose.onNodeWithTag("live-login-dialog").captureToImage().asAndroidBitmap().let { image ->
+                captureFictionalLoginDialog(compose).let { image ->
                     java.io.File(folder, "$tag-login-fields-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
                 }
                 compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed().assertIsEnabled()
-                compose.onNodeWithTag("live-login-dialog").captureToImage().asAndroidBitmap().let { image ->
+                captureFictionalLoginDialog(compose).let { image ->
                     java.io.File(folder, "$tag-login-submit-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
                 }
                 assertTrue(bank.requests.isEmpty())

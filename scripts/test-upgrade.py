@@ -32,6 +32,7 @@ def main():
     adb, aapt, signer = updater.tools()
     if not a.serial.startswith('emulator-') or run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.kernel.qemu']).strip() != '1':
         p.error('Upgrade tests require an explicitly selected emulator.')
+    api_level = int(run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.build.version.sdk']))
     if run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', updater.PACKAGE]).strip():
         p.error('Use a fresh emulator for EACH baseline and token state; an app already exists.')
     for iptables in ['iptables', 'ip6tables']:
@@ -122,7 +123,7 @@ def main():
         baselineVersion=dict(versionName=old.name, versionCode=old.code),
         candidateVersion=dict(versionName=candidate.name, versionCode=candidate.code),
         testApkSha256=digest(a.test_apk), tokenPhase=a.token_phase,
-        api=int(run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.build.version.sdk'])),
+        api=api_level,
         uidPreserved=True, networkBlocked=True, rejections=rejections,
         workflowRunId=os.environ.get('GITHUB_RUN_ID', 'local')))
     print('APK replacement, persisted state and seven rejection checks passed. No banking Activity or client started.')

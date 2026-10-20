@@ -29,9 +29,11 @@ local history over GitHub.
 
 `.github/workflows/ci.yml` runs on PRs and `main`, nightly, manually and as an
 extended pre-release check. Ubuntu 24.04, JDK 17, the checksum-pinned Gradle wrapper
-and SHA-pinned Actions are used. Job timeouts bound failures. Superseded PR runs
-are canceled. Only explicit reports and fictional screenshots are uploaded for
-14 days. Ordinary CI receives no distribution key or private integration config.
+and SHA-pinned Actions are used. Job timeouts bound failures. New PR updates and
+main pushes cancel superseded CI runs. Pinned release compatibility calls finish
+for their requested source. Only explicit reports and fictional screenshots are
+uploaded for 14 days. Ordinary CI receives no distribution key or private
+integration config.
 
 Every PR/main run checks all Python checker tests, translations and feature
 references; assembles debug and its tests; runs JVM tests, release lint and APK/AAB
@@ -50,12 +52,16 @@ Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
 using a fresh emulator for each source/state. Baseline IDs that share a source
 share exactly the same fictional APK; `fixtures.json` records their mapping in
 `baselineIdsBySource`. Trusted release tests still use a fresh emulator for every
-registered signed baseline/state, even when fixture sources coincide. Offline UI classes use separate
-instrumentation processes while retaining app data. API 26 PDF cases additionally
-use a separate process per case to isolate native renderer errors. On API 26,
-the platform PDF library can retain an error
-from an earlier malformed document and prevent later documents from opening in
-the same process. The isolated cases verify each path; they do not establish
+registered signed baseline/state, even when fixture sources coincide. UI tests and
+upgrade checks run on separate hosted runners. The UI allowlist is balanced into
+two shards by whole-class method count; every available test runs in exactly one
+shard. Each offline report records its shard index/count and exact selected tests.
+The gate requires every shard and upgrade job to succeed. Offline UI classes use
+separate instrumentation processes while retaining app data within each shard.
+API 26 PDF cases additionally use a separate process per case to isolate native
+renderer errors. On API 26, the platform PDF library can retain an error from an
+earlier malformed document and prevent later documents from opening in the same
+process. The isolated cases verify each path; they do not establish
 same-process recovery from that platform defect. See the
 [Android 8 PDF initialization/error handling](https://android.googlesource.com/platform/frameworks/base/+/android-8.0.0_r1/core/jni/android/graphics/pdf/PdfUtils.cpp). The local fixtures deliberately
 identify `fixtureSource` separately from an uncommitted owner's APK source.

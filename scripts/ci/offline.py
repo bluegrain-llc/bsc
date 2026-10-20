@@ -5,12 +5,15 @@ import os
 import subprocess
 import zipfile
 from common import ROOT, read, run, sdk, write, gradle
+from instrumentation import batches, junit, results, shard
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--serial', required=True)
 p.add_argument('--output', type=__import__('pathlib').Path, required=True)
 p.add_argument('--page-size-16k', action='store_true')
 p.add_argument('--prebuilt', action='store_true', help='Install APKs already assembled from this checkout without invoking Gradle.')
+p.add_argument('--shard-index', type=int, default=0, help='Zero-based index of a whole-class test shard.')
+p.add_argument('--shard-count', type=int, default=1, help='Number of shards covering the selected classes.')
 p.add_argument('--only', action='append', help='Run a subset of reviewed offline classes.')
 a = p.parse_args()
 adb = sdk() / 'platform-tools/adb'
@@ -31,6 +34,10 @@ if a.page_size_16k:
     if run([adb, '-s', a.serial, 'shell', 'getconf', 'PAGE_SIZE']).strip() != '16384':
         p.error('This task requires an actual 16 KB guest kernel.')
     selected = ['ReleaseCompatibilityTest#nativeLibrariesLoadWithSixteenKiBPages']
+try:
+    selected = shard(selected, a.shard_index, a.shard_count)
+except ValueError as error:
+    p.error(str(error))
 if os.environ.get('BSC_BANK_INTEGRATION_CONFIG') or os.environ.get('BSC_SIDELOAD_INTEGRATION_CONFIG'):
     p.error('The offline suite uses an unconfigured debug build and fictional transports.')
 if run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', 'com.santacruz.modern']).strip():
@@ -51,7 +58,6 @@ for apk in apks:
     run([adb, '-s', a.serial, 'install', '--no-incremental', apk])
 # Test classes use separate instrumentation processes while preserving app data/UID.
 # API 26 native PDF errors require additional per-case isolation for PDF classes.
-from instrumentation import batches
 result_code = 0
 import time
 deadline = time.monotonic() + 2400
@@ -71,12 +77,12 @@ with (a.output / 'instrumentation.txt').open('w') as log:
         except subprocess.TimeoutExpired:
             result_code = 1
             break
-from instrumentation import results, junit
 cases = results((a.output / 'instrumentation.txt').read_text())
 junit(cases, a.output / 'junit.xml')
 counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'failed', 'skipped']}
 actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
 report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
+    shard=dict(index=a.shard_index, count=a.shard_count),
     unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])
 disabled = run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d']).splitlines()
 report['disabledGuestLaunchers'] = [name for name in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher'] if 'package:' + name in disabled]

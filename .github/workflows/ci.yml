@@ -18,7 +18,8 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || inputs.source || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Pinned release compatibility calls finish even when main advances.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 jobs:
   checks:
     runs-on: ubuntu-24.04
@@ -63,6 +64,12 @@ jobs:
       fail-fast: false
       matrix:
         api: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended) && '[26,35,36]' || '[35]') }}
+        suite: [offline, upgrades]
+        shard: [0, 1]
+        # Upgrade paths run once per API; UI tests use two whole-class shards.
+        exclude:
+          - suite: upgrades
+            shard: 1
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -84,22 +91,32 @@ jobs:
           scripts/ci/hosted-sdk-space.sh
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;default;x86_64"
-      - name: Build UI fixtures before booting guest
-        run: python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+      # Restore unconfigured app classes before fixture builds disable task caching.
+      - name: Build unconfigured APKs before booting guests
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          gradle_tasks=(:app:assembleDebug)
+          if [[ "$SUITE" == offline ]]; then gradle_tasks+=(:app:assembleDebugAndroidTest); fi
+          python3 scripts/ci/gradle.py --no-daemon --console=plain "${gradle_tasks[@]}"
       - name: Offline suite, seven languages and large text
+        if: matrix.suite == 'offline'
         env:
           API: ${{ matrix.api }}
-        run: python3 scripts/ci/emulator.py --api "$API" --ui -- python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --output "artifacts/ci/api$API"
+          SHARD: ${{ matrix.shard }}
+        run: python3 scripts/ci/emulator.py --api "$API" --ui -- python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --shard-index "$SHARD" --shard-count 2 --output "artifacts/ci/api$API"
       - name: Build fictional previous-source fixtures
+        if: matrix.suite == 'upgrades'
         run: python3 scripts/ci/fixture-build.py --output "$RUNNER_TEMP/fixtures"
       - name: Pending and active upgrade paths
+        if: matrix.suite == 'upgrades'
         env:
           API: ${{ matrix.api }}
         run: python3 scripts/ci/fixture-test.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --output "artifacts/ci/fixture$API"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: android-${{ matrix.api }}-${{ github.run_id }}
+          name: android-${{ matrix.api }}-${{ matrix.suite }}-${{ matrix.shard }}-${{ github.run_id }}
           retention-days: 14
           path: |
             artifacts/ci/

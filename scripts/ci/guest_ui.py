@@ -27,6 +27,13 @@ def prepare(adb, serial):
             windows = run([adb, '-s', serial, 'shell', 'dumpsys', 'window'], timeout=30)
             anrs = set(re.findall(r'Application Not Responding:\s*([A-Za-z0-9_.:]+)', windows))
             if anrs - {'com.android.systemui'}:
+                # No target APK exists yet; retain framework diagnostics without recovering.
+                try:
+                    details = run([adb, '-s', serial, 'shell', 'dumpsys', 'activity', 'lastanr'], timeout=30)
+                    if details:
+                        print('Fresh guest ANR diagnostics:\n' + details[-12000:], flush=True)
+                except Exception:
+                    print('Fresh guest ANR diagnostics unavailable.', flush=True)
                 raise RuntimeError('Unexpected ANR during guest bootstrap: ' + ', '.join(sorted(anrs)))
             last = next((line for line in windows.splitlines() if 'mCurrentFocus=' in line), '')
             if not anrs and any(needle in last for needle in needles):

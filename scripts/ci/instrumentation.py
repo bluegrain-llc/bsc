@@ -3,6 +3,24 @@ import re
 import xml.etree.ElementTree as ET
 
 
+def shard(selected, index, count):
+    """Balance whole classes by method count, keeping their process state together."""
+    if count < 1 or not 0 <= index < count:
+        raise ValueError('Use a positive shard count and an index within that count.')
+    classes = {}
+    for test in selected:
+        classes.setdefault(test.split('#')[0], []).append(test)
+    if count > len(classes):
+        raise ValueError('Each shard must contain at least one test class.')
+    loads = [0] * count
+    assignments = {}
+    for name in sorted(classes, key=lambda name: (-len(classes[name]), name)):
+        target = min(range(count), key=lambda target: loads[target])
+        assignments[name] = target
+        loads[target] += len(classes[name])
+    return [test for test in selected if assignments[test.split('#')[0]] == index]
+
+
 def batches(selected, api):
     """Keep normal test classes together; isolate the legacy native PDF process state."""
     isolated = {'StatementPdfTest', 'StatementSavingScreenTest', 'StatementsScreenTest'} if api < 28 else set()

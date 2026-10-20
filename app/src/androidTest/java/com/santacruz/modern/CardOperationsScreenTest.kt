@@ -27,6 +27,11 @@ class CardOperationsScreenTest {
             else -> error("Unexpected fictional card route")
         }
     }, MemorySubmissionGuard())
+    private fun selectFirstCard() {
+        val card = hasTestTag("card-operation-card-0") and isEnabled()
+        compose.waitUntil(10_000) { compose.onAllNodes(card).fetchSemanticsNodes().size == 1 }
+        compose.onNode(card).performScrollTo().performClick()
+    }
     @Test fun lossAndTheftRequireSeparateReviewBeforeSubmitting() {
         var kind by mutableStateOf(CardOperation.LOST)
         compose.runOnUiThread { compose.activity.setContent { AppLanguageProvider { SantaCruzTheme {
@@ -34,7 +39,7 @@ class CardOperationsScreenTest {
         } } } }
         for ((index, operation) in listOf(CardOperation.LOST, CardOperation.STOLEN).withIndex()) {
             compose.runOnUiThread { kind = operation }
-            compose.onNodeWithTag("card-operation-card-0").performScrollTo().performClick()
+            selectFirstCard()
             compose.onNodeWithTag("card-operation-review").performScrollTo().performClick()
             assertEquals(index, writes.size)
             compose.onNodeWithText(message(R.string.co_loss_warning).resolve(compose.activity)).performScrollTo().assertIsDisplayed()
@@ -47,7 +52,7 @@ class CardOperationsScreenTest {
     @Test fun travelCollectsDestinationsBeforeReviewAndSendsOnlyOnConfirmation() {
         val service = service(CardOperation.TRAVEL)
         compose.runOnUiThread { compose.activity.setContent { AppLanguageProvider { SantaCruzTheme { LiveCardOperationsScreen(service, {}, {}) } } } }
-        compose.onNodeWithTag("card-operation-card-0").performScrollTo().performClick()
+        selectFirstCard()
         compose.onNodeWithTag("card-operation-country").performScrollTo().performClick()
         compose.onNodeWithText("País ficticio").performClick()
         compose.onNodeWithTag("card-operation-from").performScrollTo().performTextInput(LocalDate.now().plusDays(1).toString())

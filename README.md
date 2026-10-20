@@ -15,6 +15,8 @@ Banking-edition launches enter live banking after terms acceptance and ignore st
 
 Personal account stages require validation on the owner's device. Anonymous session and FAQ were verified against the actual server; this does **not** establish that personal authentication, device enrollment, account reads or money transfers work for a particular account. The bank's exchange-rate endpoint returned an internal error during research. Additional original workflows (Express, international/SIP, scheduled operations, loans, NCF and others) are documented in the research inventory; documentation does not imply implemented native support.
 
+The signed-out home has a separate Log in button, showing a username preview only when credentials are saved. It opens a secure username/password/Remember login dialog; startup and opening the dialog never request biometrics or bank login. Closing the dialog discards manual credentials.
+
 Remembering username and password defaults on for a first login when strong biometrics are available. The owner can uncheck it. Credentials are saved only after approval of the system biometric prompt, as an AES-GCM encrypted blob protected by an Android Keystore key that requires strong biometric authentication for every use. With remembering disabled or biometrics unavailable, credentials stay in memory. Native Token BSC enrollment separately persists its seed, owner/device binding and recovery phase encrypted with an Android Keystore key after explicit contract/storage consent. Generated OTPs and bank session tokens are never written to storage or logs; credentials are never logged. Account/recipient data stays in memory and is never automatically persisted. Explicit statement previews use a separate private cache and are removed on closure or the next launch after interruption. Explicit PDF saving writes persistent copies to the location selected through Android’s file picker; these copies may be synchronized by the selected provider and survive logout/cache cleanup. Explicit PDF sharing and CSV exports create temporary files in the private export cache; files older than a day are removed on the next launch/export. The FileProvider exposes only that export directory to the receiving app selected by the user. Real-bank screens disable screenshots. Login credentials are excluded from autofill; only the current SMS-code field can accept system autofill. Separate durable opaque markers protect money, beneficiary and card writes with uncertain outcomes; administrative reconciliation never clears a money marker. The owner must check actual bank history or recipient lists/status before clearing a marker.
 
 Pay and Transfer opened from account details use that account directly and hide the source picker. The chosen account must resolve to one eligible bank payer; unavailable or ambiguous funding blocks continuation. General entry and card-detail funding retain selection.
@@ -30,8 +32,8 @@ show only their last four digits, including after opening details. Explicit copy
 actions retain exact bank identifiers and complete numbers only when supplied. Historical fake
 administration fixtures remain engineering evidence, not supported live behavior.
 Required password/security setup and device enrollment require fresh bank login.
-After registration the app stays open and offers saved-access biometric re-entry
-once; it never silently replays a retained password. Recovery uses the official site.
+After registration the app stays open and returns to the login entry; saved
+access requires explicit login and biometric approval before submitting again. Recovery uses the official site.
 Use the [owner-device validation checklist](research/LIVE-VALIDATION.md) to record
 login, token and read-only account/statement checks against the exact installed APK.
 
@@ -66,7 +68,7 @@ for deployment; a website-only update preserves existing APK releases and tags.
 
 ## Build and run
 
-The current release source is **1.12.5 (34)** in `release/version.json`.
+The current release source is **1.12.6 (35)** in `release/version.json`.
 [Private release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
 promotion. Prepare versions and release notes through a PR. Owner installation

@@ -29,7 +29,7 @@ class FirstUseNoticeTest {
     }
 
     private fun waitForBankEntry() = compose.waitUntil(10_000) {
-        compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() ||
+        compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() ||
             compose.onAllNodesWithText(context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("es")) }).getString(R.string.msg_bank_configuration_missing)).fetchSemanticsNodes().isNotEmpty() ||
             compose.onAllNodesWithText(context.createConfigurationContext(android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("es")) }).getString(R.string.msg_we_could_not_prepare_the_connection_reopen_the_app)).fetchSemanticsNodes().isNotEmpty()
     }
@@ -133,7 +133,9 @@ class FirstUseNoticeTest {
         context.getSharedPreferences("santacruz_demo", 0).edit().putBoolean("entered", true).commit()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitForBankEntry()
-        if (compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty()) {
+        if (compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("live-password").assertDoesNotExist()
+            openFixtureLogin(compose)
             compose.onNodeWithTag("live-password").assertExists()
         } else {
             // No independently issued integration: setup must expose neither credential field.

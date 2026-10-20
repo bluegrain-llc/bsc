@@ -57,7 +57,7 @@ class LoginPrerequisitesScreenTest {
     private fun launch(bank: FakeBank) {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
         compose.setContent { SpanishFixture { LiveBankScreen({}, { client }, { noSaved }) } }
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+        openFixtureLogin(compose)
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performTextInput("fake-old-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
@@ -73,7 +73,7 @@ class LoginPrerequisitesScreenTest {
         compose.onNodeWithTag("login-setup-confirm").performTextInput("fake-new-password")
         assertTrue(bank.writes.isEmpty())
         scrollToTag("login-setup-submit"); compose.onNodeWithTag("login-setup-submit").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, bank.writes.size); assertEquals(0, bank.accountReads)
         assertEquals("fake-new-password", bank.writes.single()["NewPassword"]!!.jsonPrimitive.content)
     }
@@ -94,7 +94,7 @@ class LoginPrerequisitesScreenTest {
         assertTrue(bank.writes.isEmpty())
         compose.onNodeWithText("fake answer 0").assertDoesNotExist()
         scrollToTag("login-setup-submit"); compose.onNodeWithTag("login-setup-submit").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(5, bank.writes.single()["SecurityQuestions"]!!.jsonArray.size)
         assertEquals(0, bank.accountReads)
     }

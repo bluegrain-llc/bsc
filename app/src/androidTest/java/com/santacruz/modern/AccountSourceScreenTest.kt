@@ -2,8 +2,13 @@ package com.santacruz.modern
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -23,7 +28,7 @@ import java.util.Locale
 /** Real Compose forms; every bank response and identity is fictional. No financial submission. */
 class AccountSourceScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private class Bank(val eligible: Boolean = true) : BankTransport {
+    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         override suspend fun execute(request: BankRequest): BankHttpResponse {
@@ -38,8 +43,11 @@ class AccountSourceScreenTest {
                     val contract = if (route == "getContractServices") ",\"contractNumber\":\"fictional-service-contract\"" else ""
                     """{"Accounts":[{"number":"999999","currency":"DOP","alias":"Other account"},{"number":"$chosen","currency":"RD$","alias":"Chosen bank account"}],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract}]}"""
                 }
-                route == "getCreditCardBalance" -> """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
-                route == "getBillBalance" -> """{"monetaryInfo":{"currency":"DOP","currentBalance":100,"allowPartialPayment":true},"generalInfo":{}}"""
+                route == "getCreditCardBalance" -> paymentBalances?.let { JsonObject(it + ("currency" to JsonPrimitive("DOP"))).toString() }
+                    ?: """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
+                route == "getBillBalance" -> paymentBalances?.let { buildJsonObject {
+                    put("monetaryInfo", JsonObject(it + ("currency" to JsonPrimitive("DOP")))); put("generalInfo", buildJsonObject {})
+                }.toString() } ?: """{"monetaryInfo":{"currency":"DOP","currentBalance":100,"allowPartialPayment":true},"generalInfo":{}}"""
                 route in setOf("getBankPayeesList", "list", "getBankList", "getAccountTypeListTransfers") -> "[]"
                 route == "getCompanyServices" -> """{"CompaniesServices":[]}"""
                 route == "getCurrencyList" -> """[{"shortName":"DOP","value":"DOP"}]"""
@@ -57,18 +65,25 @@ class AccountSourceScreenTest {
             return BankHttpResponse(200, body)
         }
     }
-    private fun launch(bank: Bank, payment: Boolean = false, scoped: Boolean = true) {
+    private fun launch(bank: Bank, payment: Boolean = false, scoped: Boolean = true, language: State<String>? = null, textScale: State<Float>? = null) {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
         runBlocking { client.login("fake-user", "fake-password") }
         PersistentSubmissionGuard(compose.activity).acknowledgeReconciled()
-        val locale = Locale.forLanguageTag("es")
-        val config = android.content.res.Configuration(compose.activity.resources.configuration).apply { setLocale(locale) }
-        val translated = compose.activity.createConfigurationContext(config)
-        compose.setContent { CompositionLocalProvider(LocalContext provides translated, LocalConfiguration provides config, LocalAppLocale provides locale) {
-            SantaCruzTheme { LiveTransferScreen(client, {}, {}, paymentMode = payment,
-                initialSourceAccount = if (scoped) Account("selected", "Chosen summary account", "000123456", Currency.DOP, 1000000) else null) }
-        } }
+        compose.setContent {
+            val tag = language?.value ?: "es"
+            val scale = textScale?.value ?: 1f
+            val locale = remember(tag) { Locale.forLanguageTag(tag) }
+            val config = remember(tag, scale) { android.content.res.Configuration(compose.activity.resources.configuration).apply {
+                setLocale(locale); fontScale = scale
+            } }
+            val translated = remember(config) { compose.activity.createConfigurationContext(config) }
+            CompositionLocalProvider(LocalContext provides translated, LocalConfiguration provides config, LocalAppLocale provides locale,
+                LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                SantaCruzTheme { LiveTransferScreen(client, {}, {}, paymentMode = payment,
+                    initialSourceAccount = if (scoped) Account("selected", "Chosen summary account", "000123456", Currency.DOP, 1000000) else null) }
+            }
+        }
     }
     private fun waitFor(tag: String) = compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     private fun review(prefix: String, totalBalance: Boolean = false) {
@@ -77,8 +92,8 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("$prefix-destination").performScrollTo().performClick()
         compose.onNodeWithText("Fictional destination", substring = true).performClick()
         if (totalBalance) {
-            compose.waitUntil(10_000) { compose.onAllNodesWithText("Saldo total").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Saldo total").performScrollTo().performClick()
+            waitFor("live-balance-currentBalance")
+            compose.onNodeWithTag("live-balance-currentBalance").performScrollTo().performClick()
         } else {
             compose.onNodeWithTag("$prefix-amount").performScrollTo().performTextClearance()
             compose.onNodeWithTag("$prefix-amount").performTextInput("10.00")
@@ -110,6 +125,83 @@ class AccountSourceScreenTest {
         }
         assertEquals(2, bank.quotes.size)
     }
+    private fun verifyBalanceChoices(service: Boolean) {
+        val amounts = linkedMapOf("minPayment" to "12.34", "currentBalance" to "150.00", "duePayment" to "98.76", "balanceAtCutoff" to "88.50")
+        val bank = Bank(paymentBalances = buildJsonObject { amounts.forEach { (key, value) -> put(key, value) } })
+        launch(bank, payment = true)
+        waitFor("live-payment-amount")
+        if (service) compose.onNodeWithText("Servicios").performScrollTo().performClick()
+        compose.onNodeWithTag("live-payment-destination").performScrollTo().performClick()
+        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        waitFor("live-balance-currentBalance")
+        amounts.forEach { (key, value) ->
+            compose.onNodeWithTag("live-balance-$key").performScrollTo().assertHasClickAction().assertIsEnabled().performClick()
+            compose.onNodeWithTag("live-payment-amount").performScrollTo().assertTextContains(value)
+            assertTrue(bank.quotes.isEmpty())
+            assertFalse(bank.routes.contains("submitTransaction"))
+        }
+        compose.onNodeWithTag("live-payment-next").performScrollTo().assertTextContains("Pagar").performClick()
+        waitFor("live-payment-submit")
+        assertEquals(8850L, Money.parseMinor(bank.quotes.single()["amountTo"]!!.jsonPrimitive.content))
+        assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+    @Test fun cardBalanceButtonsFillExactAmountsWithoutSubmitting() = verifyBalanceChoices(service = false)
+    @Test fun serviceBalanceButtonsFillExactAmountsWithoutSubmitting() = verifyBalanceChoices(service = true)
+
+    @Test fun paymentBalanceChoicesFitEveryLanguageAtNormalAndLargeText() {
+        val language = mutableStateOf("es")
+        val scale = mutableStateOf(1f)
+        val bank = Bank(paymentBalances = buildJsonObject {
+            put("minPayment", "12.34"); put("currentBalance", "1234567.89")
+            put("duePayment", "987654.32"); put("balanceAtCutoff", "876543.21")
+        })
+        launch(bank, payment = true, language = language, textScale = scale)
+        waitFor("live-payment-amount")
+        compose.onNodeWithTag("live-payment-destination").performScrollTo().performClick()
+        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        waitFor("live-balance-currentBalance")
+        val initialRoutes = bank.routes.toList()
+        val folder = java.io.File(compose.activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in listOf("es", "en", "de", "fr", "ru", "uk", "pt")) {
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { language.value = tag; scale.value = size }
+                listOf("minPayment", "currentBalance", "duePayment", "balanceAtCutoff").forEach { key ->
+                    compose.onNodeWithTag("live-balance-$key").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                }
+                compose.onNodeWithTag("live-balance-currentBalance").performScrollTo().performClick()
+                compose.onNodeWithTag("live-payment-amount").performScrollTo().assertTextContains("1234567.89")
+                compose.onNodeWithTag("live-payment-next").performScrollTo().assertIsDisplayed()
+                compose.onRoot().captureToImage().asAndroidBitmap().let { image ->
+                    java.io.File(folder, "$tag-payment-amount-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+                compose.onNodeWithTag("live-balance-minPayment").performScrollTo()
+                compose.onRoot().captureToImage().asAndroidBitmap().let { image ->
+                    java.io.File(folder, "$tag-payment-balances-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+                assertEquals(initialRoutes, bank.routes)
+                assertTrue(bank.quotes.isEmpty())
+            }
+        }
+    }
+
+    @Test fun unavailableOrInvalidBalanceChoicesStayDisabled() {
+        val bank = Bank(paymentBalances = buildJsonObject {
+            put("minPayment", "12.34"); put("activateMinPayment", false)
+            put("currentBalance", "0.00"); put("duePayment", "-4.00"); put("balanceAtCutoff", "12.345")
+        })
+        launch(bank, payment = true)
+        waitFor("live-payment-amount")
+        compose.onNodeWithTag("live-payment-destination").performScrollTo().performClick()
+        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        waitFor("live-balance-currentBalance")
+        listOf("minPayment", "currentBalance", "duePayment", "balanceAtCutoff").forEach { key ->
+            compose.onNodeWithTag("live-balance-$key").performScrollTo().assertIsNotEnabled()
+        }
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
     @Test fun unavailableAccountBlocksQuoteAndNeverFallsBackToOtherPayer() {
         val bank = Bank(eligible = false); launch(bank)
         waitFor("live-transfer-next")

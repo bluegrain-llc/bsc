@@ -95,6 +95,7 @@ class LiveCardsScreenTest {
     private fun launch(bank: FakeBank) {
         val client = MobileBankClient(ClientSigningConfiguration("fictional-app", "fictional-secret"), DeviceIdentity("fictional-device", "Pixel", "Google", "Android"), bank)
         compose.setContent { autofillTree = androidx.compose.ui.platform.LocalAutofillTree.current; SantaCruzTheme { LiveBankScreen({}, { client }, { NoSavedLogin() }) } }
+        openFixtureLogin(compose)
         compose.onNodeWithTag("live-username").performTextInput("fictional-user")
         compose.onNodeWithTag("live-password").performTextInput("fictional-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
@@ -319,7 +320,7 @@ class LiveCardsScreenTest {
         val bank = FakeBank(catalogueGate = gate); launch(bank)
         compose.onNodeWithTag("live-logout").performClick()
         compose.onNodeWithText("Cerrar sesión").performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }
         gate.complete(Unit); compose.waitForIdle()
         compose.onAllNodesWithTag("live-compact-cards").assertCountEquals(0)
         compose.onNodeWithTag("live-accounts").assertDoesNotExist()

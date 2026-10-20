@@ -21,6 +21,12 @@ wins, and unresolved contracts still block quoting. Card payments retain the num
 bank-offered card context instead of replacing them with balance metadata.
 Reward points are not monetary funding accounts.
 
+Each bank-provided payment balance is an amount-choice button showing its label,
+exact amount and currency. Tapping one fills the amount field without requesting
+a quote or submitting payment. Disabled bank options, nonpositive amounts and
+amounts that cannot be represented exactly in minor units remain disabled. The
+Pay button requests a quote for review; final confirmation remains separate.
+
 Opening Pay or Transfer from an account fixes that account as the payer and hides
 the source picker, including when changing transfer kind or switching between
 cards and services. Resolve its complete account number and currency to exactly
@@ -182,3 +188,5 @@ Use fake request logs to prove ordering and zero writes before confirmation. Cov
 empty catalogues, identical suffixes, stale quotes, network changes, exact available
 balance, negative fees, multi-currency quotes and logout at each suspension point.
 Owner-account execution and settlement require separate validation.
+
+- Payment balance buttons fill exact amounts, preserve the selected payer and never submit on selection: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:cardBalanceButtonsFillExactAmountsWithoutSubmitting,serviceBalanceButtonsFillExactAmountsWithoutSubmitting,unavailableOrInvalidBalanceChoicesStayDisabled,paymentBalanceChoicesFitEveryLanguageAtNormalAndLargeText

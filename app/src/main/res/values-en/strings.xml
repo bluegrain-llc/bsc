@@ -477,7 +477,7 @@
     <string name="msg_i_have_already_checked_the_bank_lists_and_the">I have checked the bank’s beneficiary lists and the result of the previous request. This does not resend the request.</string>
     <!-- Context: Live beneficiary management. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveBeneficiariesScreen.kt:446. -->
     <string name="msg_confirm_bank_review">Confirm bank review</string>
-    <!-- Context: Demo/live confirmation dialogs and reviews, bank-channel handoff, native card-operation draft review, Token BSC enrollment/unlink/translation and statement bulk selection. Display: Cancel button dismisses the current dialog/review or clears that local draft/selection; it does not cancel an already submitted bank operation. Translation cancellation retains the bank original. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:793, ui/LiveBeneficiariesScreen.kt:443, ui/LiveCardOperationsScreen.kt:114, ui/LiveCardsUi.kt:138, ui/LiveStatementsScreen.kt:254, ui/LiveTransferScreen.kt:415, ui/LiveTransferScreen.kt:438, ui/NativeTokenScreen.kt:231, ui/NativeTokenScreen.kt:258, ui/People.kt:88, ui/TokenContractContent.kt:42. Args: none. -->
+    <!-- Context: Secure live login cancellation; demo/live confirmation dialogs and reviews, bank-channel handoff, native card-operation draft review, Token BSC enrollment/unlink/translation and statement bulk selection. Display: Cancel button dismisses the current dialog/review or clears that local draft/selection; closing the login dialog discards manually entered credentials without deleting remembered access; it does not cancel an already submitted bank operation. Translation cancellation retains the bank original. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:793, ui/LiveBankScreen.kt:1372, ui/LiveBeneficiariesScreen.kt:443, ui/LiveCardOperationsScreen.kt:114, ui/LiveCardsUi.kt:138, ui/LiveStatementsScreen.kt:254, ui/LiveTransferScreen.kt:415, ui/LiveTransferScreen.kt:438, ui/NativeTokenScreen.kt:231, ui/NativeTokenScreen.kt:258, ui/People.kt:88, ui/TokenContractContent.kt:42. Args: none. -->
     <string name="msg_cancel">Cancel</string>
     <!-- Context: Live beneficiary management. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBeneficiariesScreen.kt:442. -->
     <string name="msg_save_to_bank">Save to bank</string>
@@ -791,7 +791,7 @@
     <string name="msg_share_my_qr">Share my QR</string>
     <!-- Context: Demo account details and action shortcuts; Live login, accounts and history. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/BankingApp.kt:297, ui/LiveBankScreen.kt:1183. -->
     <string name="msg_see_movements">View transactions</string>
-    <!-- Context: Demo account details and action shortcuts; Live login, accounts and history. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/BankingApp.kt:295, ui/LiveBankScreen.kt:1178. -->
+    <!-- Context: Demo account payment shortcut; live home/account payment entry; live card/service payment form. Display: Pay action label. Entry opens the payment form; on that form it requests a bank quote and opens review, without submitting money. The adjacent banner explains the quote and confirmation steps. Source: ui/BankingApp.kt:295, ui/LiveBankScreen.kt:1141, ui/LiveBankScreen.kt:1178, ui/LiveTransferScreen.kt:415. Args: none. -->
     <string name="msg_pay">Pay</string>
     <!-- Context: Demo account details and action shortcuts. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/BankingApp.kt:287. -->
     <string name="msg_test_holder">Demo account holder</string>
@@ -1037,17 +1037,17 @@
     <string name="msg_could_not_obtain_terms_from_bank">Could not obtain terms from bank.</string>
     <!-- Context: Live transfer and payment flow. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveTransferScreen.kt:492. -->
     <string name="msg_loading_terms_sent_by_the_bank">Loading terms sent by the bank…</string>
-    <!-- Context: Live card/service balance and payment amount choices. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/LiveTransferScreen.kt:472. -->
-    <string name="msg_you_can_also_write_an_amount_the_bank_will">You can also enter an amount. The bank will validate the allowed options before quoting.</string>
-    <!-- Context: Live card/service balance and payment amount choices; Demo service/card payment entry. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveTransferScreen.kt:470, ui/Operations.kt:157. -->
+    <!-- Context: Live card/service payment balance choices. Display: Helper below balance buttons; tapping a balance fills the amount field and manual entry remains possible. Bank validation occurs when requesting a quote, before final confirmation. Source: ui/LiveTransferScreen.kt:509. Args: none. -->
+    <string name="msg_you_can_also_write_an_amount_the_bank_will">Tap a balance to use that amount, or enter another amount. The bank will validate it before quoting.</string>
+    <!-- Context: Live card/service balance choices and demo payment entry. Display: Amount-choice button label for the current total balance; the live button also shows the exact bank amount and currency. Tapping fills the amount field, without submitting payment. Source: ui/LiveTransferScreen.kt:487, ui/Operations.kt:157. Args: none. -->
     <string name="msg_total_balance">Total balance</string>
-    <!-- Context: Live card details with bank-provided balances and actions; Live card/service balance and payment amount choices; Demo service/card payment entry. Display: Card payment balance label or amount-choice chip. Distinguish minimum payment, statement balance, full repayment and current balance. Source: ui/LiveCardsUi.kt:100, ui/LiveTransferScreen.kt:460, ui/LiveTransferScreen.kt:469, ui/Operations.kt:150, ui/Operations.kt:156. -->
+    <!-- Context: Live card details, live card/service balance choices and demo payment entry. Display: Minimum-payment balance label or amount-choice button. Live balance buttons show bank amount and currency and fill the amount field without submitting. Source: ui/LiveCardsUi.kt:101, ui/LiveTransferScreen.kt:486, ui/Operations.kt:150, ui/Operations.kt:156. Args: none. -->
     <string name="msg_minimum_payment">Minimum payment</string>
-    <!-- Context: Live payment balance panel for bank balanceAtCutoff, and duePayment when the destination is a service rather than a credit card. Display: Detail label for the statement/cutoff balance; distinguish it from current balance, minimum payment and card full repayment. Source: ui/LiveTransferScreen.kt:460. Args: none. -->
+    <!-- Context: Live card/service payment balance choices; bank balanceAtCutoff, or duePayment for a service. Display: Statement/cutoff balance button label, distinct from current total and minimum payment. Button includes the bank amount and currency; tapping fills the amount field only. Source: ui/LiveTransferScreen.kt:488, ui/LiveTransferScreen.kt:489. Args: none. -->
     <string name="msg_balance_at_cut_off">Statement balance</string>
-    <!-- Context: Live credit-card payment balance panel; this label maps the bank duePayment field when isCard is true. Display: Detail-row label meaning full repayment amount, not a cash/physical-banknote payment method, money already paid or minimum payment. Source: ui/LiveTransferScreen.kt:460. Args: none. -->
+    <!-- Context: Live credit-card payment balance choices, mapping the bank duePayment field. Display: Full-repayment amount button label; does not mean a cash payment method, amount already paid or minimum payment. Tapping fills the amount field only. Source: ui/LiveTransferScreen.kt:488. Args: none. -->
     <string name="msg_cash_payment">Full payment</string>
-    <!-- Context: Live card/service balance and payment amount choices. Display: Card payment balance label or amount-choice chip. Distinguish minimum payment, statement balance, full repayment and current balance. Source: ui/LiveTransferScreen.kt:460. -->
+    <!-- Context: Retained current-balance label; currently unused. Live payment amount choices use the total-balance label. Display: Short balance label. Source: unused. Args: none. -->
     <string name="msg_current_balance">Current balance</string>
     <!-- Context: Live card/service balance and payment amount choices. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveTransferScreen.kt:456. -->
     <string name="msg_check_balance">Check balance</string>
@@ -1057,8 +1057,8 @@
     <string name="msg_check_balance_again">Check balance again</string>
     <!-- Context: Live transfer and payment flow; Live card/service balance and payment amount choices. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveTransferScreen.kt:156, ui/LiveTransferScreen.kt:379, ui/LiveTransferScreen.kt:380, ui/LiveTransferScreen.kt:449. -->
     <string name="msg_checking_destination_balance">Checking destination balance…</string>
-    <!-- Context: Live card/service balance and payment amount choices. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/LiveTransferScreen.kt:447. -->
-    <string name="msg_balance_sent_by_the_bank">Balance sent by the bank</string>
+    <!-- Context: Live card/service payment form with bank-provided balances. Display: Short heading introducing balance amount-choice buttons; choosing one fills the amount field without making a request or payment. Source: ui/LiveTransferScreen.kt:471. Args: none. -->
+    <string name="msg_balance_sent_by_the_bank">Choose amount</string>
     <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:123, ui/LiveTransferScreen.kt:219, ui/LiveTransferScreen.kt:435. -->
     <string name="msg_loading_accounts_and_recipients">Loading accounts and recipients…</string>
     <!-- Context: Live transfer and payment flow. Display: Reconciliation checkbox: user attests to checking an uncertain operation or card-setting change with the bank. Source: ui/LiveTransferScreen.kt:424. -->
@@ -1089,10 +1089,10 @@
     <string name="msg_consulting_amount_charges_and_quote">Calculating amount, fees and exchange rate…</string>
     <!-- Context: Live transfer and payment flow. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: ui/LiveTransferScreen.kt:392. -->
     <string name="msg_select_a_source_and_destination_account">Select a source account and a recipient.</string>
-    <!-- Context: Live transfer/card/service-payment entry after selecting server-offered source and destination and entering an amount. Display: Primary button requests a fresh bank preflight calculation of amounts, currencies, taxes and fees; opens review and does not submit the money operation. Source: ui/LiveTransferScreen.kt:390. Args: none. -->
+    <!-- Context: Live transfer entry after selecting bank-offered source and destination and entering an amount. Display: Primary button requests a fresh bank quote for review; it does not submit money. Payment forms use the separate Pay action label. Source: ui/LiveTransferScreen.kt:415. Args: none. -->
     <string name="msg_continue_and_check_quote">Continue and request quote</string>
-    <!-- Context: Live transfer and payment flow. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/LiveTransferScreen.kt:389. -->
-    <string name="msg_continue_request_a_quote_from_the_bank_review_the">Tapping Continue requests a quote from the bank. Review the amounts, fees and exchange rate before confirming.</string>
+    <!-- Context: Live transfer/card/service payment entry. Display: Informational banner beside Pay or Continue and request quote. Explains that this step obtains a bank quote and that reviewing amounts, fees and exchange rate precedes final confirmation. Source: ui/LiveTransferScreen.kt:414. Args: none. -->
+    <string name="msg_continue_request_a_quote_from_the_bank_review_the">The bank will provide a quote. Review the amounts, fees and exchange rate before confirming.</string>
     <!-- Context: Live transfer and payment flow. Display: Supporting text beneath memo, account-number or verification-code input. Preserve the allowed lengths and character/digit constraints. Source: ui/LiveTransferScreen.kt:388. -->
     <string name="msg_if_you_write_a_concept_use_to_characters">If you enter a memo, use 3 to 100 characters.</string>
     <!-- Context: Live transfer and payment flow. Display: Supporting text below live amount input. Currency fragment may be absent. Do not imply a debit happens before explicit confirmation. Source: ui/LiveTransferScreen.kt:385. Args: %1$s = optional currency phrase, including its leading space (msg_in), or empty text; sentence must work in both cases. -->
@@ -1295,13 +1295,13 @@
     <string name="msg_failed_to_delete_saved_access_try_again">Failed to delete saved access. Try again.</string>
     <!-- Context: Live login, accounts and history. Display: Feedback after a local action (copy, saved-login deletion, logout or reconciliation). Do not claim an additional bank-side result. Source: ui/LiveBankScreen.kt:1424. -->
     <string name="msg_saved_access_removed_from_this_device">Saved access removed from this device.</string>
-    <!-- Context: Live login with manually entered credentials or an encrypted saved login selected. Display: Primary button initiates authentication; saving/unlocking credentials may first show the biometric prompt, and bank challenges may follow. Source: ui/LiveBankScreen.kt:1407. Args: none. -->
+    <!-- Context: Live username/password dialog. Display: Submit button; manual credentials may first require biometric storage consent when Remember login is selected. With remembered credentials selected, biometric unlock precedes a bank login request. Opening the home login button alone does not authenticate. Source: ui/LiveBankScreen.kt:1418. Args: none. -->
     <string name="msg_access_the_bank">Access the bank</string>
     <!-- Context: Live login form when the remember-username-and-password checkbox is disabled because strong Android biometrics are unavailable. Display: Help below the checkbox points to device Settings, not app Settings; configure a supported strong biometric method, such as fingerprint. Does not promise every phone supports it or that setup itself authorizes bank access. Source: ui/LiveBankScreen.kt:1400. Args: none. -->
     <string name="msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41">Set up secure biometrics, such as a fingerprint, in device Settings to enable this option.</string>
     <!-- Context: Live login below the Remember login checkbox, including when manual login remains available. Display: Help explains that saved username AND password are encrypted and require biometric unlock; this does not require biometrics for manually entered credentials or satisfy bank checks. Source: ui/LiveBankScreen.kt:1397. Args: none. -->
     <string name="msg_encrypted_access_on_this_device_every_startup_requires_biometrics">Remembered login details are encrypted on this device and require biometrics to unlock. The bank may also require an SMS code or device approval.</string>
-    <!-- Context: Live login remember-access checkbox; first unsaved login defaults checked only when strong biometrics are available. Display: Compact checkbox label remembers BOTH username and password, after biometric storage approval; not only the username and not bank acceptance. Source: ui/LiveBankScreen.kt:1395. Args: none. -->
+    <!-- Context: Secure live login dialog. Display: Checkbox remembers both username and password after biometric storage approval, not bank acceptance. Defaults checked for saved access or first login with strong biometrics available; manual entry can opt out. Source: ui/LiveBankScreen.kt:1406. Args: none. -->
     <string name="msg_remember_user">Remember login</string>
     <!-- Context: Live login during manual password entry, while the field is masked. Display: Password-icon accessibility action reveals the manually entered characters; unavailable for the fixed saved-access placeholder. Source: ui/LiveBankScreen.kt:1383. Args: none. -->
     <string name="msg_show_password">Show password</string>
@@ -1309,17 +1309,17 @@
     <string name="msg_hide_password">Hide password</string>
     <!-- Context: Live login with a saved-access placeholder selected in the read-only password field. Display: Edit-icon TalkBack action clears the saved-password placeholder and opens manual password entry; it does not change the password at the bank. Source: ui/LiveBankScreen.kt:1380. Args: none. -->
     <string name="msg_enter_another_password">Enter another password</string>
-    <!-- Context: Live login, accounts and history. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveBankScreen.kt:1371. -->
+    <!-- Context: Secure live login dialog. Display: Password input label. Saved access uses a fixed masked placeholder and requires biometric unlock; the placeholder is not a decrypted password. Manual passwords remain memory-only. Source: ui/LiveBankScreen.kt:1390. Args: none. -->
     <string name="msg_password">Password</string>
-    <!-- Context: Live login, accounts and history. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveBankScreen.kt:1362. -->
+    <!-- Context: Secure live login dialog. Display: Username input label; remembered username may be prefilled from the credential-bound preview. Changing it selects manual password entry and does not alter stored credentials. Source: ui/LiveBankScreen.kt:1381. Args: none. -->
     <string name="msg_user">Username</string>
-    <!-- Context: Live login, accounts and history. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/LiveBankScreen.kt:1352. -->
+    <!-- Context: Removed live login connection widget; currently unused. Display: Retained widget helper. Source: unused. Args: none. -->
     <string name="msg_save_your_access_only_if_you_choose_to_use">Save your access only if you choose to use biometrics.</string>
-    <!-- Context: Live login, accounts and history. Display: Login feature label describing the native bank connection, not the external browser portal. Source: ui/LiveBankScreen.kt:1351. -->
+    <!-- Context: Removed live login connection widget; currently unused. Display: Retained widget heading. Source: unused. Args: none. -->
     <string name="msg_direct_connection_to_the_bank">Direct connection to the bank</string>
-    <!-- Context: Live login, accounts and history. Display: Supporting explanation on the live bank screen. Preserve whether information comes from the bank and which verification or device step is required. Source: ui/LiveBankScreen.kt:1344. -->
+    <!-- Context: Removed live login marketing introduction; currently unused. Display: Retained supporting marketing copy. Source: unused. Args: none. -->
     <string name="msg_access_your_personal_banco_santa_cruz_accounts">Access your personal Banco Santa Cruz accounts.</string>
-    <!-- Context: Live login, accounts and history. Display: Large welcome/login headline with an intentional line break. Preserve a natural short phrase on each line. Source: ui/LiveBankScreen.kt:1344. -->
+    <!-- Context: Removed live login marketing introduction; currently unused. Display: Retained short marketing heading. Source: unused. Args: none. -->
     <string name="msg_your_bank_closest">Your bank,\ncloser to you.</string>
     <!-- Context: Live login, accounts and history. Display: Back button from device validation/registration to bank sign-in. Source: ui/LiveBankScreen.kt:1225, ui/LiveBankScreen.kt:1250, ui/LiveBankScreen.kt:1338. -->
     <string name="msg_return_to_access">Back to sign in</string>
@@ -1969,4 +1969,6 @@
     <string name="msg_selected_source_unavailable">This account is not available as the source for this operation. Go back and choose another account.</string>
     <!-- Context: Live startup when the installed APK lacks its bank connection configuration; no login or bank request can start. Display: Setup failure explanation and recovery instruction; install a configured version rather than reopen this one. Source: ui/LiveBankScreen.kt:971. Args: none. -->
     <string name="msg_bank_configuration_missing">This version is missing its bank connection setup. Install a configured version to sign in.</string>
+    <!-- Context: Signed-out live home and credential dialog. Display: Login entry button and dialog heading. The entry button opens the username/password/remember-login modal, without starting biometrics or a bank request; a saved username preview appears only when credentials exist. Source: ui/LiveBankScreen.kt:1331, ui/LiveBankScreen.kt:1366. Args: none. -->
+    <string name="msg_log_in">Log in</string>
 </resources>

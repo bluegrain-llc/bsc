@@ -46,7 +46,11 @@ production builds, tags, release manifests and owner installs use committed meta
 Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
-Each baseline/state uses its own fresh emulator. Offline UI classes use separate
+Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
+using a fresh emulator for each source/state. Baseline IDs that share a source
+share exactly the same fictional APK; `fixtures.json` records their mapping in
+`baselineIdsBySource`. Trusted release tests still use a fresh emulator for every
+registered signed baseline/state, even when fixture sources coincide. Offline UI classes use separate
 instrumentation processes while retaining app data. API 26 PDF cases additionally
 use a separate process per case to isolate native renderer errors. On API 26,
 the platform PDF library can retain an error
@@ -85,7 +89,7 @@ Local commands (source `scripts/android-env.sh` first when using the local SDK):
 scripts/ci/checks.sh
 python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
 python3 scripts/ci/emulator.py --api 35 --ui -- \
-  python3 scripts/ci/offline.py --serial '{serial}' --output artifacts/ci/api35
+  python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --output artifacts/ci/api35
 python3 scripts/ci/fixture-build.py --output /absolute/new/private/fixtures
 python3 scripts/ci/fixture-test.py --fixtures /absolute/new/private/fixtures \
   --api 35 --output artifacts/ci/upgrades
@@ -100,7 +104,9 @@ SDK packages are `platforms;android-36`, `build-tools;36.0.0`, `emulator`,
 extra Google services during offline fixtures. Hosted jobs compile UI fixtures
 before booting the guest: cold compilation alongside a running guest can starve
 its launcher and produce an ANR dialog that takes focus from the tests. The
-in-guest build is then an incremental check. Failures retain bounded logcat,
+workflow uses `--prebuilt` to install those APKs without starting Gradle alongside
+the guest. Only use that option immediately after assembling unconfigured debug
+and test APKs from the same checkout; local invocations otherwise build by default. Failures retain bounded logcat,
 window and process diagnostics from the fictional guest. Disposable guests disable
 the system home/recents launcher before testing: its persistent ANR dialog also
 occurred without concurrent compilation and covered app clipboard, accessibility

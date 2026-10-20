@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import time
+import zipfile
 from common import ROOT, digest, policy, run, write, gradle, fixture_code, module, version
 from release import verify_upgrade_test_apk
 
@@ -22,6 +24,8 @@ run([Path(os.environ['JAVA_HOME']) / 'bin/keytool', '-genkeypair', '-keystore', 
     '-alias', 'androiddebugkey', '-keyalg', 'RSA', '-dname', 'CN=Fictional CI Upgrade', '-validity', '2'])
 config = folder / 'fixture.json'
 write(config, {'appId': 'upgrade-fixture-app', 'signingSecret': 'upgrade-fixture-secret'})
+# Only unconfigured compilation outputs may enter the shared Gradle cache.
+unconfigured_env = {name: value for name, value in os.environ.items() if not name.startswith('BSC_')}
 env = dict(os.environ, BSC_BANK_INTEGRATION_CONFIG=str(config), BSC_TEST_KEYSTORE=str(key))
 for name in list(env):
     if name.startswith(('BSC_DISTRIBUTION_', 'BSC_UPLOAD_', 'BSC_SIDELOAD_')) or name == 'BSC_UPGRADE_TEST_SOURCES':
@@ -57,7 +61,17 @@ for baseline in policy()['baselines']:
         with tarfile.open(archive) as content:
             content.extractall(previous, filter='data')
         archive.unlink()
+        started = time.monotonic()
+        run(gradle('--no-daemon', '--console=plain', ':app:assembleDebug', root=previous), cwd=previous, env=unconfigured_env)
+        with zipfile.ZipFile(previous / 'app/build/outputs/apk/debug/app-debug.apk') as unconfigured_apk:
+            if {'assets/bank-integration.json', 'assets/client-config.json'} & set(unconfigured_apk.namelist()):
+                raise ValueError('Unconfigured source build contains connection configuration.')
+        unconfigured_seconds = time.monotonic() - started
+        started = time.monotonic()
         run(gradle('--no-daemon', '--no-build-cache', '--console=plain', '-I', init, ':app:assembleDebug', root=previous), cwd=previous, env=env)
+        configured_seconds = time.monotonic() - started
+        print(f'Built previous source {source}: unconfigured {unconfigured_seconds:.1f}s, '
+              f'configured {configured_seconds:.1f}s.', flush=True)
         shutil.copyfile(previous / 'app/build/outputs/apk/debug/app-debug.apk', folder / (source + '.apk'))
         previous_codes.append(updater.identity(folder / (source + '.apk'), aapt, signer).code)
 test_sources = folder / 'upgrade-test-sources'
@@ -68,7 +82,9 @@ test_code = fixture_code(version()['versionCode'], previous_codes)
 candidate_init = folder / 'candidate-fixture.gradle'
 candidate_init.write_text(init.read_text().replace(
     "a.signingConfigs.getByName('debug').storeFile", f"a.defaultConfig.versionCode = {test_code}\n            a.signingConfigs.getByName('debug').storeFile"))
+started = time.monotonic()
 run(gradle('--no-daemon', '--no-build-cache', '--console=plain', '-I', candidate_init, ':app:assembleDebug', ':app:assembleDebugAndroidTest'), cwd=ROOT, env=env)
+print(f'Built configured candidate and guarded test: {time.monotonic() - started:.1f}s.', flush=True)
 shutil.copyfile(ROOT / 'app/build/outputs/apk/debug/app-debug.apk', folder / 'candidate.apk')
 shutil.copyfile(ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk', folder / 'test.apk')
 verify_upgrade_test_apk(folder / 'test.apk')

@@ -10,6 +10,7 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--serial', required=True)
 p.add_argument('--output', type=__import__('pathlib').Path, required=True)
 p.add_argument('--page-size-16k', action='store_true')
+p.add_argument('--prebuilt', action='store_true', help='Install APKs already assembled from this checkout without invoking Gradle.')
 p.add_argument('--only', action='append', help='Run a subset of reviewed offline classes.')
 a = p.parse_args()
 adb = sdk() / 'platform-tools/adb'
@@ -35,10 +36,13 @@ if os.environ.get('BSC_BANK_INTEGRATION_CONFIG') or os.environ.get('BSC_SIDELOAD
 if run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', 'com.santacruz.modern']).strip():
     p.error('Use a fresh emulator with no existing application state.')
 a.output.mkdir(parents=True, exist_ok=True)
-with (a.output / 'gradle.txt').open('w') as log:
-    subprocess.run(list(map(str, gradle('--no-daemon', '--console=plain', ':app:assembleDebug', ':app:assembleDebugAndroidTest'))),
-        cwd=ROOT, env=dict(os.environ, ANDROID_SERIAL=a.serial), stdout=log, stderr=subprocess.STDOUT, check=True)
+if not a.prebuilt:
+    with (a.output / 'gradle.txt').open('w') as log:
+        subprocess.run(list(map(str, gradle('--no-daemon', '--console=plain', ':app:assembleDebug', ':app:assembleDebugAndroidTest'))),
+            cwd=ROOT, env=dict(os.environ, ANDROID_SERIAL=a.serial), stdout=log, stderr=subprocess.STDOUT, check=True)
 for apk in ['app/build/outputs/apk/debug/app-debug.apk', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']:
+    if not (ROOT / apk).is_file():
+        p.error('Build both debug APKs before using --prebuilt; missing ' + apk)
     run([adb, '-s', a.serial, 'install', '--no-incremental', ROOT / apk])
 # Test classes use separate instrumentation processes while preserving app data/UID.
 # API 26 native PDF errors require additional per-case isolation for PDF classes.

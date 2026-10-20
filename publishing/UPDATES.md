@@ -46,6 +46,12 @@ production builds, tags, release manifests and owner installs use committed meta
 Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
+Historical fixture sources first build with every `BSC_*` environment variable
+removed, reusing cached unconfigured compilation outputs. That APK must contain
+no connection assets. The same checkout then builds with fictional integration,
+a fresh temporary key and `--no-build-cache`; only that configured APK enters the
+upgrade tests. Configured task outputs never enter the shared cache.
+
 Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
 using a fresh emulator for each source/state. Baseline IDs that share a source
 share exactly the same fictional APK; `fixtures.json` records their mapping in

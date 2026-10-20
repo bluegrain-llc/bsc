@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.Test
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -167,6 +169,13 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+}
+
+// Pure JVM ResourceText assertions read this catalog directly in TestText.kt.
+tasks.withType<Test>().configureEach {
+    inputs.file("src/main/res/values/strings.xml")
+        .withPropertyName("spanishTestStrings")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.configureEach {

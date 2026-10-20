@@ -91,10 +91,301 @@ recreation until the owner checks actual bank history/status and explicitly
 acknowledges reconciliation. This neither repeats nor cancels the old transaction.
 For money operations, acknowledgment records the owner's check; the app does not
 automatically prove that the prior operation settled or was canceled.
-The live acknowledgment action is available only after an account's history has
-loaded and requires a checked confirmation that the owner has verified the status
-with the bank. Loading history alone never clears the marker.
+The history acknowledgment action is available only after an account's history
+has loaded. The unknown-result screen also offers acknowledgment after the owner
+has checked the result with the bank. Both require a fresh checked confirmation;
+loading history alone never clears the marker.
 Cleanup failure preserves received bank evidence while retaining the block.
+
+## User Flows
+
+### own-transfer-general
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="transfer-general"></a>transfer-general | [General transfer draft](ui/glossary.md#s-transfer-general) | [transfer](ui/layouts.md#transfer) |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| transfer-general | [Open picker](ui/glossary.md#a-picker) | [transfer-source](ui/layouts.md#transfer-source) | [Funding account](ui/glossary.md#c-source) | [transfer-general](#transfer-general) |
+| transfer-general | [Search choices](ui/glossary.md#a-search) | [transfer-source](ui/layouts.md#transfer-source) | [Funding account](ui/glossary.md#c-source) | [transfer-general](#transfer-general) |
+| transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-source](ui/layouts.md#transfer-source) | [Funding account](ui/glossary.md#c-source) | [transfer-general](#transfer-general) |
+| transfer-general | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-general](#transfer-general) |
+| transfer-general | [Search choices](ui/glossary.md#a-search) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-general](#transfer-general) |
+| transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-general](#transfer-general) |
+| transfer-general | [Edit value](ui/glossary.md#a-edit) | [transfer-amount](ui/layouts.md#transfer-amount) | [Principal amount](ui/glossary.md#c-amount) | [transfer-general](#transfer-general) |
+| transfer-general | [Edit value](ui/glossary.md#a-edit) | [transfer-memo](ui/layouts.md#transfer-memo) | [Transfer memo](ui/glossary.md#c-memo) | [transfer-general](#transfer-general) |
+| transfer-general | [Request quote](ui/glossary.md#a-quote) | [transfer-next](ui/layouts.md#transfer-next) | [Bank quote](ui/glossary.md#c-quote); Draft validation and preflight succeed; bank-returned quote only. Errors remain on draft; authorization resumes preflight, never submission. | [own-transfer-review](#own-transfer-review) |
+| transfer-general | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [transfer-general](#transfer-general) |
+| transfer-general | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-quote](bank-authorization.md#authorize-quote) |
+| transfer-general | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](bank-authorization.md#auth-quote-contract) |
+| transfer-general | [Restore unresolved operation](ui/glossary.md#e-restore) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](#transfer-unknown) |
+| transfer-general | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| transfer-general | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); Restore invoking details for account entry or account list for general entry. | [accounts](accounts-and-history.md#accounts) |
+| transfer-general | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Journey boundary](ui/glossary.md#c-boundary) | [transfer-other](#transfer-other) |
+| transfer-general | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) | [transfer-beneficiary](#transfer-beneficiary) |
+| transfer-general | [Dismiss feedback](ui/glossary.md#a-ack-error) | [transfer-feedback](ui/layouts.md#transfer-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-general](#transfer-general) |
+
+<!-- ui-diagram:own-transfer-general:start -->
+```mermaid
+flowchart TD
+    n0["General transfer draft"]
+    x0["Quote under review"]
+    x1["Manual challenge"]
+    x2["Bank terms pending"]
+    x3["Result unresolved"]
+    x4["Signed out"]
+    x5["Accounts ready"]
+    x6["Other transfers and payments"]
+    x7["Beneficiary management"]
+    n0 -->|"Open picker"| n0
+    n0 -->|"Search choices"| n0
+    n0 -->|"Choose account"| n0
+    n0 -->|"Open picker"| n0
+    n0 -->|"Search choices"| n0
+    n0 -->|"Choose account"| n0
+    n0 -->|"Edit value"| n0
+    n0 -->|"Edit value"| n0
+    n0 -->|"Request quote"| x0
+    n0 -->|"Request failure"| n0
+    n0 -->|"Challenge required"| x1
+    n0 -->|"Contract required"| x2
+    n0 -->|"Restore unresolved operation"| x3
+    n0 -->|"Session ended"| x4
+    n0 -->|"Back"| x5
+    n0 -->|"Choose transfer kind"| x6
+    n0 -->|"Add beneficiary"| x7
+    n0 -->|"Dismiss feedback"| n0
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [transfer-general](#transfer-general) · [General transfer draft](ui/glossary.md#s-transfer-general) |
+| x0 | [own-transfer-review](#own-transfer-review) |
+| x1 | [authorize-quote](bank-authorization.md#authorize-quote) |
+| x2 | [auth-quote-contract](bank-authorization.md#auth-quote-contract) |
+| x3 | [transfer-unknown](#transfer-unknown) |
+| x4 | [login-home](session-and-login.md#login-home) |
+| x5 | [accounts](accounts-and-history.md#accounts) |
+| x6 | [transfer-other](#transfer-other) |
+| x7 | [transfer-beneficiary](#transfer-beneficiary) |
+<!-- ui-diagram:own-transfer-general:end -->
+
+
+### own-transfer
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="transfer-fixed"></a>transfer-fixed | [Account-scoped draft](ui/glossary.md#s-transfer-fixed) | [transfer](ui/layouts.md#transfer) |
+| <a id="transfer-other"></a>transfer-other | [Other transfers and payments](ui/glossary.md#s-other-transfer); [Other transfer kinds and payments](transfers-and-payments.md#behavior) | — |
+| <a id="transfer-beneficiary"></a>transfer-beneficiary | [Beneficiary management](ui/glossary.md#s-beneficiaries); [Add beneficiary and return](beneficiaries.md#behavior) | — |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| transfer-fixed | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Search choices](ui/glossary.md#a-search) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Edit value](ui/glossary.md#a-edit) | [transfer-amount](ui/layouts.md#transfer-amount) | [Principal amount](ui/glossary.md#c-amount) | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Edit value](ui/glossary.md#a-edit) | [transfer-memo](ui/layouts.md#transfer-memo) | [Transfer memo](ui/glossary.md#c-memo) | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) | [transfer-other](#transfer-other) |
+| transfer-fixed | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Transfer memo](ui/glossary.md#c-memo) · [Journey boundary](ui/glossary.md#c-boundary) | [transfer-beneficiary](#transfer-beneficiary) |
+| transfer-fixed | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); Restore invoking details for account entry or account list for general entry. | [accounts](accounts-and-history.md#accounts) |
+| transfer-fixed | [Request quote](ui/glossary.md#a-quote) | [transfer-next](ui/layouts.md#transfer-next) | [Bank quote](ui/glossary.md#c-quote); Draft validation and preflight succeed; bank-returned quote only. Errors remain on draft; authorization resumes preflight, never submission. | [own-transfer-review](#own-transfer-review) |
+| transfer-fixed | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-quote](bank-authorization.md#authorize-quote) |
+| transfer-fixed | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](bank-authorization.md#auth-quote-contract) |
+| transfer-fixed | [Restore unresolved operation](ui/glossary.md#e-restore) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](#transfer-unknown) |
+| transfer-fixed | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| transfer-fixed | [Dismiss feedback](ui/glossary.md#a-ack-error) | [transfer-feedback](ui/layouts.md#transfer-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-fixed](#transfer-fixed) |
+
+<!-- ui-diagram:own-transfer:start -->
+```mermaid
+flowchart TD
+    n0["Account-scoped draft"]
+    n1["Other transfers and payments"]
+    n2["Beneficiary management"]
+    x0["Accounts ready"]
+    x1["Quote under review"]
+    x2["Manual challenge"]
+    x3["Bank terms pending"]
+    x4["Result unresolved"]
+    x5["Signed out"]
+    n0 -->|"Open picker"| n0
+    n0 -->|"Search choices"| n0
+    n0 -->|"Choose account"| n0
+    n0 -->|"Edit value"| n0
+    n0 -->|"Edit value"| n0
+    n0 -->|"Choose transfer kind"| n1
+    n0 -->|"Add beneficiary"| n2
+    n0 -->|"Back"| x0
+    n0 -->|"Request quote"| x1
+    n0 -->|"Request failure"| n0
+    n0 -->|"Challenge required"| x2
+    n0 -->|"Contract required"| x3
+    n0 -->|"Restore unresolved operation"| x4
+    n0 -->|"Session ended"| x5
+    n0 -->|"Dismiss feedback"| n0
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [transfer-fixed](#transfer-fixed) · [Account-scoped draft](ui/glossary.md#s-transfer-fixed) |
+| n1 | [transfer-other](#transfer-other) · [Other transfers and payments](ui/glossary.md#s-other-transfer); [Other transfer kinds and payments](transfers-and-payments.md#behavior) |
+| n2 | [transfer-beneficiary](#transfer-beneficiary) · [Beneficiary management](ui/glossary.md#s-beneficiaries); [Add beneficiary and return](beneficiaries.md#behavior) |
+| x0 | [accounts](accounts-and-history.md#accounts) |
+| x1 | [own-transfer-review](#own-transfer-review) |
+| x2 | [authorize-quote](bank-authorization.md#authorize-quote) |
+| x3 | [auth-quote-contract](bank-authorization.md#auth-quote-contract) |
+| x4 | [transfer-unknown](#transfer-unknown) |
+| x5 | [login-home](session-and-login.md#login-home) |
+<!-- ui-diagram:own-transfer:end -->
+
+
+### own-transfer-review
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="transfer-review"></a>transfer-review | [Quote under review](ui/glossary.md#s-review) | [review](ui/layouts.md#review) |
+| <a id="transfer-confirm"></a>transfer-confirm | [Real-money consent pending](ui/glossary.md#s-confirm) | [send-confirm](ui/layouts.md#send-confirm) |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| transfer-review | [Choose bank network](ui/glossary.md#a-network) | [review-network](ui/layouts.md#review-network) | [Bank network](ui/glossary.md#c-network) · [Bank quote](ui/glossary.md#c-quote) | [transfer-review](#transfer-review) |
+| transfer-review | [Back](ui/glossary.md#a-back) | [review-back](ui/layouts.md#review-back) | [Bank quote](ui/glossary.md#c-quote); Page back cancels quote/reloads choices and retains fixed/general source mode. | [own-transfer](#own-transfer) |
+| transfer-review | [Review send consent](ui/glossary.md#a-confirm) | [review-confirm](ui/layouts.md#review-confirm) | [Real-money confirmation](ui/glossary.md#c-confirm) | [transfer-confirm](#transfer-confirm) |
+| transfer-review | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [transfer-review](#transfer-review) |
+| transfer-confirm | [Back](ui/glossary.md#a-back) | [send-confirm-cancel](ui/layouts.md#send-confirm-cancel) | [Real-money confirmation](ui/glossary.md#c-confirm) | [transfer-review](#transfer-review) |
+| transfer-confirm | [Send reviewed transfer](ui/glossary.md#a-send) | [send-confirm-send](ui/layouts.md#send-confirm-send) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Real-money confirmation](ui/glossary.md#c-confirm); Only definitive actual bank receipt reaches this result; challenge/contract/error/unknown responses follow their separate rows. Guard storage failure sends nothing and returns to the form. | [transfer-result](#transfer-result) |
+| transfer-confirm | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-submit](bank-authorization.md#authorize-submit) |
+| transfer-confirm | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](bank-authorization.md#auth-submit-contract) |
+| transfer-confirm | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); account-scoped entry; definitive rejection/storage failure returns to form | [own-transfer](#own-transfer) |
+| transfer-confirm | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](#transfer-unknown) |
+| transfer-review | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| transfer-confirm | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| transfer-review | [Dismiss feedback](ui/glossary.md#a-ack-error) | [review-feedback](ui/layouts.md#review-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-review](#transfer-review) |
+| transfer-review | [Back](ui/glossary.md#a-back) | [review-system-back](ui/layouts.md#review-system-back) | [Bank session](ui/glossary.md#c-session); restores invoking account surface, without canceling or resubmitting money. | [accounts](accounts-and-history.md#accounts) |
+| transfer-review | [Back](ui/glossary.md#a-back) | [review-back](ui/layouts.md#review-back) | [Bank quote](ui/glossary.md#c-quote); General entry: page back cancels quote/reloads choices and retains fixed/general source mode. | [own-transfer-general](#own-transfer-general) |
+| transfer-confirm | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); general entry; definitive failure sends nothing further | [own-transfer-general](#own-transfer-general) |
+
+<!-- ui-diagram:own-transfer-review:start -->
+```mermaid
+flowchart TD
+    n0["Quote under review"]
+    n1["Real-money consent pending"]
+    x0["Account-scoped draft"]
+    x1["Bank result received"]
+    x2["Manual challenge"]
+    x3["Bank terms pending"]
+    x4["Result unresolved"]
+    x5["Signed out"]
+    x6["Accounts ready"]
+    x7["General transfer draft"]
+    n0 -->|"Choose bank network"| n0
+    n0 -->|"Back"| x0
+    n0 -->|"Review send consent"| n1
+    n0 -->|"Request failure"| n0
+    n1 -->|"Back"| n0
+    n1 -->|"Send reviewed transfer"| x1
+    n1 -->|"Challenge required"| x2
+    n1 -->|"Contract required"| x3
+    n1 -->|"Request failure"| x0
+    n1 -->|"Outcome unknown"| x4
+    n0 -->|"Session ended"| x5
+    n1 -->|"Session ended"| x5
+    n0 -->|"Dismiss feedback"| n0
+    n0 -->|"Back"| x6
+    n0 -->|"Back"| x7
+    n1 -->|"Request failure"| x7
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [transfer-review](#transfer-review) · [Quote under review](ui/glossary.md#s-review) |
+| n1 | [transfer-confirm](#transfer-confirm) · [Real-money consent pending](ui/glossary.md#s-confirm) |
+| x0 | [own-transfer](#own-transfer) |
+| x1 | [transfer-result](#transfer-result) |
+| x2 | [authorize-submit](bank-authorization.md#authorize-submit) |
+| x3 | [auth-submit-contract](bank-authorization.md#auth-submit-contract) |
+| x4 | [transfer-unknown](#transfer-unknown) |
+| x5 | [login-home](session-and-login.md#login-home) |
+| x6 | [accounts](accounts-and-history.md#accounts) |
+| x7 | [own-transfer-general](#own-transfer-general) |
+<!-- ui-diagram:own-transfer-review:end -->
+
+
+### own-transfer-result
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="transfer-result"></a>transfer-result | [Bank result received](ui/glossary.md#s-result) | [result](ui/layouts.md#result) |
+| <a id="transfer-unknown"></a>transfer-unknown | [Result unresolved](ui/glossary.md#s-unknown) | [unknown](ui/layouts.md#unknown) |
+| <a id="transfer-reconcile"></a>transfer-reconcile | [Owner check pending](ui/glossary.md#s-reconcile) | [reconcile](ui/layouts.md#reconcile) |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| transfer-result | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker) · [Bank evidence](ui/glossary.md#c-receipt); No automatic retry; received evidence remains visible if available. | [transfer-unknown](#transfer-unknown) |
+| transfer-result | [Restore unresolved operation](ui/glossary.md#e-restore) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](#transfer-unknown) |
+| transfer-result | [Share bank evidence](ui/glossary.md#a-share) | [result-share](ui/layouts.md#result-share) | [Bank evidence](ui/glossary.md#c-receipt) | [transfer-result](#transfer-result) |
+| transfer-result | [Back](ui/glossary.md#a-back) | [result-accounts](ui/layouts.md#result-accounts) | [Bank evidence](ui/glossary.md#c-receipt) | [accounts](accounts-and-history.md#accounts) |
+| transfer-result | [Back](ui/glossary.md#a-back) | [result-back](ui/layouts.md#result-back) | [Bank evidence](ui/glossary.md#c-receipt) | [accounts](accounts-and-history.md#accounts) |
+| transfer-unknown | [Share bank evidence](ui/glossary.md#a-share) | [unknown-share](ui/layouts.md#unknown-share) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Bank evidence](ui/glossary.md#c-receipt) | [transfer-unknown](#transfer-unknown) |
+| transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-accounts](ui/layouts.md#unknown-accounts) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Account activity](ui/glossary.md#c-history) | [accounts](accounts-and-history.md#accounts) |
+| transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| transfer-unknown | [Open reconciliation](ui/glossary.md#a-ask-reconcile) | [unknown-reconcile](ui/layouts.md#unknown-reconcile) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [transfer-reconcile](#transfer-reconcile) |
+| transfer-reconcile | [Toggle choice](ui/glossary.md#a-toggle) | [reconcile-checked](ui/layouts.md#reconcile-checked) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [transfer-reconcile](#transfer-reconcile) |
+| transfer-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Owner reconciliation](ui/glossary.md#c-reconcile) · [Money uncertainty marker](ui/glossary.md#c-marker); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. Retain original fixed/general entry mode when rebuilding the cleared form. | [own-transfer](#own-transfer) |
+| transfer-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker) | [transfer-unknown](#transfer-unknown) |
+| transfer-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Money uncertainty marker](ui/glossary.md#c-marker) | [transfer-unknown](#transfer-unknown) |
+| transfer-unknown | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| transfer-result | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| transfer-result | [Dismiss feedback](ui/glossary.md#a-ack-error) | [result-feedback](ui/layouts.md#result-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-result](#transfer-result) |
+| transfer-unknown | [Dismiss feedback](ui/glossary.md#a-ack-error) | [unknown-feedback](ui/layouts.md#unknown-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-unknown](#transfer-unknown) |
+| transfer-reconcile | [Dismiss feedback](ui/glossary.md#a-ack-error) | [reconcile-feedback](ui/layouts.md#reconcile-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-reconcile](#transfer-reconcile) |
+| transfer-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Owner reconciliation](ui/glossary.md#c-reconcile) · [Money uncertainty marker](ui/glossary.md#c-marker); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. General entry: retain original source-selection mode when rebuilding the cleared form. | [own-transfer-general](#own-transfer-general) |
+
+<!-- ui-diagram:own-transfer-result:start -->
+```mermaid
+flowchart TD
+    n0["Bank result received"]
+    n1["Result unresolved"]
+    n2["Owner check pending"]
+    x0["Accounts ready"]
+    x1["Account-scoped draft"]
+    x2["Signed out"]
+    x3["General transfer draft"]
+    n0 -->|"Outcome unknown"| n1
+    n0 -->|"Restore unresolved operation"| n1
+    n0 -->|"Share bank evidence"| n0
+    n0 -->|"Back"| x0
+    n0 -->|"Back"| x0
+    n1 -->|"Share bank evidence"| n1
+    n1 -->|"Back"| x0
+    n1 -->|"Back"| x0
+    n1 -->|"Open reconciliation"| n2
+    n2 -->|"Toggle choice"| n2
+    n2 -->|"Acknowledge checked status"| x1
+    n2 -->|"Back"| n1
+    n2 -->|"Request failure"| n1
+    n1 -->|"Session ended"| x2
+    n0 -->|"Session ended"| x2
+    n0 -->|"Dismiss feedback"| n0
+    n1 -->|"Dismiss feedback"| n1
+    n2 -->|"Dismiss feedback"| n2
+    n2 -->|"Acknowledge checked status"| x3
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [transfer-result](#transfer-result) · [Bank result received](ui/glossary.md#s-result) |
+| n1 | [transfer-unknown](#transfer-unknown) · [Result unresolved](ui/glossary.md#s-unknown) |
+| n2 | [transfer-reconcile](#transfer-reconcile) · [Owner check pending](ui/glossary.md#s-reconcile) |
+| x0 | [accounts](accounts-and-history.md#accounts) |
+| x1 | [own-transfer](#own-transfer) |
+| x2 | [login-home](session-and-login.md#login-home) |
+| x3 | [own-transfer-general](#own-transfer-general) |
+<!-- ui-diagram:own-transfer-result:end -->
+
+
 
 ## Entry Points
 
@@ -189,9 +480,11 @@ Exercise selection identity, review/confirmation, visible currency and independe
 - Destination currency follows transfers and resolved payment targets: app/src/androidTest/java/com/santacruz/modern/AmountCurrencyScreenTest.kt:ownTransferUsesRecipientCurrencyAndUpdatesOnSelection,cardPaymentShowsCardCurrencyInsteadOfFundingCurrency,servicePaymentUsesCurrencyResolvedByBillBalance,emptyAmountKeepsCurrencyVisibleAtLargeFontSize
 - Reviewed operations require explicit verification after system SMS autofill: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:transferRetainsExplicitReviewThenFillsSmsAndWaitsForVerify,paymentRetainsExplicitReviewThenFillsSmsAndWaitsForVerify
 - Administrative reconciliation and recreation cannot remove money protection: app/src/androidTest/java/com/santacruz/modern/ExportAndGuardTest.kt:moneyMarkerSurvivesIndependentAdministrativeReconciliationAndRecreation
-- Money reconciliation requires loaded history and explicit checked owner confirmation: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation,failedHistoryReadCannotEnableMoneyReconciliation
+- History reconciliation requires loaded history and explicit checked owner confirmation: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation,failedHistoryReadCannotEnableMoneyReconciliation
 
 - Payment balance buttons fill exact amounts, preserve the selected payer and never submit on selection: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:cardBalanceButtonsFillExactAmountsWithoutSubmitting,serviceBalanceButtonsFillExactAmountsWithoutSubmitting,unavailableOrInvalidBalanceChoicesStayDisabled,paymentBalanceChoicesFitEveryLanguageAtNormalAndLargeText
+
+- Unknown-result reconciliation requires a fresh checked confirmation, preserves the guard on cancellation/storage failure and returns to the original source-selection mode: missing
 
 ## Test Generation Notes
 

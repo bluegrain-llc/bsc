@@ -38,6 +38,20 @@ Keep subfeatures within their parent spec.
   later overrides. Investigate conflicts against code, tests and explicit owner
   decisions; do not silently turn an old note into a new product requirement.
 
+## Linked UI pilot
+
+An optional `User Flows` section follows `Behavior`, before `Entry Points`.
+The pilot adds linked flows to session/login, accounts/history, transfers/payments
+and bank authorization. Its [schema, glossary and semantic layouts](ui/README.md)
+live under `ui/`, outside the feature index. Existing behavior, invariants and test
+mappings remain authoritative; other journeys are explicit behavior boundaries.
+The checker validates the three-layer references and committed generated Mermaid
+sections. Run `--write-diagrams` after maintained table changes, then validate
+read-only. Use `--base SHA --report PATH` for advisory implementation impact and
+retained JSON validation evidence. Pilot and unmigrated features are reported
+separately. A semantic audit still needs to find omitted entities and compare
+contracts to implementation and assertions; CI cannot prove that agreement.
+
 ## Verification boundary
 
 The app is an independent compatibility client. Bank eligibility, fees, device

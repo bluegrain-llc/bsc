@@ -41,6 +41,226 @@ Public FAQ uses its public response without submitting personal login. Unknown b
 prose stays bank-authored; display conversion follows
 [language-and-accessibility](language-and-accessibility.md).
 
+## User Flows
+
+### accounts
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="accounts-list"></a>accounts-list | [Accounts ready](ui/glossary.md#s-accounts) | [accounts](ui/layouts.md#accounts) |
+| <a id="accounts-detail"></a>accounts-detail | [Account selected](ui/glossary.md#s-details) | [details](ui/layouts.md#details) |
+| <a id="accounts-history"></a>accounts-history | [History loaded](ui/glossary.md#s-history) | [history](ui/layouts.md#history) |
+| <a id="accounts-reconcile"></a>accounts-reconcile | [Owner check pending](ui/glossary.md#s-reconcile) | [reconcile](ui/layouts.md#reconcile) |
+| <a id="accounts-logout"></a>accounts-logout | [Session closure pending](ui/glossary.md#s-logout) | [logout](ui/layouts.md#logout) |
+| <a id="accounts-other"></a>accounts-other | [Statements](ui/glossary.md#s-statements); [Statements](statements.md#behavior) | — |
+| <a id="accounts-qr"></a>accounts-qr | [Recipient QR](ui/glossary.md#s-qr); [Recipient QR](recipient-qr.md#behavior) | — |
+| <a id="accounts-cards"></a>accounts-cards | [Cards](ui/glossary.md#s-cards); [Cards](cards.md#behavior) | — |
+| <a id="accounts-payments"></a>accounts-payments | [Other transfers and payments](ui/glossary.md#s-other-transfer); [Payments and other transfers](transfers-and-payments.md#behavior) | — |
+| <a id="accounts-beneficiaries"></a>accounts-beneficiaries | [Beneficiary management](ui/glossary.md#s-beneficiaries); [Beneficiaries](beneficiaries.md#behavior) | — |
+| <a id="accounts-token"></a>accounts-token | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
+| <a id="accounts-settings"></a>accounts-settings | [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and FAQ](language-and-accessibility.md#behavior) | — |
+| <a id="accounts-history-pending"></a>accounts-history-pending | [History not loaded](ui/glossary.md#s-history-pending) | [history](ui/layouts.md#history) |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| accounts-list | [Choose account](ui/glossary.md#a-select) | [accounts-list](ui/layouts.md#accounts-list) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
+| accounts-list | [Start transfer](ui/glossary.md#a-transfer) | [accounts-transfer](ui/layouts.md#accounts-transfer) | [Funding account](ui/glossary.md#c-source) | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+| accounts-detail | [Start transfer](ui/glossary.md#a-transfer) | [details-transfer](ui/layouts.md#details-transfer) | [Funding account](ui/glossary.md#c-source) | [own-transfer](transfers-and-payments.md#own-transfer) |
+| accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); History view opens immediately; loading feedback precedes data; read failure leaves history unloaded and cannot enable reconciliation. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
+| accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Back](ui/glossary.md#a-back) | [details-back](ui/layouts.md#details-back) | [Bank account](ui/glossary.md#c-account) | [accounts-list](#accounts-list) |
+| accounts-list | [Back](ui/glossary.md#a-back) | [accounts-back](ui/layouts.md#accounts-back) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
+| accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
+| accounts-history | [Read activity](ui/glossary.md#a-history) | [history-more](ui/layouts.md#history-more) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
+| accounts-history | [Share bank evidence](ui/glossary.md#a-share) | [history-export](ui/layouts.md#history-export) | [Activity CSV export](ui/glossary.md#c-export) | [accounts-history](#accounts-history) |
+| accounts-history | [Open reconciliation](ui/glossary.md#a-ask-reconcile) | [history-reconcile](ui/layouts.md#history-reconcile) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [accounts-reconcile](#accounts-reconcile) |
+| accounts-reconcile | [Toggle choice](ui/glossary.md#a-toggle) | [reconcile-checked](ui/layouts.md#reconcile-checked) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [accounts-reconcile](#accounts-reconcile) |
+| accounts-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Owner reconciliation](ui/glossary.md#c-reconcile); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. | [accounts-history](#accounts-history) |
+| accounts-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts-history](#accounts-history) |
+| accounts-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Money uncertainty marker](ui/glossary.md#c-marker) · [Request feedback](ui/glossary.md#c-feedback) | [accounts-history](#accounts-history) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Bank session](ui/glossary.md#c-session); Restore the invoking list, details or history surface. | [accounts-list](#accounts-list) |
+| accounts-logout | [Confirm logout](ui/glossary.md#a-close-session) | [logout-confirm](ui/layouts.md#logout-confirm) | [Bank session](ui/glossary.md#c-session) | [login-home](session-and-login.md#login-home) |
+| accounts-logout | [Request failure](ui/glossary.md#e-error) | — | [Bank session](ui/glossary.md#c-session) · [Request feedback](ui/glossary.md#c-feedback) | [login-home](session-and-login.md#login-home) |
+| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-linked-cards](ui/layouts.md#accounts-linked-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
+| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-payment](ui/layouts.md#accounts-payment) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-payments](#accounts-payments) |
+| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-beneficiaries](ui/layouts.md#accounts-beneficiaries) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-beneficiaries](#accounts-beneficiaries) |
+| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-statements](ui/layouts.md#details-statements) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-other](#accounts-other) |
+| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-share-qr](ui/layouts.md#details-share-qr) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-qr](#accounts-qr) |
+| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-cards](ui/layouts.md#details-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
+| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-payment](ui/layouts.md#details-payment) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-payments](#accounts-payments) |
+| accounts-list | [Refresh](ui/glossary.md#a-refresh) | [accounts-refresh](ui/layouts.md#accounts-refresh) | [Bank account](ui/glossary.md#c-account) · [Account activity](ui/glossary.md#c-history); Current surface remains only if selected account still exists; invalidate dependent transfer contexts. A missing selection returns to accounts. | [accounts-list](#accounts-list) |
+| accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-privacy](ui/layouts.md#accounts-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-list](#accounts-list) |
+| accounts-list | [Choose language](ui/glossary.md#a-language) | [accounts-language](ui/layouts.md#accounts-language) | [Language](ui/glossary.md#c-language) | [accounts-list](#accounts-list) |
+| accounts-list | [Open settings](ui/glossary.md#a-settings) | [accounts-settings](ui/layouts.md#accounts-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-list | [Open FAQ](ui/glossary.md#a-faq) | [accounts-faq](ui/layouts.md#accounts-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-list | [Request logout](ui/glossary.md#a-logout) | [accounts-logout](ui/layouts.md#accounts-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-list | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-list](#accounts-list) |
+| accounts-list | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account) · [Account activity](ui/glossary.md#c-history); Current surface remains only if selected account still exists; invalidate dependent transfer contexts. A missing selection returns to accounts. | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-privacy](ui/layouts.md#details-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Choose language](ui/glossary.md#a-language) | [details-language](ui/layouts.md#details-language) | [Language](ui/glossary.md#c-language) | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Open settings](ui/glossary.md#a-settings) | [details-settings](ui/layouts.md#details-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-detail | [Open FAQ](ui/glossary.md#a-faq) | [details-faq](ui/layouts.md#details-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-detail | [Request logout](ui/glossary.md#a-logout) | [details-logout](ui/layouts.md#details-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| accounts-history | [Refresh](ui/glossary.md#a-refresh) | [history-refresh](ui/layouts.md#history-refresh) | [Bank account](ui/glossary.md#c-account) · [Account activity](ui/glossary.md#c-history); Current surface remains only if selected account still exists; invalidate dependent transfer contexts. A missing selection returns to accounts. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-privacy](ui/layouts.md#history-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-history](#accounts-history) |
+| accounts-history | [Choose language](ui/glossary.md#a-language) | [history-language](ui/layouts.md#history-language) | [Language](ui/glossary.md#c-language) | [accounts-history](#accounts-history) |
+| accounts-history | [Open settings](ui/glossary.md#a-settings) | [history-settings](ui/layouts.md#history-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-history | [Open FAQ](ui/glossary.md#a-faq) | [history-faq](ui/layouts.md#history-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-history | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-history | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-history](#accounts-history) |
+| accounts-history | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-reveal](ui/layouts.md#details-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Copy sensitive value](ui/glossary.md#a-copy) | [details-copy](ui/layouts.md#details-copy) | [Account number](ui/glossary.md#c-number) | [accounts-detail](#accounts-detail) |
+| accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-reveal](ui/layouts.md#history-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-history](#accounts-history) |
+| accounts-history | [Copy sensitive value](ui/glossary.md#a-copy) | [history-copy](ui/layouts.md#history-copy) | [Account number](ui/glossary.md#c-number) | [accounts-history](#accounts-history) |
+| accounts-history-pending | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
+| accounts-history-pending | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Refresh](ui/glossary.md#a-refresh) | [history-refresh](ui/layouts.md#history-refresh) | [Bank account](ui/glossary.md#c-account) · [Account activity](ui/glossary.md#c-history); Current surface remains only if selected account still exists; invalidate dependent transfer contexts. A missing selection returns to accounts. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Toggle choice](ui/glossary.md#a-toggle) | [history-privacy](ui/layouts.md#history-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Choose language](ui/glossary.md#a-language) | [history-language](ui/layouts.md#history-language) | [Language](ui/glossary.md#c-language) | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Open settings](ui/glossary.md#a-settings) | [history-settings](ui/layouts.md#history-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-history-pending | [Open FAQ](ui/glossary.md#a-faq) | [history-faq](ui/layouts.md#history-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
+| accounts-history-pending | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-history-pending | [Toggle choice](ui/glossary.md#a-toggle) | [history-reveal](ui/layouts.md#history-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Copy sensitive value](ui/glossary.md#a-copy) | [history-copy](ui/layouts.md#history-copy) | [Account number](ui/glossary.md#c-number) | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Bank response](ui/glossary.md#e-ok) | — | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
+| accounts-history-pending | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-history-pending](#accounts-history-pending) |
+| accounts-history-pending | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) | [login-home](session-and-login.md#login-home) |
+| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-other-cards](ui/layouts.md#accounts-other-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
+| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-scan](ui/layouts.md#details-scan) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-qr](#accounts-qr) |
+| accounts-list | [Dismiss feedback](ui/glossary.md#a-ack-error) | [accounts-feedback](ui/layouts.md#accounts-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-list](#accounts-list) |
+| accounts-detail | [Dismiss feedback](ui/glossary.md#a-ack-error) | [details-feedback](ui/layouts.md#details-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-detail](#accounts-detail) |
+| accounts-history | [Dismiss feedback](ui/glossary.md#a-ack-error) | [history-feedback](ui/layouts.md#history-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-history](#accounts-history) |
+| accounts-reconcile | [Dismiss feedback](ui/glossary.md#a-ack-error) | [reconcile-feedback](ui/layouts.md#reconcile-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-reconcile](#accounts-reconcile) |
+| accounts-history-pending | [Dismiss feedback](ui/glossary.md#a-ack-error) | [history-feedback](ui/layouts.md#history-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-history-pending](#accounts-history-pending) |
+
+<!-- ui-diagram:accounts:start -->
+```mermaid
+flowchart TD
+    n0["Accounts ready"]
+    n1["Account selected"]
+    n2["History loaded"]
+    n3["Owner check pending"]
+    n4["Session closure pending"]
+    n5["Statements"]
+    n6["Recipient QR"]
+    n7["Cards"]
+    n8["Other transfers and payments"]
+    n9["Beneficiary management"]
+    n10["Native token help"]
+    n11["Settings and public FAQ"]
+    n12["History not loaded"]
+    x0["General transfer draft"]
+    x1["Account-scoped draft"]
+    x2["Signed out"]
+    n0 -->|"Choose account"| n1
+    n0 -->|"Start transfer"| x0
+    n1 -->|"Start transfer"| x1
+    n1 -->|"Read activity"| n12
+    n1 -->|"Request failure"| n1
+    n2 -->|"Back"| n1
+    n1 -->|"Back"| n0
+    n0 -->|"Back"| n4
+    n2 -->|"Edit value"| n2
+    n2 -->|"Edit value"| n2
+    n2 -->|"Read activity"| n2
+    n2 -->|"Share bank evidence"| n2
+    n2 -->|"Open reconciliation"| n3
+    n3 -->|"Toggle choice"| n3
+    n3 -->|"Acknowledge checked status"| n2
+    n3 -->|"Back"| n2
+    n3 -->|"Request failure"| n2
+    n4 -->|"Back"| n0
+    n4 -->|"Confirm logout"| x2
+    n4 -->|"Request failure"| x2
+    n0 -->|"Open another journey"| n7
+    n0 -->|"Open another journey"| n8
+    n0 -->|"Open another journey"| n9
+    n1 -->|"Open another journey"| n5
+    n1 -->|"Open another journey"| n6
+    n1 -->|"Open another journey"| n7
+    n1 -->|"Open another journey"| n8
+    n0 -->|"Refresh"| n0
+    n0 -->|"Toggle choice"| n0
+    n0 -->|"Choose language"| n0
+    n0 -->|"Open settings"| n11
+    n0 -->|"Open FAQ"| n11
+    n0 -->|"Request logout"| n4
+    n0 -->|"Request failure"| n0
+    n0 -->|"Session ended"| x2
+    n1 -->|"Refresh"| n1
+    n1 -->|"Toggle choice"| n1
+    n1 -->|"Choose language"| n1
+    n1 -->|"Open settings"| n11
+    n1 -->|"Open FAQ"| n11
+    n1 -->|"Request logout"| n4
+    n1 -->|"Request failure"| n1
+    n1 -->|"Session ended"| x2
+    n2 -->|"Refresh"| n12
+    n2 -->|"Toggle choice"| n2
+    n2 -->|"Choose language"| n2
+    n2 -->|"Open settings"| n11
+    n2 -->|"Open FAQ"| n11
+    n2 -->|"Request logout"| n4
+    n2 -->|"Request failure"| n2
+    n2 -->|"Session ended"| x2
+    n1 -->|"Toggle choice"| n1
+    n1 -->|"Copy sensitive value"| n1
+    n2 -->|"Toggle choice"| n2
+    n2 -->|"Copy sensitive value"| n2
+    n12 -->|"Back"| n1
+    n12 -->|"Edit value"| n12
+    n12 -->|"Edit value"| n12
+    n12 -->|"Refresh"| n12
+    n12 -->|"Toggle choice"| n12
+    n12 -->|"Choose language"| n12
+    n12 -->|"Open settings"| n11
+    n12 -->|"Open FAQ"| n11
+    n12 -->|"Request logout"| n4
+    n12 -->|"Toggle choice"| n12
+    n12 -->|"Copy sensitive value"| n12
+    n12 -->|"Bank response"| n2
+    n12 -->|"Request failure"| n12
+    n12 -->|"Session ended"| x2
+    n0 -->|"Open another journey"| n7
+    n1 -->|"Open another journey"| n6
+    n0 -->|"Dismiss feedback"| n0
+    n1 -->|"Dismiss feedback"| n1
+    n2 -->|"Dismiss feedback"| n2
+    n3 -->|"Dismiss feedback"| n3
+    n12 -->|"Dismiss feedback"| n12
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [accounts-list](#accounts-list) · [Accounts ready](ui/glossary.md#s-accounts) |
+| n1 | [accounts-detail](#accounts-detail) · [Account selected](ui/glossary.md#s-details) |
+| n2 | [accounts-history](#accounts-history) · [History loaded](ui/glossary.md#s-history) |
+| n3 | [accounts-reconcile](#accounts-reconcile) · [Owner check pending](ui/glossary.md#s-reconcile) |
+| n4 | [accounts-logout](#accounts-logout) · [Session closure pending](ui/glossary.md#s-logout) |
+| n5 | [accounts-other](#accounts-other) · [Statements](ui/glossary.md#s-statements); [Statements](statements.md#behavior) |
+| n6 | [accounts-qr](#accounts-qr) · [Recipient QR](ui/glossary.md#s-qr); [Recipient QR](recipient-qr.md#behavior) |
+| n7 | [accounts-cards](#accounts-cards) · [Cards](ui/glossary.md#s-cards); [Cards](cards.md#behavior) |
+| n8 | [accounts-payments](#accounts-payments) · [Other transfers and payments](ui/glossary.md#s-other-transfer); [Payments and other transfers](transfers-and-payments.md#behavior) |
+| n9 | [accounts-beneficiaries](#accounts-beneficiaries) · [Beneficiary management](ui/glossary.md#s-beneficiaries); [Beneficiaries](beneficiaries.md#behavior) |
+| n10 | [accounts-token](#accounts-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| n11 | [accounts-settings](#accounts-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and FAQ](language-and-accessibility.md#behavior) |
+| n12 | [accounts-history-pending](#accounts-history-pending) · [History not loaded](ui/glossary.md#s-history-pending) |
+| x0 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+| x1 | [own-transfer](transfers-and-payments.md#own-transfer) |
+| x2 | [login-home](session-and-login.md#login-home) |
+<!-- ui-diagram:accounts:end -->
+
+
+
+
+
 ## Entry Points
 
 - [MobileBankClient.kt](../app/src/main/java/com/santacruz/modern/network/MobileBankClient.kt)

@@ -1,0 +1,257 @@
+"""UI contract graph regressions in isolated Markdown/Git fixtures; no bank access."""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+SPEC = importlib.util.spec_from_file_location(
+    "ui_feature_specs", Path(__file__).resolve().parents[1] / "check-feature-specs.py")
+CHECKER = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CHECKER)
+
+
+def anchor(identifier):
+    return f'<a id="{identifier}"></a>{identifier}'
+
+
+def table(columns, rows):
+    return '\n'.join(['| ' + ' | '.join(columns) + ' |',
+                      '| ' + ' | '.join(['---'] * len(columns)) + ' |'] +
+                     ['| ' + ' | '.join(row) + ' |' for row in rows]) + '\n'
+
+
+def marked(identifier):
+    return f'<!-- ui-diagram:{identifier}:start -->\n<!-- ui-diagram:{identifier}:end -->\n'
+
+
+class UIContractsTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.docs = self.root / 'feature-specs'
+        self.ui = self.docs / 'ui'
+        self.ui.mkdir(parents=True)
+        self.glossary = self.ui / 'glossary.md'
+        self.layout = self.ui / 'layouts.md'
+        self.flow = self.docs / 'journey.md'
+        self.glossary.write_text('# Glossary\n\n' + table(CHECKER.GLOSSARY_COLUMNS, [
+            [anchor(key), name, category, definition] for key, name, category, definition in [
+                ('page', 'Transfer "A" <B> & [C]', 'page', 'Test page.'),
+                ('account', 'Account', 'concept', 'A bank-owned identity.'),
+                ('picker', 'Account picker', 'widget', 'Reusable selection control.'),
+                ('container', 'Container', 'widget', 'Ordered contents.'),
+                ('choose', 'Choose account', 'action', 'Select a current result.'),
+                ('arrived', 'Bank replied', 'event', 'Current response arrived.'),
+                ('draft', 'Draft', 'state', 'Entering a transfer.'),
+                ('error', 'Retryable error', 'state', 'Read failed; no write sent.'),
+                ('boundary', 'Other journey', 'state', 'Explicit pilot boundary.'),
+            ]]))
+        self.layout.write_text('# Layouts\n\n## form\n\n' + table(CHECKER.LAYOUT_COLUMNS, [
+            [anchor('form-root'), '—', self.ref('page'), self.ref('container'), '—', self.ref('page'), 'always'],
+            [anchor('source'), 'form-root', self.ref('account'), self.ref('picker'), self.ref('choose'), self.ref('account'), 'always'],
+            [anchor('destination'), 'form-root', self.ref('account'), self.ref('picker'), self.ref('choose'), self.ref('account'), self.ref('draft')],
+        ]) + '\n' + marked('form'))
+        self.flow.write_text('# Journey\n\n## Behavior\n\nCurrent behavior.\n\n## User Flows\n\n### enter\n\n' +
+            table(CHECKER.STATE_COLUMNS, [
+                [anchor('editing'), self.ref('draft', True), '[Form](ui/layouts.md#form)'],
+                [anchor('failed'), self.ref('error', True), '[Form](ui/layouts.md#form)'],
+                [anchor('external'), self.ref('boundary', True) + '; [Other](other.md#behavior)', '—'],
+            ]) + '\n' + table(CHECKER.TRANSITION_COLUMNS, [
+                ['editing', self.ref('choose', True), '[Source](ui/layouts.md#source)', self.ref('account', True), '[Retry](#failed)'],
+                ['failed', self.ref('choose', True), '[Source](ui/layouts.md#source)', self.ref('account', True), '[Draft](#editing)'],
+                ['editing', self.ref('choose', True), '[Destination](ui/layouts.md#destination)', self.ref('account', True), '[Authorize](other.md#authorize)'],
+                ['editing', self.ref('arrived', True), '—', self.ref('boundary', True), '[Boundary](#external)'],
+            ]) + '\n' + marked('enter'))
+        (self.docs / 'other.md').write_text('# Other\n\n## Behavior\n\nSeparate boundary.\n\n## User Flows\n\n### authorize\n\n' +
+            table(CHECKER.STATE_COLUMNS, [[anchor('checking'), self.ref('draft', True), '[Form](ui/layouts.md#form)']]) + '\n' +
+            table(CHECKER.TRANSITION_COLUMNS, [['checking', self.ref('arrived', True), '—', self.ref('account', True), '[Draft](journey.md#editing)']]) + '\n' + marked('authorize'))
+        self.assertEqual([], self.check(write=True)[0])
+
+    def ref(self, identifier, flow=False):
+        return f'[{identifier}]({"ui/" if flow else ""}glossary.md#{identifier})'
+
+    def check(self, write=False):
+        return CHECKER.validate_ui(self.root, write)
+
+    def errors(self):
+        return '\n'.join(self.check()[0])
+
+    def replace(self, file, old, new):
+        self.assertIn(old, file.read_text())
+        file.write_text(file.read_text().replace(old, new, 1))
+
+    def test_connected_shared_widget_conditional_retry_and_boundary(self):
+        errors, report = self.check()
+        self.assertEqual([], errors)
+        self.assertEqual(2, report['flows'])
+        self.assertEqual(1, report['layouts'])
+        self.assertEqual(['journey', 'other'], report['modeled'])
+        self.assertEqual([], report['unmigrated'])
+        self.assertEqual(4, report['states'])
+
+    def test_read_only_staleness_and_deterministic_regeneration(self):
+        self.replace(self.glossary, 'Choose account', 'Select account')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        self.assertIn('stale diagram', self.errors())
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual([], self.check(write=True)[0])
+        generated = {p: p.read_bytes() for p in before}
+        self.assertNotEqual(before, generated)
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual(generated, {p: p.read_bytes() for p in before})
+        self.assertIn('Select account', self.flow.read_text())
+
+    def test_label_escaping_and_labels_derive_from_glossary(self):
+        content = self.layout.read_text()
+        self.assertIn('Transfer #34;A#34; #60;B#62; #38; #91;C#93;', content)
+        self.assertIn('| n1 | [source](#source)', content)
+        self.assertEqual('a#124;b#92;c#10;d', CHECKER.mermaid_label('a|b\\c\nd'))
+
+    def test_missing_definition_and_invalid_category(self):
+        self.replace(self.glossary, 'id="account"', 'id="absent"')
+        self.assertIn('undefined term account', self.errors())
+        self.replace(self.glossary, '| widget |', '| unknown-category |')
+        self.assertIn('invalid glossary category', self.errors())
+
+    def test_duplicate_ids_and_broken_fragments(self):
+        self.replace(self.layout, anchor('destination'), anchor('source'))
+        self.assertIn('duplicate ID source', self.errors())
+        self.replace(self.flow, 'other.md#authorize', 'other.md#absent')
+        self.assertIn('broken anchor', self.errors())
+
+    def test_invalid_parents_and_containment_cycle(self):
+        self.replace(self.layout, f'{anchor("source")} | form-root', f'{anchor("source")} | absent')
+        self.assertIn('invalid layout parent', self.errors())
+        self.replace(self.layout, f'{anchor("source")} | absent', f'{anchor("source")} | destination')
+        self.replace(self.layout, f'{anchor("destination")} | form-root', f'{anchor("destination")} | source')
+        self.assertIn('containment cycle', self.errors())
+
+    def test_control_must_resolve_in_current_layout(self):
+        self.replace(self.flow, '[Source](ui/layouts.md#source)', '[Missing](ui/layouts.md#missing)')
+        self.assertIn('unresolved control', self.errors())
+
+    def test_control_must_declare_action_and_be_visible(self):
+        self.replace(self.flow, '| failed | ' + self.ref('choose', True) + ' | [Source](ui/layouts.md#source)',
+                     '| failed | ' + self.ref('choose', True) + ' | [Destination](ui/layouts.md#destination)')
+        self.assertIn('not visible in this state', self.errors())
+        self.replace(self.layout, '| ' + self.ref('choose') + ' |', '| — |')
+        self.assertIn('is not an action', self.errors())
+
+    def test_invalid_transition_source_destination_and_missing_action_element(self):
+        self.replace(self.flow, '| editing | ' + self.ref('choose', True), '| absent | ' + self.ref('choose', True))
+        self.assertIn('invalid transition source', self.errors())
+        self.replace(self.flow, '[Draft](#editing)', '[Not state](#behavior)')
+        self.assertIn('invalid transition destination', self.errors())
+        self.replace(self.flow, '[Destination](ui/layouts.md#destination)', '—')
+        self.assertIn('action requires a layout control', self.errors())
+
+    def test_reversed_dependencies_and_layout_navigation(self):
+        with self.glossary.open('a') as file:
+            file.write('\n[Layout](layouts.md#form)\n')
+        with self.layout.open('a') as file:
+            file.write('\n[Flow](../journey.md#enter)\n[Other layout](#form)\n')
+        errors = self.errors()
+        self.assertIn('glossary may reference only glossary', errors)
+        self.assertIn('layouts may reference only glossary', errors)
+        self.assertIn('layout navigation is not allowed', errors)
+
+    def test_only_flow_sections_reference_layouts(self):
+        self.replace(self.flow, 'Current behavior.', '[Form](ui/layouts.md#form)')
+        self.assertIn('only User Flows may reference layouts', self.errors())
+
+    def test_no_layout_boundary_requires_behavior_spec(self):
+        self.replace(self.flow, '[Other](other.md#behavior)', '[Other](other.md#authorize)')
+        self.assertIn('boundary needs one existing behavior spec link', self.errors())
+
+    def test_semantic_cells_require_correct_glossary_categories(self):
+        self.replace(self.layout, self.ref('picker'), self.ref('account'))
+        self.assertIn('must reference category widget', self.errors())
+        self.replace(self.flow, '| ' + self.ref('account', True) + ' |', '| Unlinked outcome |')
+        self.assertIn('semantic cell needs glossary reference', self.errors())
+
+    def test_bad_markers_and_invalid_graph_never_write(self):
+        self.replace(self.glossary, 'Choose account', 'Changed name')
+        self.replace(self.flow, 'ui-diagram:enter:end', 'ui-diagram:other:end')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        errors = '\n'.join(self.check(write=True)[0])
+        self.assertIn('malformed generated diagram markers', errors)
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_marker_must_stay_in_its_declaring_section(self):
+        block = CHECKER.GENERATED.search(self.flow.read_text()).group()
+        self.flow.write_text(self.flow.read_text().replace(block, '').replace('## Behavior', block + '\n\n## Behavior'))
+        self.assertIn('needs one marked generated diagram section', self.errors())
+
+    def test_legacy_unmigrated_feature_is_reported_separately(self):
+        (self.docs / 'legacy.md').write_text('# Legacy\n\n## Behavior\n\nUnmigrated.\n')
+        errors, report = self.check()
+        self.assertEqual([], errors)
+        self.assertEqual(['legacy'], report['unmigrated'])
+
+    def test_impact_report_handles_changed_and_renamed_files_using_old_mapping(self):
+        def git(*args):
+            return subprocess.run(['git', '-C', str(self.root), *args], check=True,
+                                  capture_output=True, text=True).stdout.strip()
+        source = self.root / 'app/src/main/Old.kt'
+        source.parent.mkdir(parents=True)
+        source.write_text('Original implementation\n' * 10)
+        test = self.root / 'app/src/test/Test.kt'
+        test.parent.mkdir(parents=True)
+        test.write_text('@Test fun example() {}\n')
+        with self.flow.open('a') as file:
+            file.write('\n## Entry Points\n\n- [Old](../app/src/main/Old.kt)\n\n## Test Places\n\n- Works: app/src/test/Test.kt:example\n')
+        git('init', '-q'); git('add', '.')
+        git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture')
+        base = git('rev-parse', 'HEAD')
+        git('mv', 'app/src/main/Old.kt', 'app/src/main/New.kt')
+        self.replace(self.flow, '../app/src/main/Old.kt', '../app/src/main/New.kt')
+        test.write_text(test.read_text() + '// Changed test\n')
+        unmapped = self.root / 'app/src/main/Unmapped.kt'
+        unmapped.write_text('New implementation\n')
+        report = CHECKER.impact_report(self.root, base)
+        for name in ['app/src/main/Old.kt', 'app/src/main/New.kt', 'app/src/test/Test.kt']:
+            self.assertEqual(['journey'], report['affected_contracts'][name])
+        self.assertEqual(['app/src/main/Unmapped.kt'], report['unmapped_implementation_files'])
+        self.assertEqual(base, report['base'])
+        with self.assertRaises(subprocess.CalledProcessError):
+            CHECKER.impact_report(self.root, '--bad-option')
+
+    def test_blank_line_cannot_hide_transition_rows(self):
+        self.replace(self.flow, '| failed | ' + self.ref('choose', True), '\n| failed | ' + self.ref('choose', True))
+        self.assertIn('orphan From row', self.errors())
+
+    def test_report_is_retained_when_validation_fails(self):
+        from contextlib import redirect_stderr
+        import io
+        from unittest.mock import patch
+        report = self.root / 'reports/specs.json'
+        with patch.object(CHECKER, '__file__', str(self.root / 'scripts/check-feature-specs.py')):
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(1, CHECKER.main(['--report', str(report)]))
+        result = json.loads(report.read_text())
+        self.assertIn('feature-specs/README.md is missing', result['errors'])
+        self.assertEqual(['journey', 'other'], result['ui_pilot']['modeled'])
+
+    def test_documented_marker_examples_are_not_generated_sections(self):
+        (self.ui / 'README.md').write_text('# Schema\n\n```html\n' + marked('example') + '```\n')
+        self.assertEqual([], self.check()[0])
+
+    def test_removed_elements_can_regenerate_despite_stale_generated_links(self):
+        self.layout.write_text('\n'.join(line for line in self.layout.read_text().splitlines()
+            if not line.startswith('| ' + anchor('destination') + ' |')) + '\n')
+        self.flow.write_text('\n'.join(line for line in self.flow.read_text().splitlines()
+            if not (line.startswith('| editing |') and '[Destination]' in line)) + '\n')
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual([], self.check()[0])
+        self.assertNotIn('](#destination)', self.layout.read_text())
+
+    def test_layout_cannot_link_to_another_layouts_element(self):
+        second = self.layout.read_text().split('## form', 1)[1]
+        second = CHECKER.GENERATED.sub('', second)
+        second = second.replace('form-root', 'second-root').replace('source', 'second-source').replace('destination', 'second-destination')
+        with self.layout.open('a') as file:
+            file.write('\n## second\n' + second + '\n[Foreign element](#source)\n' + marked('second'))
+        self.assertIn('layout navigation is not allowed', self.errors())

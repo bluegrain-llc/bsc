@@ -4,6 +4,9 @@
 from pathlib import Path
 import re
 import sys
+import argparse
+import json
+import subprocess
 from urllib.parse import unquote, urlsplit
 
 
@@ -118,7 +121,7 @@ def validate(root):
             fail(file, "file is missing")
             continue
         content = file.read_text(encoding="utf-8")
-        for link in LINKS.findall(content):
+        for link in LINKS.findall(GENERATED.sub("", content)):
             parsed = urlsplit(link)
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
@@ -132,7 +135,11 @@ def validate(root):
             fail(file, "filename must be kebab-case")
         if re.search(r"^.*Feature ID\s*:", content, re.MULTILINE | re.IGNORECASE):
             fail(file, "feature identity comes from the filename")
-        if re.findall(r"^## (.+)$", content, re.MULTILINE) != list(SECTIONS):
+        headings = re.findall(r"^## (.+)$", content, re.MULTILINE)
+        expected_sections = list(SECTIONS)
+        if "User Flows" in headings:
+            expected_sections.insert(2, "User Flows")
+        if headings != expected_sections:
             fail(file, "required sections must appear once in template order")
         for title in SECTIONS:
             if not section(content, title, 2):
@@ -202,12 +209,416 @@ def validate(root):
     return errors, report
 
 
-def main():
+# UI contracts deliberately use a small Markdown dialect, documented in ui/README.md.
+ID = r"[a-z][a-z0-9-]*"
+CATEGORIES = {"concept", "page", "widget", "action", "event", "state"}
+ANCHOR = re.compile(r'<a id="(' + ID + r')"></a>')
+REFERENCE = re.compile(r"\[([^\]\n]+)\]\(([^)\n]+)\)")
+GENERATED = re.compile(r"<!-- ui-diagram:(" + ID + r"):start -->\n.*?<!-- ui-diagram:\1:end -->", re.DOTALL)
+GLOSSARY_COLUMNS = ("ID", "Name", "Category", "Definition")
+LAYOUT_COLUMNS = ("Element", "Parent", "Concept", "Widget", "Actions", "Content", "Visible in")
+STATE_COLUMNS = ("State", "Meaning", "Layout")
+TRANSITION_COLUMNS = ("From", "Trigger", "Element", "Outcome", "To")
+
+
+def markdown_anchors(content):
+    """GitHub-style ordinary headings, including duplicate heading suffixes."""
+    anchors = list(ANCHOR.findall(content))
+    seen = {}
+    # Fences may contain heading-shaped data; never interpret it as an anchor.
+    content = re.sub(r"^```[^\n]*\n.*?^```\s*$", "", content, flags=re.M | re.S)
+    for heading in re.findall(r"^#{1,6} (.+)$", content, re.M):
+        slug = re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.append(f"{slug}-{count}" if count else slug)
+    return anchors
+
+
+def table_rows(content, columns, fail):
+    tables = []
+    lines = content.splitlines()
+    for i, line in enumerate(lines):
+        if i and line.startswith("| ") and not lines[i - 1].strip():
+            cells = tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
+            if len(cells) == len(columns) and cells != columns:
+                fail(f"orphan {columns[0]} row outside its maintained table: {line}")
+    for i, line in enumerate(lines):
+        if not line.startswith("| "):
+            continue
+        cells = tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
+        if cells != columns:
+            continue
+        if i + 1 >= len(lines) or not re.fullmatch(r"\|[\s:|\-]+\|", lines[i + 1]):
+            fail("table needs a Markdown separator")
+            continue
+        rows = []
+        for row in lines[i + 2:]:
+            if not row.startswith("|"):
+                break
+            values = [cell.strip() for cell in row.strip().strip("|").split("|")]
+            if len(values) != len(columns) or any(not value for value in values):
+                fail(f"invalid {columns[0]} table row: {row}")
+            else:
+                rows.append(values)
+        tables.append(rows)
+    if len(tables) != 1 or not tables[0]:
+        fail(f"needs exactly one nonempty {' / '.join(columns)} table")
+    return tables[0] if tables else []
+
+
+def declared_id(cell):
+    match = re.fullmatch(r'<a id="(' + ID + r')"></a>\1', cell)
+    return match.group(1) if match else None
+
+
+def mermaid_label(text):
+    # Mermaid entities, not HTML entities (which Mermaid decodes too early).
+    return "".join(f"#{ord(c)};" if c in '&<>"|\\`\n\r[]{}' else c for c in text)
+
+
+def generated_block(identifier, nodes, edges, references):
+    lines = [f"<!-- ui-diagram:{identifier}:start -->", "```mermaid", "flowchart TD"]
+    for key, label in nodes:
+        lines.append(f'    {key}["{mermaid_label(label)}"]')
+    for source, target, label in edges:
+        arrow = f' -->|"{mermaid_label(label)}"| ' if label else " --> "
+        lines.append(f"    {source}{arrow}{target}")
+    lines.extend(["```", "", "| Node | Reference |", "| --- | --- |"])
+    lines.extend(f"| {key} | {reference} |" for key, reference in references)
+    lines.append(f"<!-- ui-diagram:{identifier}:end -->")
+    return "\n".join(lines)
+
+
+def validate_ui(root, write_diagrams=False):
+    """Validate references before writing anything; rewrite only marked blocks."""
+    root = Path(root).resolve()
+    docs = root / "feature-specs"
+    ui = docs / "ui"
+    if not ui.exists() and not any("## User Flows" in p.read_text() for p in docs.glob("*.md")):
+        return [], {"modeled": [], "unmigrated": sorted(p.stem for p in docs.glob('*.md')
+                 if p.name not in {'README.md', 'TEMPLATE.md'})}
+    errors = []
+    def fail(file, message):
+        errors.append(f"{file.relative_to(root)}: {message}")
+    files = sorted(docs.rglob("*.md"))
+    texts = {p: p.read_text(encoding="utf-8") for p in files}
+    anchors = {p: markdown_anchors(t) for p, t in texts.items()}
+    for file, names in anchors.items():
+        for name in sorted(set(names)):
+            if names.count(name) > 1:
+                fail(file, f"duplicate ID {name}")
+    # Check fragments as well as paths, including same-document links.
+    for file, content in texts.items():
+        for _, link in REFERENCE.findall(GENERATED.sub("", content)):
+            parsed = urlsplit(link)
+            if parsed.scheme or parsed.netloc:
+                continue
+            target = (file.parent / unquote(parsed.path)).resolve() if parsed.path else file
+            if not inside(root, target) or not target.exists():
+                fail(file, f"broken or outside-repository link {link}")
+            elif parsed.fragment:
+                target_anchors = anchors.get(target)
+                if target_anchors is None and target.suffix == ".md":
+                    target_anchors = markdown_anchors(target.read_text(encoding="utf-8"))
+                if target_anchors is not None and unquote(parsed.fragment) not in target_anchors:
+                    fail(file, f"broken anchor {link}")
+    glossary = ui / "glossary.md"
+    terms = {}
+    for identifier, name, category, definition in table_rows(
+            texts.get(glossary, ""), GLOSSARY_COLUMNS, lambda msg: fail(glossary, msg)):
+        key = declared_id(identifier)
+        if key is None:
+            fail(glossary, f"invalid glossary ID {identifier}")
+            continue
+        if key in terms:
+            fail(glossary, f"duplicate ID {key}")
+        if category not in CATEGORIES:
+            fail(glossary, f"invalid glossary category {category}")
+        terms[key] = (name, category)
+
+    def resolve(file, cell):
+        refs = []
+        for label, link in REFERENCE.findall(cell):
+            parsed = urlsplit(link)
+            target = (file.parent / unquote(parsed.path)).resolve() if parsed.path else file
+            refs.append((target, unquote(parsed.fragment), label))
+        return refs
+
+    def semantic(file, cell, categories=None, required=True):
+        found = []
+        for target, key, _ in resolve(file, cell):
+            if target != glossary:
+                continue
+            if key not in terms:
+                fail(file, f"undefined term {key}")
+            elif categories and terms[key][1] not in categories:
+                fail(file, f"{key} must reference category {'/'.join(sorted(categories))}")
+            else:
+                found.append(key)
+        if required and not found:
+            fail(file, f"semantic cell needs glossary reference: {cell}")
+        return found
+
+    def dependencies(file, content, layer):
+        for target, key, _ in resolve(file, content):
+            if layer == "glossary" and target != glossary:
+                fail(file, "prohibited dependency: glossary may reference only glossary terms")
+            if layer == "layout" and target != glossary and target != file:
+                fail(file, "prohibited dependency: layouts may reference only glossary and their own elements")
+            if layer == "layout" and target == file and key not in ANCHOR.findall(content):
+                fail(file, "prohibited dependency: layout navigation is not allowed")
+
+    dependencies(glossary, texts.get(glossary, ""), "glossary")
+    for _, _, _, definition in table_rows(texts.get(glossary, ""), GLOSSARY_COLUMNS, lambda msg: None):
+        semantic(glossary, definition, required=False)
+
+    layouts, elements, blocks = {}, {}, []
+    for file in sorted(ui.glob("*.md")):
+        if file.name in {"README.md", "glossary.md"}:
+            continue
+        content = texts[file]
+        dependencies(file, GENERATED.sub("", content), "layout")
+        headings = list(re.finditer(r"^## (" + ID + r")$", content, re.M))
+        if not headings:
+            fail(file, "layout document needs kebab-case level-two layout headings")
+        for i, heading in enumerate(headings):
+            key = heading.group(1)
+            body = content[heading.end():headings[i + 1].start() if i + 1 < len(headings) else len(content)]
+            dependencies(file, GENERATED.sub("", body), "layout")
+            rows = table_rows(body, LAYOUT_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"))
+            layout_elements = {}
+            for row in rows:
+                eid = declared_id(row[0])
+                if not eid:
+                    fail(file, f"invalid element ID {row[0]}")
+                    continue
+                if eid in elements:
+                    fail(file, f"duplicate ID {eid}")
+                concepts = semantic(file, row[2], {"concept", "page"})
+                semantic(file, row[3], {"widget"})
+                actions = semantic(file, row[4], {"action"}, required=row[4] != "—")
+                semantic(file, row[5])
+                visible = semantic(file, row[6], {"state"}, required=row[6] != "always")
+                layout_elements[eid] = (row, concepts, actions, visible)
+                elements[eid] = (file, key)
+            roots = [eid for eid, (row, _, _, _) in layout_elements.items() if row[1] == "—"]
+            if len(roots) != 1:
+                fail(file, f"{key}: layout needs one root")
+            elif not any(terms[c][1] == "page" for c in layout_elements[roots[0]][1]):
+                fail(file, f"{key}: layout root must reference a page")
+            for eid, (row, _, _, _) in layout_elements.items():
+                if row[1] != "—" and row[1] not in layout_elements:
+                    fail(file, f"{eid}: invalid layout parent {row[1]}")
+                trail, cursor = set(), eid
+                while cursor in layout_elements:
+                    if cursor in trail:
+                        fail(file, f"{key}: containment cycle at {cursor}")
+                        break
+                    trail.add(cursor)
+                    cursor = layout_elements[cursor][0][1]
+            layouts[(file, key)] = layout_elements
+            node_ids = {eid: f"n{i}" for i, eid in enumerate(layout_elements)}
+            nodes, edges, refs = [], [], []
+            for eid, (row, concepts, _, _) in layout_elements.items():
+                nodes.append((node_ids[eid], " / ".join(terms[c][0] for c in concepts)))
+                refs.append((node_ids[eid], f"[{eid}](#{eid}) · {row[2]} · {row[3]}"))
+                if row[1] in node_ids:
+                    edges.append((node_ids[row[1]], node_ids[eid], ""))
+            blocks.append((file, key, body, generated_block(key, nodes, edges, refs)))
+
+    flows, states, modeled = {}, {}, []
+    for file in sorted(docs.glob("*.md")):
+        content = texts[file]
+        flow_body = section(content, "User Flows", 2)
+        # No layout references in Behavior, Entry Points or other legacy sections.
+        outside = re.sub(r"^## User Flows\n.*?(?=^## |\Z)", "", content, flags=re.M | re.S)
+        if any(target in {p for p, _ in layouts} for target, _, _ in resolve(file, outside)):
+            fail(file, "prohibited dependency: only User Flows may reference layouts")
+        if flow_body is None:
+            continue
+        modeled.append(file.stem)
+        headings = list(re.finditer(r"^### (" + ID + r")$", flow_body, re.M))
+        if not headings:
+            fail(file, "User Flows needs kebab-case level-three flow headings")
+        for i, heading in enumerate(headings):
+            key = heading.group(1)
+            body = flow_body[heading.end():headings[i + 1].start() if i + 1 < len(headings) else len(flow_body)]
+            rows = table_rows(body, STATE_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"))
+            transitions = table_rows(body, TRANSITION_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"))
+            local = {}
+            for idcell, meaning, layout in rows:
+                sid = declared_id(idcell)
+                if not sid:
+                    fail(file, f"invalid state ID {idcell}")
+                    continue
+                if (file, sid) in states:
+                    fail(file, f"duplicate ID {sid}")
+                concepts = semantic(file, meaning, {"state"})
+                linked = resolve(file, layout)
+                target = (linked[0][0], linked[0][1]) if len(linked) == 1 else None
+                if layout == "—":
+                    boundaries = [(p, a) for p, a, _ in resolve(file, meaning) if p != glossary]
+                    if len(boundaries) != 1 or boundaries[0][1] != "behavior" or boundaries[0][0] not in texts or boundaries[0][0].parent != docs:
+                        fail(file, f"{sid}: boundary needs one existing behavior spec link")
+                elif target not in layouts:
+                    fail(file, f"{sid}: unresolved layout {layout}")
+                local[sid] = (meaning, target, concepts)
+                states[(file, sid)] = (file, key)
+            flows[(file, key)] = (body, local, transitions)
+
+    for (file, key), (body, local, transitions) in flows.items():
+        nodes, edges, refs = [], [], []
+        node_ids = {sid: f"n{i}" for i, sid in enumerate(local)}
+        for sid, (meaning, _, concepts) in local.items():
+            nodes.append((node_ids[sid], " / ".join(terms[c][0] for c in concepts)))
+            refs.append((node_ids[sid], f"[{sid}](#{sid}) · {meaning}"))
+        external = {}
+        for source, trigger, element, outcome, destination in transitions:
+            if source not in local:
+                fail(file, f"invalid transition source {source}")
+                continue
+            action_terms = semantic(file, trigger, {"action", "event"})
+            semantic(file, outcome)
+            layout_key = local[source][1]
+            if element == "—":
+                if any(terms[t][1] == "action" for t in action_terms):
+                    fail(file, f"{source}: action requires a layout control")
+            else:
+                linked = resolve(file, element)
+                control = linked[0] if len(linked) == 1 else None
+                layout = layouts.get(layout_key, {})
+                if not control or control[0] != (layout_key or (None,))[0] or control[1] not in layout:
+                    fail(file, f"{source}: unresolved control {element} within current layout")
+                else:
+                    row, _, actions, visible = layout[control[1]]
+                    for term in action_terms:
+                        if terms[term][1] != "action" or term not in actions:
+                            fail(file, f"{source}: trigger {term} is not an action of {control[1]}")
+                    if visible and not set(visible).intersection(local[source][2]):
+                        fail(file, f"{source}: control {control[1]} is not visible in this state")
+            linked = resolve(file, destination)
+            target = (linked[0][0], linked[0][1]) if len(linked) == 1 else None
+            if target not in flows and target not in states:
+                fail(file, f"invalid transition destination {destination}; use a declared state or linked flow")
+                continue
+            if target == (file, key):
+                fail(file, f"ambiguous transition to own flow {key}; use a state")
+                continue
+            if target[0] == file and target[1] in local:
+                dest_node = node_ids[target[1]]
+            else:
+                if target not in external:
+                    dest_node = f"x{len(external)}"
+                    external[target] = dest_node
+                    target_flow = states.get(target, target)
+                    target_states = flows.get(target_flow, (None, {}, None))[1]
+                    entry = target_states.get(target[1]) if target in states else next(iter(target_states.values()), None)
+                    concepts = entry[2] if entry else []
+                    nodes.append((dest_node, " / ".join(terms[c][0] for c in concepts)))
+                    refs.append((dest_node, destination))
+                dest_node = external[target]
+            edges.append((node_ids[source], dest_node, " / ".join(terms[t][0] for t in action_terms)))
+        blocks.append((file, key, body, generated_block(key, nodes, edges, refs)))
+    expected_keys = {}
+    for file, key, _, _ in blocks:
+        expected_keys.setdefault(file, set()).add(key)
+    for file, content in texts.items():
+        unfenced = re.sub(r"^```[^\n]*\n.*?^```[ \t]*$", "", content, flags=re.M | re.S)
+        actual = GENERATED.findall(unfenced)
+        if len(actual) != len(set(actual)) or set(actual) != expected_keys.get(file, set()):
+            fail(file, "generated diagram markers must match declared layouts/flows exactly once")
+        # Catch malformed/unpaired markers rather than silently ignoring them.
+        if unfenced.count("<!-- ui-diagram:") != 2 * len(actual):
+            fail(file, "malformed generated diagram markers")
+    updates = {}
+    for file, key, body, expected in blocks:
+        matches = [m for m in GENERATED.finditer(body) if m.group(1) == key]
+        if len(matches) != 1:
+            fail(file, f"{key}: needs one marked generated diagram section")
+        elif matches[0].group() != expected:
+            if write_diagrams:
+                updates[file] = updates.get(file, texts[file]).replace(matches[0].group(), expected, 1)
+            else:
+                fail(file, f"stale diagram {key}; run --write-diagrams")
+    if not errors and write_diagrams:
+        for file, content in updates.items():
+            file.write_text(content, encoding="utf-8")
+    features = sorted(p.stem for p in docs.glob("*.md") if p.name not in {"README.md", "TEMPLATE.md"})
+    return errors, {"modeled": modeled, "unmigrated": sorted(set(features) - set(modeled)),
+                    "terms": len(terms), "layouts": len(layouts), "flows": len(flows), "states": len(states)}
+
+
+def impact_report(root, base):
+    """Advisory mapping from current and base contracts; include both rename paths."""
+    root = Path(root).resolve()
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], check=True,
+                              capture_output=True).stdout.decode("utf-8")
+    # Resolve once, before using the value in further commands. No revision options.
+    sha = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}").strip()
+    status = git("diff", "--name-status", "-z", "--find-renames", sha, "--").split("\0")
+    paths, cursor = set(), 0
+    while cursor < len(status) and status[cursor]:
+        kind = status[cursor]; cursor += 1
+        count = 2 if kind.startswith(("R", "C")) else 1
+        paths.update(status[cursor:cursor + count]); cursor += count
+    paths.update(p for p in git("ls-files", "--others", "--exclude-standard", "-z").split("\0") if p)
+    current = {str(p.relative_to(root)): p.read_text(encoding="utf-8")
+               for p in (root / "feature-specs").glob("*.md") if p.name not in {"README.md", "TEMPLATE.md"}}
+    old = {}
+    for name in git("ls-tree", "-r", "--name-only", sha, "--", "feature-specs").splitlines():
+        if name.endswith(".md") and name.count("/") == 1 and Path(name).name not in {"README.md", "TEMPLATE.md"}:
+            old[name] = git("show", f"{sha}:{name}")
+    mappings = {}
+    for name in sorted(set(current) | set(old)):
+        owned = set()
+        for content in [current.get(name, ""), old.get(name, "")]:
+            file = root / name
+            for link in LINKS.findall(section(content, "Entry Points", 2) or ""):
+                parsed = urlsplit(link)
+                if parsed.scheme or parsed.netloc:
+                    continue
+                target = (file.parent / unquote(parsed.path)).resolve()
+                if inside(root, target):
+                    owned.add(str(target.relative_to(root)))
+            owned.update(match[0] for match in TARGET.findall(section(content, "Test Places", 2) or ""))
+        for path in sorted(paths & owned):
+            mappings.setdefault(path, []).append(Path(name).stem)
+    changed = sorted(p for p in paths if p.startswith(("app/", "scripts/", "gradle/"))
+                     or p in {"build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat"})
+    return {"base": sha, "changed_implementation_files": changed,
+            "affected_contracts": mappings, "unmapped_implementation_files": sorted(set(changed) - set(mappings)),
+            "note": "Advisory declared entry-point/test mappings, not semantic coverage or required documentation edits."}
+
+
+def main(argv=None):
     root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write-diagrams", action="store_true", help="regenerate marked UI diagram sections")
+    parser.add_argument("--base", help="Git commit for an advisory implementation impact report")
+    parser.add_argument("--report", type=Path, help="write validation and optional impact JSON (also on failure)")
+    args = parser.parse_args([] if argv is None else argv)
     errors, report = validate(root)
+    ui_errors, ui_report = validate_ui(root, args.write_diagrams and not errors)
+    errors.extend(ui_errors)
+    result = {"errors": errors, "test_mappings": report, "ui_pilot": ui_report}
+    if args.base:
+        try:
+            result["impact"] = impact_report(root, args.base)
+        except (ValueError, OSError, subprocess.CalledProcessError) as failure:
+            errors.append(f"cannot compute impact for base {args.base}: {type(failure).__name__}")
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
+    print("UI pilot: " + ", ".join(ui_report["modeled"]))
+    print("UI unmigrated: " + ", ".join(ui_report["unmigrated"]))
+    if "impact" in result:
+        print("Advisory implementation impact:")
+        print(json.dumps(result["impact"], indent=2, sort_keys=True))
     print("Feature spec references verified (declared functions / missing expectations):")
     for feature, places in report.items():
         counts = [f"{place}={value[0]}/{value[1]}" if value else f"{place}=n/a"
@@ -227,4 +638,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

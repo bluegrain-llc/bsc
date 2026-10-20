@@ -157,6 +157,21 @@ class FeatureSpecsTest(unittest.TestCase):
                 self.assertEqual(1, CHECKER.main())
             self.assertIn("missing @Test fun", error.getvalue())
 
+    def test_stale_generated_links_do_not_block_source_validation(self):
+        self.replace('## Entry Points', '## User Flows\n\n'
+            '<!-- ui-diagram:example:start -->\n[Old state](#removed)\n'
+            '[Old layout](ui/removed.md#old)\n<!-- ui-diagram:example:end -->\n\n## Entry Points')
+        # UI validation owns generated staleness; the legacy pass must allow it
+        # to regenerate after maintained rows remove a state or layout.
+        self.assertEqual('', self.errors())
+
+    def test_optional_user_flows_must_follow_behavior(self):
+        self.replace('## Entry Points', '## User Flows\n\nPilot.\n\n## Entry Points')
+        self.assertEqual('', self.errors())
+        self.replace('## User Flows\n\nPilot.\n\n', '')
+        self.replace('## Invariants', '## User Flows\n\nPilot.\n\n## Invariants')
+        self.assertIn('required sections must appear once', self.errors())
+
 
 if __name__ == "__main__":
     unittest.main()

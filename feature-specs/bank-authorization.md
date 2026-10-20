@@ -46,6 +46,496 @@ successful bank signature record before the interrupted request resumes. Optiona
 contract translation never accepts or repeats a bank action. Unsupported steps
 offer an official-channel continuation with visible browser failures.
 
+## User Flows
+
+### authorize-login
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="auth-login-challenge"></a>auth-login-challenge | [Manual challenge](ui/glossary.md#s-challenge) | [login-challenge](ui/layouts.md#login-challenge) |
+| <a id="auth-login-question"></a>auth-login-question | [Security question](ui/glossary.md#s-question) | [login-challenge](ui/layouts.md#login-challenge) |
+| <a id="auth-login-contract"></a>auth-login-contract | [Bank terms pending](ui/glossary.md#s-contract) | [login-contract](ui/layouts.md#login-contract) |
+| <a id="auth-login-unsupported"></a>auth-login-unsupported | [Unsupported authorization](ui/glossary.md#s-unsupported) | [unsupported](ui/layouts.md#unsupported) |
+| <a id="auth-login-combined"></a>auth-login-combined | [Combined login challenge](ui/glossary.md#s-combined) | [login-challenge](ui/layouts.md#login-challenge) |
+| <a id="auth-login-setup"></a>auth-login-setup | [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment and required setup](session-and-login.md#behavior) | — |
+| <a id="auth-login-token-help"></a>auth-login-token-help | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| auth-login-challenge | [Edit value](ui/glossary.md#a-edit) | [login-challenge-answer](ui/layouts.md#login-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Verify with bank](ui/glossary.md#a-verify) | [login-challenge-verify](ui/layouts.md#login-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank session](ui/glossary.md#c-session); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [accounts](accounts-and-history.md#accounts) |
+| auth-login-challenge | [Back](ui/glossary.md#a-back) | [login-challenge-back](ui/layouts.md#login-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [login-home](session-and-login.md#login-home) |
+| auth-login-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); Read/delivery failure can retry current challenge; definitive answer rejection can return to transfer form or refreshed login as bank state dictates. Never retry a possibly sent money request. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](#auth-login-contract) |
+| auth-login-challenge | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-challenge | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-login-challenge | [Choose delivery](ui/glossary.md#a-delivery) | [login-challenge-delivery](ui/layouts.md#login-challenge-delivery) | [Code delivery](ui/glossary.md#c-delivery) | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Code filled](ui/glossary.md#e-autofill) | — | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [SMS assistance](ui/glossary.md#c-sms) · [Challenge answer](ui/glossary.md#c-answer) | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Enrollment or setup required](ui/glossary.md#e-enrollment) | — | [Journey boundary](ui/glossary.md#c-boundary) | [auth-login-setup](#auth-login-setup) |
+| auth-login-question | [Edit value](ui/glossary.md#a-edit) | [login-challenge-answer](ui/layouts.md#login-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-question](#auth-login-question) |
+| auth-login-question | [Verify with bank](ui/glossary.md#a-verify) | [login-challenge-verify](ui/layouts.md#login-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank session](ui/glossary.md#c-session); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [accounts](accounts-and-history.md#accounts) |
+| auth-login-question | [Back](ui/glossary.md#a-back) | [login-challenge-back](ui/layouts.md#login-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [login-home](session-and-login.md#login-home) |
+| auth-login-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-login-question](#auth-login-question) |
+| auth-login-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-question](#auth-login-question) |
+| auth-login-question | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](#auth-login-contract) |
+| auth-login-question | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-question | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-login-question | [Enrollment or setup required](ui/glossary.md#e-enrollment) | — | [Journey boundary](ui/glossary.md#c-boundary) | [auth-login-setup](#auth-login-setup) |
+| auth-login-combined | [Edit value](ui/glossary.md#a-edit) | [login-challenge-answer](ui/layouts.md#login-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Verify with bank](ui/glossary.md#a-verify) | [login-challenge-verify](ui/layouts.md#login-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank session](ui/glossary.md#c-session); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [accounts](accounts-and-history.md#accounts) |
+| auth-login-combined | [Back](ui/glossary.md#a-back) | [login-challenge-back](ui/layouts.md#login-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [login-home](session-and-login.md#login-home) |
+| auth-login-combined | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](#auth-login-contract) |
+| auth-login-combined | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-combined | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-login-combined | [Choose delivery](ui/glossary.md#a-delivery) | [login-challenge-delivery](ui/layouts.md#login-challenge-delivery) | [Code delivery](ui/glossary.md#c-delivery) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Code filled](ui/glossary.md#e-autofill) | — | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [SMS assistance](ui/glossary.md#c-sms) · [Challenge answer](ui/glossary.md#c-answer) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Enrollment or setup required](ui/glossary.md#e-enrollment) | — | [Journey boundary](ui/glossary.md#c-boundary) | [auth-login-setup](#auth-login-setup) |
+| auth-login-challenge | [Approved SMS-only login code](ui/glossary.md#e-consent-code) | — | [SMS assistance](ui/glossary.md#c-sms) · [Bank challenge](ui/glossary.md#c-challenge) | [accounts](accounts-and-history.md#accounts) |
+| auth-login-combined | [Edit value](ui/glossary.md#a-edit) | [login-challenge-token](ui/layouts.md#login-challenge-token) | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Code filled](ui/glossary.md#e-autofill) | — | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-combined](#auth-login-combined) |
+| auth-login-challenge | [Matching native token](ui/glossary.md#e-native-code) | — | [Bank challenge](ui/glossary.md#c-challenge) · [Real-money confirmation](ui/glossary.md#c-confirm); Only exact matching SII-TOTP, once for the already owner-initiated request; no SMS autofill submission. | [accounts](accounts-and-history.md#accounts) |
+| auth-login-contract | [Load bank terms](ui/glossary.md#a-load-terms) | [login-contract-load](ui/layouts.md#login-contract-load) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](#auth-login-contract) |
+| auth-login-contract | [Toggle choice](ui/glossary.md#a-toggle) | [login-contract-agree](ui/layouts.md#login-contract-agree) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](#auth-login-contract) |
+| auth-login-contract | [Accept and continue](ui/glossary.md#a-accept) | [login-contract-accept](ui/layouts.md#login-contract-accept) | [Bank contract](ui/glossary.md#c-bank-terms) · [Bank challenge](ui/glossary.md#c-challenge); Reading gate and checkbox required; successful signature resumes exact interrupted endpoint. Load failure can retry; login signature failure clears pending login. | [accounts](accounts-and-history.md#accounts) |
+| auth-login-contract | [Back](ui/glossary.md#a-back) | [login-contract-back](ui/layouts.md#login-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [login-home](session-and-login.md#login-home) |
+| auth-login-contract | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-login-contract](#auth-login-contract) |
+| auth-login-contract | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-contract | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-login-unsupported | [Open official channel](ui/glossary.md#a-portal) | [unsupported-portal](ui/layouts.md#unsupported-portal) | [Journey boundary](ui/glossary.md#c-boundary) | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-unsupported | [Back](ui/glossary.md#a-back) | [unsupported-back](ui/layouts.md#unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [login-home](session-and-login.md#login-home) |
+| auth-login-unsupported | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Question-only metadata with readable prompt. | [auth-login-question](#auth-login-question) |
+| auth-login-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Combined login question/token metadata. | [auth-login-combined](#auth-login-combined) |
+| auth-login-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Unsupported mechanism or absent required question content. | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-challenge | [Open another journey](ui/glossary.md#a-other) | [login-challenge-help](ui/layouts.md#login-challenge-help) | [Native token help](ui/glossary.md#c-token-help); opens native token management when supplied by host, otherwise explanatory dialog; closing returns to the pending challenge without replay. | [auth-login-token-help](#auth-login-token-help) |
+| auth-login-challenge | [Open official channel](ui/glossary.md#a-portal) | [login-challenge-official](ui/layouts.md#login-challenge-official) | [Journey boundary](ui/glossary.md#c-boundary); Only if unsupported delivery choices exist; browser failure remains visible. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-combined | [Open another journey](ui/glossary.md#a-other) | [login-challenge-help](ui/layouts.md#login-challenge-help) | [Native token help](ui/glossary.md#c-token-help); opens native token management when supplied by host, otherwise explanatory dialog; closing returns to the pending challenge without replay. | [auth-login-token-help](#auth-login-token-help) |
+| auth-login-combined | [Open official channel](ui/glossary.md#a-portal) | [login-challenge-official](ui/layouts.md#login-challenge-official) | [Journey boundary](ui/glossary.md#c-boundary); Only if unsupported delivery choices exist; browser failure remains visible. | [auth-login-combined](#auth-login-combined) |
+| auth-login-challenge | [Dismiss feedback](ui/glossary.md#a-ack-error) | [login-challenge-feedback](ui/layouts.md#login-challenge-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Back](ui/glossary.md#a-back) | [login-challenge-system-back](ui/layouts.md#login-challenge-system-back) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](accounts-and-history.md#accounts-logout) |
+| auth-login-challenge | [Choose language](ui/glossary.md#a-language) | [login-challenge-language](ui/layouts.md#login-challenge-language) | [Language](ui/glossary.md#c-language) | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Open settings](ui/glossary.md#a-settings) | [login-challenge-settings](ui/layouts.md#login-challenge-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-challenge | [Open FAQ](ui/glossary.md#a-faq) | [login-challenge-faq](ui/layouts.md#login-challenge-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-question | [Dismiss feedback](ui/glossary.md#a-ack-error) | [login-challenge-feedback](ui/layouts.md#login-challenge-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-login-question](#auth-login-question) |
+| auth-login-question | [Back](ui/glossary.md#a-back) | [login-challenge-system-back](ui/layouts.md#login-challenge-system-back) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](accounts-and-history.md#accounts-logout) |
+| auth-login-question | [Choose language](ui/glossary.md#a-language) | [login-challenge-language](ui/layouts.md#login-challenge-language) | [Language](ui/glossary.md#c-language) | [auth-login-question](#auth-login-question) |
+| auth-login-question | [Open settings](ui/glossary.md#a-settings) | [login-challenge-settings](ui/layouts.md#login-challenge-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-question | [Open FAQ](ui/glossary.md#a-faq) | [login-challenge-faq](ui/layouts.md#login-challenge-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-contract | [Dismiss feedback](ui/glossary.md#a-ack-error) | [login-contract-feedback](ui/layouts.md#login-contract-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-login-contract](#auth-login-contract) |
+| auth-login-contract | [Back](ui/glossary.md#a-back) | [login-contract-system-back](ui/layouts.md#login-contract-system-back) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](accounts-and-history.md#accounts-logout) |
+| auth-login-contract | [Choose language](ui/glossary.md#a-language) | [login-contract-language](ui/layouts.md#login-contract-language) | [Language](ui/glossary.md#c-language) | [auth-login-contract](#auth-login-contract) |
+| auth-login-contract | [Open settings](ui/glossary.md#a-settings) | [login-contract-settings](ui/layouts.md#login-contract-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-contract | [Open FAQ](ui/glossary.md#a-faq) | [login-contract-faq](ui/layouts.md#login-contract-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-unsupported | [Dismiss feedback](ui/glossary.md#a-ack-error) | [unsupported-feedback](ui/layouts.md#unsupported-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-unsupported | [Back](ui/glossary.md#a-back) | [unsupported-system-back](ui/layouts.md#unsupported-system-back) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](accounts-and-history.md#accounts-logout) |
+| auth-login-unsupported | [Choose language](ui/glossary.md#a-language) | [unsupported-language](ui/layouts.md#unsupported-language) | [Language](ui/glossary.md#c-language) | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-unsupported | [Open settings](ui/glossary.md#a-settings) | [unsupported-settings](ui/layouts.md#unsupported-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-unsupported | [Open FAQ](ui/glossary.md#a-faq) | [unsupported-faq](ui/layouts.md#unsupported-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-combined | [Dismiss feedback](ui/glossary.md#a-ack-error) | [login-challenge-feedback](ui/layouts.md#login-challenge-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Back](ui/glossary.md#a-back) | [login-challenge-system-back](ui/layouts.md#login-challenge-system-back) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](accounts-and-history.md#accounts-logout) |
+| auth-login-combined | [Choose language](ui/glossary.md#a-language) | [login-challenge-language](ui/layouts.md#login-challenge-language) | [Language](ui/glossary.md#c-language) | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Open settings](ui/glossary.md#a-settings) | [login-challenge-settings](ui/layouts.md#login-challenge-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-combined | [Open FAQ](ui/glossary.md#a-faq) | [login-challenge-faq](ui/layouts.md#login-challenge-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](session-and-login.md#login-settings) |
+| auth-login-contract | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](#auth-login-contract) |
+| auth-login-contract | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-login-unsupported](#auth-login-unsupported) |
+| auth-login-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); renewed bank metadata is routed afresh. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-combined | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); renewed bank metadata is routed afresh. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-contract | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); explicit signature/replay failure clears pending login; term-load failure alone stays on contract. | [login-home](session-and-login.md#login-home) |
+
+<!-- ui-diagram:authorize-login:start -->
+```mermaid
+flowchart TD
+    n0["Manual challenge"]
+    n1["Security question"]
+    n2["Bank terms pending"]
+    n3["Unsupported authorization"]
+    n4["Combined login challenge"]
+    n5["Enrollment and required setup"]
+    n6["Native token help"]
+    x0["Accounts ready"]
+    x1["Signed out"]
+    x2["Session closure pending"]
+    x3["Settings and public FAQ"]
+    n0 -->|"Edit value"| n0
+    n0 -->|"Verify with bank"| x0
+    n0 -->|"Back"| x1
+    n0 -->|"Request failure"| n0
+    n0 -->|"Challenge required"| n0
+    n0 -->|"Contract required"| n2
+    n0 -->|"Unsupported step"| n3
+    n0 -->|"Session ended"| x1
+    n0 -->|"Choose delivery"| n0
+    n0 -->|"Code filled"| n0
+    n0 -->|"System prompt canceled"| n0
+    n0 -->|"Enrollment or setup required"| n5
+    n1 -->|"Edit value"| n1
+    n1 -->|"Verify with bank"| x0
+    n1 -->|"Back"| x1
+    n1 -->|"Request failure"| n1
+    n1 -->|"Challenge required"| n1
+    n1 -->|"Contract required"| n2
+    n1 -->|"Unsupported step"| n3
+    n1 -->|"Session ended"| x1
+    n1 -->|"Enrollment or setup required"| n5
+    n4 -->|"Edit value"| n4
+    n4 -->|"Verify with bank"| x0
+    n4 -->|"Back"| x1
+    n4 -->|"Request failure"| n4
+    n4 -->|"Challenge required"| n4
+    n4 -->|"Contract required"| n2
+    n4 -->|"Unsupported step"| n3
+    n4 -->|"Session ended"| x1
+    n4 -->|"Choose delivery"| n4
+    n4 -->|"Code filled"| n4
+    n4 -->|"System prompt canceled"| n4
+    n4 -->|"Enrollment or setup required"| n5
+    n0 -->|"Approved SMS-only login code"| x0
+    n4 -->|"Edit value"| n4
+    n4 -->|"Code filled"| n4
+    n0 -->|"Matching native token"| x0
+    n2 -->|"Load bank terms"| n2
+    n2 -->|"Toggle choice"| n2
+    n2 -->|"Accept and continue"| x0
+    n2 -->|"Back"| x1
+    n2 -->|"Request failure"| n2
+    n2 -->|"Challenge required"| n0
+    n2 -->|"Session ended"| x1
+    n3 -->|"Open official channel"| n3
+    n3 -->|"Back"| x1
+    n3 -->|"Request failure"| n3
+    n0 -->|"Challenge required"| n1
+    n0 -->|"Challenge required"| n4
+    n0 -->|"Challenge required"| n3
+    n0 -->|"Open another journey"| n6
+    n0 -->|"Open official channel"| n0
+    n4 -->|"Open another journey"| n6
+    n4 -->|"Open official channel"| n4
+    n0 -->|"Dismiss feedback"| n0
+    n0 -->|"Back"| x2
+    n0 -->|"Choose language"| n0
+    n0 -->|"Open settings"| x3
+    n0 -->|"Open FAQ"| x3
+    n1 -->|"Dismiss feedback"| n1
+    n1 -->|"Back"| x2
+    n1 -->|"Choose language"| n1
+    n1 -->|"Open settings"| x3
+    n1 -->|"Open FAQ"| x3
+    n2 -->|"Dismiss feedback"| n2
+    n2 -->|"Back"| x2
+    n2 -->|"Choose language"| n2
+    n2 -->|"Open settings"| x3
+    n2 -->|"Open FAQ"| x3
+    n3 -->|"Dismiss feedback"| n3
+    n3 -->|"Back"| x2
+    n3 -->|"Choose language"| n3
+    n3 -->|"Open settings"| x3
+    n3 -->|"Open FAQ"| x3
+    n4 -->|"Dismiss feedback"| n4
+    n4 -->|"Back"| x2
+    n4 -->|"Choose language"| n4
+    n4 -->|"Open settings"| x3
+    n4 -->|"Open FAQ"| x3
+    n2 -->|"Contract required"| n2
+    n2 -->|"Unsupported step"| n3
+    n1 -->|"Challenge required"| n0
+    n4 -->|"Challenge required"| n0
+    n2 -->|"Request failure"| x1
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [auth-login-challenge](#auth-login-challenge) · [Manual challenge](ui/glossary.md#s-challenge) |
+| n1 | [auth-login-question](#auth-login-question) · [Security question](ui/glossary.md#s-question) |
+| n2 | [auth-login-contract](#auth-login-contract) · [Bank terms pending](ui/glossary.md#s-contract) |
+| n3 | [auth-login-unsupported](#auth-login-unsupported) · [Unsupported authorization](ui/glossary.md#s-unsupported) |
+| n4 | [auth-login-combined](#auth-login-combined) · [Combined login challenge](ui/glossary.md#s-combined) |
+| n5 | [auth-login-setup](#auth-login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment and required setup](session-and-login.md#behavior) |
+| n6 | [auth-login-token-help](#auth-login-token-help) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| x0 | [accounts](accounts-and-history.md#accounts) |
+| x1 | [login-home](session-and-login.md#login-home) |
+| x2 | [accounts-logout](accounts-and-history.md#accounts-logout) |
+| x3 | [login-settings](session-and-login.md#login-settings) |
+<!-- ui-diagram:authorize-login:end -->
+
+
+### authorize-quote
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="auth-quote-challenge"></a>auth-quote-challenge | [Manual challenge](ui/glossary.md#s-challenge) | [operation-challenge](ui/layouts.md#operation-challenge) |
+| <a id="auth-quote-question"></a>auth-quote-question | [Security question](ui/glossary.md#s-question) | [operation-challenge](ui/layouts.md#operation-challenge) |
+| <a id="auth-quote-contract"></a>auth-quote-contract | [Bank terms pending](ui/glossary.md#s-contract) | [bank-contract](ui/layouts.md#bank-contract) |
+| <a id="auth-quote-unsupported"></a>auth-quote-unsupported | [Unsupported authorization](ui/glossary.md#s-unsupported) | [operation-unsupported](ui/layouts.md#operation-unsupported) |
+| <a id="auth-quote-token-help"></a>auth-quote-token-help | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| auth-quote-challenge | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
+| auth-quote-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-quote-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); Read/delivery failure can retry current challenge; definitive answer rejection can return to transfer form or refreshed login as bank state dictates. Never retry a possibly sent money request. | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
+| auth-quote-challenge | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-unsupported](#auth-quote-unsupported) |
+| auth-quote-challenge | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-quote-challenge | [Choose delivery](ui/glossary.md#a-delivery) | [operation-challenge-delivery](ui/layouts.md#operation-challenge-delivery) | [Code delivery](ui/glossary.md#c-delivery) | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Code filled](ui/glossary.md#e-autofill) | — | [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [SMS assistance](ui/glossary.md#c-sms) · [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-question | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-question](#auth-quote-question) |
+| auth-quote-question | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
+| auth-quote-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-quote-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-quote-question](#auth-quote-question) |
+| auth-quote-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-question](#auth-quote-question) |
+| auth-quote-question | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
+| auth-quote-question | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-unsupported](#auth-quote-unsupported) |
+| auth-quote-question | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-quote-challenge | [Matching native token](ui/glossary.md#e-native-code) | — | [Bank challenge](ui/glossary.md#c-challenge) · [Real-money confirmation](ui/glossary.md#c-confirm); Only exact matching SII-TOTP, once for the already owner-initiated request; no SMS autofill submission. | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
+| auth-quote-contract | [Load bank terms](ui/glossary.md#a-load-terms) | [bank-contract-load](ui/layouts.md#bank-contract-load) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
+| auth-quote-contract | [Toggle choice](ui/glossary.md#a-toggle) | [bank-contract-agree](ui/layouts.md#bank-contract-agree) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
+| auth-quote-contract | [Accept and continue](ui/glossary.md#a-accept) | [bank-contract-accept](ui/layouts.md#bank-contract-accept) | [Bank contract](ui/glossary.md#c-bank-terms) · [Bank challenge](ui/glossary.md#c-challenge); Reading gate and checkbox required; successful signature resumes exact interrupted endpoint. Load failure can retry; login signature failure clears pending login. | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
+| auth-quote-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-quote-contract | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-quote-contract](#auth-quote-contract) |
+| auth-quote-contract | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-contract | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-quote-unsupported | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-quote-unsupported](#auth-quote-unsupported) |
+| auth-quote-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Question-only metadata with readable prompt. | [auth-quote-question](#auth-quote-question) |
+| auth-quote-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Unsupported mechanism or absent required question content. | [auth-quote-unsupported](#auth-quote-unsupported) |
+| auth-quote-challenge | [Open another journey](ui/glossary.md#a-other) | [operation-challenge-help](ui/layouts.md#operation-challenge-help) | [Native token help](ui/glossary.md#c-token-help); opens native token management when supplied by host, otherwise explanatory dialog; closing returns to the pending challenge without replay. | [auth-quote-token-help](#auth-quote-token-help) |
+| auth-quote-challenge | [Open official channel](ui/glossary.md#a-portal) | [operation-challenge-official](ui/layouts.md#operation-challenge-official) | [Journey boundary](ui/glossary.md#c-boundary); Only if unsupported delivery choices exist; browser failure remains visible. | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Dismiss feedback](ui/glossary.md#a-ack-error) | [operation-challenge-feedback](ui/layouts.md#operation-challenge-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-question | [Dismiss feedback](ui/glossary.md#a-ack-error) | [operation-challenge-feedback](ui/layouts.md#operation-challenge-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-quote-question](#auth-quote-question) |
+| auth-quote-contract | [Dismiss feedback](ui/glossary.md#a-ack-error) | [bank-contract-feedback](ui/layouts.md#bank-contract-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-quote-contract](#auth-quote-contract) |
+| auth-quote-unsupported | [Dismiss feedback](ui/glossary.md#a-ack-error) | [operation-unsupported-feedback](ui/layouts.md#operation-unsupported-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-quote-unsupported](#auth-quote-unsupported) |
+| auth-quote-contract | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
+| auth-quote-contract | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-unsupported](#auth-quote-unsupported) |
+| auth-quote-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); renewed bank metadata is routed afresh. | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); Account-scoped entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer](transfers-and-payments.md#own-transfer) |
+| auth-quote-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); General entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+| auth-quote-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); Account-scoped entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer](transfers-and-payments.md#own-transfer) |
+| auth-quote-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); General entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+
+<!-- ui-diagram:authorize-quote:start -->
+```mermaid
+flowchart TD
+    n0["Manual challenge"]
+    n1["Security question"]
+    n2["Bank terms pending"]
+    n3["Unsupported authorization"]
+    n4["Native token help"]
+    x0["Quote under review"]
+    x1["Accounts ready"]
+    x2["Signed out"]
+    x3["Account-scoped draft"]
+    x4["General transfer draft"]
+    n0 -->|"Edit value"| n0
+    n0 -->|"Verify with bank"| x0
+    n0 -->|"Back"| x1
+    n0 -->|"Request failure"| n0
+    n0 -->|"Challenge required"| n0
+    n0 -->|"Contract required"| n2
+    n0 -->|"Unsupported step"| n3
+    n0 -->|"Session ended"| x2
+    n0 -->|"Choose delivery"| n0
+    n0 -->|"Code filled"| n0
+    n0 -->|"System prompt canceled"| n0
+    n1 -->|"Edit value"| n1
+    n1 -->|"Verify with bank"| x0
+    n1 -->|"Back"| x1
+    n1 -->|"Request failure"| n1
+    n1 -->|"Challenge required"| n1
+    n1 -->|"Contract required"| n2
+    n1 -->|"Unsupported step"| n3
+    n1 -->|"Session ended"| x2
+    n0 -->|"Matching native token"| x0
+    n2 -->|"Load bank terms"| n2
+    n2 -->|"Toggle choice"| n2
+    n2 -->|"Accept and continue"| x0
+    n2 -->|"Back"| x1
+    n2 -->|"Request failure"| n2
+    n2 -->|"Challenge required"| n0
+    n2 -->|"Session ended"| x2
+    n3 -->|"Back"| x1
+    n3 -->|"Request failure"| n3
+    n0 -->|"Challenge required"| n1
+    n0 -->|"Challenge required"| n3
+    n0 -->|"Open another journey"| n4
+    n0 -->|"Open official channel"| n0
+    n0 -->|"Dismiss feedback"| n0
+    n1 -->|"Dismiss feedback"| n1
+    n2 -->|"Dismiss feedback"| n2
+    n3 -->|"Dismiss feedback"| n3
+    n2 -->|"Contract required"| n2
+    n2 -->|"Unsupported step"| n3
+    n1 -->|"Challenge required"| n0
+    n0 -->|"Request failure"| x3
+    n0 -->|"Request failure"| x4
+    n1 -->|"Request failure"| x3
+    n1 -->|"Request failure"| x4
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [auth-quote-challenge](#auth-quote-challenge) · [Manual challenge](ui/glossary.md#s-challenge) |
+| n1 | [auth-quote-question](#auth-quote-question) · [Security question](ui/glossary.md#s-question) |
+| n2 | [auth-quote-contract](#auth-quote-contract) · [Bank terms pending](ui/glossary.md#s-contract) |
+| n3 | [auth-quote-unsupported](#auth-quote-unsupported) · [Unsupported authorization](ui/glossary.md#s-unsupported) |
+| n4 | [auth-quote-token-help](#auth-quote-token-help) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| x0 | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
+| x1 | [accounts](accounts-and-history.md#accounts) |
+| x2 | [login-home](session-and-login.md#login-home) |
+| x3 | [own-transfer](transfers-and-payments.md#own-transfer) |
+| x4 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+<!-- ui-diagram:authorize-quote:end -->
+
+
+
+### authorize-submit
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="auth-submit-challenge"></a>auth-submit-challenge | [Manual challenge](ui/glossary.md#s-challenge) | [operation-challenge](ui/layouts.md#operation-challenge) |
+| <a id="auth-submit-question"></a>auth-submit-question | [Security question](ui/glossary.md#s-question) | [operation-challenge](ui/layouts.md#operation-challenge) |
+| <a id="auth-submit-contract"></a>auth-submit-contract | [Bank terms pending](ui/glossary.md#s-contract) | [bank-contract](ui/layouts.md#bank-contract) |
+| <a id="auth-submit-unsupported"></a>auth-submit-unsupported | [Unsupported authorization](ui/glossary.md#s-unsupported) | [operation-unsupported](ui/layouts.md#operation-unsupported) |
+| <a id="auth-submit-token-help"></a>auth-submit-token-help | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| auth-submit-challenge | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
+| auth-submit-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-submit-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); Read/delivery failure can retry current challenge; definitive answer rejection can return to transfer form or refreshed login as bank state dictates. Never retry a possibly sent money request. | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
+| auth-submit-challenge | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-unsupported](#auth-submit-unsupported) |
+| auth-submit-challenge | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-submit-challenge | [Choose delivery](ui/glossary.md#a-delivery) | [operation-challenge-delivery](ui/layouts.md#operation-challenge-delivery) | [Code delivery](ui/glossary.md#c-delivery) | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Code filled](ui/glossary.md#e-autofill) | — | [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [SMS assistance](ui/glossary.md#c-sms) · [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
+| auth-submit-question | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-question](#auth-submit-question) |
+| auth-submit-question | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
+| auth-submit-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-submit-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-submit-question](#auth-submit-question) |
+| auth-submit-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-question](#auth-submit-question) |
+| auth-submit-question | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
+| auth-submit-question | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-unsupported](#auth-submit-unsupported) |
+| auth-submit-question | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-submit-question | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
+| auth-submit-challenge | [Matching native token](ui/glossary.md#e-native-code) | — | [Bank challenge](ui/glossary.md#c-challenge) · [Real-money confirmation](ui/glossary.md#c-confirm); Only exact matching SII-TOTP, once for the already owner-initiated request; no SMS autofill submission. | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
+| auth-submit-contract | [Load bank terms](ui/glossary.md#a-load-terms) | [bank-contract-load](ui/layouts.md#bank-contract-load) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
+| auth-submit-contract | [Toggle choice](ui/glossary.md#a-toggle) | [bank-contract-agree](ui/layouts.md#bank-contract-agree) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
+| auth-submit-contract | [Accept and continue](ui/glossary.md#a-accept) | [bank-contract-accept](ui/layouts.md#bank-contract-accept) | [Bank contract](ui/glossary.md#c-bank-terms) · [Bank challenge](ui/glossary.md#c-challenge); Reading gate and checkbox required; successful signature resumes exact interrupted endpoint. Load failure can retry; login signature failure clears pending login. | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
+| auth-submit-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-submit-contract | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-submit-contract](#auth-submit-contract) |
+| auth-submit-contract | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-contract | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
+| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts](accounts-and-history.md#accounts) |
+| auth-submit-unsupported | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [auth-submit-unsupported](#auth-submit-unsupported) |
+| auth-submit-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Question-only metadata with readable prompt. | [auth-submit-question](#auth-submit-question) |
+| auth-submit-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Unsupported mechanism or absent required question content. | [auth-submit-unsupported](#auth-submit-unsupported) |
+| auth-submit-challenge | [Open another journey](ui/glossary.md#a-other) | [operation-challenge-help](ui/layouts.md#operation-challenge-help) | [Native token help](ui/glossary.md#c-token-help); opens native token management when supplied by host, otherwise explanatory dialog; closing returns to the pending challenge without replay. | [auth-submit-token-help](#auth-submit-token-help) |
+| auth-submit-challenge | [Open official channel](ui/glossary.md#a-portal) | [operation-challenge-official](ui/layouts.md#operation-challenge-official) | [Journey boundary](ui/glossary.md#c-boundary); Only if unsupported delivery choices exist; browser failure remains visible. | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Dismiss feedback](ui/glossary.md#a-ack-error) | [operation-challenge-feedback](ui/layouts.md#operation-challenge-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-question | [Dismiss feedback](ui/glossary.md#a-ack-error) | [operation-challenge-feedback](ui/layouts.md#operation-challenge-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-submit-question](#auth-submit-question) |
+| auth-submit-contract | [Dismiss feedback](ui/glossary.md#a-ack-error) | [bank-contract-feedback](ui/layouts.md#bank-contract-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-submit-contract](#auth-submit-contract) |
+| auth-submit-unsupported | [Dismiss feedback](ui/glossary.md#a-ack-error) | [operation-unsupported-feedback](ui/layouts.md#operation-unsupported-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [auth-submit-unsupported](#auth-submit-unsupported) |
+| auth-submit-contract | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
+| auth-submit-contract | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-unsupported](#auth-submit-unsupported) |
+| auth-submit-contract | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker) | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
+| auth-submit-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); renewed bank metadata is routed afresh. | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); Account-scoped entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer](transfers-and-payments.md#own-transfer) |
+| auth-submit-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); General entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+| auth-submit-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); Account-scoped entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer](transfers-and-payments.md#own-transfer) |
+| auth-submit-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); General entry: definitive answer rejection returns to form; delivery/read failure stays on current challenge. Possibly sent money instead follows unknown outcome. | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+
+<!-- ui-diagram:authorize-submit:start -->
+```mermaid
+flowchart TD
+    n0["Manual challenge"]
+    n1["Security question"]
+    n2["Bank terms pending"]
+    n3["Unsupported authorization"]
+    n4["Native token help"]
+    x0["Bank result received"]
+    x1["Accounts ready"]
+    x2["Signed out"]
+    x3["Result unresolved"]
+    x4["Account-scoped draft"]
+    x5["General transfer draft"]
+    n0 -->|"Edit value"| n0
+    n0 -->|"Verify with bank"| x0
+    n0 -->|"Back"| x1
+    n0 -->|"Request failure"| n0
+    n0 -->|"Challenge required"| n0
+    n0 -->|"Contract required"| n2
+    n0 -->|"Unsupported step"| n3
+    n0 -->|"Session ended"| x2
+    n0 -->|"Choose delivery"| n0
+    n0 -->|"Code filled"| n0
+    n0 -->|"System prompt canceled"| n0
+    n0 -->|"Outcome unknown"| x3
+    n1 -->|"Edit value"| n1
+    n1 -->|"Verify with bank"| x0
+    n1 -->|"Back"| x1
+    n1 -->|"Request failure"| n1
+    n1 -->|"Challenge required"| n1
+    n1 -->|"Contract required"| n2
+    n1 -->|"Unsupported step"| n3
+    n1 -->|"Session ended"| x2
+    n1 -->|"Outcome unknown"| x3
+    n0 -->|"Matching native token"| x0
+    n2 -->|"Load bank terms"| n2
+    n2 -->|"Toggle choice"| n2
+    n2 -->|"Accept and continue"| x0
+    n2 -->|"Back"| x1
+    n2 -->|"Request failure"| n2
+    n2 -->|"Challenge required"| n0
+    n2 -->|"Session ended"| x2
+    n3 -->|"Back"| x1
+    n3 -->|"Request failure"| n3
+    n0 -->|"Challenge required"| n1
+    n0 -->|"Challenge required"| n3
+    n0 -->|"Open another journey"| n4
+    n0 -->|"Open official channel"| n0
+    n0 -->|"Dismiss feedback"| n0
+    n1 -->|"Dismiss feedback"| n1
+    n2 -->|"Dismiss feedback"| n2
+    n3 -->|"Dismiss feedback"| n3
+    n2 -->|"Contract required"| n2
+    n2 -->|"Unsupported step"| n3
+    n2 -->|"Outcome unknown"| x3
+    n1 -->|"Challenge required"| n0
+    n0 -->|"Request failure"| x4
+    n0 -->|"Request failure"| x5
+    n1 -->|"Request failure"| x4
+    n1 -->|"Request failure"| x5
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [auth-submit-challenge](#auth-submit-challenge) · [Manual challenge](ui/glossary.md#s-challenge) |
+| n1 | [auth-submit-question](#auth-submit-question) · [Security question](ui/glossary.md#s-question) |
+| n2 | [auth-submit-contract](#auth-submit-contract) · [Bank terms pending](ui/glossary.md#s-contract) |
+| n3 | [auth-submit-unsupported](#auth-submit-unsupported) · [Unsupported authorization](ui/glossary.md#s-unsupported) |
+| n4 | [auth-submit-token-help](#auth-submit-token-help) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| x0 | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
+| x1 | [accounts](accounts-and-history.md#accounts) |
+| x2 | [login-home](session-and-login.md#login-home) |
+| x3 | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
+| x4 | [own-transfer](transfers-and-payments.md#own-transfer) |
+| x5 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+<!-- ui-diagram:authorize-submit:end -->
+
+
+
+
 ## Entry Points
 
 - [AutomaticBankCode.kt](../app/src/main/java/com/santacruz/modern/ui/AutomaticBankCode.kt)

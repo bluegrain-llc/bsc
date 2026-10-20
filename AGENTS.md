@@ -21,3 +21,9 @@ package/signing identity and persisted state. Never uninstall, clear data, chang
 signing keys, downgrade or substitute an unconfigured QA APK to bypass a failed
 update. Missing private configuration is a packaging failure, not a reason to
 reset owner state.
+
+For changes to modeled UI behavior or linked UI documentation, use the repository
+[Maintain UI contracts](.agents/skills/maintain-ui-contracts/SKILL.md) skill.
+For contract reviews and semantic-completeness checks, use
+[Audit UI contracts](.agents/skills/audit-ui-contracts/SKILL.md).
+The pilot schema and scope are in [feature-specs/ui/README.md](feature-specs/ui/README.md).

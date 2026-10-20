@@ -76,13 +76,18 @@ def check_tag(tag, sha):
         raise ValueError('Existing tag does not point directly to the tested source; never move it.')
 
 
-def download(release, folder):
+def download(release, folder, *, asset=None):
     folder.mkdir(parents=True, exist_ok=True)
     names = [a['name'] for a in release['assets']]
     if len(names) != len(set(names)) or any(Path(n).name != n or not re.fullmatch(r'[A-Za-z0-9_.-]+', n) for n in names):
         raise ValueError('Unsafe or duplicate release asset names.')
+    if asset is not None and asset not in names:
+        raise ValueError('Required release asset is missing: ' + asset)
     # Only release assets are downloaded, never artifacts from untrusted CI runs.
-    run(['gh', 'release', 'download', release['tag_name'], '--repo', REPO, '--dir', folder])
+    command = ['gh', 'release', 'download', release['tag_name'], '--repo', REPO, '--dir', folder]
+    if asset is not None:
+        command += ['--pattern', asset]
+    run(command)
 
 
 def verify_apk(path, v, configuration=None):
@@ -166,7 +171,7 @@ def prepare(folder, sha, ci_run):
             continue
         with tempfile.TemporaryDirectory(prefix='bsc-version-floor-') as temp:
             previous = Path(temp)
-            download(release, previous)
+            download(release, previous, asset='candidate-lock.json')
             metadata = previous / 'candidate-lock.json'
             if not metadata.exists():
                 raise ValueError('A reserved release has no readable version lock; reconcile it before preparing another.')

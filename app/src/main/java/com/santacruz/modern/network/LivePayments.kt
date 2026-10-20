@@ -558,7 +558,13 @@ class LivePaymentService internal constructor(
                 if (required) throw BankApiException("INCOMPLETE_QUOTE", message(R.string.msg_the_bank_s_quote_does_not_include_all_amounts))
                 continue
             }
-            validateDecimal(value, monetary = field !in setOf("exchangeRate", "electronicTaxPercent"), positive = field in setOf("amountFrom", "amountTo"), diagnostic = "QUOTE_" + field.uppercase(Locale.ROOT))
+            // The reference client carries the bank's computed electronic tax as
+            // a decimal through review and submission (getTotalDebigBalance).
+            // It need not be an integer number of cents. Principal amounts still
+            // require exact minor units; no bank value is rounded or replaced.
+            validateDecimal(value, monetary = field !in setOf("exchangeRate", "electronicTaxPercent"),
+                positive = field in setOf("amountFrom", "amountTo"), diagnostic = "QUOTE_" + field.uppercase(Locale.ROOT),
+                allowFractionalMinorUnits = field == "electronicTaxAmount")
         }
         if (minorFromQuote(info["amountTo"] ?: throw invalidLiveResponse()) != draft.amountToMinor) {
             throw BankApiException("QUOTE_AMOUNT_CHANGED", message(R.string.msg_the_bank_changed_the_destination_amount_review_the_amount))
@@ -714,11 +720,17 @@ private fun samePartyNumber(first: JsonElement, second: JsonElement): Boolean {
 }
 private fun minorFromQuote(value: JsonElement): Long = try { BigDecimal(value.jsonPrimitive.content).movePointRight(2).longValueExact() }
 catch (_: Exception) { throw invalidLiveResponse() }
-private fun validateDecimal(value: JsonElement, monetary: Boolean, positive: Boolean = false, diagnostic: String? = null) {
+private fun validateDecimal(value: JsonElement, monetary: Boolean, positive: Boolean = false, diagnostic: String? = null,
+    allowFractionalMinorUnits: Boolean = false) {
     try {
         val number = BigDecimal((value as? JsonPrimitive)?.contentOrNull ?: throw invalidLiveResponse(diagnostic))
         if (number.signum() < 0 || (positive && number.signum() == 0)) throw invalidLiveResponse(diagnostic)
-        if (monetary) number.movePointRight(2).longValueExact()
+        if (monetary) {
+            val minor = number.movePointRight(2)
+            if (allowFractionalMinorUnits) {
+                if (minor > BigDecimal.valueOf(Long.MAX_VALUE)) throw invalidLiveResponse(diagnostic)
+            } else minor.longValueExact()
+        }
     } catch (cause: BankApiException) { throw cause }
     catch (_: Exception) { throw invalidLiveResponse(diagnostic) }
 }

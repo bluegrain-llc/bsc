@@ -56,8 +56,11 @@ class AccountSourceScreenTest {
                     quotes += input
                     JsonObject(input + buildJsonObject {
                         put("currencyFrom", "DOP"); put("currencyTo", "DOP"); put("commissionAmount", 0)
-                        put("electronicTaxAmount", 0); put("electronicTaxPercent", 0); put("exchangeRate", 1)
-                        if (input["transactionType"]?.jsonPrimitive?.content == "PAYSERVICE") put("networks", JsonNull)
+                        val servicePayment = input["transactionType"]?.jsonPrimitive?.content == "PAYSERVICE"
+                        val tax = if (servicePayment) java.math.BigDecimal(input["amountTo"]!!.jsonPrimitive.content)
+                            .multiply(java.math.BigDecimal("0.0015")) else java.math.BigDecimal.ZERO
+                        put("electronicTaxAmount", JsonPrimitive(tax)); put("electronicTaxPercent", if (servicePayment) 0.15 else 0); put("exchangeRate", 1)
+                        if (servicePayment) put("networks", JsonNull)
                     }).toString()
                 }
                 else -> error("Unexpected fake route $route")
@@ -143,6 +146,7 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("live-payment-next").performScrollTo().assertTextContains("Pagar").performClick()
         waitFor("live-payment-submit")
         assertEquals(8850L, Money.parseMinor(bank.quotes.single()["amountTo"]!!.jsonPrimitive.content))
+        if (service) compose.onNodeWithText("DOP 0,13275").assertExists()
         assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
         assertFalse(bank.routes.contains("submitTransaction"))
     }

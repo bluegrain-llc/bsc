@@ -21,6 +21,13 @@ wins, and unresolved contracts still block quoting. Card payments retain the num
 bank-offered card context instead of replacing them with balance metadata.
 Reward points are not monetary funding accounts.
 
+Bank-calculated electronic tax may contain fractional minor units. Validate it
+as a finite, nonnegative decimal within the existing monetary range and preserve
+its exact JSON value through review and explicit submission, without rounding or
+inventing a tax. Principal amounts still require exact integer minor units.
+Missing required costs, malformed/negative/out-of-range tax and altered principal
+amounts continue to block submission.
+
 Each bank-provided payment balance is an amount-choice button showing its label,
 exact amount and currency. Tapping one fills the amount field without requesting
 a quote or submitting payment. Disabled bank options, nonpositive amounts and
@@ -152,6 +159,8 @@ Verify raw selections, balances, quotes, exact submission and durable uncertaint
 - Picker reads share preloads and session clearing rejects late results: app/src/test/java/com/santacruz/modern/network/LiveTransferOptionsCacheTest.kt:preloadStartsAllTransferKindsAndPickerJoinsPendingRequest,preloadFailureIsQuietAndExplicitRetryCanLoadAgain,clearingCancelsPendingReadsAndCannotRestorePreviousSessionData
 - Memo length and control-character boundaries fail before preflight network activity: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:memoBoundariesRejectBeforeAnyPreflightRequestAndPreserveValidText
 
+- Bank electronic-tax precision is preserved without relaxing principal precision or invalid-tax rejection: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:serviceQuoteRetainsFractionalElectronicTaxThroughExplicitSubmission,electronicTaxStillRejectsNegativeMalformedAndOutOfRangeValues,fractionalElectronicTaxNeverRelaxesPrincipalMinorUnitPrecision
+
 ### presentation-unit (locale, formatting and presentation helpers)
 
 #### Description
@@ -182,11 +191,11 @@ Exercise selection identity, review/confirmation, visible currency and independe
 - Administrative reconciliation and recreation cannot remove money protection: app/src/androidTest/java/com/santacruz/modern/ExportAndGuardTest.kt:moneyMarkerSurvivesIndependentAdministrativeReconciliationAndRecreation
 - Money reconciliation requires loaded history and explicit checked owner confirmation: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation,failedHistoryReadCannotEnableMoneyReconciliation
 
+- Payment balance buttons fill exact amounts, preserve the selected payer and never submit on selection: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:cardBalanceButtonsFillExactAmountsWithoutSubmitting,serviceBalanceButtonsFillExactAmountsWithoutSubmitting,unavailableOrInvalidBalanceChoicesStayDisabled,paymentBalanceChoicesFitEveryLanguageAtNormalAndLargeText
+
 ## Test Generation Notes
 
 Use fake request logs to prove ordering and zero writes before confirmation. Cover
 empty catalogues, identical suffixes, stale quotes, network changes, exact available
 balance, negative fees, multi-currency quotes and logout at each suspension point.
 Owner-account execution and settlement require separate validation.
-
-- Payment balance buttons fill exact amounts, preserve the selected payer and never submit on selection: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:cardBalanceButtonsFillExactAmountsWithoutSubmitting,serviceBalanceButtonsFillExactAmountsWithoutSubmitting,unavailableOrInvalidBalanceChoicesStayDisabled,paymentBalanceChoicesFitEveryLanguageAtNormalAndLargeText

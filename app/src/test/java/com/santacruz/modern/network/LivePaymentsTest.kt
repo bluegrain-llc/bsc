@@ -312,6 +312,55 @@ class LivePaymentsTest {
     }
 
     @Test
+    fun serviceQuoteRetainsFractionalElectronicTaxThroughExplicitSubmission() = runBlocking {
+        for (tax in listOf(JsonPrimitive(java.math.BigDecimal("1.87575")), JsonPrimitive("1.87575"))) {
+            val api = FakeApi().apply {
+                contextResponse = paymentContext(LiveTransferKind.SERVICE)
+                checkResponse = JsonObject(quote() + ("electronicTaxAmount" to tax))
+            }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.SERVICE)
+            service.balance(options.kind, options.payees.single())
+            val review = (service.preflight(draft(options)) as LivePaymentResult.Review).quote
+            assertEquals(api.checkResponse, review.raw)
+            assertEquals(tax, review.transactionInfo["electronicTaxAmount"])
+            assertEquals("1250.50", review.transactionInfo["amountTo"]!!.jsonPrimitive.content)
+            assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+            assertTrue(service.submit(review.id) is LivePaymentResult.Completed)
+            val submitted = api.calls.last().body!!["transactionInfo"]!!.jsonObject
+            assertEquals(tax, submitted["electronicTaxAmount"])
+            assertEquals(1, api.calls.count { it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test
+    fun electronicTaxStillRejectsNegativeMalformedAndOutOfRangeValues() = runBlocking {
+        val invalidTaxes = listOf(JsonPrimitive("-0.00001"), JsonPrimitive("NaN"), JsonPrimitive(true),
+            buildJsonObject { put("amount", "1.87575") }, JsonPrimitive("92233720368547758.071"))
+        for (tax in invalidTaxes) {
+            val api = FakeApi().apply { checkResponse = JsonObject(quote() + ("electronicTaxAmount" to tax)) }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.OWN)
+            val rejected = service.preflight(draft(options)) as LivePaymentResult.Rejected
+            assertEquals("INVALID_RESPONSE", rejected.bankCode)
+            assertTrue(rejected.message.toString().contains("[QUOTE_ELECTRONICTAXAMOUNT]"))
+            assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test
+    fun fractionalElectronicTaxNeverRelaxesPrincipalMinorUnitPrecision() = runBlocking {
+        for (field in listOf("amountFrom", "amountTo")) {
+            val api = FakeApi().apply { checkResponse = JsonObject(quote() + mapOf(
+                "electronicTaxAmount" to JsonPrimitive("1.87575"), field to JsonPrimitive("1250.501"))) }
+            val service = api.service()
+            val options = service.options(LiveTransferKind.OWN)
+            assertTrue(service.preflight(draft(options)) is LivePaymentResult.Rejected)
+            assertTrue(api.calls.none { it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test
     fun missingFeesRejectQuoteRatherThanDefaultingToZero() = runBlocking {
         val api = FakeApi()
         val service = api.service()

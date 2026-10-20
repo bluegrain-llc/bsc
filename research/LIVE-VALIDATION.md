@@ -120,3 +120,23 @@ transport response validation or quote interpretation failed. It does not prove
 that the bank declined the payment, and the exact failing field remains unknown.
 The local null-network parser correction and field-only diagnostics require
 verification in a new forward release before any claim of live compatibility.
+
+
+## 2026-10-20 UTC: Dinno quote validation on owner 1.12.5 (34)
+
+The promoted, exact signed 1.12.5 APK was installed through the guarded updater.
+After owner authentication, the prepared registered-service form matched Dinno.
+Selecting Total balance and requesting a quote once returned
+`INVALID_RESPONSE [QUOTE_ELECTRONICTAXAMOUNT]`, before review. No payment was
+submitted. The owner requested account ending 1409; the account-scoped form hides
+the source selector, and the blocked preflight did not reach review to confirm
+that payer independently. No raw bank response or credential was captured.
+
+A separate fictional regression demonstrates that the previous parser rejected
+fractional-cent electronic tax. The recovered reference client's
+`getTotalDebigBalance` adds the bank tax as a decimal and carries that bank value
+through submission; it does not require tax to be an integer number of cents.
+The forward fix preserves numeric/string JSON tax exactly, retains monetary
+range and nonnegative/type checks, and keeps principal amounts in exact minor
+units. The owner response's actual value was not captured, so live quote success
+remains an owner-device check after the update.

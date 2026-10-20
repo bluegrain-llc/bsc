@@ -87,7 +87,8 @@ def main():
                 for item in original.infolist():
                     if item.filename.startswith('META-INF/') or (item.filename == 'assets/bank-integration.json' and mode != 'signer'):
                         continue
-                    modified.writestr(item, original.read(item.filename))
+                    # Temporary rejection APKs favor preparation speed over size.
+                    modified.writestr(item, original.read(item.filename), compresslevel=1)
                 if mode == 'changed':
                     modified.writestr('assets/bank-integration.json', json.dumps(FICTIONAL | {'appId': 'different-fictional-app'}))
                 elif mode == 'legacy':

@@ -3,7 +3,7 @@
 import argparse
 import os
 import subprocess
-import xml.etree.ElementTree as ET
+import zipfile
 from common import ROOT, read, run, sdk, write, gradle
 
 p = argparse.ArgumentParser(description=__doc__)
@@ -40,10 +40,15 @@ if not a.prebuilt:
     with (a.output / 'gradle.txt').open('w') as log:
         subprocess.run(list(map(str, gradle('--no-daemon', '--console=plain', ':app:assembleDebug', ':app:assembleDebugAndroidTest'))),
             cwd=ROOT, env=dict(os.environ, ANDROID_SERIAL=a.serial), stdout=log, stderr=subprocess.STDOUT, check=True)
-for apk in ['app/build/outputs/apk/debug/app-debug.apk', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']:
-    if not (ROOT / apk).is_file():
-        p.error('Build both debug APKs before using --prebuilt; missing ' + apk)
-    run([adb, '-s', a.serial, 'install', '--no-incremental', ROOT / apk])
+apks = [ROOT / 'app/build/outputs/apk/debug/app-debug.apk', ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk']
+for apk in apks:
+    if not apk.is_file():
+        p.error('Build both debug APKs before using --prebuilt; missing ' + str(apk))
+    with zipfile.ZipFile(apk) as archive:
+        if {'assets/bank-integration.json', 'assets/client-config.json'} & set(archive.namelist()):
+            p.error('The offline suite requires unconfigured APKs.')
+for apk in apks:
+    run([adb, '-s', a.serial, 'install', '--no-incremental', apk])
 # Test classes use separate instrumentation processes while preserving app data/UID.
 # API 26 native PDF errors require additional per-case isolation for PDF classes.
 from instrumentation import batches

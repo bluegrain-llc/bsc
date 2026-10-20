@@ -1,5 +1,6 @@
 """Prebuilt mode must reject missing or configured artifacts before installation."""
 from pathlib import Path
+import io
 import runpy
 import sys
 import tempfile
@@ -34,10 +35,11 @@ class OfflinePrebuiltTest(unittest.TestCase):
 
                 argv = ['offline.py', '--prebuilt', '--serial', 'emulator-5590', '--output', str(root / 'reports')]
                 with patch.object(sys, 'argv', argv), patch.object(common, 'ROOT', root), \
-                        patch.object(common, 'read', return_value={'tests': [], 'minimumApi': {}}), \
+                        patch.object(common, 'read', return_value={'tests': ['Fixture#test'], 'minimumApi': {}}), \
                         patch.object(common, 'run', side_effect=run), patch.object(common, 'gradle') as gradle, \
-                        patch('subprocess.run') as process, patch('sys.stderr'), self.assertRaises(SystemExit):
+                        patch('subprocess.run') as process, patch('sys.stderr', new_callable=io.StringIO) as errors, self.assertRaises(SystemExit):
                     runpy.run_path(str(Path(__file__).resolve().parents[1] / 'ci/offline.py'), run_name='__main__')
+                self.assertIn('unconfigured APKs' if asset else 'Build both debug APKs', errors.getvalue())
                 gradle.assert_not_called()
                 process.assert_not_called()
                 self.assertFalse(any('install' in command for command in commands))

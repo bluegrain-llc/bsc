@@ -72,6 +72,13 @@ strong-biometric key authentication/prompts, real folder selection, real Play Se
 Services camera scanner, translation-model download, public TLS probing and
 owner-account banking validation. They do not run as an implicit offline suite.
 
+Fictional credential-dialog screenshots use Compose capture on API 28 and newer.
+On API 26/27, Compose does not support dialog capture, so the fixture draws its
+own dialog view in-process. That path requires an emulator, retains
+`FLAG_SECURE`, and rejects blank images. All field, language, text-scale, login
+and no-request assertions still run; no selected test is skipped. This helper is
+excluded from the restricted distribution-signed upgrade instrumentation.
+
 Local commands (source `scripts/android-env.sh` first when using the local SDK):
 
 ```sh

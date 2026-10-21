@@ -39,7 +39,7 @@
 | <a id="c-answer"></a>c-answer | Challenge answer | concept | Current masked question answer or token code; combined login answers remain separate. System autofill never overwrites manual entry or submits. |
 | <a id="c-bank-terms"></a>c-bank-terms | Bank contract | concept | Actual readable bank terms, reading gate, explicit [checkbox](#w-check) and successful signature evidence before exact interrupted request resumes; optional translation cannot accept. |
 | <a id="c-receipt"></a>c-receipt | Bank evidence | concept | Actual bank reference, response code, dates, type, amounts/currencies, costs, reported status and memo when supplied. A receipt is not proof of settlement. |
-| <a id="c-feedback"></a>c-feedback | Request feedback | concept | Busy/error/status presentation, retaining bank code and meaning. Acknowledgment dismisses feedback without retrying the request. |
+| <a id="c-feedback"></a>c-feedback | Request feedback | concept | Busy/error/status presentation, retaining bank code and meaning. Where an acknowledgment control is supplied, it dismisses feedback without retrying the request; passive inline errors have no dismissal action. |
 | <a id="c-session"></a>c-session | Bank session | concept | Bank-authenticated trusted-device access held in memory. Monotonic idle expiry and logout clear private state; revocation failure is visible and late responses cannot restore access. |
 | <a id="c-boundary"></a>c-boundary | Journey boundary | concept | Explicit handoff to an existing behavior spec; no claim that the pilot models its screens or proves live compatibility. |
 | <a id="p-notice"></a>p-notice | Independent-app notice | page | Semantic presentation of independent-app notice in the live-banking pilot, including the declared visible variants. |
@@ -75,8 +75,8 @@
 | <a id="a-forget"></a>a-forget | Forget saved access | action | Delete local saved [credentials](#c-credentials)/preview without a bank call. |
 | <a id="a-recover"></a>a-recover | Recover access | action | Open the official password-reset [page](#w-page); report browser errors. |
 | <a id="a-settings"></a>a-settings | Open settings | action | Open [language](#c-language)/SMS/token/privacy settings. |
-| <a id="a-faq"></a>a-faq | Open FAQ | action | Read public bank FAQ without personal login. |
-| <a id="a-refresh"></a>a-refresh | Refresh | action | Explicitly refresh current account data or history, invalidating dependent read contexts. |
+| <a id="a-faq"></a>a-faq | Open FAQ | action | Request public bank FAQ without personal login; successful reading requires an available configured client. |
+| <a id="a-refresh"></a>a-refresh | Refresh | action | Explicitly refresh the current account catalogue or activity; catalogue refresh invalidates dependent transfer contexts, while history refresh reloads activity only. |
 | <a id="a-select"></a>a-select | Choose account | action | Select one bank-returned account or picker result. |
 | <a id="a-search"></a>a-search | Search choices | action | Type to filter account choices, clearing selected identity until a result is chosen. |
 | <a id="a-picker"></a>a-picker | Open picker | action | Open searchable choices, joining pending reads and showing a modal only while waiting. |
@@ -126,7 +126,7 @@
 | <a id="s-biometric"></a>s-biometric | Biometric approval pending | state | System prompt controls save or unlock; no bank login before approval. |
 | <a id="s-blocked"></a>s-blocked | Configuration missing | state | Login/unlock blocked; install configured build rather than retry this APK. |
 | <a id="s-accounts"></a>s-accounts | Accounts ready | state | Current trusted session with bank-returned [accounts](#p-accounts); optional cards independent and empty catalog explicit. |
-| <a id="s-details"></a>s-details | Account selected | state | Selected [bank account](#c-account) details/actions; history not fetched yet. |
+| <a id="s-details"></a>s-details | Account selected | state | Selected [bank account](#c-account) details/actions with history closed; opening details or focusing cards does not fetch activity. |
 | <a id="s-history"></a>s-history | History loaded | state | Explicit [account history](#p-history) loaded, possibly empty/partial; enables owner acknowledgment only while marker exists. |
 | <a id="s-transfer-fixed"></a>s-transfer-fixed | Account-scoped draft | state | Own-account form, fixed unique payer hidden; unavailable/ambiguous payer blocks continuation. |
 | <a id="s-transfer-general"></a>s-transfer-general | General transfer draft | state | Own-account form with source and destination pickers. |
@@ -161,3 +161,8 @@
 | <a id="c-return-context"></a>c-return-context | Invoking context | concept | Retained surface and, for a transfer, original fixed/general [funding account](#c-source) mode. Dismissing an overlay restores that surface without changing trust; leaving a non-completed transfer retains the selected [bank account](#c-account). A completed operation separately refreshes the host and clears its account selection. |
 | <a id="c-token-notice"></a>c-token-notice | Token BSC notice | concept | Home guidance announcing that Token BSC becomes the bank's sole digital-channel [transaction authorization](#c-challenge) method from 9 November 2026, followed by the [native token help/management entry](#c-token-help); the announcement does not itself enroll or authorize. |
 | <a id="e-token-closed"></a>e-token-closed | Native token closed | event | Native token dialog closes through its Back/dismiss callback, restoring the retained [invoking context](#c-return-context) when still current; expired/closed [bank sessions](#c-session) stay closed. Closure itself never authenticates or replays a banking operation. |
+| <a id="c-linked-cards"></a>c-linked-cards | Account-linked cards | concept | Bank-returned cards associated with one [bank account](#c-account); compact previews show up to two, while the conditional more control selects that account and focuses its full panel. Card-detail internals remain a [journey boundary](#c-boundary). |
+| <a id="a-account-cards"></a>a-account-cards | Show account cards | action | Select the enclosing [bank account](#c-account), keep [account history](#p-history) closed and focus its [linked-card panel](#c-linked-cards). |
+| <a id="c-app-exit"></a>c-app-exit | Activity exit | concept | Signed-out [Back](#a-back) with no retained subview closes local state and finishes the Android Activity; authenticated [logout](#a-close-session) instead returns to signed-out home without finishing it. |
+| <a id="s-exited"></a>s-exited | Activity finished | state | Signed-out [Activity exit](#c-app-exit) completed; no further pilot surface is displayed. |
+| <a id="s-blocked-faq"></a>s-blocked-faq | Blocked FAQ requested | state | [Connection configuration](#c-config) is missing and the FAQ-open flag is set. Setup guidance still occupies the body; the null client performs no FAQ read. Home [token notice](#c-token-notice) is hidden and FAQ is disabled until [Back](#a-back) clears the flag. |

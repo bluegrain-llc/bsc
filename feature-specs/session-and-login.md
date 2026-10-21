@@ -67,6 +67,8 @@ vaults follow their own recovery contracts.
 | <a id="login-sms"></a>login-sms | [SMS choice required](ui/glossary.md#s-sms-choice) | [sms-choice](ui/layouts.md#sms-choice) |
 | <a id="login-home"></a>login-home | [Signed out](ui/glossary.md#s-signed-out) | [signed-out](ui/layouts.md#signed-out) |
 | <a id="login-blocked"></a>login-blocked | [Configuration missing](ui/glossary.md#s-blocked) | [signed-out](ui/layouts.md#signed-out) |
+| <a id="login-blocked-faq"></a>login-blocked-faq | [Blocked FAQ requested](ui/glossary.md#s-blocked-faq) | [signed-out](ui/layouts.md#signed-out) |
+| <a id="login-exit"></a>login-exit | [Activity finished](ui/glossary.md#s-exited); [Session and entry lifecycle](session-and-login.md#behavior) | — |
 | <a id="login-entry"></a>login-entry | [Entering credentials](ui/glossary.md#s-credentials) | [credentials](ui/layouts.md#credentials) |
 | <a id="login-biometric"></a>login-biometric | [Biometric approval pending](ui/glossary.md#s-biometric) | [biometric](ui/layouts.md#biometric) |
 | <a id="login-token"></a>login-token | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
@@ -82,14 +84,13 @@ vaults follow their own recovery contracts.
 | login-notice | [Toggle choice](ui/glossary.md#a-toggle) | [notice-agree](ui/layouts.md#notice-agree) | [Independent-app consent](ui/glossary.md#c-consent) | [login-notice](#login-notice) |
 | login-notice | [Choose language](ui/glossary.md#a-language) | [notice-language](ui/layouts.md#notice-language) | [Language](ui/glossary.md#c-language) | [login-notice](#login-notice) |
 | login-notice | [Open privacy](ui/glossary.md#a-privacy) | [notice-privacy](ui/layouts.md#notice-privacy) | [Privacy policy](ui/glossary.md#c-privacy) | [login-privacy](#login-privacy) |
-| login-notice | [Accept and continue](ui/glossary.md#a-accept) | [notice-continue](ui/layouts.md#notice-continue) | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Terms opened, acceptance checked and saved; skip SMS-choice surface if its choice was already persisted. | [login-sms](#login-sms) |
+| login-notice | [Accept and continue](ui/glossary.md#a-accept) | [notice-continue](ui/layouts.md#notice-continue) | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Terms opened, acceptance checked and saved; assistance choice not yet persisted. | [login-sms](#login-sms) |
 | login-notice | [Accept and continue](ui/glossary.md#a-accept) | [notice-continue](ui/layouts.md#notice-continue) | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Terms opened, acceptance checked and saved; assistance choice already persisted. | [login-home](#login-home) |
-| login-notice | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Independent-app consent](ui/glossary.md#c-consent) | [login-notice](#login-notice) |
+| login-notice | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Independent-app consent](ui/glossary.md#c-consent); failed acceptance save shows a passive inline error; Continue retries with terms opened and acceptance checked. No consent is granted on failure. | [login-notice](#login-notice) |
 | login-notice | [Launch](ui/glossary.md#e-launch) | — | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Current terms already accepted and assistance choice unset. | [login-sms](#login-sms) |
 | login-notice | [Launch](ui/glossary.md#e-launch) | — | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Current terms accepted and assistance already chosen. | [login-home](#login-home) |
-| login-sms | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [sms-choice-enable](ui/layouts.md#sms-choice-enable) | [SMS assistance](ui/glossary.md#c-sms) | [login-home](#login-home) |
-| login-sms | [Use manual codes](ui/glossary.md#a-skip-sms) | [sms-choice-manual](ui/layouts.md#sms-choice-manual) | [SMS assistance](ui/glossary.md#c-sms) | [login-home](#login-home) |
-| login-sms | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [login-sms](#login-sms) |
+| login-sms | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [sms-choice-enable](ui/layouts.md#sms-choice-enable) | [SMS assistance](ui/glossary.md#c-sms); only after the synchronous preference save succeeds; this surface supplies no caught storage-error feedback or recovery control. | [login-home](#login-home) |
+| login-sms | [Use manual codes](ui/glossary.md#a-skip-sms) | [sms-choice-manual](ui/layouts.md#sms-choice-manual) | [SMS assistance](ui/glossary.md#c-sms); only after the synchronous preference save succeeds; this surface supplies no caught storage-error feedback or recovery control. | [login-home](#login-home) |
 | login-sms | [Launch](ui/glossary.md#e-launch) | — | [SMS assistance](ui/glossary.md#c-sms); Current terms accepted and assistance already chosen. | [login-home](#login-home) |
 | login-home | [Open login](ui/glossary.md#a-open-login) | [signed-out-login](ui/layouts.md#signed-out-login) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
 | login-home | [Launch](ui/glossary.md#e-launch) | — | [Connection configuration](ui/glossary.md#c-config) | [login-blocked](#login-blocked) |
@@ -117,8 +118,6 @@ vaults follow their own recovery contracts.
 | login-biometric | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-login](bank-authorization.md#authorize-login) |
 | login-biometric | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](bank-authorization.md#auth-login-contract) |
 | login-biometric | [Enrollment or setup required](ui/glossary.md#e-enrollment) | — | [Journey boundary](ui/glossary.md#c-boundary) | [login-setup](#login-setup) |
-| login-notice | [Dismiss feedback](ui/glossary.md#a-ack-error) | [notice-feedback](ui/layouts.md#notice-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-notice](#login-notice) |
-| login-sms | [Dismiss feedback](ui/glossary.md#a-ack-error) | [sms-choice-feedback](ui/layouts.md#sms-choice-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-sms](#login-sms) |
 | login-home | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-home](#login-home) |
 | login-blocked | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-blocked](#login-blocked) |
 | login-entry | [Dismiss feedback](ui/glossary.md#a-ack-error) | [credentials-feedback](ui/layouts.md#credentials-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-entry](#login-entry) |
@@ -127,6 +126,16 @@ vaults follow their own recovery contracts.
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only when opened from configured signed-out home; no trusted bank session established. | [login-home](#login-home) |
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); Only when opened from configuration-blocked home; installed integration remains unavailable. | [login-blocked](#login-blocked) |
 | login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure is visible; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
+| login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
+| login-blocked | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no retained subview finishes the Activity despite unavailable integration. | [login-exit](#login-exit) |
+| login-blocked | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); local settings open over the retained blocked home; closing settings restores that context without configuring integration. | [login-settings](#login-settings) |
+| login-blocked | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language) · [Connection configuration](ui/glossary.md#c-config); local language remains available. | [login-blocked](#login-blocked) |
+| login-blocked | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Connection configuration](ui/glossary.md#c-config); set FAQ-open flag, but failed setup leaves a null client, so no bank read occurs and setup guidance remains visible; hide home token notice and disable FAQ. | [login-blocked-faq](#login-blocked-faq) |
+| login-blocked-faq | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); top-bar or system Back clears FAQ-open flag first; this interaction does not finish the Activity. | [login-blocked](#login-blocked) |
+| login-blocked-faq | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language); retain FAQ-open flag and setup guidance. | [login-blocked-faq](#login-blocked-faq) |
+| login-blocked-faq | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); closing local settings restores the blocked FAQ-request context, still without a successful FAQ read. | [login-settings](#login-settings) |
+| login-blocked-faq | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); browser continuation retains the FAQ-open flag and blocked native integration; browser failures remain visible. | [login-blocked-faq](#login-blocked-faq) |
+| login-blocked-faq | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); acknowledge an actual browser error only, without retrying or supplying FAQ data. | [login-blocked-faq](#login-blocked-faq) |
 
 <!-- ui-diagram:login:start -->
 ```mermaid
@@ -136,13 +145,15 @@ flowchart TD
     n2["SMS choice required"]
     n3["Signed out"]
     n4["Configuration missing"]
-    n5["Entering credentials"]
-    n6["Biometric approval pending"]
-    n7["Native token help"]
-    n8["Official password recovery"]
-    n9["Enrollment and required setup"]
-    n10["Privacy information"]
-    n11["Settings and public FAQ"]
+    n5["Blocked FAQ requested"]
+    n6["Activity finished"]
+    n7["Entering credentials"]
+    n8["Biometric approval pending"]
+    n9["Native token help"]
+    n10["Official password recovery"]
+    n11["Enrollment and required setup"]
+    n12["Privacy information"]
+    n13["Settings and public FAQ"]
     x0["Accounts ready"]
     x1["Manual challenge"]
     x2["Bank terms pending"]
@@ -150,7 +161,7 @@ flowchart TD
     n1 -->|"Back"| n0
     n0 -->|"Toggle choice"| n0
     n0 -->|"Choose language"| n0
-    n0 -->|"Open privacy"| n10
+    n0 -->|"Open privacy"| n12
     n0 -->|"Accept and continue"| n2
     n0 -->|"Accept and continue"| n3
     n0 -->|"Request failure"| n0
@@ -158,44 +169,51 @@ flowchart TD
     n0 -->|"Launch"| n3
     n2 -->|"Enable SMS assistance"| n3
     n2 -->|"Use manual codes"| n3
-    n2 -->|"Request failure"| n2
     n2 -->|"Launch"| n3
-    n3 -->|"Open login"| n5
+    n3 -->|"Open login"| n7
     n3 -->|"Launch"| n4
     n4 -->|"Launch"| n4
-    n3 -->|"Open settings"| n11
-    n3 -->|"Open FAQ"| n11
+    n3 -->|"Open settings"| n13
+    n3 -->|"Open FAQ"| n13
     n3 -->|"Choose language"| n3
-    n5 -->|"Edit value"| n5
-    n5 -->|"Edit value"| n5
-    n5 -->|"Change password display"| n5
-    n5 -->|"Toggle choice"| n5
-    n5 -->|"Forget saved access"| n5
-    n5 -->|"Recover access"| n8
-    n5 -->|"Back"| n3
-    n5 -->|"Unlock saved access"| n6
-    n5 -->|"Submit login"| n6
-    n5 -->|"Submit login"| x0
-    n5 -->|"Request failure"| n5
-    n5 -->|"Challenge required"| x1
-    n5 -->|"Contract required"| x2
-    n5 -->|"Enrollment or setup required"| n9
-    n6 -->|"System prompt canceled"| n5
-    n6 -->|"System prompt approved"| x0
-    n6 -->|"Request failure"| n5
-    n6 -->|"Challenge required"| x1
-    n6 -->|"Contract required"| x2
-    n6 -->|"Enrollment or setup required"| n9
-    n0 -->|"Dismiss feedback"| n0
-    n2 -->|"Dismiss feedback"| n2
+    n7 -->|"Edit value"| n7
+    n7 -->|"Edit value"| n7
+    n7 -->|"Change password display"| n7
+    n7 -->|"Toggle choice"| n7
+    n7 -->|"Forget saved access"| n7
+    n7 -->|"Recover access"| n10
+    n7 -->|"Back"| n3
+    n7 -->|"Unlock saved access"| n8
+    n7 -->|"Submit login"| n8
+    n7 -->|"Submit login"| x0
+    n7 -->|"Request failure"| n7
+    n7 -->|"Challenge required"| x1
+    n7 -->|"Contract required"| x2
+    n7 -->|"Enrollment or setup required"| n11
+    n8 -->|"System prompt canceled"| n7
+    n8 -->|"System prompt approved"| x0
+    n8 -->|"Request failure"| n7
+    n8 -->|"Challenge required"| x1
+    n8 -->|"Contract required"| x2
+    n8 -->|"Enrollment or setup required"| n11
     n3 -->|"Dismiss feedback"| n3
     n4 -->|"Dismiss feedback"| n4
-    n5 -->|"Dismiss feedback"| n5
-    n3 -->|"Open another journey"| n7
-    n4 -->|"Open another journey"| n7
-    n7 -->|"Native token closed"| n3
-    n7 -->|"Native token closed"| n4
+    n7 -->|"Dismiss feedback"| n7
+    n3 -->|"Open another journey"| n9
+    n4 -->|"Open another journey"| n9
+    n9 -->|"Native token closed"| n3
+    n9 -->|"Native token closed"| n4
     n4 -->|"Open official channel"| n4
+    n3 -->|"Back"| n6
+    n4 -->|"Back"| n6
+    n4 -->|"Open settings"| n13
+    n4 -->|"Choose language"| n4
+    n4 -->|"Open FAQ"| n5
+    n5 -->|"Back"| n4
+    n5 -->|"Choose language"| n5
+    n5 -->|"Open settings"| n13
+    n5 -->|"Open official channel"| n5
+    n5 -->|"Dismiss feedback"| n5
 ```
 
 | Node | Reference |
@@ -205,13 +223,15 @@ flowchart TD
 | n2 | [login-sms](#login-sms) · [SMS choice required](ui/glossary.md#s-sms-choice) |
 | n3 | [login-home](#login-home) · [Signed out](ui/glossary.md#s-signed-out) |
 | n4 | [login-blocked](#login-blocked) · [Configuration missing](ui/glossary.md#s-blocked) |
-| n5 | [login-entry](#login-entry) · [Entering credentials](ui/glossary.md#s-credentials) |
-| n6 | [login-biometric](#login-biometric) · [Biometric approval pending](ui/glossary.md#s-biometric) |
-| n7 | [login-token](#login-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
-| n8 | [login-recovery](#login-recovery) · [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) |
-| n9 | [login-setup](#login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) |
-| n10 | [login-privacy](#login-privacy) · [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) |
-| n11 | [login-settings](#login-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) |
+| n5 | [login-blocked-faq](#login-blocked-faq) · [Blocked FAQ requested](ui/glossary.md#s-blocked-faq) |
+| n6 | [login-exit](#login-exit) · [Activity finished](ui/glossary.md#s-exited); [Session and entry lifecycle](session-and-login.md#behavior) |
+| n7 | [login-entry](#login-entry) · [Entering credentials](ui/glossary.md#s-credentials) |
+| n8 | [login-biometric](#login-biometric) · [Biometric approval pending](ui/glossary.md#s-biometric) |
+| n9 | [login-token](#login-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| n10 | [login-recovery](#login-recovery) · [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) |
+| n11 | [login-setup](#login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) |
+| n12 | [login-privacy](#login-privacy) · [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) |
+| n13 | [login-settings](#login-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) |
 | x0 | [accounts](accounts-and-history.md#accounts) |
 | x1 | [authorize-login](bank-authorization.md#authorize-login) |
 | x2 | [auth-login-contract](bank-authorization.md#auth-login-contract) |

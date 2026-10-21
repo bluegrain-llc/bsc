@@ -100,6 +100,7 @@ class AutomaticOperationCodeTest {
             LiveTransferScreen(client, {}, {}, paymentMode = payment, initialSourceAccount = Account("100001", "Origen ficticio", "100001", Currency.DOP, 1000000))
         } }
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("$prefix-destination").fetchSemanticsNodes().isNotEmpty() }
+        if (!payment) compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
         compose.onNodeWithTag("$prefix-destination").performScrollTo().performClick()
         compose.onNodeWithText("Destino ficticio", substring = true).performClick()
         compose.onNodeWithTag("$prefix-amount").performScrollTo().performTextInput("10.00")
@@ -107,8 +108,6 @@ class AutomaticOperationCodeTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("$prefix-submit").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(bank.writes.isEmpty())
         compose.onNodeWithTag("$prefix-submit").performScrollTo().performClick()
-        assertTrue(bank.writes.isEmpty())
-        compose.onNodeWithText(if (payment) "Enviar pago" else "Enviar transferencia").performClick()
         val codeTag = if (payment) "live-payment-code" else "live-transaction-code"
         if (nativeToken) {
             compose.onNodeWithTag(codeTag).assertDoesNotExist()

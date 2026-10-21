@@ -318,6 +318,7 @@ class LiveCardsScreenTest {
     @Test fun logoutCancelsBackgroundCatalogueAndLateDataCannotRestoreWidgets() {
         val gate = CompletableDeferred<Unit>()
         val bank = FakeBank(catalogueGate = gate); launch(bank)
+        openFixtureBankMenu(compose)
         compose.onNodeWithTag("live-logout").performClick()
         compose.onNodeWithText("Cerrar sesión").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }

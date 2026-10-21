@@ -8,16 +8,27 @@ and USD separate and providing deliberate disclosure, search and CSV export.
 ## Behavior
 
 After trusted login, accounts load from the actual account response using available
-balances. Failures are visible and never seed demo data. Accounts become usable
+balances. Read failures show the original bank error/code inline with explicit
+Retry; they never seed demo data or repeat requests automatically. Session
+closure remains prominent rather than a correctable read error. Accounts become usable
 independently of optional background card reads. Refresh invalidates dependent
 transfer contexts and statement selections; logout clears private memory.
 
 The authenticated home shows an account-list heading above the account catalogue.
-Refresh is in the top bar; accounts precede the Services section, and
-Recipients/Beneficiaries is last.
+Refresh and balance privacy remain in the top bar. Transfer and Pay actions
+precede the account catalogue, so a long list cannot bury them. Settings, Help and
+Logout are in the toolbar overflow; language selection is inside Settings.
+Recipients/Beneficiaries follows the catalogue.
 
 Tapping an account opens details/actions. History is fetched only after its explicit
-history action; Back returns to details. Search over loaded title/reference/detail
+history action, also available directly on each home account card; Back returns
+to details from either entry. Per-account loaded rows, pagination, query and
+direction survive Back and reopening without another bank read. Explicit history
+refresh replaces that history; account refresh, committed money operations and
+logout/expiry invalidate cached histories. Failed first reads stay unloaded with
+explicit retry. A failed load-more read preserves already loaded rows and filters; it cannot
+silently replace them with a successful empty result. Explicit refresh invalidates
+the old rows before reloading; a failed refresh leaves history unloaded. Search over loaded title/reference/detail
 and incoming/outgoing filters operate locally without additional bank calls. Show
 visible and loaded counts and the bank-reported total where more records exist;
 do not present a partial loaded list as complete history.
@@ -38,7 +49,9 @@ in untrusted text while keeping signed amounts numeric. Exporting never fetches
 additional transactions. Android Sharesheet receives a temporary read-only URI to
 the private export cache; exports older than one day are removed on launch/export.
 
-Public FAQ uses its public response without submitting personal login. Unknown bank
+Public FAQ uses its public response without submitting personal login. Failed
+FAQ reads show inline bank feedback and explicit Retry; opening the failed
+surface, language changes and dismissal never retry automatically. Unknown bank
 prose stays bank-authored; display conversion follows
 [language-and-accessibility](language-and-accessibility.md).
 
@@ -65,9 +78,12 @@ prose stays bank-authored; display conversion follows
 | From | Trigger | Element | Outcome | To |
 | --- | --- | --- | --- | --- |
 | accounts-list | [Choose account](ui/glossary.md#a-select) | [accounts-row](ui/layouts.md#accounts-row) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
+| accounts-list | [Read activity](ui/glossary.md#a-history) | [accounts-history-entry](ui/layouts.md#accounts-history-entry) | [Account activity](ui/glossary.md#c-history); no retained loaded history: select account and request activity explicitly. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-list | [Read activity](ui/glossary.md#a-history) | [accounts-history-entry](ui/layouts.md#accounts-history-entry) | [Account activity](ui/glossary.md#c-history); retained loaded history: restore rows and filters without a bank request. | [accounts-history](#accounts-history) |
 | accounts-list | [Start transfer](ui/glossary.md#a-transfer) | [accounts-transfer](ui/layouts.md#accounts-transfer) | [Funding account](ui/glossary.md#c-source) | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
 | accounts-detail | [Start transfer](ui/glossary.md#a-transfer) | [details-transfer](ui/layouts.md#details-transfer) | [Funding account](ui/glossary.md#c-source) | [own-transfer](transfers-and-payments.md#own-transfer) |
-| accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); History view opens immediately; loading feedback precedes data; read failure leaves history unloaded and cannot enable reconciliation. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); Only without retained loaded history: history view opens immediately; loading feedback precedes data; read failure leaves history unloaded and cannot enable reconciliation. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); retained loaded history: restore rows and filters without a bank request. | [accounts-history](#accounts-history) |
 | accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
 | accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Back](ui/glossary.md#a-back) | [details-back](ui/layouts.md#details-back) | [Bank account](ui/glossary.md#c-account) | [accounts-list](#accounts-list) |
@@ -103,8 +119,12 @@ prose stays bank-authored; display conversion follows
 | accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-cards](ui/layouts.md#details-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
 | accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-payment](ui/layouts.md#details-payment) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-payments](#accounts-payments) |
 | accounts-list | [Refresh](ui/glossary.md#a-refresh) | [accounts-refresh](ui/layouts.md#accounts-refresh) | [Bank account](ui/glossary.md#c-account); reload catalogue and invalidate dependent transfer contexts; keep the account-list surface for both empty and nonempty results. | [accounts-list](#accounts-list) |
+| accounts-list | [Retry read](ui/glossary.md#a-retry-read) | [accounts-retry-read](ui/layouts.md#accounts-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-list](#accounts-list) |
+| accounts-detail | [Retry read](ui/glossary.md#a-retry-read) | [details-retry-read](ui/layouts.md#details-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-detail](#accounts-detail) |
+| accounts-history | [Retry read](ui/glossary.md#a-retry-read) | [history-retry-read](ui/layouts.md#history-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-history](#accounts-history) |
+| accounts-history-pending | [Retry read](ui/glossary.md#a-retry-read) | [history-retry-read](ui/layouts.md#history-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-token-expand](ui/layouts.md#accounts-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); show or hide full notice without a bank request. | [accounts-list](#accounts-list) |
 | accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-privacy](ui/layouts.md#accounts-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-list](#accounts-list) |
-| accounts-list | [Choose language](ui/glossary.md#a-language) | [accounts-language](ui/layouts.md#accounts-language) | [Language](ui/glossary.md#c-language) | [accounts-list](#accounts-list) |
 | accounts-list | [Open settings](ui/glossary.md#a-settings) | [accounts-settings](ui/layouts.md#accounts-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-list | [Open FAQ](ui/glossary.md#a-faq) | [accounts-faq](ui/layouts.md#accounts-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-list | [Request logout](ui/glossary.md#a-logout) | [accounts-logout](ui/layouts.md#accounts-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
@@ -112,7 +132,6 @@ prose stays bank-authored; display conversion follows
 | accounts-list | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account); reload catalogue and invalidate dependent transfer contexts; matching account ID/currency remains, so re-resolve the selected account and retain details. | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-privacy](ui/layouts.md#details-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-detail](#accounts-detail) |
-| accounts-detail | [Choose language](ui/glossary.md#a-language) | [details-language](ui/layouts.md#details-language) | [Language](ui/glossary.md#c-language) | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Open settings](ui/glossary.md#a-settings) | [details-settings](ui/layouts.md#details-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-detail | [Open FAQ](ui/glossary.md#a-faq) | [details-faq](ui/layouts.md#details-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-detail | [Request logout](ui/glossary.md#a-logout) | [details-logout](ui/layouts.md#details-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
@@ -120,7 +139,6 @@ prose stays bank-authored; display conversion follows
 | accounts-detail | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | accounts-history | [Refresh](ui/glossary.md#a-refresh) | [history-refresh](ui/layouts.md#history-refresh) | [Account activity](ui/glossary.md#c-history); clear loaded rows/counts and reset paging, then reload the selected account activity; retain local search/direction. This does not reload the account catalogue or invalidate transfer contexts. | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-privacy](ui/layouts.md#history-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-history](#accounts-history) |
-| accounts-history | [Choose language](ui/glossary.md#a-language) | [history-language](ui/layouts.md#history-language) | [Language](ui/glossary.md#c-language) | [accounts-history](#accounts-history) |
 | accounts-history | [Open settings](ui/glossary.md#a-settings) | [history-settings](ui/layouts.md#history-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-history | [Open FAQ](ui/glossary.md#a-faq) | [history-faq](ui/layouts.md#history-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-history | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
@@ -135,7 +153,6 @@ prose stays bank-authored; display conversion follows
 | accounts-history-pending | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Refresh](ui/glossary.md#a-refresh) | [history-refresh](ui/layouts.md#history-refresh) | [Account activity](ui/glossary.md#c-history); clear loaded rows/counts and reset paging, then reload the selected account activity; retain local search/direction. This does not reload the account catalogue or invalidate transfer contexts. | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Toggle choice](ui/glossary.md#a-toggle) | [history-privacy](ui/layouts.md#history-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-history-pending](#accounts-history-pending) |
-| accounts-history-pending | [Choose language](ui/glossary.md#a-language) | [history-language](ui/layouts.md#history-language) | [Language](ui/glossary.md#c-language) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Open settings](ui/glossary.md#a-settings) | [history-settings](ui/layouts.md#history-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-history-pending | [Open FAQ](ui/glossary.md#a-faq) | [history-faq](ui/layouts.md#history-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-history-pending | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
@@ -156,6 +173,10 @@ prose stays bank-authored; display conversion follows
 | accounts-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); If the parent session expired/closed while native management was open, preserve local closure and show signed-out home; never restore private accounts. | [login-home](session-and-login.md#login-home) |
 | accounts-list | [Show account cards](ui/glossary.md#a-account-cards) | [accounts-cards-more](ui/layouts.md#accounts-cards-more) | [Account-linked cards](ui/glossary.md#c-linked-cards) · [Bank account](ui/glossary.md#c-account); only with more than two linked cards; select the enclosing account, keep history closed and focus its cards panel. | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account); successful catalogue reload has no matching account ID/currency; clear selected account and invalidate dependent transfer contexts. Remaining accounts may be empty or nonempty, using the list's existing empty-result presentation. | [accounts-list](#accounts-list) |
+| accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-overflow](ui/layouts.md#accounts-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-list](#accounts-list) |
+| accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-overflow](ui/layouts.md#details-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-detail](#accounts-detail) |
+| accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-overflow](ui/layouts.md#history-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-history](#accounts-history) |
+| accounts-history-pending | [Toggle choice](ui/glossary.md#a-toggle) | [history-overflow](ui/layouts.md#history-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-history-pending](#accounts-history-pending) |
 
 <!-- ui-diagram:accounts:start -->
 ```mermaid
@@ -182,9 +203,12 @@ flowchart TD
     x6["Bank terms pending"]
     x7["Unsupported authorization"]
     n0 -->|"Choose account"| n1
+    n0 -->|"Read activity"| n12
+    n0 -->|"Read activity"| n2
     n0 -->|"Start transfer"| x0
     n1 -->|"Start transfer"| x1
     n1 -->|"Read activity"| n12
+    n1 -->|"Read activity"| n2
     n1 -->|"Request failure"| n1
     n2 -->|"Back"| n1
     n1 -->|"Back"| n0
@@ -220,8 +244,12 @@ flowchart TD
     n1 -->|"Open another journey"| n7
     n1 -->|"Open another journey"| n8
     n0 -->|"Refresh"| n0
+    n0 -->|"Retry read"| n0
+    n1 -->|"Retry read"| n1
+    n2 -->|"Retry read"| n2
+    n12 -->|"Retry read"| n12
     n0 -->|"Toggle choice"| n0
-    n0 -->|"Choose language"| n0
+    n0 -->|"Toggle choice"| n0
     n0 -->|"Open settings"| n11
     n0 -->|"Open FAQ"| n11
     n0 -->|"Request logout"| n4
@@ -229,7 +257,6 @@ flowchart TD
     n0 -->|"Session ended"| x2
     n1 -->|"Refresh"| n1
     n1 -->|"Toggle choice"| n1
-    n1 -->|"Choose language"| n1
     n1 -->|"Open settings"| n11
     n1 -->|"Open FAQ"| n11
     n1 -->|"Request logout"| n4
@@ -237,7 +264,6 @@ flowchart TD
     n1 -->|"Session ended"| x2
     n2 -->|"Refresh"| n12
     n2 -->|"Toggle choice"| n2
-    n2 -->|"Choose language"| n2
     n2 -->|"Open settings"| n11
     n2 -->|"Open FAQ"| n11
     n2 -->|"Request logout"| n4
@@ -252,7 +278,6 @@ flowchart TD
     n12 -->|"Edit value"| n12
     n12 -->|"Refresh"| n12
     n12 -->|"Toggle choice"| n12
-    n12 -->|"Choose language"| n12
     n12 -->|"Open settings"| n11
     n12 -->|"Open FAQ"| n11
     n12 -->|"Request logout"| n4
@@ -273,6 +298,10 @@ flowchart TD
     n10 -->|"Native token closed"| x2
     n0 -->|"Show account cards"| n1
     n1 -->|"Refresh"| n0
+    n0 -->|"Toggle choice"| n0
+    n1 -->|"Toggle choice"| n1
+    n2 -->|"Toggle choice"| n2
+    n12 -->|"Toggle choice"| n12
 ```
 
 | Node | Reference |
@@ -384,6 +413,8 @@ Exercise account actions, explicit history loading, local filters and export iso
 - Public FAQ and failed reads do not initiate personal login or show demo balances: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:publicFaqDoesNotSubmitPersonalLogin,failedLiveReadShowsBankErrorWithoutDemoBalances
 - FileProvider exposes only explicit export files: app/src/androidTest/java/com/santacruz/modern/ExportAndGuardTest.kt:exportProviderReadsOnlyExplicitExportCacheAndRejectsOtherPrivateFiles
 - Stale CSV/PNG/PDF export cleanup preserves fresh files and never touches provider-saved documents: app/src/androidTest/java/com/santacruz/modern/ExportAndGuardTest.kt:staleExportsAreRemovedWhileFreshFilesAndSavedDocumentsSurvive,cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider
+
+- Direct account history retains loaded rows and filters until refresh, and FAQ read failures require explicit retry: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:directAccountHistoryRetainsFiltersUntilRefresh,faqReadFailureRetriesOnlyAfterExplicitTap
 
 ## Test Generation Notes
 

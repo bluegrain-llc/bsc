@@ -1,7 +1,7 @@
 # Linked UI contracts pilot
 
 The pilot models live login → accounts → account details → own-account transfer →
-review → confirmation → bank authorization → result. App consent, errors,
+review with explicit Send → bank authorization → result. App consent, errors,
 cancellation, session closure and money reconciliation are included. Enrollment,
 required security setup, official recovery, native token enrollment, payments,
 beneficiaries, cards, statements, QR, privacy/settings and demo behavior retain

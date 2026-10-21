@@ -8,6 +8,13 @@ Actual enrollment eligibility and owner-account acceptance remain unverified.
 
 ## Behavior
 
+Home shows a compact Token BSC status and an always available native-management
+entry. Signed-out status is neutral. Ready requires an authenticated exact
+owner/device matching ACTIVE enrollment; other authenticated states call attention
+to setup. The full bank notice stays available on expansion; opening management
+or expanding it never enrolls or authorizes automatically. Closing management
+refreshes local status without repeating the interrupted bank request.
+
 Token management opens over the banking composition, preserving an interrupted
 operation. Enrollment requires a trusted personal session, exact customer identity,
 the actual TOTP_CONTRACT and explicit contract/encrypted-storage consent. The
@@ -50,6 +57,7 @@ precede signing; the durable in-flight token phase protects uncertain signatures
 
 - [LiveToken.kt](../app/src/main/java/com/santacruz/modern/network/LiveToken.kt)
 - [NativeTokenScreen.kt](../app/src/main/java/com/santacruz/modern/ui/NativeTokenScreen.kt)
+- [Token home status and notice](../app/src/main/java/com/santacruz/modern/ui/TokenBscHelp.kt)
 - [EncryptedTokenStore.kt](../app/src/main/java/com/santacruz/modern/security/EncryptedTokenStore.kt)
 - [BankTotp.kt](../app/src/main/java/com/santacruz/modern/security/BankTotp.kt)
 - [Token contract display](../app/src/main/java/com/santacruz/modern/ui/TokenContractContent.kt)

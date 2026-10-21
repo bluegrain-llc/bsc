@@ -40,7 +40,8 @@ import kotlinx.serialization.json.*
 @Composable
 fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChanged: () -> Unit, onSessionExpired: (() -> Unit)? = null,
     initialRecipient: com.santacruz.modern.data.ScannedRecipient? = null, onScan: (() -> Unit)? = null,
-    onTransfer: ((LiveBeneficiaryKind) -> Unit)? = null,
+    onTransfer: ((BeneficiaryTransferTarget) -> Unit)? = null,
+    onAdded: ((BeneficiaryTransferTarget) -> Unit)? = null,
     startAdding: Boolean = false, initialKind: LiveBeneficiaryKind = LiveBeneficiaryKind.SAME_BANK) {
     val context = LocalContext.current
     val service = remember(client) { LiveBeneficiaryService(client, PersistentSubmissionGuard(context.applicationContext, scope = "beneficiaries")) }
@@ -58,6 +59,8 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
     var comment by remember { mutableStateOf("") }
     var notifyRecipient by remember { mutableStateOf(false) }
     var recipientEmail by remember { mutableStateOf("") }
+    var additionalDetails by remember { mutableStateOf(false) }
+    var stagedTransferTarget by remember { mutableStateOf<BeneficiaryTransferTarget?>(null) }
     var bankKey by remember { mutableStateOf("") }
     var accountTypeKey by remember { mutableStateOf("") }
     var currencyKeys by remember { mutableStateOf<Set<Int>>(emptySet()) }
@@ -105,6 +108,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                         return@launch
                     }
                     result = latest
+                    if (latest is LiveBeneficiaryResult.Rejected && latest.code in setOf("INVALID_TEXT", "INVALID_EMAIL")) additionalDetails = true
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -117,6 +121,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                     }
                     error = if (failure is BankApiException) message(R.string.msg_text_e3ab0dba67b3, plainBankText(failure.displayMessage ?: message(R.string.msg_the_bank_was_unable_to_process_the_request)), failure.code)
                         else message(R.string.msg_the_bank_query_could_not_be_completed_check_your)
+                    if (failure is BankApiException && failure.code in setOf("INVALID_TEXT", "INVALID_EMAIL")) additionalDetails = true
                     result = service.snapshot()
                 }
             } finally {
@@ -145,13 +150,26 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
 
     fun editAgain() {
         if (!busy) {
+            val previousOptions = options
+            val selectedBank = previousOptions?.banks?.getOrNull(bankKey.toIntOrNull() ?: -1)
+            val selectedType = previousOptions?.accountTypes?.getOrNull(accountTypeKey.toIntOrNull() ?: -1)
+            val selectedDocument = previousOptions?.identificationTypes?.getOrNull(identificationKey.toIntOrNull() ?: -1)
+            val selectedCurrencies = (result as? LiveBeneficiaryResult.Review)?.review?.draft?.currencies
+                ?.mapNotNull { it.beneficiaryText("shortName") }?.toSet()
+                ?.takeIf { it.isNotEmpty() }
+                ?: currencyKeys.mapNotNull { previousOptions?.currencies?.getOrNull(it)?.beneficiaryText("shortName") }.toSet()
             service.cancel(); result = service.snapshot(); answer = ""; tokenAnswer = ""; info = null; error = null
+            stagedTransferTarget = null
             options = null; bankKey = ""; accountTypeKey = ""; currencyKeys = emptySet(); identificationKey = ""
             if (!adding) { loaded = false; rows = emptyList() }
             request {
                 busyLabel = message(R.string.msg_consulting_banks_and_recipient_options)
                 val fetched = service.options(kind)
                 ensureScreen(); options = fetched
+                bankKey = selectedBank?.let(fetched.banks::indexOf)?.takeIf { it >= 0 }?.toString().orEmpty()
+                accountTypeKey = selectedType?.let(fetched.accountTypes::indexOf)?.takeIf { it >= 0 }?.toString().orEmpty()
+                identificationKey = selectedDocument?.let(fetched.identificationTypes::indexOf)?.takeIf { it >= 0 }?.toString().orEmpty()
+                currencyKeys = fetched.currencies.mapIndexedNotNull { index, row -> index.takeIf { row.beneficiaryText("shortName") in selectedCurrencies } }.toSet()
                 if (!adding) reloadList()
             }
         }
@@ -167,6 +185,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
     }
     BackHandler {
         if (!busy && adding && result is LiveBeneficiaryResult.Idle) cancelAdding()
+        else if (!busy && result is LiveBeneficiaryResult.Review) editAgain()
         else leave()
     }
 
@@ -239,7 +258,9 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
     val uncertain = result as? LiveBeneficiaryResult.Unknown
     val rejected = result as? LiveBeneficiaryResult.Rejected
     val partial = (result as? LiveBeneficiaryResult.Completed)?.partial == true
-    val responseError = uncertain?.message ?: error ?: mediaError ?: rejected?.let { joinedText(plainBankText(it.message), " (${it.code})") }
+    val correctable = rejected?.code in setOf("INVALID_ACCOUNT", "INVALID_TEXT", "INVALID_EMAIL", "INVALID_BANK_OPTIONS", "INVALID_CURRENCY", "INVALID_DOCUMENT", "NAME_REQUIRED", "OPTIONS_REQUIRED")
+    val responseError = uncertain?.message ?: error?.takeIf { result is LiveBeneficiaryResult.Challenge || result is LiveBeneficiaryResult.Contract }
+        ?: mediaError ?: rejected?.takeUnless { correctable }?.let { joinedText(plainBankText(it.message), " (${it.code})") }
         ?: if (partial) message(R.string.msg_the_bank_returned_different_responses_for_various_records_review) else null
     BankFeedbackHost(busy, busyLabel, responseError, generation,
         errorTitle = if (uncertain != null) message(R.string.msg_result_to_be_confirmed) else if (partial) message(R.string.msg_check_the_bank_s_response) else message(R.string.msg_the_request_could_not_be_completed)) {
@@ -294,7 +315,12 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                     ErrorBanner(error)
                     InfoBanner(if (deleting) message(R.string.msg_this_banked_destination_will_be_deleted_no_transactions_will)
                         else message(R.string.msg_save_will_send_this_data_to_banco_santa_cruz))
-                    LargeButton(if (deleting) message(R.string.msg_delete_bank_beneficiary) else message(R.string.msg_save_beneficiary_in_the_bank), { confirming = review },
+                    LargeButton(if (deleting) message(R.string.msg_delete_bank_beneficiary) else message(R.string.msg_save_beneficiary_in_the_bank), {
+                        if (deleting) confirming = review else {
+                            stagedTransferTarget = beneficiaryTransferTarget(review)
+                            request(message(R.string.msg_saving_beneficiary_in_the_bank)) { service.submit(review.id) }
+                        }
+                    },
                         Modifier.testTag(if (deleting) "live-beneficiaries-delete" else "live-beneficiaries-save"), enabled = !busy && review.canSubmit, loading = busy)
                 }
             }
@@ -343,9 +369,11 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                 current.bankCode?.let { DetailLine(message(R.string.msg_bank_response_code), it) }
                 if (current.partial) InfoBanner(message(R.string.msg_the_result_includes_different_answers_for_several_records_review))
                 beneficiaryAcknowledgment(current.raw).forEach { (label, value) -> DetailLine(label, value) }
-                if (current.operation == LiveBeneficiaryOperation.ADD && !current.partial && onTransfer != null) {
-                    TransferActionButton(onTransfer = { onTransfer(current.kind) }, onScan = onScan, enabled = !busy,
-                        transferModifier = Modifier.testTag("live-beneficiaries-transfer"))
+                val target = confirmedBeneficiaryTransferTarget(current, stagedTransferTarget)
+                val continueTransfer = onAdded ?: onTransfer
+                if (target != null && continueTransfer != null) {
+                    LargeButton(message(R.string.ux_continue_transfer), { continueTransfer(target) },
+                        Modifier.testTag("live-beneficiaries-transfer"), enabled = !busy)
                 }
                 LargeButton(message(R.string.msg_back_to_my_accounts), ::leave)
                 LocalizedText(message(R.string.msg_recipient_lists_are_consulted_again_when_opening_this_section), color = Muted, style = MaterialTheme.typography.bodySmall)
@@ -396,13 +424,19 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                                     supportingText = { LocalizedText(message(R.string.msg_for_documents_without_identity_validation_this_name_will_be)) })
                             }
                             OutlinedTextField(contractNumber, { contractNumber = it; error = null }, Modifier.fillMaxWidth().testTag("live-beneficiaries-number"), label = { LocalizedText(message(R.string.msg_recipient_account_number)) }, singleLine = true, enabled = !busy, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Number))
-                            OutlinedTextField(alias, { alias = it; error = null }, Modifier.fillMaxWidth().testTag("live-beneficiaries-alias"), label = { LocalizedText(message(R.string.msg_alias_optional)) }, singleLine = true, enabled = !busy, shape = RoundedCornerShape(17.dp))
-                            OutlinedTextField(comment, { comment = it; error = null }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_comment_optional)) }, enabled = !busy, shape = RoundedCornerShape(17.dp), maxLines = 3)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Switch(notifyRecipient, { notifyRecipient = it }, enabled = !busy)
-                                Spacer(Modifier.width(10.dp)); LocalizedText(message(R.string.msg_request_notification_by_mail), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            DetailsToggle(message(R.string.ux_additional_details), additionalDetails,
+                                { additionalDetails = !additionalDetails },
+                                modifier = Modifier.fillMaxWidth().testTag("live-beneficiaries-additional-details"), enabled = !busy)
+                            if (additionalDetails) {
+                                OutlinedTextField(alias, { alias = it; error = null }, Modifier.fillMaxWidth().testTag("live-beneficiaries-alias"), label = { LocalizedText(message(R.string.msg_alias_optional)) }, singleLine = true, enabled = !busy, shape = RoundedCornerShape(17.dp))
+                                OutlinedTextField(comment, { comment = it; error = null }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_comment_optional)) }, enabled = !busy, shape = RoundedCornerShape(17.dp), maxLines = 3)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Switch(notifyRecipient, { notifyRecipient = it; error = null }, enabled = !busy,
+                                        modifier = Modifier.testTag("live-beneficiaries-notify"))
+                                    Spacer(Modifier.width(10.dp)); LocalizedText(message(R.string.msg_request_notification_by_mail), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                                }
+                                if (notifyRecipient) OutlinedTextField(recipientEmail, { recipientEmail = it; error = null }, Modifier.fillMaxWidth().testTag("live-beneficiaries-email"), label = { LocalizedText(message(R.string.msg_recipient_s_email)) }, singleLine = true, enabled = !busy, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email))
                             }
-                            if (notifyRecipient) OutlinedTextField(recipientEmail, { recipientEmail = it; error = null }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_recipient_s_email)) }, singleLine = true, enabled = !busy, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email))
                             ErrorBanner(error)
                             InfoBanner(message(R.string.msg_validate_query_only_the_recipient_you_indicated_registration_with))
                             LargeButton(message(R.string.msg_validate_recipient), {

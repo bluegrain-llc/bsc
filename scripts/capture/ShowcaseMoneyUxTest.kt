@@ -102,8 +102,6 @@ class ShowcaseMoneyUxTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("$prefix-submit").fetchSemanticsNodes().isNotEmpty() }
         assertTrue(bank.writes.isEmpty())
         compose.onNodeWithTag("$prefix-submit").performScrollTo().showcaseClick()
-        assertTrue(bank.writes.isEmpty())
-        compose.onNodeWithText(if (payment) "Enviar pago" else "Enviar transferencia").showcaseClick()
         val codeTag = if (payment) "live-payment-code" else "live-transaction-code"
         if (nativeToken) {
             compose.onNodeWithTag(codeTag).assertDoesNotExist()

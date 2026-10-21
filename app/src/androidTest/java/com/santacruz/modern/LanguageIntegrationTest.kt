@@ -498,18 +498,64 @@ class LanguageIntegrationTest {
             assertEquals(requests, bank.requests.toList())
         }
     }
+    @Test fun simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText() {
+        val bank = FakeBank()
+        val client = bank.client()
+        var scale by mutableStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                LiveBankScreen({}, { client }, { noSavedLogin })
+            }
+        }
+        openFixtureLogin(compose)
+        signIn()
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-home-transfer").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("live-home-payment").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("live-more-actions").assertIsDisplayed()
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-simplified-home-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+        compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+        compose.onAllNodesWithText("Fake recipient", substring = true).onFirst().performClick()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.01")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-submit").fetchSemanticsNodes().isNotEmpty() }
+        val reviewedRequests = bank.requests.toList()
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-transfer-submit").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-simplified-review-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                assertEquals("Locale or font changes cannot authorize money", reviewedRequests, bank.requests.toList())
+            }
+        }
+        assertFalse(bank.requests.any { it.endsWith("submitTransaction") })
+    }
+
     @Test fun pendingTransferChallengeKeepsCodeAndNeverResubmits() {
         val bank = FakeBank(); val client = bank.client()
         runBlocking { client.login("fake-user", "fake-password") }
         content { LiveTransferScreen(client, {}, {}, initialSourceAccount = Account("00123456", "Fake account", "00123456", Currency.DOP, 100000)) }
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fake recipient", substring = true).performClick()
+        compose.onAllNodesWithText("Fake recipient", substring = true).onFirst().performClick()
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.01")
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-submit").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transfer-submit").performScrollTo().performClick()
-        compose.onNodeWithText("Enviar transferencia").performClick()
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transaction-code").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transaction-code").performScrollTo().performTextInput("0427")
         val requests = bank.requests.toList()

@@ -56,6 +56,11 @@ class AmountCurrencyScreenTest {
         }
         val prefix = if (payment) "live-payment" else "live-transfer"
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("$prefix-amount").fetchSemanticsNodes().isNotEmpty() }
+        if (!payment) compose.onNodeWithText(when (kind) {
+            LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"
+            LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks).resolve(compose.activity)
+            else -> message(R.string.msg_among_my_accounts).resolve(compose.activity)
+        }).performScrollTo().performClick()
     }
 
     private fun currency(prefix: String, code: String) = compose.onNode(

@@ -8,6 +8,12 @@ saving and from sending money.
 
 ## Behavior
 
+Optional beneficiary fields start collapsed, while required bank/document fields
+remain visible. Opening or closing optional details preserves their values and
+does not alter validation or reviewed registration. Optional alias, comment,
+notification and email values stay intact; an invalid optional field opens its
+disclosure so the owner can correct it.
+
 Management uses its dedicated list/catalogue endpoints and retains raw bank
 recipient objects. Same-bank validation explicitly looks up the entered account
 and stages a review; it never registers immediately. Where a same-bank card
@@ -23,11 +29,17 @@ bank rejection, invalid documents, malformed lookup and unsupported currencies
 cannot stage a successful registration review.
 
 Scanned recipients can prefill a draft, preserving request details, but never
-validate/save automatically. After review, explicit confirmation sends exactly the
-staged registration. Display actual acknowledgments, including positional partial
+validate/save automatically. On a successful bank-validated registration review, one explicit Save sends
+exactly the staged registration; registration has no redundant second dialog.
+Returning from review to edit cancels the old review, reloads bank catalogues and
+restores uniquely matching raw catalogue selections and typed fields. A fresh
+validation is required before Save. Display actual acknowledgments, including positional partial
 batch results, without inventing an ID or a new list row. Reload bank lists as
-needed to establish registered recipients. A subsequent transfer selects a
-bank-offered payee and follows [transfers-and-payments](transfers-and-payments.md).
+needed to establish registered recipients. Only a fully acknowledged ADD offers explicit continuation to transfer; partial,
+unknown, rejected or delete outcomes never do. Continuation derives its identity
+from the staged account, currencies and bank/type, retained through bank
+challenges; an acknowledgment ID cannot replace that identity. A subsequent
+transfer selects a bank-offered payee and follows [transfers-and-payments](transfers-and-payments.md).
 
 Delete starts from a currently listed raw recipient, reviews its identity and
 requires final confirmation. It uses the actual destination number rather than an
@@ -44,6 +56,7 @@ must be refreshed. Clearing this guard cannot change money/card protection.
 
 - [LiveBeneficiaries.kt](../app/src/main/java/com/santacruz/modern/network/LiveBeneficiaries.kt)
 - [LiveBeneficiariesScreen.kt](../app/src/main/java/com/santacruz/modern/ui/LiveBeneficiariesScreen.kt)
+- [BeneficiaryTransferTarget.kt](../app/src/main/java/com/santacruz/modern/ui/BeneficiaryTransferTarget.kt)
 - [SubmissionGuard.kt](../app/src/main/java/com/santacruz/modern/network/SubmissionGuard.kt)
 - [Beneficiary protocol evidence](../research/API-BENEFICIARIES.md)
 
@@ -59,7 +72,11 @@ validation results remain bank text.
 
 Leaving management invalidates prefetched recipient contexts. Successful
 registration permits explicit navigation to transfers; registration itself
-does not prove that the next context offers that recipient.
+does not prove that the next context offers that recipient. Returning to an
+existing transfer restores its payer, amount and memo. After fresh bank context
+reads, a successful new recipient is preselected only on a unique exact match;
+missing or ambiguous matches require explicit destination selection. This
+restoration never validates, quotes or sends money automatically.
 
 ## Invariants
 
@@ -100,12 +117,12 @@ Verify lookup/review separation, exact registration/delete contracts and uncerta
 
 #### Description
 
-Searchable payee summaries are specified by transfers-and-payments. Beneficiary
-management has no additional standalone JVM presentation helper contract.
+Extract the exact staged registration identity for explicit transfer continuation,
+without treating acknowledgment IDs as recipient identities.
 
-#### Status
+#### Test cases
 
-Not covered
+- Staged bank identity, selected currencies and full-registration eligibility bind transfer continuation: app/src/test/java/com/santacruz/modern/ui/BeneficiaryTransferTargetTest.kt:stagedBodySuppliesExactIdentityAndAllSelectedCurrencies,acknowledgmentIdsNeverReplaceStagedIdentityAndOnlyFullAddMayContinue,malformedOrAmbiguousStagedIdentitiesCannotContinue,sameBankBuilderSentinelIsNotATransferBankIdentity
 
 ### android-instrumentation (Compose flows and Android platform integration)
 
@@ -117,6 +134,9 @@ Verify scan prefill, explicit delete review and current-step authorization.
 
 - Scanning only prefills and deletion requires review/final confirmation: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:scannedOtherBankRecipientPrefillsBeneficiaryFormWithoutValidatingOrSavingAutomatically,bankBeneficiaryDeletionRequiresReviewAndFinalConfirmationThenReloadsList
 - System SMS autofill requires explicit verification after beneficiary deletion review: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:beneficiaryDeletionRetainsReviewAndExplicitSmsVerification
+
+- Reviewed Save submits once, and only explicit continuation hands off staged identity after full success or completed verification: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:reviewedSaveSubmitsOnceAndOnlyExplicitContinuationHandsOffStagedIdentity,partialMultiCurrencyRegistrationCannotOfferTransferContinuation,registrationChallengeRetainsStagedIdentityUntilExplicitVerificationAndContinuation
+- Correctable account validation remains inline and review Back preserves optional inputs: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:invalidAccountCanBeCorrectedInlineAndReviewBackRetainsOptionalInputs,invalidNotificationEmailReopensOptionalDetailsWithoutAnAcknowledgmentDialog
 
 ## Test Generation Notes
 

@@ -28,12 +28,14 @@ import java.util.Locale
 /** Real Compose forms; every bank response and identity is fictional. No financial submission. */
 class AccountSourceScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null) : BankTransport {
+    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
+        var remainingFailures = if (failingContext != null) 1 else 0
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val route = java.net.URI(request.url).path.substringAfterLast('/')
             routes += route
+            if (route == failingContext && remainingFailures-- > 0) return BankHttpResponse(503, "{\"Code\":\"UNAVAILABLE\"}")
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-anonymous"}}"""
                 request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true}}"""
@@ -41,7 +43,8 @@ class AccountSourceScreenTest {
                     val payeeType = if (route == "getCreditCardPayees") "CREDIT_CARD" else if (route == "getContractServices") "SERVICE" else "ACCOUNT"
                     val chosen = if (eligible) "123456" else "777777"
                     val contract = if (route == "getContractServices") ",\"contractNumber\":\"fictional-service-contract\"" else ""
-                    """{"Accounts":[{"number":"999999","currency":"DOP","alias":"Other account"},{"number":"$chosen","currency":"RD$","alias":"Chosen bank account"}],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract}]}"""
+                    val otherPayer = if (singlePayer) "" else """{"number":"999999","currency":"DOP","alias":"Other account"},"""
+                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"RD$","alias":"Chosen bank account"}],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract}]}"""
                 }
                 route == "getCreditCardBalance" -> paymentBalances?.let { JsonObject(it + ("currency" to JsonPrimitive("DOP"))).toString() }
                     ?: """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
@@ -108,7 +111,7 @@ class AccountSourceScreenTest {
     @Test fun accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers() {
         val bank = Bank(); launch(bank)
         for ((index, label) in listOf("Entre mis cuentas", "Banco Santa Cruz", "Otros bancos").withIndex()) {
-            if (index > 0) compose.onNodeWithText(label).performScrollTo().performClick()
+            compose.onNodeWithText(label).performScrollTo().performClick()
             review("live-transfer")
             assertEquals("123456", bank.quotes.last()["accountFrom"]!!.jsonPrimitive.content)
             assertFalse(bank.routes.contains("submitTransaction"))
@@ -224,6 +227,11 @@ class AccountSourceScreenTest {
     @Test fun addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney() {
         val bank = Bank(); launch(bank)
         waitFor("live-transfer-amount")
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional memo")
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().assertIsDisplayed()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val scale = compose.activity.resources.configuration.fontScale
@@ -237,8 +245,60 @@ class AccountSourceScreenTest {
         compose.onNodeWithText("Volver").performScrollTo().performClick()
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").assertTextContains("25.00")
+        compose.onNodeWithTag("live-transfer-note").performScrollTo().assertTextContains("Fictional memo")
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().assertTextContains("Fictional destination")
         compose.onNodeWithTag("live-transfer-source").assertDoesNotExist()
         assertTrue(bank.quotes.isEmpty())
         assertFalse(bank.routes.contains("submitTransaction"))
     }
+    @Test fun toolbarAndAndroidBackRestoreDraftAndEditsRequestNewQuoteWithoutSending() {
+        val bank = Bank(); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        review("live-transfer")
+        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-destination").assertTextContains("Fictional destination")
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().assertTextContains("10.00").performTextClearance()
+        compose.onNodeWithTag("live-transfer-amount").performTextInput("20.00")
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        waitFor("live-transfer-submit")
+        assertEquals(2, bank.quotes.size)
+        assertEquals(2000L, Money.parseMinor(bank.quotes.last()["amountTo"]!!.jsonPrimitive.content))
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-amount").assertTextContains("20.00")
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().assertTextContains("Fictional destination")
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun partialDestinationFailureRemainsVisibleAndRetryLoadsMissingCategoryWithoutWriting() {
+        val bank = Bank(failingContext = "getInterbankingPayees"); launch(bank)
+        waitFor("live-transfer-retry-destinations")
+        compose.onNodeWithTag("live-transfer-amount").assertExists()
+        compose.onNodeWithTag("live-transfer-retry-destinations").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-retry-destinations").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Otros bancos").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+        compose.onNodeWithText("Fictional destination", substring = true).assertExists()
+        assertEquals(2, bank.routes.count { it == "getInterbankingPayees" })
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun soleGeneralPayerIsVisibleAndAutoSelectedBeforeExplicitQuote() {
+        val bank = Bank(singlePayer = true); launch(bank, scoped = false)
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-source").assertTextContains("Chosen bank account")
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        assertTrue(bank.quotes.isEmpty())
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        waitFor("live-transfer-submit")
+        assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
 }

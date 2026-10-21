@@ -42,7 +42,13 @@ internal fun openFixtureLogin(compose: androidx.compose.ui.test.junit4.ComposeTe
             compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty()
     }
     if (compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isEmpty()) {
-        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+        val manual = compose.onAllNodesWithTag("live-use-another-account").fetchSemanticsNodes().isNotEmpty()
+        compose.onNodeWithTag(if (manual) "live-use-another-account" else "live-login-entry").performScrollTo().performClick()
     }
     compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-username").fetchSemanticsNodes().isNotEmpty() }
+}
+
+/** Open the bank toolbar menu before choosing its secondary actions. */
+internal fun openFixtureBankMenu(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
+    compose.onNodeWithTag("live-more-actions").performClick()
 }

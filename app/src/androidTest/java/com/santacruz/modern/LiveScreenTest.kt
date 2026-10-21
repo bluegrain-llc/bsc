@@ -50,7 +50,7 @@ class LiveScreenTest {
 
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private class FakeBank(private val question: Boolean = false, private val trusted: Boolean = true,
-                           private val failAccounts: Boolean = false, private val combined: Boolean = false,
+                           var failAccounts: Boolean = false, private val combined: Boolean = false,
                            private val token: Boolean = false,
                            private val accountRead: CompletableDeferred<Unit>? = null,
                            private val loginGate: CompletableDeferred<Unit>? = null,
@@ -60,7 +60,7 @@ class LiveScreenTest {
                            private val beneficiaryRead: CompletableDeferred<Unit>? = null,
                            private val connectionFailure: Exception? = null,
                            private val historyRead: CompletableDeferred<Unit>? = null,
-                           var failHistory: Boolean = false, private val enrollmentCompletes: Boolean = false, private val onMediaLoaded: () -> Unit = {}) : BankTransport {
+                           var failHistory: Boolean = false, var failFaq: Boolean = false, private val enrollmentCompletes: Boolean = false, private val onMediaLoaded: () -> Unit = {}) : BankTransport {
         val paths = mutableListOf<String>()
         val businessPosts = mutableListOf<String>()
         var registered = false
@@ -111,6 +111,7 @@ class LiveScreenTest {
                 path.endsWith("payee/getMyAccountsPayees") -> ok("""{"Accounts":[{"number":"99887766","currency":"DOP","alias":"Otra cuenta"},{"number":"00123456","currency":"DOP","alias":"Origen del simulador"}],"Payees":[]}""")
                 path.endsWith("payee/getAccountsThirdPartyPayees") || path.endsWith("payee/getInterbankingPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","alias":"Origen del simulador","typeShortName":"SAVINGS","availableBalance":"1500.25"}],"Payees":[{"number":"0099887766","currency":"DOP","customerName":"María Pérez","alias":"Alquiler","bankName":"Banco Santa Cruz","payeeType":"BANK"},{"number":"1234567890","currency":"USD","customerName":"Luis Gómez","payeeType":"BANK"}]}""")
                 path.endsWith("payee/deletePayee") -> { beneficiaryDeleted = true; beneficiaryWrites++; ok("{}") }
+                path.endsWith("home/getFAQ") && failFaq -> BankHttpResponse(500, """{"Code":"FIXTURE_FAQ_FAILED","Message":"Preguntas ficticias no disponibles"}""")
                 path.endsWith("home/getFAQ") -> ok("""{"groups":[{"description":"APP","groupName":"APP"}],"faqs":[{"question":"Consulta del simulador","answer":"<p>Respuesta pública de prueba</p>","groupName":"APP"}]}""")
                 path.endsWith("home/signOut") -> {
                     logoutGate?.await()
@@ -132,8 +133,8 @@ class LiveScreenTest {
             }
         } } }
         if (openLogin) {
-            openFixtureLogin(compose)
-            if (savedLogin?.hasSavedCredentials() == true) compose.onNodeWithTag("live-login").performScrollTo().performClick()
+            if (savedLogin?.hasSavedCredentials() == true) compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+            else openFixtureLogin(compose)
         }
     }
     private fun waitForText(text: String) = compose.waitUntil(10_000) {
@@ -200,7 +201,8 @@ class LiveScreenTest {
             compose.onNodeWithText("Cuenta del simulador").performClick()
             compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
             waitForText("FIXTURE_HISTORY_FAILED")
-            compose.onNodeWithText("Entendido").performClick()
+            compose.onNodeWithTag("live-read-error").assertExists()
+            compose.onNodeWithText("Entendido").assertDoesNotExist()
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             assertTrue(PersistentSubmissionGuard(context).isOutstanding())
             assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
@@ -419,16 +421,30 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-password").assertDoesNotExist()
         assertEquals(0, saved.unlockRequests)
         assertTrue(bank.paths.isEmpty())
-        openFixtureLogin(compose)
-        compose.onNodeWithTag("live-username").assertTextContains("fake-user")
-        compose.onNodeWithTag("live-password").assertTextContains("********")
-        assertEquals(0, saved.unlockRequests)
-        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
         assertEquals(1, saved.unlockRequests)
+        compose.onNodeWithTag("live-login-dialog").assertDoesNotExist()
         assertTrue(bank.paths.isEmpty())
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
         waitForText("Cuenta del simulador")
         compose.onNodeWithTag("live-login-dialog").assertDoesNotExist()
+    }
+
+    @Test fun useAnotherAccountOpensEditableManualLoginWithoutBiometrics() {
+        val bank = FakeBank()
+        val saved = FakeSavedLogin(saved = true)
+        launch(bank, saved, openLogin = false)
+        compose.onNodeWithTag("live-use-another-account").performScrollTo().performClick()
+        assertEquals("", compose.onNodeWithTag("live-username").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        assertEquals("", compose.onNodeWithTag("live-password").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        compose.onNodeWithTag("live-biometric-login").assertDoesNotExist()
+        compose.onNodeWithTag("live-remember-access").assertIsOff()
+        assertEquals(0, saved.unlockRequests)
+        assertTrue(bank.paths.isEmpty())
+        signIn()
+        waitForText("Cuenta del simulador")
+        assertEquals(0, saved.unlockRequests)
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
     }
 
     @Test fun savedLoginWaitsForBiometricsThenSubmitsAutomatically() {
@@ -563,9 +579,8 @@ class LiveScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-enroll").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-enroll").performScrollTo().performClick()
         compose.onNodeWithText("Solicitar registro").performClick()
-        openFixtureLogin(compose)
         assertEquals(1, saved.unlockRequests)
-        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
         compose.waitUntil(10_000) { saved.unlockRequests == 2 }
         assertEquals(0, exits)
         assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
@@ -605,7 +620,7 @@ class LiveScreenTest {
         compose.runOnIdle { savedLogin.pendingError!!.invoke("Biometría cancelada.") }
         assertTrue(bank.paths.isEmpty())
         compose.onNodeWithText("Entendido").performClick()
-        compose.onNodeWithTag("live-remember-access").performScrollTo().performClick()
+        compose.onNodeWithTag("live-remember-access").assertIsOff()
         signIn()
         waitForText("Cuenta del simulador")
         assertEquals(1, savedLogin.unlockRequests)
@@ -690,10 +705,15 @@ class LiveScreenTest {
     @Test fun failedLiveReadShowsBankErrorWithoutDemoBalances() {
         val bank = FakeBank(failAccounts = true)
         launch(bank); signIn()
-        waitForText("No se pudo completar la solicitud")
-        compose.onNode(hasText("Servicio no disponible (W9914)") and hasAnyAncestor(isDialog())).assertIsDisplayed()
-        compose.onNodeWithText("Entendido").performClick()
-        compose.onNodeWithText("Servicio no disponible (W9914)").assertDoesNotExist()
+        waitForText("Servicio no disponible (W9914)")
+        compose.onNode(hasText("Servicio no disponible (W9914)") and hasAnyAncestor(hasTestTag("live-read-error"))).assertIsDisplayed()
+        compose.onNodeWithText("Entendido").assertDoesNotExist()
+        assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
+        compose.runOnIdle { bank.failAccounts = false }
+        compose.onNodeWithTag("live-read-retry").performClick()
+        waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-read-error").assertDoesNotExist()
+        assertEquals(2, bank.paths.count { it.endsWith("summary/summary/accounts") })
         compose.onNodeWithText("Ahorro en pesos").assertDoesNotExist()
         compose.onNodeWithText("Modo de prueba").assertDoesNotExist()
         compose.onNodeWithText("184,250.75", substring = true).assertDoesNotExist()
@@ -708,15 +728,16 @@ class LiveScreenTest {
         compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
         assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
         compose.runOnIdle { gate.complete(Unit) }
-        waitForText("No se pudo completar la solicitud")
-        compose.onNodeWithText("Entendido").performClick()
-        compose.onNodeWithTag("live-refresh").performClick()
-        waitForText("No se pudo completar la solicitud")
-        compose.onNodeWithText("Entendido").performClick()
+        waitForText("Servicio no disponible (W9914)")
+        compose.onNodeWithText("Entendido").assertDoesNotExist()
+        compose.onNodeWithTag("live-read-retry").performClick()
+        waitForText("Servicio no disponible (W9914)")
+        compose.onNodeWithText("Entendido").assertDoesNotExist()
         assertEquals(2, bank.paths.count { it.endsWith("summary/summary/accounts") })
     }
 
     private fun confirmLogout() {
+        openFixtureBankMenu(compose)
         compose.onNodeWithTag("live-logout").performClick()
         compose.onNodeWithText("Cerrar sesión").performClick()
     }
@@ -729,20 +750,20 @@ class LiveScreenTest {
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
         waitForText("Cuenta del simulador")
         confirmLogout()
-        openFixtureLogin(compose)
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, generation.value)
         assertEquals(1, saved.unlockRequests)
-        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("fake-user")
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
         compose.waitUntil(10_000) { saved.unlockRequests == 2 }
-        compose.onNodeWithTag("live-username").assertTextContains("fake-user")
-        compose.onNodeWithTag("live-password").assertTextContains("********")
-        compose.onNodeWithTag("live-remember-access").assertIsOn()
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.runOnIdle { saved.pendingError!!.invoke("Biometría cancelada.") }
         compose.onNodeWithText("Entendido").performClick()
-        compose.onNodeWithTag("live-password").assertTextContains("********")
-        compose.onNodeWithTag("live-remember-access").assertIsOn()
-        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        compose.onNodeWithTag("live-username").assertTextContains("fake-user")
+        assertEquals("", compose.onNodeWithTag("live-password").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        compose.onNodeWithTag("live-remember-access").assertIsOff()
+        compose.onNodeWithTag("live-login-close").performScrollTo().performClick()
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
         assertEquals(3, saved.unlockRequests)
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
@@ -760,7 +781,8 @@ class LiveScreenTest {
         compose.onNodeWithText("Acceso temporalmente no disponible (AUTH_UNAVAILABLE)").assertDoesNotExist()
         compose.onNodeWithText("Preguntas frecuentes del banco").assertDoesNotExist()
         compose.onNodeWithTag("live-login-close").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Preguntas frecuentes del banco").assertIsDisplayed().performClick()
+        openFixtureBankMenu(compose)
+        compose.onNodeWithTag("live-faq").assertIsDisplayed().performClick()
         waitForText("Consulta del simulador")
     }
 
@@ -824,12 +846,30 @@ class LiveScreenTest {
     @Test fun publicFaqDoesNotSubmitPersonalLogin() {
         val bank = FakeBank()
         launch(bank, openLogin = false)
+        openFixtureBankMenu(compose)
         compose.onNodeWithTag("live-faq").performClick()
         waitForText("Consulta del simulador")
         compose.onNodeWithText("Consulta del simulador").performClick()
         waitForText("Respuesta pública de prueba")
         assertTrue(bank.paths.any { it.endsWith("initAnonymous") })
         assertFalse(bank.paths.any { it.endsWith("/auth/api/auth/init/") })
+    }
+
+    @Test fun faqReadFailureRetriesOnlyAfterExplicitTap() {
+        val bank = FakeBank(failFaq = true)
+        launch(bank, openLogin = false)
+        openFixtureBankMenu(compose)
+        compose.onNodeWithTag("live-faq").performClick()
+        waitForText("FIXTURE_FAQ_FAILED")
+        compose.onNodeWithTag("live-read-error").assertExists()
+        compose.onNodeWithText("Entendido").assertDoesNotExist()
+        assertEquals(1, bank.paths.count { it.endsWith("home/getFAQ") })
+        assertFalse(bank.paths.any { it.endsWith("/auth/api/auth/init/") })
+        compose.runOnIdle { bank.failFaq = false }
+        compose.onNodeWithTag("live-read-retry").performClick()
+        waitForText("Consulta del simulador")
+        compose.onNodeWithTag("live-read-error").assertDoesNotExist()
+        assertEquals(2, bank.paths.count { it.endsWith("home/getFAQ") })
     }
 
     @Test fun combinedQuestionAndTokenRemainSeparateBeforeBankAuthentication() {
@@ -895,6 +935,36 @@ class LiveScreenTest {
         assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
         compose.onNodeWithContentDescription("Volver").performClick()
         compose.onNodeWithTag("live-accounts").assertExists()
+    }
+
+    @Test fun directAccountHistoryRetainsFiltersUntilRefresh() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-home-transfer").assertIsDisplayed()
+        compose.onNodeWithTag("live-home-payment").assertIsDisplayed()
+        assertFalse(bank.paths.any { it.endsWith("account/searchTransactions") })
+        compose.onNodeWithTag("live-account-history-00123456").performScrollTo().performClick()
+        waitForText("1 visible · 1 cargado")
+        compose.onNodeWithTag("live-history-search").performTextInput("unmatched")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-history-OUT").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithTag("live-account-history-00123456").performScrollTo().performClick()
+        compose.onNodeWithTag("live-history-search").assertTextContains("unmatched")
+        compose.onNodeWithTag("live-history-OUT").assertIsSelected()
+        assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
+        compose.onNodeWithTag("live-refresh").performClick()
+        compose.waitUntil(10_000) { bank.paths.count { it.endsWith("account/searchTransactions") } == 2 }
+        waitForText("0 visibles · 1 cargado")
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithTag("live-refresh").performClick()
+        compose.waitUntil(10_000) { bank.paths.count { it.endsWith("summary/summary/accounts") } == 2 }
+        compose.onNodeWithTag("live-account-history-00123456").performScrollTo().performClick()
+        waitForText("1 visible · 1 cargado")
+        assertEquals(3, bank.paths.count { it.endsWith("account/searchTransactions") })
+        assertEquals("", compose.onNodeWithTag("live-history-search").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
     }
 
     @Test fun accountTransferPreselectsOnlyMatchingBankOfferedPayer() {

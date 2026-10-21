@@ -250,7 +250,7 @@ def validate(root):
 ID = r"[a-z][a-z0-9-]*"
 CATEGORIES = {"concept", "page", "widget", "action", "event", "state"}
 ANCHOR = re.compile(r'<a id="(' + ID + r')"></a>')
-REFERENCE = re.compile(r"(?<!!)\[([^\]\n]+)\]\(([^)\n]+)\)")
+REFERENCE = re.compile(r"\[([^\]\n]+)\]\(([^)\n]+)\)")
 GENERATED = re.compile(r"<!-- ui-diagram:(" + ID + r"):start -->\n.*?<!-- ui-diagram:\1:end -->", re.DOTALL)
 GLOSSARY_COLUMNS = ("ID", "Name", "Category", "Definition")
 LAYOUT_COLUMNS = ("Element", "Parent", "Concept", "Widget", "Actions", "Content", "Visible in")
@@ -272,8 +272,24 @@ def markdown_mask(match):
 
 def markdown_blocks(content):
     # A block comment/fence can hide subsequent headings and whole tables.
-    return re.sub(r"^```[^\n]*\n.*?(?:^```[ \t]*$|\Z)|^ {0,3}<!--[\s\S]*?(?:-->|\Z)",
-                  markdown_mask, content, flags=re.M | re.S)
+    masked = re.sub(r"^```[^\n]*\n.*?(?:^```[ \t]*$|\Z)|^ {0,3}<!--[\s\S]*?(?:-->|\Z)",
+                    markdown_mask, content, flags=re.M | re.S)
+    parts, paragraph, table = [], False, False
+    lines = list(zip(content.splitlines(keepends=True), masked.splitlines(keepends=True)))
+    for i, (raw, line) in enumerate(lines):
+        # Indented code cannot interrupt a paragraph. Headings and table rows
+        # end paragraphs, so code after those blocks needs no separating blank.
+        if raw.expandtabs(4).startswith("    ") and not paragraph:
+            parts.append(re.sub(r"[^\n]", " ", line))
+            table = False
+        else:
+            parts.append(line)
+            header = i + 1 < len(lines) and re.fullmatch(
+                r" {0,3}\|(?:[ \t]*:?-+:?[ \t]*\|)+[ \t]*\n?", lines[i + 1][1])
+            table = markdown_table_row(line) and (table or bool(header))
+            paragraph = bool(line.strip()) and not (table or re.match(
+                r"^ {0,3}(?:#{1,6}(?:\s|$)|(?:=+|-+)[ \t]*$)", line))
+    return "".join(parts)
 
 
 def markdown_inline_source(content):
@@ -287,15 +303,35 @@ def markdown_inline_source(content):
             end = match.end()
             parts.extend((content[cursor:match.start()], markdown_mask(match)))
         cursor = end
-    return "".join(parts) + content[cursor:]
+    visible = "".join(parts) + content[cursor:]
+    # Links in image alternative text become plain text, not navigable controls.
+    # Match balanced label brackets before hiding an actual inline image label.
+    brackets, images = [], []
+    for i, char in enumerate(visible):
+        if char not in "[]" or markdown_escaped(content, i):
+            continue
+        if char == "[":
+            brackets.append(i)
+        elif brackets:
+            start = brackets.pop()
+            if (start and visible[start - 1] == "!" and not markdown_escaped(content, start - 1)
+                    and re.match(r"\]\([^\n)]*\)", visible[i:])):
+                images.append((start - 1, i + 1))
+    for start, end in reversed(images):
+        visible = visible[:start] + re.sub(r"[^\n]", " ", visible[start:end]) + visible[end:]
+    return visible
+
+
+def markdown_table_row(line):
+    return re.match(r"^ {0,3}\|", line) is not None
 
 
 def markdown_visible_source(content):
     """Keep document block context, then parse literals within paragraphs/cells."""
     blocks = markdown_blocks(content)
-    parts = re.split(r"(^\|[^\n]*$|\n[ \t]*\n)", blocks, flags=re.M)
+    parts = re.split(r"(^ {0,3}\|[^\n]*$|\n[ \t]*\n)", blocks, flags=re.M)
     return "".join("|".join(markdown_inline_source(cell) for cell in part.split("|"))
-                   if part.startswith("|") else markdown_inline_source(part) for part in parts)
+                   if markdown_table_row(part) else markdown_inline_source(part) for part in parts)
 
 
 class MarkdownSource(str):
@@ -323,7 +359,8 @@ def markdown_references(content):
     visible = MarkdownSource(content).visible
     for match in REFERENCE.finditer(content):
         start = match.start()
-        if visible[start] == "[" and not markdown_escaped(content, start):
+        if (visible[start] == "[" and visible[match.end(1):match.start(2)] == "]("
+                and not markdown_escaped(content, start)):
             yield match.groups()
 
 
@@ -331,7 +368,8 @@ def markdown_anchors(content):
     """GitHub-style ordinary headings, including duplicate heading suffixes."""
     seen = {}
     rendered = markdown_visible_source(content)
-    anchors = list(ANCHOR.findall(rendered))
+    anchors = [match.group(1) for match in ANCHOR.finditer(rendered)
+               if not markdown_escaped(content, match.start())]
     content = markdown_blocks(content)
     for heading in re.findall(r"^#{1,6} (.+)$", content, re.M):
         slug = re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
@@ -357,8 +395,9 @@ def table_rows(content, columns, fail, companion_columns=()):
         end = len(line.rstrip())
         if line[:end].endswith("|"):
             end -= 1
-        values, cursor = [], 1
-        for part in line[1:end].split("|"):
+        cursor = line.index("|") + 1
+        values = []
+        for part in line[cursor:end].split("|"):
             start = cursor + len(part) - len(part.lstrip())
             stop = cursor + len(part.rstrip())
             values.append(MarkdownSource(line[start:stop], visible[start:stop]))
@@ -367,11 +406,11 @@ def table_rows(content, columns, fail, companion_columns=()):
 
     def separator(line, width):
         values = cells(line)
-        return (line.startswith("|") and line.rstrip().endswith("|") and
+        return (markdown_table_row(line) and line.rstrip().endswith("|") and
                 len(values) == width and all(re.fullmatch(r":?-+:?", value) for value in values))
 
     for i, line in enumerate(lines):
-        if not line.startswith("|"):
+        if not markdown_table_row(line):
             continue
         header = cells(line)
         if header not in (columns, *companion_columns):
@@ -383,7 +422,7 @@ def table_rows(content, columns, fail, companion_columns=()):
         covered.update((i, i + 1))
         rows = []
         for j, row in enumerate(lines[i + 2:], i + 2):
-            if not row.startswith("|"):
+            if not markdown_table_row(row):
                 break
             covered.add(j)
             values = source_cells(row, visible_lines[j])
@@ -395,7 +434,7 @@ def table_rows(content, columns, fail, companion_columns=()):
         if header == columns:
             tables.append(rows)
     for i, line in enumerate(lines):
-        if i not in covered and line.startswith("|"):
+        if i not in covered and markdown_table_row(line):
             fail(f"orphan {columns[0]} row outside its maintained table: {line}")
     if len(tables) != 1 or not tables[0]:
         fail(f"needs exactly one nonempty {' / '.join(columns)} table")
@@ -689,9 +728,9 @@ def validate_ui(root, write_diagrams=False):
             fail(file, f"{key}: needs one marked generated diagram section")
         # Generated reference tables have two cells; maintained tables have more.
         # Reject even a range starting midway through a maintained table.
-        elif any(line.startswith("|") and len(line.strip().strip("|").split("|")) in
+        elif any(markdown_table_row(line) and len(line.strip().strip("|").split("|")) in
                  {len(c) for c in (GLOSSARY_COLUMNS, LAYOUT_COLUMNS, STATE_COLUMNS, TRANSITION_COLUMNS)}
-                 for line in matches[0].group().splitlines()):
+                 for line in markdown_blocks(matches[0].group()).splitlines()):
             fail(file, f"{key}: generated diagram encloses maintained table rows")
         elif matches[0].group() != expected:
             if write_diagrams:

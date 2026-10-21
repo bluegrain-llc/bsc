@@ -247,9 +247,61 @@ class UIContractsTest(unittest.TestCase):
         self.replace(self.flow, '| failed | ' + self.ref('choose', True), '\n| failed | ' + self.ref('choose', True))
         self.assertIn('orphan From row', self.errors())
 
+    def test_indented_maintained_tables_keep_all_rows_and_graph_edges(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for indent in [' ', '  ', '   ']:
+            with self.subTest(indent=indent):
+                for path, source in originals.items():
+                    text = source.decode()
+                    # Leave generated references alone; indent every maintained
+                    # schema, including headers/separators and explicit IDs.
+                    maintained = CHECKER.GENERATED.sub('', text)
+                    for line in maintained.splitlines():
+                        if line.startswith('|'):
+                            text = text.replace(line + '\n', indent + line + '\n', 1)
+                    path.write_text(text)
+                self.replace(self.flow, '[Source](ui/layouts.md#source)', '[`Source`](ui/layouts.md#source)')
+                before = {p: p.read_bytes() for p in originals}
+                self.assertEqual([], self.check()[0])
+                self.assertEqual([], self.check(write=True)[0])
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
+                self.assertEqual(4, CHECKER.GENERATED.search(self.flow.read_text()).group().count(' -->|'))
+
+    def test_indented_invalid_transition_source_fails_without_writing(self):
+        original = self.flow.read_text()
+        for indent in [' ', '  ', '   ']:
+            with self.subTest(indent=indent):
+                self.flow.write_text(original.replace('| failed |', indent + '| absent |', 1))
+                before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                self.assertIn('invalid transition source absent', self.errors())
+                self.assertIn('invalid transition source absent', '\n'.join(self.check(write=True)[0]))
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
+                self.assertEqual(4, CHECKER.GENERATED.search(self.flow.read_text()).group().count(' -->|'))
+
+    def test_generated_range_cannot_remove_indented_maintained_rows(self):
+        original = self.flow.read_text()
+        for indent in [' ', '   ']:
+            for source in ['failed', 'absent']:
+                with self.subTest(indent=indent, source=source):
+                    marker = '<!-- ui-diagram:enter:start -->\n'
+                    content = original.replace(marker, '', 1)
+                    self.flow.write_text(content.replace('| failed |', marker + indent + '| ' + source + ' |', 1))
+                    before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                    self.assertIn('encloses maintained table rows', self.errors())
+                    self.assertIn('encloses maintained table rows', '\n'.join(self.check(write=True)[0]))
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+                    self.assertEqual(4, CHECKER.GENERATED.search(self.flow.read_text()).group().count(' -->|'))
+
+    def test_literal_rows_inside_generated_code_do_not_block_regeneration(self):
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        self.replace(self.flow, '<!-- ui-diagram:enter:start -->',
+                     '<!-- ui-diagram:enter:start -->\n```text\n | literal | row | in | code | only |\n```')
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
     def test_orphan_transition_rows_do_not_depend_on_delimiter_spacing(self):
         original = self.flow.read_text()
-        for prefix in ['|absent |', '| absent |', '|  absent |']:
+        for prefix in ['|absent |', '| absent |', '|  absent |', ' |absent |', '   | absent |']:
             with self.subTest(prefix=prefix):
                 self.flow.write_text(original.replace('| failed |', '\n' + prefix, 1))
                 before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
@@ -319,6 +371,14 @@ class UIContractsTest(unittest.TestCase):
         self.assertEqual([], self.check(write=True)[0])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
+    def test_nested_image_label_spans_cannot_supply_partial_link_matches(self):
+        reference = '[Source](ui/layouts.md#source)'
+        for source in ['![note ' + reference + ']()',
+                       '[text ![label](ui/layouts.md#source)](https://example.invalid)',
+                       '![outer ![inner ' + reference + '](inner.png)](outer.png)']:
+            with self.subTest(source=source):
+                self.assertEqual([], list(CHECKER.markdown_references(source)))
+
     def test_external_transition_destination_is_not_a_local_state(self):
         self.replace(self.flow, '[Retry](#failed)', '[Retry](https://example.invalid#failed)')
         before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
@@ -363,6 +423,35 @@ class UIContractsTest(unittest.TestCase):
                 self.assertIn(error, self.errors())
                 self.assertIn(error, '\n'.join(self.check(write=True)[0]))
                 self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_links_inside_image_alternative_text_are_not_navigable(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, reference, error in [
+            (self.flow, '[Source](ui/layouts.md#source)', 'unresolved control'),
+            (self.flow, '[Retry](#failed)', 'invalid transition destination'),
+            (self.layout, self.ref('picker'), 'semantic cell needs glossary reference'),
+        ]:
+            for prefix in ['![note ', '![`example` [nested] ', '\\\\![note ']:
+                with self.subTest(reference=reference, prefix=prefix):
+                    for path, source in originals.items():
+                        path.write_bytes(source)
+                    self.replace(file, reference, prefix + reference + '](https://example.invalid/image.png)')
+                    before = {p: p.read_bytes() for p in originals}
+                    self.assertIn(error, self.errors())
+                    self.assertIn(error, '\n'.join(self.check(write=True)[0]))
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_escaped_image_punctuation_preserves_real_links(self):
+        for prefix in ['\\!', '\\\\\\!']:
+            with self.subTest(prefix=prefix):
+                reference = '[`Source`](ui/layouts.md#source)'
+                self.assertEqual([('`Source`', 'ui/layouts.md#source')],
+                                 list(CHECKER.markdown_references(prefix + reference)))
+        self.replace(self.flow, '[Source](ui/layouts.md#source)', '\\![`Source`](ui/layouts.md#source)')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        self.assertEqual([], self.check()[0])
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
 
     def test_literal_or_hidden_links_cannot_supply_required_contract_references(self):
         originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
@@ -444,13 +533,28 @@ class UIContractsTest(unittest.TestCase):
         with self.flow.open('a') as file:
             file.write('\n[Example](ui/README.md#example)\n')
         for example in ['`<a id="example"></a>`', '``<a id="example"></a> `text` ``',
-                        '```html\n<a id="example"></a>\n```']:
+                        '```html\n<a id="example"></a>\n```', '\\<a id="example"></a>',
+                        '    <a id="example"></a>', '\t<a id="example"></a>',
+                        '### Code example\n    <a id="example"></a>',
+                        '| Example |\n| --- |\n    <a id="example"></a>']:
             with self.subTest(example=example):
                 schema.write_text('# Schema\n\n' + example + '\n')
+                before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
                 self.assertIn('broken anchor ui/README.md#example', self.errors())
+                self.assertIn('broken anchor ui/README.md#example', '\n'.join(self.check(write=True)[0]))
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
                 with schema.open('a') as file:
                     file.write('\n<a id="example"></a>\n')
                 self.assertEqual([], self.check()[0])
+
+    def test_real_anchors_keep_paragraph_and_table_context(self):
+        for source in ['<a id="example"></a>', '   <a id="example"></a>',
+                       'Paragraph\n    <a id="example"></a>',
+                       '| ordinary paragraph\n    <a id="example"></a>',
+                       '| ID |\n| --- |\n | <a id="example"></a> |',
+                       '\\\\<a id="example"></a>']:
+            with self.subTest(source=source):
+                self.assertIn('example', CHECKER.markdown_anchors(source))
 
     def test_malformed_glossary_url_retains_cli_report_and_source(self):
         with self.glossary.open('a') as file:

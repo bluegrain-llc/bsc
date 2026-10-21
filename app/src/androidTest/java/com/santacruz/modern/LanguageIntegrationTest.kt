@@ -498,6 +498,46 @@ class LanguageIntegrationTest {
             assertEquals(requests, bank.requests.toList())
         }
     }
+    @Test fun savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap() {
+        val bank = FakeBank()
+        val client = bank.client()
+        var scale by mutableStateOf(1f)
+        var unlocks = 0
+        val saved = object : SavedLogin {
+            override fun available() = true
+            override fun hasSavedCredentials() = true
+            override fun savedUsername() = "Fictional user"
+            override fun save(credentials: BankCredentials, onSaved: () -> Unit, onError: (CharSequence) -> Unit) = error("No credential saving during rendering")
+            override fun unlock(onCredentials: (BankCredentials) -> Unit, onError: (CharSequence) -> Unit) { unlocks++ }
+            override fun forget() = error("No credential deletion during rendering")
+            override fun cancel() = Unit
+        }
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                LiveBankScreen({}, { client }, { saved })
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("live-use-another-account").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("Fictional user", substring = true)
+                compose.onNodeWithTag("live-password").assertDoesNotExist()
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-saved-login-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                assertEquals(0, unlocks)
+                assertTrue(bank.requests.isEmpty())
+            }
+        }
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, unlocks) }
+        assertTrue(bank.requests.isEmpty())
+    }
+
     @Test fun simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText() {
         val bank = FakeBank()
         val client = bank.client()

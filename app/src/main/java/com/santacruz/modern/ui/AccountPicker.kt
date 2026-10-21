@@ -13,10 +13,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.santacruz.modern.data.Account
 import com.santacruz.modern.data.Money
 import com.santacruz.modern.network.LiveAccountProduct
+import com.santacruz.modern.network.LiveProductType
 import com.santacruz.modern.network.LiveParty
 import java.math.BigDecimal
 import java.text.Normalizer
@@ -50,6 +52,7 @@ fun AccountPicker(label: CharSequence, selected: String, options: List<AccountPi
     var query by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
     val choice = options.find { it.id == selected }
     val context = androidx.compose.ui.platform.LocalContext.current
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
@@ -59,8 +62,9 @@ fun AccountPicker(label: CharSequence, selected: String, options: List<AccountPi
         if (!editing) query = ""
         if (ready) expanded = true else { waitingToOpen = true; onLoad() }
     }
-    LaunchedEffect(ready) {
-        if (ready && waitingToOpen) { waitingToOpen = false; expanded = true }
+    // A loading dialog can finish before the Activity regains focus; keep the user's opening intent until then.
+    LaunchedEffect(ready, enabled, windowFocused) {
+        if (ready && enabled && windowFocused && waitingToOpen) { waitingToOpen = false; expanded = true }
     }
     LaunchedEffect(selected, enabled) {
         if (enabled && editing && selected.isNotEmpty()) onSelected("")
@@ -73,7 +77,7 @@ fun AccountPicker(label: CharSequence, selected: String, options: List<AccountPi
             value = if (expanded || editing) query else choice?.title?.let { localized(it) }.orEmpty(),
             onValueChange = { value ->
                 query = value; editing = true
-                if (selected.isNotEmpty()) onSelected("")
+                onSelected("")
                 if (ready) expanded = true else { waitingToOpen = true; onLoad() }
             },
             modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryEditable, enabled),
@@ -150,9 +154,19 @@ fun ownAccountOption(id: String, account: Account, hideBalance: Boolean = false)
 )
 
 fun liveAccountOption(id: String, party: LiveParty, own: Boolean, products: List<LiveAccountProduct> = emptyList(),
-    hideBalance: Boolean = false, sameBank: Boolean = false): AccountPickerOption {
+    hideBalance: Boolean = false, sameBank: Boolean = false, card: Boolean = false): AccountPickerOption {
     val raw = party.raw
+    val number = if (own) party.number else raw.pickerText("payeeNumber") ?: party.number
     val product = if (own) products.filter { it.account.number == party.number && it.account.currency.name == party.currency }.singleOrNull() else null
+    val cardAccount = card || product?.type == LiveProductType.CREDIT_CARD ||
+        listOf("payeeType", "typeShortName", "accountType", "type").any {
+            raw.pickerText(it)?.uppercase(Locale.ROOT)?.replace("_", "") in setOf("CREDITCARD", "DEBITCARD", "CC")
+        }
+    val bankMask = raw.pickerText("maskedNumber")
+    val boundedBankMask = bankMask?.takeIf { value -> value.count(Char::isDigit) in 4..6 &&
+        value.any { it in "•*xX#" } && value.all { it.isDigit() || it.isWhitespace() || it in "•*xX#-" } }
+    val mask = if (cardAccount) "•••• ${maskedAccount(number, bankMask).filter(Char::isDigit).takeLast(4)}"
+        else if (own) maskedAccount(number, bankMask) else boundedBankMask ?: maskedAccount(number, bankMask)
     val type = raw.pickerText("typeName", "typeShortName", "accountType")
         ?: product?.raw?.pickerText("accountType", "productName") ?: raw.pickerText("alias") ?: product?.account?.name ?: message(R.string.msg_account)
     val name = if (own) compactAccountType(type) else raw.pickerText("customerName", "name", "alias")?.let(::recipientDisplayName) ?: message(R.string.msg_beneficiary)
@@ -166,8 +180,8 @@ fun liveAccountOption(id: String, party: LiveParty, own: Boolean, products: List
         }
     } else null
     val detail = if (own) availableDetail(party.currency, balance, hideBalance)
-        else listOfNotNull(bank, maskedAccount(party.number, raw.pickerText("maskedNumber")), currencyLabel(party.currency)).joinToString(" · ")
-    return AccountPickerOption(id, if (own) joinedText(name, " · ", maskedAccount(party.number, raw.pickerText("maskedNumber"))) else name, detail,
-        listOfNotNull(party.number, party.currency, raw.pickerText("alias"), raw.pickerText("customerName"), raw.pickerText("name"), type, bank,
+        else listOfNotNull(bank, mask, currencyLabel(party.currency)).joinToString(" · ")
+    return AccountPickerOption(id, if (own) joinedText(name, " · ", mask) else name, detail,
+        listOfNotNull(number, party.currency, raw.pickerText("alias"), raw.pickerText("customerName"), raw.pickerText("name"), type, bank,
             product?.account?.name, if (party.currency == "DOP") "RD pesos" else if (party.currency == "USD") "dólares US$" else null).joinToString(" "))
 }

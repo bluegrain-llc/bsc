@@ -63,6 +63,8 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     var optionsLoadJob by remember { mutableStateOf<Job?>(null) }
     var optionsLoadFailed by remember { mutableStateOf(false) }
     var sourceKey by remember { mutableStateOf("") }
+    var retainedSource by remember { mutableStateOf<LiveParty?>(null) }
+    var retainedPayerIdentity by remember { mutableStateOf<TransferPayerIdentity?>(null) }
     var payeeKey by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var amountError by remember { mutableStateOf<CharSequence?>(null) }
@@ -131,12 +133,24 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     }
 
     fun applyContext(selected: LiveTransferOptions) {
+        val previous = retainedSource ?: options?.accounts?.let { uniqueTransferParty(it, sourceKey) }
+        val identity = retainedPayerIdentity ?: previous?.let(TransferPayerIdentity::from)
+        val resolved = when {
+            accountSourceLocked -> accountSourceIndex(initialSourceAccount, selected)?.let { selected.accounts[it] }
+                ?.takeIf { identity == null || identity.resolve(selected.accounts) == it }
+            identity != null -> identity.resolve(selected.accounts)
+            initialCard != null -> if (optionsGeneration == 0) eligibleCardFunding(initialFundingProduct, selected)?.let { selected.accounts[it] } else null
+            else -> eligibleTransferPayers(selected).singleOrNull()
+        }
+        val resolvedIdentity = when {
+            resolved == null -> null
+            identity == null -> TransferPayerIdentity.from(resolved)
+            else -> identity.enrichedBy(resolved)
+        }
         options = selected
-        val fixed = if (initialCard != null) eligibleCardFunding(initialFundingProduct, selected)
-            else accountSourceIndex(initialSourceAccount, selected)
-        sourceKey = if (accountSourceLocked || initialCard != null) fixed?.let { transferPartyKey(selected.accounts[it]) }.orEmpty()
-            else if (sourceKey.isNotEmpty()) sourceKey
-            else eligibleTransferPayers(selected).singleOrNull()?.let(::transferPartyKey).orEmpty()
+        sourceKey = resolved?.takeIf { resolvedIdentity != null }?.let(::transferPartyKey).orEmpty()
+        retainedSource = resolved ?: previous
+        retainedPayerIdentity = resolvedIdentity ?: identity
         if (initialCard != null && selected.payees.size == 1) payeeKey = transferPartyKey(selected.payees.single())
         selectedBalance = null; balanceError = null; optionsGeneration++
     }
@@ -432,42 +446,48 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                             }, label = { LocalizedText(label) }, enabled = !busy)
                         }
                     }
+                    val destinationContexts = if (paymentMode) listOfNotNull(options) else contexts.values.filter { destinationFilter == null || it.kind == destinationFilter }
+                    val destinationOptions = destinationContexts.flatMap { bankContext -> bankContext.payees.filter { uniqueTransferParty(bankContext.payees, transferPartyKey(it)) != null }.map { party ->
+                        val item = liveAccountOption(bankContext.kind.name + ":" + transferPartyKey(party), party, own = bankContext.kind == LiveTransferKind.OWN,
+                            products = accountProducts, hideBalance = balancesHidden, sameBank = bankContext.kind == LiveTransferKind.SAME_BANK, card = bankContext.kind == LiveTransferKind.CREDIT_CARD)
+                        val category = when (bankContext.kind) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> "" }
+                        if (paymentMode) item else item.copy(
+                            detail = if (bankContext.kind == LiveTransferKind.SAME_BANK) item.detail else joinedText(category, " · ", item.detail),
+                            searchText = joinedText(item.searchText, " ", category))
+                    } }
                     key(if (paymentMode) kind else null) {
                         if (!accountSourceLocked) AccountPicker(message(R.string.msg_origin_account), sourceKey, options?.let(::eligibleTransferPayers).orEmpty().map { party ->
                             liveAccountOption(transferPartyKey(party), party, own = true, products = accountProducts, hideBalance = balancesHidden)
-                        }, { if (!busy) { sourceKey = it; error = null; selectionError = null } }, Modifier.testTag("$tagPrefix-source"),
+                        }, { if (!busy) { sourceKey = it; retainedSource = options?.accounts?.let { parties -> uniqueTransferParty(parties, it) }; retainedPayerIdentity = retainedSource?.let(TransferPayerIdentity::from); error = null; selectionError = null } }, Modifier.testTag("$tagPrefix-source"),
                             ready = options != null, onLoad = ::openPicker, enabled = !busy)
-                        if (accountSourceLocked && source != null) DetailLine(message(R.string.msg_origin_account), partyDescription(source))
-                        val destinationContexts = if (paymentMode) listOfNotNull(options) else contexts.values.filter { destinationFilter == null || it.kind == destinationFilter }
-                        val destinationOptions = destinationContexts.flatMap { bankContext -> bankContext.payees.filter { uniqueTransferParty(bankContext.payees, transferPartyKey(it)) != null }.map { party ->
-                            val item = liveAccountOption(bankContext.kind.name + ":" + transferPartyKey(party), party, own = bankContext.kind == LiveTransferKind.OWN,
-                                products = accountProducts, hideBalance = balancesHidden, sameBank = bankContext.kind == LiveTransferKind.SAME_BANK)
-                            val category = when (bankContext.kind) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> "" }
-                            if (paymentMode) item else item.copy(detail = joinedText(category, " · ", item.detail), searchText = joinedText(item.searchText, " ", category))
-                        } }
                         val selectedDestinationId = if (payeeKey.isEmpty()) "" else kind.name + ":" + payeeKey
-                        if (payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), partyDescription(payee))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            AccountPicker(if (paymentMode) (if (kind == LiveTransferKind.CREDIT_CARD) message(R.string.msg_card) else message(R.string.msg_registered_service)) else message(R.string.msg_destination),
-                                selectedDestinationId, destinationOptions,
-                                { selected -> if (!busy) {
-                                    pendingBeneficiary = null; destinationUnavailable = false
-                                    if (selected.isEmpty()) payeeKey = "" else {
-                                        val selectedKind = LiveTransferKind.valueOf(selected.substringBefore(':'))
-                                        val selectedKey = selected.substringAfter(':')
-                                        contexts[selectedKind]?.let { bankContext ->
-                                            kind = selectedKind; payeeKey = selectedKey; applyContext(bankContext)
+                        key("account-summaries") {
+                            if (accountSourceLocked && source != null) DetailLine(message(R.string.msg_origin_account), partyDescription(source))
+                            if (payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), partyDescription(payee))
+                        }
+                        key("destination-picker") {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AccountPicker(if (paymentMode) (if (kind == LiveTransferKind.CREDIT_CARD) message(R.string.msg_card) else message(R.string.msg_registered_service)) else message(R.string.msg_destination),
+                                    selectedDestinationId, destinationOptions,
+                                    { selected -> if (!busy) {
+                                        pendingBeneficiary = null; destinationUnavailable = false
+                                        if (selected.isEmpty()) payeeKey = "" else {
+                                            val selectedKind = LiveTransferKind.valueOf(selected.substringBefore(':'))
+                                            val selectedKey = selected.substringAfter(':')
+                                            contexts[selectedKind]?.let { bankContext ->
+                                                kind = selectedKind; payeeKey = selectedKey; applyContext(bankContext)
+                                            }
                                         }
-                                    }
-                                    error = null; selectionError = null; selectedBalance = null; balanceError = null
-                                } },
-                                Modifier.weight(1f).testTag("$tagPrefix-destination"), ready = contexts.isNotEmpty(), onLoad = ::openPicker, enabled = !busy)
-                            if (!paymentMode) IconButton(onClick = {
-                                focus.clearFocus()
-                                optionsLoadJob?.cancel()
-                                addingBeneficiary = if (kind == LiveTransferKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else LiveBeneficiaryKind.SAME_BANK
-                            }, enabled = !busy, modifier = Modifier.size(48.dp).testTag("live-transfer-add-beneficiary")) {
-                                LocalizedIcon(Icons.Default.PersonAddAlt, message(R.string.msg_add_beneficiary), Modifier.size(20.dp))
+                                        error = null; selectionError = null; selectedBalance = null; balanceError = null
+                                    } },
+                                    Modifier.weight(1f).testTag("$tagPrefix-destination"), ready = contexts.isNotEmpty(), onLoad = ::openPicker, enabled = !busy)
+                                if (!paymentMode) IconButton(onClick = {
+                                    focus.clearFocus()
+                                    optionsLoadJob?.cancel()
+                                    addingBeneficiary = if (kind == LiveTransferKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else LiveBeneficiaryKind.SAME_BANK
+                                }, enabled = !busy, modifier = Modifier.size(48.dp).testTag("live-transfer-add-beneficiary")) {
+                                    LocalizedIcon(Icons.Default.PersonAddAlt, message(R.string.msg_add_beneficiary), Modifier.size(20.dp))
+                                }
                             }
                         }
                     }
@@ -480,8 +500,9 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         TextButton(onClick = { restoreDraft() }, enabled = !busy, modifier = Modifier.testTag("$tagPrefix-retry-destinations")) { LocalizedText(message(R.string.ux_retry_destinations)) }
                     }
                     if (options != null) {
-                        if ((accountSourceLocked || sourceKey.isNotEmpty()) && source == null) ErrorBanner(message(R.string.msg_selected_source_unavailable))
-                        if (options!!.accounts.isEmpty() || options!!.payees.isEmpty()) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
+                        if ((accountSourceLocked || retainedSource != null) && source == null) ErrorBanner(message(R.string.msg_selected_source_unavailable))
+                        val destinationReadFailed = contextFailures.any { paymentMode || destinationFilter == null || it == destinationFilter }
+                        if (options!!.accounts.isEmpty() || (destinationOptions.isEmpty() && !destinationReadFailed)) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
                         if (paymentMode && payee != null) {
                             LiveBalanceCard(selectedBalance, balanceError, recipientCurrency ?: payee.currency, kind == LiveTransferKind.CREDIT_CARD, !busy,
                                 { request(message(R.string.msg_checking_destination_balance)) { selectedBalance = checkedPaymentBalance(kind, payee, service.balance(kind, payee)); balanceError = null } },

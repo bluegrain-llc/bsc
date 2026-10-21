@@ -42,8 +42,19 @@ aliases do not require selection again. Missing, ambiguous or reward funding
 blocks quoting instead of selecting another account. General entry without an
 account and card-detail payments retain their funding selection. A general context
 with exactly one eligible monetary payer visibly preselects it; multiple eligible
-payers require selection. The review
-still shows the exact bank payer before any submission. Demo account actions
+payers require selection. Retained general/card funding tolerates compatible
+metadata enrichment only when the full account and normalized currency identify
+one current bank payer. Do not prefer a row matching an older strict key when
+another compatible row makes the match ambiguous. Known bank, account type and
+record-identity constraints remain in memory through intermediate contexts that
+omit them; later conflicting metadata blocks quoting. Distinct bank record,
+account and registration ID fields retain their separate meanings. Account-scoped
+funding additionally keeps its fixed full-number/currency gate; compatible
+remapping cannot unlock or substitute that source. Missing/reward/conflicting
+or ambiguous offers never select a substitute. Explicit payer selection can
+change the retained identity. Preflight always receives the actual current
+bank-returned row, without reconstructing it from accumulated constraints.
+The review still shows the exact bank payer before any submission. Demo account actions
 also hide the source picker and never replace a missing selected account.
 
 Transfers use one searchable destination list combining own accounts, same-bank
@@ -54,21 +65,39 @@ without reconstructing records across categories.
 Origin/destination pickers support tapping or typing across names, aliases,
 account digits, currency and bank with case/accent-insensitive all-term matching.
 Own choices show short type, masked digits, currency and available money respecting
-privacy. Recipients show holder, bank when supplied, masked digits and currency.
+privacy. Recipients show holder, bank when supplied, masked digits and currency. A bank
+`payeeNumber` is the destination used for matching/search even when `number` is
+a registration ID. Retain both fields in the raw context and reviewed request;
+never replace the registration ID with the destination number. Preserve the
+safe bank-provided mask when it contains mask markers and four to six digits.
+Plain or overlong bank mask fields are remasked; card suffixes remain capped at
+four digits and deposit suffixes at six without modifying raw identities, and avoid duplicating an identical category
+and bank label.
 Identical slash-separated recipient names are displayed once, retaining distinct
 names and the original bank record. A small add-beneficiary icon beside the live
 transfer destination opens the new-beneficiary form. Returning refreshes bank
 choices and retains payer, entered transfer amount and memo without submitting funds.
 After successful registration, only a unique matching freshly read bank recipient
 is preselected; no match or ambiguity leaves destination selection explicit.
+Restore the retained payer only through its unique full identity in the fresh
+context; a missing or ambiguous retained payer cannot switch to another available
+payer, even when it is the sole alternative. Amount and memo survive registration
+and reordered catalogues; return alone never quotes or sends funds.
 Editing clears identity until a result is chosen; pending preselection cannot
 overwrite an active search.
 
 Own/same-bank/other-bank contexts preload after accounts load, sharing pending
 reads with an opened picker. Preloading/form entry shows no loading modal; opening
-a pending picker shows it only while waiting. Failures remain quiet until explicit
+a pending picker shows it only while waiting. The requested opening remains
+pending until options are ready, controls are enabled and the Activity window
+has regained focus after blocking feedback closes, so loading cannot consume
+the tap or expose a disabled list. Failures remain quiet until explicit
 retry. Account refresh or exit from beneficiary management invalidates contexts;
-logout cancels them. Preload only reads, never validates, sends a code or writes.
+logout cancels them. Once active options load, empty funding remains a separate
+condition. The destination-empty banner considers the filtered unique merged
+destination choices; a relevant category read failure shows Retry rather than
+claiming that no destinations exist. Preload only reads, never validates, sends a
+code or writes.
 
 Amounts use exact integer hundredths, dot/comma decimals, no thousands separators
 and at most two fractional digits. The destination currency remains visible even
@@ -147,7 +176,7 @@ Cleanup failure preserves received bank evidence while retaining the block.
 | transfer-general | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | transfer-general | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); General entry: leave without completed result and restore the account list. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-general | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) | [transfer-general](#transfer-general) |
-| transfer-general | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); returning refreshes bank choices and retains amount and memo without submitting funds. | [transfer-beneficiary](#transfer-beneficiary) |
+| transfer-general | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); returning refreshes bank choices, restores the uniquely matched payer and retains amount and memo without quoting or submitting funds. Missing or ambiguous retained identity blocks continuation until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
 
 <!-- ui-diagram:own-transfer-general:start -->
 ```mermaid
@@ -216,7 +245,7 @@ flowchart TD
 | transfer-fixed | [Toggle choice](ui/glossary.md#a-toggle) | [transfer-memo-toggle](ui/layouts.md#transfer-memo-toggle) | [Optional details](ui/glossary.md#c-disclosure) · [Transfer memo](ui/glossary.md#c-memo); expand or collapse without losing entered text. | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Edit value](ui/glossary.md#a-edit) | [transfer-memo](ui/layouts.md#transfer-memo) | [Transfer memo](ui/glossary.md#c-memo) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) | [transfer-fixed](#transfer-fixed) |
-| transfer-fixed | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); returning refreshes bank choices and retains amount and memo without submitting funds. | [transfer-beneficiary](#transfer-beneficiary) |
+| transfer-fixed | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); returning refreshes bank choices, restores the uniquely matched payer and retains amount and memo without quoting or submitting funds. Missing or ambiguous retained identity blocks continuation until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
 | transfer-fixed | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); Account-scoped entry: leave without completed result; retain the selected account and restore its details. | [accounts-detail](accounts-and-history.md#accounts-detail) |
 | transfer-fixed | [Request quote](ui/glossary.md#a-quote) | [transfer-next](ui/layouts.md#transfer-next) | [Bank quote](ui/glossary.md#c-quote); Draft validation and preflight succeed; bank-returned quote only. Errors remain on draft; authorization resumes preflight, never submission. | [own-transfer-review](#own-transfer-review) |
 | transfer-fixed | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [transfer-fixed](#transfer-fixed) |
@@ -490,11 +519,16 @@ Verify bank choice labels, search and missing-balance handling.
 
 - Own/recipient summaries preserve masked identity/currency and accent-insensitive search: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:ownAccountShowsShortTypeMaskedDigitsCurrencyAndAvailableMoney,beneficiaryUsesNameBankCurrencyAndMaskedNumberWithAccentInsensitiveSearch,missingOrMalformedBalanceNeverInventsMoney
 - Repeated recipient display names collapse without changing bank records or distinct names: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:repeatedRecipientNameIsCollapsedOnlyForDisplay
+- Recipient display/search distinguishes the destination from its registration ID while preserving the supplied bank mask: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:recipientDisplayAndSearchUseActualAccountInsteadOfRegistrationId,bankMaskIsRetainedForNonnumericPaymentIdentifiers
 
 - Full account/currency matching never uses a suffix, ambiguous payer or reward funding: app/src/test/java/com/santacruz/modern/ui/AccountSourceTest.kt:matchesFullAccountAndCurrencyInsteadOfFirstPayerOrSuffix,bankFormattingDoesNotRequireReselectingTheAccount,missingAmbiguousOrRewardFundingNeverSelectsAnotherAccount
 
 
-- Stable full-identity selections, unique fresh beneficiary preselection and sole eligible payer respect bank ownership: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:selectionMatchesCurrentFullIdentityAcrossReorderingAndBalanceRefresh,beneficiaryPreselectionRequiresUniqueFullNumberCurrencyAndBankIdentity,solePayerEligibilityExcludesRewardsAndAmbiguousBankRecords
+- Stable full-identity selections, unique fresh beneficiary preselection and sole eligible payer respect bank ownership: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:selectionMatchesCurrentFullIdentityAcrossReorderingAndBalanceRefresh,beneficiaryPreselectionRequiresUniqueFullNumberCurrencyAndBankIdentity,solePayerEligibilityExcludesRewardsAndAmbiguousBankRecords,registeredAccountMatchesFreshBankRecordIdButRetainsBothIdentities
+
+- Retained payer remapping accepts one compatible full-account/currency offer with metadata enrichment, but rejects conflicting bank/type/record identities, reward funding, ambiguity and missing accounts: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:payerRemappingAcceptsUniqueFullAccountAndCompatibleMetadataEnrichment,payerRemappingRejectsConflictingKnownBankTypeAndRecordIdentities,payerRemappingRejectsAmbiguityEvenWhenOneCandidateRetainsTheOldStrictKey,unavailableRetainedPayerNeverUsesSoleOtherAccountAndCanRecoverOnFreshRead
+- Payer identity retains known bank/type/ID constraints through omitted metadata and accumulates compatible evidence while resolving to actual current bank records: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:payerIdentityRetainsKnownBankTypeAndIdsThroughOmittedMetadata,payerIdentityAccumulatesNewEvidenceWhileReturningActualCurrentBankRecords
+- Raw bank mask fields cannot expose plain or overlong recipient account numbers: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:recipientBankMasksCannotExposePlainOrOverlongAccountNumbers
 
 ### android-instrumentation (Compose flows and Android platform integration)
 
@@ -507,6 +541,7 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 - Account-scoped form entry hides the payer picker, preserves it across transfer/payment kinds and blocks unavailable funding: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers,accountEntryKeepsSamePayerForCardAndServicePayments,unavailableAccountBlocksQuoteAndNeverFallsBackToOtherPayer,generalEntryStillOffersSourceSelection
 - Adding a beneficiary opens its form, returns with the transfer amount intact and never submits money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney
 - Typing invalidates selected identity and pending preselection cannot overwrite search: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:typingClearsSelectionAndOnlyChoosingAResultRestoresIt,pendingInitialSelectionCannotOverrideAnActiveSearch
+- Pending picker opening waits for ready options and the end of blocking feedback: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:pendingPickerOpensOnlyAfterOptionsAndBusyModalAreReady
 - Destination currency follows transfers and resolved payment targets: app/src/androidTest/java/com/santacruz/modern/AmountCurrencyScreenTest.kt:ownTransferUsesRecipientCurrencyAndUpdatesOnSelection,cardPaymentShowsCardCurrencyInsteadOfFundingCurrency,servicePaymentUsesCurrencyResolvedByBillBalance,emptyAmountKeepsCurrencyVisibleAtLargeFontSize
 - Reviewed operations require explicit verification after system SMS autofill: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:transferRetainsExplicitReviewThenFillsSmsAndWaitsForVerify,paymentRetainsExplicitReviewThenFillsSmsAndWaitsForVerify
 - Administrative reconciliation and recreation cannot remove money protection: app/src/androidTest/java/com/santacruz/modern/ExportAndGuardTest.kt:moneyMarkerSurvivesIndependentAdministrativeReconciliationAndRecreation
@@ -520,6 +555,14 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 - Simplified home and review stay usable in seven languages at normal and large text without locale-triggered submission: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText
 
 - Partial destination read failures allow explicit retry without writes and a sole general payer remains visible before quoting: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:partialDestinationFailureRemainsVisibleAndRetryLoadsMissingCategoryWithoutWriting,soleGeneralPayerIsVisibleAndAutoSelectedBeforeExplicitQuote
+
+- Full beneficiary registration returns to the populated parent transfer and quotes the fresh raw recipient identity after payer reordering without sending money: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:successfulSaveReturnsToPopulatedGeneralTransferAndQuotesFreshRegisteredIdentityAfterReordering
+- Missing or ambiguous freshly registered recipients and retained payers block quoting without selecting a substitute: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:ambiguousRegisteredRecipientCannotSelectAnotherDestination,unavailableRegisteredRecipientCannotSelectSameSuffixDestination,ambiguousRetainedGeneralPayerCannotQuoteAfterBeneficiarySave,unavailableRetainedGeneralPayerCannotSwitchToSoleOtherPayerAfterBeneficiarySave
+- Unknown-result navigation fetches history only for the exact uniquely resolved reviewed payer and preserves the money guard without replay: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferOpensFreshHistoryForExactReviewedPayer,unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory,unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory
+
+- General payer selection survives compatible account-type enrichment and blocks ambiguous offers even when one row retains the earlier strict key: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:generalPayerSurvivesSameBankContextAddingKnownAccountType,ambiguousPayerEnrichmentBlocksEvenWhenOneOfferedRecordMatchesPreviousStrictKey
+- Known payer type survives an intermediate context that omits it and blocks a later conflicting type before preflight: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:knownPayerTypeSurvivesMissingContextAndBlocksLaterConflictingType
+- Card payment review Back preserves manually selected funding and edited amount, requiring a new exact-bank quote without submitting: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:selectedCreditCardUsesExactPayeeAndRequiresFundingSelection
 
 ## Test Generation Notes
 

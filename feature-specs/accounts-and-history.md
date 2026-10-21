@@ -416,6 +416,8 @@ Exercise account actions, explicit history loading, local filters and export iso
 
 - Direct account history retains loaded rows and filters until refresh, and FAQ read failures require explicit retry: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:directAccountHistoryRetainsFiltersUntilRefresh,faqReadFailureRetriesOnlyAfterExplicitTap
 
+- Unknown-transfer navigation uses a fresh history read only for the exact reviewed payer; missing or ambiguous identity returns to accounts without substitution, money replay or guard acknowledgment: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferOpensFreshHistoryForExactReviewedPayer,unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory,unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory
+
 ## Test Generation Notes
 
 Use synthetic accounts with equal suffixes, differing currencies and large balances.

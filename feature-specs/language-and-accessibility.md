@@ -142,6 +142,9 @@ manual TalkBack review on the owner's device.
 
 - Simplified home and review fit every shipped language at normal and large text without locale/font-triggered submission: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText
 
+- Saved-login actions fit every shipped language at normal and large text and require an explicit biometric tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
+- Beneficiary form, review and continuation fit every shipped language at normal and large text without repeating banking actions: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:beneficiaryFormReviewAndContinuationFitEveryLanguageAtNormalAndLargeTextWithoutRepeatingBankActions
+
 ## Test Generation Notes
 
 Use fictional names, long bank text, empty optional arguments and plural counts

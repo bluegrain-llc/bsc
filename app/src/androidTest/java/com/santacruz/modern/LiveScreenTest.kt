@@ -49,6 +49,7 @@ class LiveScreenTest {
     }
 
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private enum class UnknownPayer { AVAILABLE, UNAVAILABLE, AMBIGUOUS }
     private class FakeBank(private val question: Boolean = false, private val trusted: Boolean = true,
                            var failAccounts: Boolean = false, private val combined: Boolean = false,
                            private val token: Boolean = false,
@@ -60,9 +61,14 @@ class LiveScreenTest {
                            private val beneficiaryRead: CompletableDeferred<Unit>? = null,
                            private val connectionFailure: Exception? = null,
                            private val historyRead: CompletableDeferred<Unit>? = null,
-                           var failHistory: Boolean = false, var failFaq: Boolean = false, private val enrollmentCompletes: Boolean = false, private val onMediaLoaded: () -> Unit = {}) : BankTransport {
+                           var failHistory: Boolean = false, var failFaq: Boolean = false, private val enrollmentCompletes: Boolean = false, private val onMediaLoaded: () -> Unit = {},
+                           val unknownPayer: UnknownPayer? = null) : BankTransport {
         val paths = mutableListOf<String>()
         val businessPosts = mutableListOf<String>()
+        val historyAccounts = mutableListOf<String>()
+        val transferQuotes = mutableListOf<JsonObject>()
+        val transferSubmissions = mutableListOf<JsonObject>()
+        val reviewedAccount get() = if (unknownPayer == UnknownPayer.UNAVAILABLE) "00777777" else "00876543"
         var registered = false
         var answeredChallenge: JsonObject? = null
         var beneficiaryDeleted = false
@@ -71,7 +77,10 @@ class LiveScreenTest {
             val path = java.net.URI(request.url).path
             paths += path
             connectionFailure?.let { throw it }
-            if (path.endsWith("account/searchTransactions")) historyRead?.await()
+            if (path.endsWith("account/searchTransactions")) {
+                historyAccounts += android.net.Uri.parse(request.url).getQueryParameter("accountNumber")!!
+                historyRead?.await()
+            }
             if (path.endsWith("/auth/api/auth/init/")) loginGate?.await()
             if (path.endsWith("summary/summary/accounts")) accountRead?.await()
             if (path.endsWith("payee/getAccountsThirdPartyPayees")) beneficiaryRead?.await()
@@ -96,6 +105,11 @@ class LiveScreenTest {
                 path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":${trusted || registered},"SessionTimeout":30}}""")
                 path.endsWith("device/enrollment") && enrollmentCompletes -> { registered = true; ok("""{"availableOnline":true}""") }
                 path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, """{"Code":"W9914","Message":"Servicio no disponible"}""")
+                path.endsWith("summary/summary/accounts") && unknownPayer != null -> {
+                    val duplicate = if (unknownPayer == UnknownPayer.AMBIGUOUS)
+                        """,{"accountNumber":"00876543","alias":"Cuenta duplicada","accountCurrency":"DOP","availableBalance":900.00}""" else ""
+                    ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":1500.25},{"accountNumber":"00876543","alias":"Cuenta de origen","accountCurrency":"DOP","availableBalance":900.00}$duplicate]""")
+                }
                 path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":1500.25}]""")
                 path.endsWith("cab/creditcardsforactivateblock") -> ok("""{"CreditCards":[]}""")
                 path.endsWith("cab/getVisaCreditCards") -> ok("[]")
@@ -108,6 +122,21 @@ class LiveScreenTest {
                 path.endsWith("payments/getAccountTypeListTransfers") -> ok("""[{"value":"SAVINGS","name":"Ahorros"}]""")
                 path.endsWith("payee/getCompanyServices") -> ok("""{"CompaniesServices":[]}""")
                 path.endsWith("payments/getCurrencyList") -> ok("""[{"shortName":"DOP","label":"Pesos"},{"shortName":"USD","label":"Dólares"}]""")
+                unknownPayer != null && (path.endsWith("payee/getMyAccountsPayees") || path.endsWith("payee/getAccountsThirdPartyPayees") || path.endsWith("payee/getInterbankingPayees")) ->
+                    ok("""{"Accounts":[{"number":"00123456","currency":"DOP","alias":"Otra cuenta disponible","typeShortName":"SAVINGS"},{"number":"$reviewedAccount","currency":"DOP","alias":"Origen revisado","typeShortName":"SAVINGS"}],"Payees":[{"number":"00999999","currency":"DOP","alias":"Destino de la prueba","payeeType":"ACCOUNT"}]}""")
+                path.endsWith("payments/checkTransaction") && unknownPayer != null -> {
+                    val input = BankProtocol.json.parseToJsonElement(request.body!!).jsonObject
+                    transferQuotes += input
+                    ok(JsonObject(input + buildJsonObject {
+                        put("currencyFrom", "DOP"); put("currencyTo", "DOP")
+                        put("taxAmountFrom", 0); put("taxAmountTo", 0); put("commissionAmount", 0)
+                        put("electronicTaxAmount", 0); put("electronicTaxPercent", 0); put("exchangeRate", 1)
+                    }).toString())
+                }
+                path.endsWith("payments/submitTransaction") && unknownPayer != null -> {
+                    transferSubmissions += BankProtocol.json.parseToJsonElement(request.body!!).jsonObject
+                    throw IOException("Fictional uncertain transfer response")
+                }
                 path.endsWith("payee/getMyAccountsPayees") -> ok("""{"Accounts":[{"number":"99887766","currency":"DOP","alias":"Otra cuenta"},{"number":"00123456","currency":"DOP","alias":"Origen del simulador"}],"Payees":[]}""")
                 path.endsWith("payee/getAccountsThirdPartyPayees") || path.endsWith("payee/getInterbankingPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","alias":"Origen del simulador","typeShortName":"SAVINGS","availableBalance":"1500.25"}],"Payees":[{"number":"0099887766","currency":"DOP","customerName":"María Pérez","alias":"Alquiler","bankName":"Banco Santa Cruz","payeeType":"BANK"},{"number":"1234567890","currency":"USD","customerName":"Luis Gómez","payeeType":"BANK"}]}""")
                 path.endsWith("payee/deletePayee") -> { beneficiaryDeleted = true; beneficiaryWrites++; ok("{}") }
@@ -417,7 +446,7 @@ class LiveScreenTest {
         val bank = FakeBank()
         val saved = FakeSavedLogin(saved = true)
         launch(bank, saved, openLogin = false)
-        compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("fake-user")
+        compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("fake-user", substring = true)
         compose.onNodeWithTag("live-password").assertDoesNotExist()
         assertEquals(0, saved.unlockRequests)
         assertTrue(bank.paths.isEmpty())
@@ -753,7 +782,7 @@ class LiveScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, generation.value)
         assertEquals(1, saved.unlockRequests)
-        compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("fake-user")
+        compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("fake-user", substring = true)
         compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
         compose.waitUntil(10_000) { saved.unlockRequests == 2 }
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
@@ -977,6 +1006,66 @@ class LiveScreenTest {
         assertTrue(bank.businessPosts.isEmpty())
     }
 
+    private fun verifyUnknownTransferHistoryNavigation(payer: UnknownPayer) {
+        val guard = PersistentSubmissionGuard(InstrumentationRegistry.getInstrumentation().targetContext)
+        guard.acknowledgeReconciled()
+        try {
+            val bank = FakeBank(unknownPayer = payer)
+            launch(bank); signIn(); waitForText("Cuenta del simulador")
+            scrollTo(hasText("Cuenta de origen"))
+            compose.onNodeWithText("Cuenta de origen").assertExists()
+            if (payer == UnknownPayer.AVAILABLE) {
+                // Cache this account's history first: the uncertainty action must make a fresh read.
+                compose.onNodeWithTag("live-account-history-00876543").performScrollTo().performClick()
+                waitForText("1 visible · 1 cargado")
+                compose.onNodeWithContentDescription("Volver").performClick()
+                compose.onNodeWithContentDescription("Volver").performClick()
+                assertEquals(listOf("00876543"), bank.historyAccounts)
+            }
+            scrollTo(hasTestTag("live-home-transfer"))
+            compose.onNodeWithTag("live-home-transfer").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-source").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+            compose.onNodeWithTag("live-transfer-source").performScrollTo().performClick()
+            val payerSuffix = "•••• ${bank.reviewedAccount.takeLast(6)}"
+            waitForText(payerSuffix)
+            compose.onNodeWithText(payerSuffix, substring = true).performClick()
+            compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+            compose.onNodeWithText("Destino de la prueba", substring = true).performClick()
+            compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+            hideFixtureKeyboard(compose)
+            compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-submit").fetchSemanticsNodes().isNotEmpty() }
+            assertTrue(bank.transferSubmissions.isEmpty())
+            assertEquals(bank.reviewedAccount.toLong(), bank.transferQuotes.single()["accountFrom"]!!.jsonPrimitive.long)
+            compose.onNodeWithTag("live-transfer-submit").performScrollTo().performClick()
+            waitForText("Resultado por confirmar")
+            assertEquals(1, bank.transferSubmissions.size)
+            assertEquals(bank.reviewedAccount.toLong(), bank.transferSubmissions.single()["transactionInfo"]!!.jsonObject["accountFrom"]!!.jsonPrimitive.long)
+            assertTrue(guard.isOutstanding())
+            compose.onNodeWithText("Volver a mis cuentas y revisar").performScrollTo().performClick()
+            if (payer == UnknownPayer.AVAILABLE) {
+                waitForText("1 visible · 1 cargado")
+                compose.onNodeWithTag("live-history").assertExists()
+                compose.onNodeWithText("Cuenta de origen").assertExists()
+                assertEquals(listOf("00876543", "00876543"), bank.historyAccounts)
+            } else {
+                compose.onNodeWithTag("live-accounts").assertExists()
+                compose.onNodeWithTag("live-history").assertDoesNotExist()
+                assertTrue(bank.historyAccounts.isEmpty())
+            }
+            assertTrue(guard.isOutstanding())
+            assertEquals(1, bank.transferQuotes.size)
+            assertEquals(1, bank.transferSubmissions.size)
+            assertEquals(1, bank.businessPosts.count { it.endsWith("submitTransaction") })
+            assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
+        } finally { guard.acknowledgeReconciled() }
+    }
+
+    @Test fun unknownTransferOpensFreshHistoryForExactReviewedPayer() = verifyUnknownTransferHistoryNavigation(UnknownPayer.AVAILABLE)
+    @Test fun unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory() = verifyUnknownTransferHistoryNavigation(UnknownPayer.UNAVAILABLE)
+    @Test fun unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory() = verifyUnknownTransferHistoryNavigation(UnknownPayer.AMBIGUOUS)
+
     @Test fun beneficiaryPreloadWaitsOnlyWhenPickerOpensAndSearchSelectsExactRecipient() {
         val gate = CompletableDeferred<Unit>()
         val bank = FakeBank(beneficiaryRead = gate)
@@ -994,6 +1083,7 @@ class LiveScreenTest {
         assertTrue(bank.businessPosts.isEmpty())
         compose.runOnIdle { gate.complete(Unit) }
         waitForText("María Pérez")
+        compose.onNodeWithText("El banco no devolvió cuentas o destinatarios disponibles", substring = true).assertDoesNotExist()
         val input = hasSetTextAction() and hasAnyAncestor(hasTestTag("live-transfer-destination"))
         compose.onNode(input).performTextInput("maria 7766 RD")
         compose.onNodeWithText("María Pérez").assertIsDisplayed()

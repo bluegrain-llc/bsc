@@ -57,6 +57,7 @@ must be refreshed. Clearing this guard cannot change money/card protection.
 - [LiveBeneficiaries.kt](../app/src/main/java/com/santacruz/modern/network/LiveBeneficiaries.kt)
 - [LiveBeneficiariesScreen.kt](../app/src/main/java/com/santacruz/modern/ui/LiveBeneficiariesScreen.kt)
 - [BeneficiaryTransferTarget.kt](../app/src/main/java/com/santacruz/modern/ui/BeneficiaryTransferTarget.kt)
+- [Fresh transfer identity matching](../app/src/main/java/com/santacruz/modern/ui/TransferSelection.kt)
 - [SubmissionGuard.kt](../app/src/main/java/com/santacruz/modern/network/SubmissionGuard.kt)
 - [Beneficiary protocol evidence](../research/API-BENEFICIARIES.md)
 
@@ -137,6 +138,10 @@ Verify scan prefill, explicit delete review and current-step authorization.
 
 - Reviewed Save submits once, and only explicit continuation hands off staged identity after full success or completed verification: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:reviewedSaveSubmitsOnceAndOnlyExplicitContinuationHandsOffStagedIdentity,partialMultiCurrencyRegistrationCannotOfferTransferContinuation,registrationChallengeRetainsStagedIdentityUntilExplicitVerificationAndContinuation
 - Correctable account validation remains inline and review Back preserves optional inputs: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:invalidAccountCanBeCorrectedInlineAndReviewBackRetainsOptionalInputs,invalidNotificationEmailReopensOptionalDetailsWithoutAnAcknowledgmentDialog
+
+- Registration form, review and explicit continuation fit all seven languages at normal and large text without repeating validation or saving: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:beneficiaryFormReviewAndContinuationFitEveryLanguageAtNormalAndLargeTextWithoutRepeatingBankActions
+- Successful parent transfer continuation retains payer, amount and memo and uses fresh raw destination/registration identities: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:successfulSaveReturnsToPopulatedGeneralTransferAndQuotesFreshRegisteredIdentityAfterReordering
+- Missing or ambiguous recipient/payer matches cannot quote through a substitute identity after registration: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:ambiguousRegisteredRecipientCannotSelectAnotherDestination,unavailableRegisteredRecipientCannotSelectSameSuffixDestination,ambiguousRetainedGeneralPayerCannotQuoteAfterBeneficiarySave,unavailableRetainedGeneralPayerCannotSwitchToSoleOtherPayerAfterBeneficiarySave
 
 ## Test Generation Notes
 

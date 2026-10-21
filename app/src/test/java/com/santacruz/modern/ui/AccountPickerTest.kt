@@ -81,13 +81,76 @@ class AccountPickerTest {
         val party = LiveParty(buildJsonObject {
             put("number", "card-profile"); put("currency", "USD"); put("alias", "Mi tarjeta"); put("maskedNumber", "****1122")
         })
-        assertEquals("•••• 1122 · USD", liveAccountOption("1", party, own = false).detail.spanish())
+        assertEquals("****1122 · USD", liveAccountOption("1", party, own = false).detail.spanish())
     }
     @Test fun missingAccountTypeKeepsTheFallbackLabelUntilDisplay() {
         val party = LiveParty(buildJsonObject { put("number", "001234567890"); put("currency", "DOP") })
         val option = liveAccountOption("1", party, own = true)
         assertEquals("Cuenta · •••• 567890", option.title.spanish())
         assertFalse(option.title.spanish().contains("ResourceText"))
+    }
+
+    @Test fun recipientDisplayAndSearchUseActualAccountInsteadOfRegistrationId() {
+        val party = LiveParty(buildJsonObject {
+            put("number", "700707"); put("payeeNumber", "001234567890"); put("currency", "DOP")
+            put("customerName", "María Pérez")
+        })
+        val option = liveAccountOption("recipient", party, own = false, sameBank = true)
+        assertEquals("Banco Santa Cruz · •••• 567890 · RD$", option.detail.spanish())
+        assertEquals(listOf(option), filterAccountOptions(listOf(option), "001234567890"))
+        assertTrue(filterAccountOptions(listOf(option), "700707").isEmpty())
+        val bankMasked = LiveParty(buildJsonObject {
+            party.raw.forEach { (key, value) -> put(key, value) }
+            put("maskedNumber", "XX-XX-7890")
+        })
+        assertEquals("Banco Santa Cruz · XX-XX-7890 · RD$", liveAccountOption("masked", bankMasked, own = false, sameBank = true).detail.spanish())
+    }
+
+    @Test fun explicitCardContextCapsPanAndOverlongBankMaskToFourDigits() {
+        fun card(mask: String? = null) = LiveParty(buildJsonObject {
+            put("number", "700707"); put("payeeNumber", "5555444433332222"); put("currency", "USD")
+            put("customerName", "Tarjeta ficticia")
+            mask?.let { put("maskedNumber", it) }
+        })
+        for (party in listOf(card(), card("****4433332222"))) {
+            val option = liveAccountOption("card", party, own = false, card = true)
+            assertEquals("•••• 2222 · USD", option.detail.spanish())
+            assertFalse(option.detail.spanish().contains("332222"))
+            assertEquals("5555444433332222", party.raw["payeeNumber"]!!.toString().trim('"'))
+            assertEquals("700707", party.number)
+        }
+    }
+
+    @Test fun reportedCardTypesAndLinkedCardProductsCapSuffixWhileDepositsKeepSix() {
+        for ((field, type) in listOf("payeeType" to "CREDIT_CARD", "typeShortName" to "CREDITCARD", "accountType" to "CREDITCARD", "type" to "CC")) {
+            val party = LiveParty(buildJsonObject {
+                put("number", "700707"); put("payeeNumber", "5555444433332222"); put("currency", "USD")
+                put("payeeType", "BANK"); put(field, type)
+                put("maskedNumber", "****4433332222")
+            })
+            assertEquals("•••• 2222 · USD", liveAccountOption("card", party, own = false).detail.spanish())
+        }
+        val party = LiveParty(buildJsonObject { put("number", "5555444433332222"); put("currency", "USD") })
+        val product = LiveAccountProduct(Account("card", "Tarjeta ficticia", party.number, Currency.USD, 10000),
+            buildJsonObject { put("accountType", "CREDITCARD") })
+        assertTrue(liveAccountOption("card", party, own = true, products = listOf(product)).title.spanish().endsWith("•••• 2222"))
+        val deposit = LiveParty(buildJsonObject { put("number", "001234567890"); put("currency", "DOP"); put("typeShortName", "SAVINGS") })
+        assertEquals("Ahorros · •••• 567890", liveAccountOption("deposit", deposit, own = true).title.spanish())
+        assertEquals("•••• 567890 · RD$", liveAccountOption("deposit", deposit, own = false).detail.spanish())
+    }
+
+    @Test fun recipientBankMasksCannotExposePlainOrOverlongAccountNumbers() {
+        for ((mask, display) in listOf("XX-XX-7890" to "XX-XX-7890", "****567890" to "****567890",
+            "001234567890" to "•••• 567890", "****001234567890" to "•••• 567890")) {
+            val party = LiveParty(buildJsonObject {
+                put("number", "700707"); put("payeeNumber", "001234567890"); put("currency", "DOP")
+                put("maskedNumber", mask)
+            })
+            val option = liveAccountOption("recipient", party, own = false)
+            assertEquals("$display · RD$", option.detail.spanish())
+            assertFalse(option.detail.spanish().contains("001234567890"))
+            assertEquals(mask, party.raw["maskedNumber"]!!.toString().trim('"'))
+        }
     }
 
 }

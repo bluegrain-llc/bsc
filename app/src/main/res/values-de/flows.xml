@@ -8,19 +8,19 @@
     <string name="ux_login_as">Als %1$s anmelden</string>
     <!-- Context: Live home with an active locally stored Token BSC enrollment. Display: Compact status label describing local enrollment only; does not claim current bank authentication or acceptance of any operation. Source: ui/TokenBscHelp.kt:39. Args: none. -->
     <string name="ux_token_ready">Token BSC eingerichtet</string>
-    <!-- Context: Live transfer/payment draft and new-beneficiary form. Display: Expandable section button for optional memo or beneficiary alias/comment/notification fields. Expansion never validates, saves or sends. Source: ui/LiveBeneficiariesScreen.kt:427, ui/LiveTransferScreen.kt:496. Args: none. -->
+    <!-- Context: Live transfer/payment draft and new-beneficiary form. Display: Expandable section button for optional memo or beneficiary alias/comment/notification fields. Expansion never validates, saves or sends. Source: ui/LiveBeneficiariesScreen.kt:427, ui/LiveTransferScreen.kt:517. Args: none. -->
     <string name="ux_additional_details">Weitere Angaben</string>
-    <!-- Context: Live transfer/payment review with a current bank quote. Display: Expandable section button for supplementary bank quote amounts, taxes and exchange-rate details; required fees and total debit stay visible. Source: ui/LiveTransferScreen.kt:304. Args: none. -->
+    <!-- Context: Live transfer/payment review with a current bank quote. Display: Expandable section button for supplementary bank quote amounts, taxes and exchange-rate details; required fees and total debit stay visible. Source: ui/LiveTransferScreen.kt:318. Args: none. -->
     <string name="ux_quote_details">Details zur Berechnung</string>
-    <!-- Context: Live transfer destination picker combining own accounts and saved recipients. Display: Optional category filter label; includes all successfully loaded categories with failures separately visible. Filtering never selects or submits. Source: ui/LiveTransferScreen.kt:427. Args: none. -->
+    <!-- Context: Live transfer destination picker combining own accounts and saved recipients. Display: Optional category filter label; includes all successfully loaded categories with failures separately visible. Filtering never selects or submits. Source: ui/LiveTransferScreen.kt:441. Args: none. -->
     <string name="ux_all_destinations">Alle Empfänger</string>
-    <!-- Context: Live transfer draft after one or more destination categories fail to load. Display: Inline button explicitly retries failed bank destination reads without submitting any transfer. Source: ui/LiveTransferScreen.kt:480. Args: none. -->
+    <!-- Context: Live transfer draft after one or more destination categories fail to load. Display: Inline button explicitly retries failed bank destination reads without submitting any transfer. Source: ui/LiveTransferScreen.kt:500. Args: none. -->
     <string name="ux_retry_destinations">Empfänger erneut laden</string>
     <!-- Context: Confirmed complete beneficiary registration with an available transfer continuation. Display: Button returns to or opens a transfer draft. A uniquely matching freshly loaded bank payee may be selected; no funds are sent. Source: ui/LiveBeneficiariesScreen.kt:375. Args: none. -->
     <string name="ux_continue_transfer">Überweisung fortsetzen</string>
-    <!-- Context: Live transfer draft after a retained or newly registered recipient cannot be uniquely matched in fresh bank choices. Display: Inline error requires explicit selection; never substitutes another destination or submits funds. Source: ui/LiveTransferScreen.kt:475. Args: none. -->
+    <!-- Context: Live transfer draft after a retained or newly registered recipient cannot be uniquely matched in fresh bank choices. Display: Inline error requires explicit selection; never substitutes another destination or submits funds. Source: ui/LiveTransferScreen.kt:495. Args: none. -->
     <string name="ux_destination_unavailable">Der ausgewählte Empfänger ist nicht verfügbar oder nicht eindeutig. Wählen Sie einen Empfänger aus der Bankliste.</string>
-    <!-- Context: Live transfer draft when one destination category failed to load. Display: Inline error names the failed category; a separate explicit Retry reloads reads only. Source: ui/LiveTransferScreen.kt:478. Args: %1$s = localized destination category label, such as own accounts, Banco Santa Cruz or other banks. -->
+    <!-- Context: Live transfer draft when one destination category failed to load. Display: Inline error names the failed category; a separate explicit Retry reloads reads only. Source: ui/LiveTransferScreen.kt:498. Args: %1$s = localized destination category label, such as own accounts, Banco Santa Cruz or other banks. -->
     <string name="ux_destination_load_failed">Empfänger konnten nicht geladen werden: %1$s</string>
     <!-- Context: Expandable optional form or quote detail sections. Display: Accessibility state description for a disclosure button whose content is visible. Source: ui/Components.kt:192, ui/TokenBscHelp.kt:34. Args: none. -->
     <string name="ux_expanded">Ausgeklappt</string>

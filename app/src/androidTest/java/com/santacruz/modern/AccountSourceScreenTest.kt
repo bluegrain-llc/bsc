@@ -28,7 +28,7 @@ import java.util.Locale
 /** Real Compose forms; every bank response and identity is fictional. No financial submission. */
 class AccountSourceScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false) : BankTransport {
+    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         var remainingFailures = if (failingContext != null) 1 else 0
@@ -41,10 +41,14 @@ class AccountSourceScreenTest {
                 request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true}}"""
                 route in setOf("getMyAccountsPayees", "getAccountsThirdPartyPayees", "getInterbankingPayees", "getCreditCardPayees", "getContractServices") -> {
                     val payeeType = if (route == "getCreditCardPayees") "CREDIT_CARD" else if (route == "getContractServices") "SERVICE" else "ACCOUNT"
-                    val chosen = if (eligible) "123456" else "777777"
+                    val chosen = if (eligible) (if (enrichSameBankPayer) "00123456" else "123456") else "777777"
+                    val chosenCurrency = if (enrichSameBankPayer) "DOP" else "RD$"
+                    val payerType = if (enrichSameBankPayer && route == "getAccountsThirdPartyPayees") ",\"typeShortName\":\"SAVINGS\""
+                        else if (conflictOtherBankPayer && route == "getInterbankingPayees") ",\"typeShortName\":\"CHECKING\"" else ""
+                    val priorPayer = if (ambiguousEnrichedPayer && route == "getAccountsThirdPartyPayees") ",{\"number\":\"$chosen\",\"currency\":\"$chosenCurrency\",\"alias\":\"Chosen bank account\"}" else ""
                     val contract = if (route == "getContractServices") ",\"contractNumber\":\"fictional-service-contract\"" else ""
                     val otherPayer = if (singlePayer) "" else """{"number":"999999","currency":"DOP","alias":"Other account"},"""
-                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"RD$","alias":"Chosen bank account"}],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract}]}"""
+                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract}]}"""
                 }
                 route == "getCreditCardBalance" -> paymentBalances?.let { JsonObject(it + ("currency" to JsonPrimitive("DOP"))).toString() }
                     ?: """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
@@ -91,12 +95,13 @@ class AccountSourceScreenTest {
             }
         }
     }
+    private fun pickerInput(tag: String) = compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)))
     private fun waitFor(tag: String) = compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     private fun review(prefix: String, totalBalance: Boolean = false) {
         waitFor("$prefix-amount")
         compose.onNodeWithTag("$prefix-source").assertDoesNotExist()
         compose.onNodeWithTag("$prefix-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
         if (totalBalance) {
             waitFor("live-balance-currentBalance")
             compose.onNodeWithTag("live-balance-currentBalance").performScrollTo().performClick()
@@ -106,7 +111,7 @@ class AccountSourceScreenTest {
         }
         compose.onNodeWithTag("$prefix-next").performScrollTo().performClick()
         waitFor("$prefix-submit")
-        compose.onNodeWithText("Chosen bank account", substring = true).assertExists()
+        compose.onNodeWithText("Chosen bank account · •••• 3456 · RD$").assertExists()
     }
     @Test fun accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers() {
         val bank = Bank(); launch(bank)
@@ -138,7 +143,7 @@ class AccountSourceScreenTest {
         waitFor("live-payment-amount")
         if (service) compose.onNodeWithText("Servicios").performScrollTo().performClick()
         compose.onNodeWithTag("live-payment-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
         waitFor("live-balance-currentBalance")
         amounts.forEach { (key, value) ->
             compose.onNodeWithTag("live-balance-$key").performScrollTo().assertHasClickAction().assertIsEnabled().performClick()
@@ -166,7 +171,7 @@ class AccountSourceScreenTest {
         launch(bank, payment = true, language = language, textScale = scale)
         waitFor("live-payment-amount")
         compose.onNodeWithTag("live-payment-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
         waitFor("live-balance-currentBalance")
         val initialRoutes = bank.routes.toList()
         val folder = java.io.File(compose.activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
@@ -200,7 +205,7 @@ class AccountSourceScreenTest {
         launch(bank, payment = true)
         waitFor("live-payment-amount")
         compose.onNodeWithTag("live-payment-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
         waitFor("live-balance-currentBalance")
         listOf("minPayment", "currentBalance", "duePayment", "balanceAtCutoff").forEach { key ->
             compose.onNodeWithTag("live-balance-$key").performScrollTo().assertIsNotEnabled()
@@ -229,7 +234,7 @@ class AccountSourceScreenTest {
         waitFor("live-transfer-amount")
         compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
         compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional memo")
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().assertIsDisplayed()
@@ -246,7 +251,7 @@ class AccountSourceScreenTest {
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").assertTextContains("25.00")
         compose.onNodeWithTag("live-transfer-note").performScrollTo().assertTextContains("Fictional memo")
-        compose.onNodeWithTag("live-transfer-destination").performScrollTo().assertTextContains("Fictional destination")
+        pickerInput("live-transfer-destination").performScrollTo().assertTextContains("Fictional destination", substring = true)
         compose.onNodeWithTag("live-transfer-source").assertDoesNotExist()
         assertTrue(bank.quotes.isEmpty())
         assertFalse(bank.routes.contains("submitTransaction"))
@@ -258,7 +263,7 @@ class AccountSourceScreenTest {
         review("live-transfer")
         compose.onNodeWithText("Volver").performScrollTo().performClick()
         waitFor("live-transfer-amount")
-        compose.onNodeWithTag("live-transfer-destination").assertTextContains("Fictional destination")
+        pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().assertTextContains("10.00").performTextClearance()
         compose.onNodeWithTag("live-transfer-amount").performTextInput("20.00")
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
@@ -268,7 +273,7 @@ class AccountSourceScreenTest {
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").assertTextContains("20.00")
-        compose.onNodeWithTag("live-transfer-destination").performScrollTo().assertTextContains("Fictional destination")
+        pickerInput("live-transfer-destination").performScrollTo().assertTextContains("Fictional destination", substring = true)
         assertFalse(bank.routes.contains("submitTransaction"))
     }
 
@@ -289,15 +294,76 @@ class AccountSourceScreenTest {
     @Test fun soleGeneralPayerIsVisibleAndAutoSelectedBeforeExplicitQuote() {
         val bank = Bank(singlePayer = true); launch(bank, scoped = false)
         waitFor("live-transfer-amount")
-        compose.onNodeWithTag("live-transfer-source").assertTextContains("Chosen bank account")
+        pickerInput("live-transfer-source").assertTextContains("Chosen bank account", substring = true)
         compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fictional destination", substring = true).performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
         assertTrue(bank.quotes.isEmpty())
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         waitFor("live-transfer-submit")
         assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun generalPayerSurvivesSameBankContextAddingKnownAccountType() {
+        val bank = Bank(enrichSameBankPayer = true); launch(bank, scoped = false)
+        waitFor("live-transfer-amount")
+        pickerInput("live-transfer-source").performScrollTo().performClick()
+        compose.onNode(hasText("Chosen bank account", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithText("Banco Santa Cruz").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        pickerInput("live-transfer-source").assertTextContains("Ahorros · •••• 123456")
+        assertTrue(bank.quotes.isEmpty())
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        waitFor("live-transfer-submit")
+        assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertEquals("THIRD-PARTY-PAYMENT", bank.quotes.single()["transactionType"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun ambiguousPayerEnrichmentBlocksEvenWhenOneOfferedRecordMatchesPreviousStrictKey() {
+        val bank = Bank(enrichSameBankPayer = true, ambiguousEnrichedPayer = true); launch(bank, scoped = false)
+        waitFor("live-transfer-amount")
+        pickerInput("live-transfer-source").performScrollTo().performClick()
+        compose.onNode(hasText("Chosen bank account", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithText("Banco Santa Cruz").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        pickerInput("live-transfer-source").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithText("Esta cuenta no está disponible como origen de esta operación. Vuelve y elige otra cuenta.").assertExists()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun knownPayerTypeSurvivesMissingContextAndBlocksLaterConflictingType() {
+        val bank = Bank(enrichSameBankPayer = true, conflictOtherBankPayer = true); launch(bank, scoped = false)
+        waitFor("live-transfer-amount")
+        pickerInput("live-transfer-source").performScrollTo().performClick()
+        compose.onNode(hasText("Chosen bank account", substring = true) and hasClickAction()).performClick()
+        fun chooseDestination(category: String) {
+            compose.onNodeWithText(category).performScrollTo().performClick()
+            pickerInput("live-transfer-destination").performScrollTo().performClick()
+            compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        }
+        chooseDestination("Banco Santa Cruz")
+        pickerInput("live-transfer-source").assertTextContains("Ahorros · •••• 123456")
+        chooseDestination("Entre mis cuentas")
+        pickerInput("live-transfer-source").assertTextContains("Chosen bank account", substring = true)
+        chooseDestination("Otros bancos")
+        pickerInput("live-transfer-source").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithText("Esta cuenta no está disponible como origen de esta operación. Vuelve y elige otra cuenta.").assertExists()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue(bank.quotes.isEmpty())
         assertFalse(bank.routes.contains("submitTransaction"))
     }
 

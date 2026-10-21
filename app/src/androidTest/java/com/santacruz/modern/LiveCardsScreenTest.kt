@@ -45,22 +45,25 @@ class LiveCardsScreenTest {
     }
     private class FakeBank(var failCards: Boolean = false, val visaEnabled: Boolean = false, val cardGate: CompletableDeferred<Unit>? = null,
         val catalogueGate: CompletableDeferred<Unit>? = null, val detailsGate: CompletableDeferred<Unit>? = null,
-        val failAllCards: Boolean = false, val failDetails: Boolean = false) : BankTransport {
+        val failAllCards: Boolean = false, val failDetails: Boolean = false,
+        val numericPaymentProduct: Boolean = false) : BankTransport {
+        private val creditNumber = if (numericPaymentProduct) "554433" else "card-profile"
         val paths = mutableListOf<String>()
         val cardBodies = mutableListOf<JsonObject>()
+        val quotes = mutableListOf<JsonObject>()
         var blocked = false
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
             paths += path
             if (path.endsWith("cab/creditcardsforactivateblock")) catalogueGate?.await()
-            if (path.endsWith("summary/summary/account/detail/card-profile")) detailsGate?.await()
+            if (path.endsWith("summary/summary/account/detail/$creditNumber")) detailsGate?.await()
             fun ok(data: String) = BankHttpResponse(200, data)
             return when {
                 failAllCards && (path.endsWith("creditcardsforactivateblock") || path.endsWith("getVisaCreditCards") || path.endsWith("getCardListNonUI")) -> BankHttpResponse(500, """{"Code":"CARD_UNAVAILABLE","Message":"Tarjetas no disponibles"}""")
-                failDetails && path.endsWith("summary/summary/account/detail/card-profile") -> BankHttpResponse(500, """{"Code":"CARD_UNAVAILABLE","Message":"Detalles no disponibles"}""")
+                failDetails && path.endsWith("summary/summary/account/detail/$creditNumber") -> BankHttpResponse(500, """{"Code":"CARD_UNAVAILABLE","Message":"Detalles no disponibles"}""")
                 path.endsWith("initAnonymous") -> ok("""{"Code":"0000","Data":{"Token":"fictional-anonymous"}}""")
                 path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Data":{"Token":"fictional-private","isDeviceSecure":true,"SessionTimeout":30}}""")
-                path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","accountId":"deposit-id","accountType":"SAVINGS","alias":"Ahorros ficticios","accountCurrency":"DOP","availableBalance":1500.25},{"accountNumber":"card-profile","accountId":"credit-id","cardId":"credit-plastic","accountType":"CREDITCARD","alias":"Crédito ficticio","accountCurrency":"DOP","maskedNumber":"****1122","availableBalance":9000,"currentBalance":1000}]""")
+                path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","accountId":"deposit-id","accountType":"SAVINGS","alias":"Ahorros ficticios","accountCurrency":"DOP","availableBalance":1500.25},{"accountNumber":"$creditNumber","accountId":"credit-id","cardId":"credit-plastic","accountType":"CREDITCARD","alias":"Crédito ficticio","accountCurrency":"DOP","maskedNumber":"****1122","availableBalance":9000,"currentBalance":1000}]""")
                 path.endsWith("cab/creditcardsforloststolen") -> ok("""{"CreditCards":[]}""")
                 path.endsWith("cab/creditcardsforactivateblock") && failCards -> BankHttpResponse(500, """{"Code":"CARD_UNAVAILABLE","Message":"Tarjetas no disponibles"}""")
                 path.endsWith("cab/creditcardsforactivateblock") -> ok("""{"CreditCards":[{"id":"unlinked","number":"4000000000007788","currency":"DOP","status":"ACTIVA"}]}""")
@@ -74,11 +77,20 @@ class LiveCardsScreenTest {
                     else { blocked = true; ok("""{"Code":"0000","Data":{}}""") }
                 }
                 path.endsWith("digitalWallet/getCardListNonUI") -> ok("""{"Code":"0000","Data":[{"cardId":"debit-1","cardHolderName":"ANA EJEMPLO","cardNumber":"4111111111111111","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****1111","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-2","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****5678","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-3","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****9012","brandName":"Visa","status":"BLOQUEADA"},{"cardId":"credit-plastic","accountId":"credit-id","plasticType":"CREDIT","maskedNumber":"****1122","brandName":"Visa","status":"ACTIVA"}]}""")
-                path.endsWith("summary/summary/account/detail/card-profile") -> ok("""{"Summary":{"currentBalance":1000,"availableBalance":9000,"minPayment":100,"paymentDate":"2026-11-01"}}""")
-                path.endsWith("payee/getCreditCardPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","typeShortName":"SAVINGS","alias":"Origen ficticio"}],"Payees":[{"number":"another-card","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122"},{"number":"card-profile","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122","alias":"Tarjeta correcta"}]}""")
+                path.endsWith("summary/summary/account/detail/$creditNumber") -> ok("""{"Summary":{"currentBalance":1000,"availableBalance":9000,"minPayment":100,"paymentDate":"2026-11-01"}}""")
+                path.endsWith("payee/getCreditCardPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","typeShortName":"SAVINGS","alias":"Origen ficticio"}],"Payees":[{"number":"another-card","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122"},{"number":"$creditNumber","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122","alias":"Tarjeta correcta"}]}""")
                 path.endsWith("payee/getCreditCardBalance") -> ok("""{"currency":"DOP","currentBalance":1000,"minPayment":100,"activateCurrentBalance":true,"activateMinPayment":true}""")
                 path.endsWith("account/getRecentTransactions") -> ok("""{"maxResults":1,"transactions":[{"postedDate":"2026-10-14T00:00:00Z","description":"Consumo ficticio","type":"DEBIT","amount":25,"referenceNumber":"FAKE-CARD"}]}""")
                 path.endsWith("getStatementDates") || path.endsWith("getCreditCardStatementDates") -> ok("[]")
+                path.endsWith("payments/checkTransaction") -> {
+                    val body = BankProtocol.json.parseToJsonElement(request.body!!).jsonObject
+                    quotes += body
+                    ok(JsonObject(body + buildJsonObject {
+                        put("currencyFrom", "DOP"); put("currencyTo", "DOP")
+                        put("commissionAmount", 0); put("electronicTaxAmount", 0); put("electronicTaxPercent", 0)
+                        put("taxAmountFrom", 0); put("taxAmountTo", 0); put("exchangeRate", 1)
+                    }).toString())
+                }
                 path.endsWith("home/signOut") -> ok("null")
                 else -> error("Unexpected fictitious route $path")
             }
@@ -251,7 +263,7 @@ class LiveCardsScreenTest {
         back(); compose.onNodeWithTag("live-accounts").assertExists()
     }
     @Test fun selectedCreditCardUsesExactPayeeAndRequiresFundingSelection() {
-        val bank = FakeBank(); launch(bank)
+        val bank = FakeBank(numericPaymentProduct = true); launch(bank)
         scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
         compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
         compose.waitUntil(10_000) { bank.paths.any { it.endsWith("getCreditCardPayees") } }
@@ -262,6 +274,29 @@ class LiveCardsScreenTest {
         compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("live-payment-source"))).assert(
             SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
         assertFalse(bank.paths.any { it.endsWith("submitTransaction") })
+        val fundingInput = hasSetTextAction() and hasAnyAncestor(hasTestTag("live-payment-source"))
+        compose.waitUntil(10_000) { compose.onAllNodes(fundingInput and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(fundingInput).performScrollTo().performClick()
+        compose.onNode(hasText("Ahorros · •••• 123456") and hasClickAction()).performClick()
+        compose.onNodeWithTag("live-payment-amount").performScrollTo().performTextInput("10.00")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-payment-next").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-payment-submit").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(1, bank.quotes.size)
+        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(fundingInput).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(fundingInput).assertTextContains("Ahorros · •••• 123456")
+        compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("live-payment-next") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-payment-amount").performScrollTo().assertTextContains("10.00").performTextReplacement("20.00")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-payment-next").performScrollTo().performClick()
+        compose.waitUntil(10_000) { bank.quotes.size == 2 && compose.onAllNodesWithTag("live-payment-submit").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(bank.quotes.all { it["accountFrom"]!!.jsonPrimitive.content == "123456" })
+        assertTrue(bank.quotes.all { it["payeeNumber"]!!.jsonPrimitive.content == "554433" })
+        assertFalse(bank.paths.any { it.endsWith("submitTransaction") })
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(10_000) { compose.onAllNodes(fundingInput).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(fundingInput).assertTextContains("Ahorros · •••• 123456")
         compose.onNodeWithText("Volver").performScrollTo().performClick()
         compose.onNodeWithTag("live-card-details").assertExists()
     }

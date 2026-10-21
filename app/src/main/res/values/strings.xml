@@ -40,7 +40,7 @@
     <string name="msg_your_test_session_could_not_be_saved_try_again">No se pudo guardar tu sesión de prueba. Inténtalo de nuevo.</string>
     <!-- Context: Demo session, profile and operation forms. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: AppViewModel.kt:65. -->
     <string name="msg_could_not_open_demo_reset_data_to_continue">No se pudo abrir la demostración. Restablece los datos para continuar.</string>
-    <!-- Context: Live transfer destination filter/category label and demo transfer choices. Display: Own-account category; live filtering narrows the merged list without selecting a recipient or requesting a transfer. Source: i18n/DemoText.kt:35, ui/LiveTransferScreen.kt:425, ui/LiveTransferScreen.kt:445, ui/LiveTransferScreen.kt:478, ui/Operations.kt:73. -->
+    <!-- Context: Live transfer destination filter/category label and demo transfer choices. Display: Own-account category; live filtering narrows the merged list without selecting a recipient or requesting a transfer. Source: i18n/DemoText.kt:35, ui/LiveTransferScreen.kt:439, ui/LiveTransferScreen.kt:453, ui/LiveTransferScreen.kt:498, ui/Operations.kt:73. -->
     <string name="msg_among_my_accounts">Entre mis cuentas</string>
     <!-- Context: Demo accounts, beneficiaries and transaction validation. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: data/BankRepository.kt:234. -->
     <string name="msg_the_test_data_contains_an_invalid_record">Los datos de prueba contienen un registro inválido.</string>
@@ -468,7 +468,7 @@
     <string name="msg_bank_contract">Contrato del banco</string>
     <!-- Context: Demo/live navigation, bank-contract and PDF viewers, Token BSC help/enrollment, QR screens and required-login security-question review. Display: Back button or spoken back-arrow label; returns to the previous screen or editable question draft without authorizing it. Source: ui/BankingApp.kt:180, ui/LiveBankScreen.kt:926, ui/LiveBeneficiariesScreen.kt:503, ui/LiveStatementsScreen.kt:172, ui/LiveTransferScreen.kt:487, ui/LoginSetupFields.kt:40, ui/NativeTokenScreen.kt:140, ui/RecipientCodes.kt:242, ui/TokenBscHelp.kt:47. Args: none. -->
     <string name="msg_back">Volver</string>
-    <!-- Context: Live destination filters/categories and beneficiary/QR bank-kind choices. Display: Other-bank category label, preserving the distinction from Banco Santa Cruz destinations. Source: ui/LiveBeneficiariesScreen.kt:393, ui/LiveBeneficiariesScreen.kt:504, ui/LiveTransferScreen.kt:425, ui/LiveTransferScreen.kt:445, ui/LiveTransferScreen.kt:478. -->
+    <!-- Context: Live destination filters/categories and beneficiary/QR bank-kind choices. Display: Other-bank category label, preserving the distinction from Banco Santa Cruz destinations. Source: ui/LiveBeneficiariesScreen.kt:393, ui/LiveBeneficiariesScreen.kt:504, ui/LiveTransferScreen.kt:439, ui/LiveTransferScreen.kt:453, ui/LiveTransferScreen.kt:498. -->
     <string name="msg_other_banks">Otros bancos</string>
     <!-- Context: Live login, accounts and history; Live beneficiary management. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBankScreen.kt:829, ui/LiveBeneficiariesScreen.kt:455. -->
     <string name="msg_continue_checking">Seguir revisando</string>
@@ -1022,7 +1022,7 @@
     <string name="msg_original_amount">Monto de origen</string>
     <!-- Context: Live transfer and payment flow. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:566. -->
     <string name="msg_currency_of_origin">Moneda de origen</string>
-    <!-- Context: Live transfer/payment draft and demo transfer form. Display: Funding-account selector label or visible fixed payer summary. A sole eligible general payer may be preselected but remains visible; unavailable retained payers are never substituted. Source: ui/LiveTransferScreen.kt:436, ui/LiveTransferScreen.kt:440, ui/LiveTransferScreen.kt:678, ui/Operations.kt:77, ui/Operations.kt:130. -->
+    <!-- Context: Live transfer/payment draft and demo transfer form. Display: Funding-account selector label or visible fixed payer summary. A sole eligible general payer may be preselected but remains visible; unavailable retained payers are never substituted. Source: ui/LiveTransferScreen.kt:459, ui/LiveTransferScreen.kt:465, ui/LiveTransferScreen.kt:699, ui/Operations.kt:77, ui/Operations.kt:130. -->
     <string name="msg_origin_account">Cuenta de origen</string>
     <!-- Context: Live transfer and payment flow; Completed demo operation receipt. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:564, ui/Operations.kt:217. -->
     <string name="msg_operation">Operación</string>
@@ -1068,15 +1068,15 @@
     <string name="msg_confirm_only_after_reviewing_account_transactions_or_receiving_confirmation">Confirma únicamente después de revisar los movimientos de la cuenta o recibir confirmación del banco. Esto habilita una operación nueva; no vuelve a enviar la anterior.</string>
     <!-- Context: Live transfer and payment flow. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveTransferScreen.kt:418. -->
     <string name="msg_confirm_result_review">Confirmar revisión del resultado</string>
-    <!-- Context: Live transfer review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed transfer once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:323. -->
+    <!-- Context: Live transfer review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed transfer once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:337. -->
     <string name="msg_send_transfer">Enviar transferencia</string>
-    <!-- Context: Live payment review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed payment once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:323. -->
+    <!-- Context: Live payment review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed payment once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:337. -->
     <string name="msg_send_payment">Enviar pago</string>
     <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:413. -->
     <string name="msg_sending_transfer_to_bank">Enviando transferencia al banco…</string>
     <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:413. -->
     <string name="msg_sending_payment_to_bank">Enviando pago al banco…</string>
-    <!-- Context: Live transfer/payment review immediately before the explicit Send button. Display: Inline real-money consent notice states the actual total debit, source and recipient. No second confirmation dialog follows. Source: ui/LiveTransferScreen.kt:320. Args: %1$s = formatted total debit including fees, or quoted-amount fallback; %2$s = source account description; %3$s = recipient description. -->
+    <!-- Context: Live transfer/payment review immediately before the explicit Send button. Display: Inline real-money consent notice states the actual total debit, source and recipient. No second confirmation dialog follows. Source: ui/LiveTransferScreen.kt:334. Args: %1$s = formatted total debit including fees, or quoted-amount fallback; %2$s = source account description; %3$s = recipient description. -->
     <string name="msg_you_will_send_from_to_funds_will_be_debited">Enviarás %1$s desde %2$s hacia %3$s. Se debitarán los fondos de tu cuenta.</string>
     <!-- Context: Live transfer and payment flow. Display: Dialog body or explanatory copy. Allow wrapping and preserve the action’s consequences. Source: ui/LiveTransferScreen.kt:409. -->
     <string name="msg_the_quoted_amount">el monto cotizado</string>
@@ -1712,7 +1712,7 @@
     <string name="msg_purpose_and_availability">2. Finalidad y disponibilidad</string>
     <!-- Context: Live transfer and payment flow. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:565. -->
     <string name="msg_recipient">Destinatario</string>
-    <!-- Context: Live transfer/payment optional Additional details section and demo transfer/payment forms. Display: Optional memo field label; entering or expanding it never submits an operation. Source: ui/LiveTransferScreen.kt:497, ui/Operations.kt:87, ui/Operations.kt:162. -->
+    <!-- Context: Live transfer/payment optional Additional details section and demo transfer/payment forms. Display: Optional memo field label; entering or expanding it never submits an operation. Source: ui/LiveTransferScreen.kt:518, ui/Operations.kt:87, ui/Operations.kt:162. -->
     <string name="msg_concept_optional">Concepto (opcional)</string>
     <!-- Context: Live transfer and payment flow. Display: Optional source-currency phrase inside live amount-entry help. Caller supplies the preceding space; preserve a standalone ISO code. Source: ui/LiveTransferScreen.kt:385. Args: %1$s = ISO source currency code; optional phrase inside amount-entry help. -->
     <string name="msg_in">en %1$s</string>
@@ -1746,11 +1746,11 @@
     <string name="msg_suspend_67ad1">Suspender %1$s</string>
     <!-- Context: Live usage controls and dedicated bank activation/blocking catalogue when the chosen usage is inactive. Display: Button prepares a review; also used as that review's operation label. Enables only the bank-described usage after separate confirmation/authorization, not initial card issuance activation. Source: network/LiveCardOperations.kt:113, ui/LiveCardOperationsScreen.kt:78, ui/LiveCardsUi.kt:210. Args: %1$s = bank-provided control label; use a colon/quotes if grammatical inflection would otherwise be needed. -->
     <string name="msg_enable_70a09">Habilitar %1$s</string>
-    <!-- Context: Native token management, guidance dialog and the versioned token data-handling terms section. Display: title naming the bank product. Source: ui/FirstUseNotice.kt:29, ui/NativeTokenScreen.kt:142, ui/TokenBscHelp.kt:33. Args: none. -->
+    <!-- Context: Token BSC help dialog and compact live home when local enrollment is not known active. Display: Dialog title or compact status heading; does not claim bank authentication or operation approval. Source: ui/FirstUseNotice.kt:29, ui/TokenBscHelp.kt:39, ui/TokenBscHelp.kt:62, ui/NativeTokenScreen.kt:142. Args: none. -->
     <string name="token_bsc_title">Token BSC</string>
-    <!-- Context: Live login, accounts, Settings and code challenges. Display: opens native Token BSC management; standalone previews show guidance. Does not itself enroll, verify or submit a bank operation. Source: ui/TokenBscHelp.kt:29. Args: none. -->
+    <!-- Context: Token BSC entry in live home, Settings and isolated previews. Display: Button opens native token management when available or explanatory guidance otherwise; the tap does not enroll, accept a contract or send funds. Source: ui/TokenBscHelp.kt:58. Args: none. -->
     <string name="token_bsc_help">Activar o usar Token BSC</string>
-    <!-- Context: Live Token BSC preparation, based on the bank notice supplied by the owner. Display: notice with the November 9, 2026 transaction authorization cutoff; does not claim that login or enrollment SMS ends. Source: ui/TokenBscHelp.kt:18, ui/TokenBscHelp.kt:37. Args: none. -->
+    <!-- Context: Original bank Token BSC requirement in Settings/help and compact live home. Display: Full notice body in Settings/help or after explicit home expansion; also describes the home notice disclosure. Preserve the bank wording, date and requirement. Reading or expansion never enrolls or authorizes. Source: ui/TokenBscHelp.kt:28, ui/TokenBscHelp.kt:43, ui/TokenBscHelp.kt:46, ui/TokenBscHelp.kt:66. Args: none. -->
     <string name="token_bsc_notice">Desde el 9 de noviembre de 2026, Token BSC será el único método para autorizar transacciones en los canales digitales del banco.</string>
     <!-- Context: Native Token BSC guidance. Display: numbered activation steps with bank contract, encrypted-storage consent and bank-hosted identity verification; completion depends on bank confirmation. Source: ui/TokenBscHelp.kt:38. Args: none. -->
     <string name="token_bsc_activation">Activa Token BSC en esta app:\n1. Inicia sesión y abre Token BSC.\n2. Lee el contrato del banco y acepta la activación y el almacenamiento cifrado.\n3. Completa la verificación de identidad en la página indicada por el banco, si se solicita.\n4. Vuelve aquí y espera la confirmación del banco. Después podrás generar tus códigos en este teléfono.</string>

@@ -361,6 +361,8 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 - Other-account login opens editable manual credentials without biometric unlock: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:useAnotherAccountOpensEditableManualLoginWithoutBiometrics
 
+- Saved-login primary and other-account actions fit all seven languages at normal and large text; biometrics still require an explicit primary-action tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
+
 ## Test Generation Notes
 
 Cover failed terms persistence and terms-version upgrades, biometric invalidation,

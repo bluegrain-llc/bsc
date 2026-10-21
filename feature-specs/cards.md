@@ -45,7 +45,10 @@ their last four digits; PAN-shaped identifiers stay masked too. Shared account
 and destination pickers enforce that limit for explicit card contexts,
 bank-reported card types and verified linked credit products, including an
 overlong bank mask. Generated deposit picker masks keep six-digit suffixes; raw bank
-identities remain intact for selection and submission. A full card number
+identities remain intact for selection and submission. Review also remasks an
+unbounded server-quoted destination mask to four card digits, including an
+unnamed fallback label, while preserving name/alias precedence and the actual
+reviewed request. A full card number
 can be copied only if explicitly supplied by the bank; masked digits, product IDs and account
 numbers never reconstruct a PAN. Missing data stays unavailable. Copy marks sensitive
 content and clears this app’s card clipboard when hiding/leaving, with best-effort one-minute cleanup while the process lives. No CVV
@@ -126,6 +129,8 @@ raw bank identities and the separate deposit suffix limit.
 
 - Explicit card contexts, reported card types and linked credit products cap PAN and overlong bank-mask display at four digits; deposit suffixes retain six: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:explicitCardContextCapsPanAndOverlongBankMaskToFourDigits,reportedCardTypesAndLinkedCardProductsCapSuffixWhileDepositsKeepSix
 
+- Passive card-recipient summaries enforce the same four-digit cap and preserve bank-provided names: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:passiveCardRecipientSummaryCapsExplicitAndBankReportedCardsToFourDigits
+
 ### android-instrumentation (Compose flows and Android platform integration)
 
 #### Description
@@ -145,7 +150,11 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 - PAN values stay masked in visible/accessibility text even when opened or copied: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:panIdentifiersStayMaskedWhenCardDetailsAreOpened
 - Verified relationships alone open product statements: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:linkedDebitAndCreditCardsOpenStatementsForTheirActualOwnedProducts
 
-- Exact card payment requires manual eligible funding selection and retains the selected payer/amount on toolbar and system Back without submitting money: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:selectedCreditCardUsesExactPayeeAndRequiresFundingSelection
+- Exact card payment requires manual eligible funding, remasks a plain-PAN quote destination to four displayed digits, and retains the payer/amount on toolbar and system Back without submitting money: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:selectedCreditCardUsesExactPayeeAndRequiresFundingSelection
+
+- Card-detail unknown-result reconciliation requires a fresh checked acknowledgment, retains the guard/source evidence on cancellation or storage failure and clears manual funding only after stored success: app/src/androidTest/java/com/santacruz/modern/TransferReconciliationScreenTest.kt:cardDetailReconciliationClearsManualFundingChoice
+
+- A selected card outside the filtered recipient choices retains a bounded visible identity while preflight preserves the exact bank destination without submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
 
 ## Test Generation Notes
 

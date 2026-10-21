@@ -72,13 +72,24 @@ never replace the registration ID with the destination number. Preserve the
 safe bank-provided mask when it contains mask markers and four to six digits.
 Plain or overlong bank mask fields are remasked; card suffixes remain capped at
 four digits and deposit suffixes at six without modifying raw identities, and avoid duplicating an identical category
-and bank label.
+and bank label. Passive locked-source summaries and a selected destination shown
+outside filtered picker results use the same bounded raw-mask rules. Preserve
+explicit bank names/aliases; missing labels use the bounded mask rather than an
+unvalidated bank mask. Passive summaries keep their existing four-digit fallback
+when no mask is supplied; picker account defaults retain six. Card summaries
+remain capped at four in both surfaces. This display masking never changes
+raw account, destination or registration fields used by preflight. The reviewed
+destination uses the same bounds even for a server-quoted mask containing a
+plain PAN or excessive digits. Keep bank name/alias precedence, use a bounded
+mask for an unnamed recipient and leave the raw quote and request unchanged.
 Identical slash-separated recipient names are displayed once, retaining distinct
 names and the original bank record. A small add-beneficiary icon beside the live
 transfer destination opens the new-beneficiary form. Returning refreshes bank
 choices and retains payer, entered transfer amount and memo without submitting funds.
 After successful registration, only a unique matching freshly read bank recipient
-is preselected; no match or ambiguity leaves destination selection explicit.
+is preselected; no match or ambiguity clears any previous recipient selection
+and leaves destination selection explicit. The earlier recipient cannot survive
+as an invisible fallback when the new target cannot be offered.
 Restore the retained payer only through its unique full identity in the fresh
 context; a missing or ambiguous retained payer cannot switch to another available
 payer, even when it is the sole alternative. Amount and memo survive registration
@@ -146,6 +157,22 @@ has loaded. The unknown-result screen also offers acknowledgment after the owner
 has checked the result with the bank. Both require a fresh checked confirmation;
 loading history alone never clears the marker.
 Cleanup failure preserves received bank evidence while retaining the block.
+Only successful checked acknowledgment discards retained payer identity/evidence,
+reviewed-source provenance, prior recipient and entered amount/memo before fresh
+preparation in the original general/fixed entry mode. Cancellation or storage
+failure preserves those identities and the durable guard; it cannot reset them
+as though acknowledgment succeeded.
+
+The unresolved-result history shortcut uses only the payer known from the current
+reviewed submission and one exact current account-product match. Restored
+uncertainty has no such reviewed-source provenance, and neither an absent nor an
+ambiguous match may fall back to the configured initial account. These cases
+return to accounts without fetching another account's history. Leaving any
+unresolved money surface keeps the guard, immediately updates the parent pending
+notice and invalidates both cached and actively loaded histories before Back or
+the shortcut can expose pre-submission rows. `LOGIN_REQUIRED` failures in
+preparation reads or guarded requests close the parent session; unresolved money
+protection survives closure and no response is treated as a retryable form error.
 
 ## User Flows
 
@@ -374,22 +401,22 @@ flowchart TD
 | transfer-result | [Back](ui/glossary.md#a-back) | [result-accounts](ui/layouts.md#result-accounts) | [Bank evidence](ui/glossary.md#c-receipt) · [Invoking context](ui/glossary.md#c-return-context); Completed operation invokes host refresh, clears selected account/history and returns to account list for either entry mode. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-result | [Back](ui/glossary.md#a-back) | [result-back](ui/layouts.md#result-back) | [Bank evidence](ui/glossary.md#c-receipt) · [Invoking context](ui/glossary.md#c-return-context); Completed operation invokes host refresh, clears selected account/history and returns to account list for either entry mode. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-unknown | [Share bank evidence](ui/glossary.md#a-share) | [unknown-share](ui/layouts.md#unknown-share) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Bank evidence](ui/glossary.md#c-receipt) | [transfer-unknown](#transfer-unknown) |
-| transfer-unknown | [Read activity](ui/glossary.md#a-history) | [unknown-accounts](ui/layouts.md#unknown-accounts) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Account activity](ui/glossary.md#c-history); exact reviewed payer uniquely resolves to a current account: open its history and request fresh activity without replaying or clearing the money marker. | [accounts-history-pending](accounts-and-history.md#accounts-history-pending) |
-| transfer-unknown | [Read activity](ui/glossary.md#a-history) | [unknown-accounts](ui/layouts.md#unknown-accounts) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Account activity](ui/glossary.md#c-history); no unique current account matches the reviewed payer: return to account selection without fetching another account or replaying funds. | [accounts-list](accounts-and-history.md#accounts-list) |
-| transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave unresolved result without replay or clearing the money marker; restore the retained account surface. No history fetch occurs on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave unresolved result without replay or clearing the money marker; restore the retained account surface. No history fetch occurs on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
+| transfer-unknown | [Read activity](ui/glossary.md#a-history) | [unknown-accounts](ui/layouts.md#unknown-accounts) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Account activity](ui/glossary.md#c-history); the current reviewed submission supplies a known payer which uniquely resolves to one current account product: invalidate cached/active history, then request fresh activity without replaying or clearing the money marker. | [accounts-history-pending](accounts-and-history.md#accounts-history-pending) |
+| transfer-unknown | [Read activity](ui/glossary.md#a-history) | [unknown-accounts](ui/layouts.md#unknown-accounts) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Account activity](ui/glossary.md#c-history); review provenance is missing (including restored uncertainty), or the reviewed payer has no unique current account-product match: return to accounts without initial-account fallback, fetching another account or replaying funds. Invalidate cached/active history and refresh the pending-operation notice. | [accounts-list](accounts-and-history.md#accounts-list) |
+| transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave unresolved result without replay or clearing the money marker; restore the retained account surface after refreshing pending-marker status and invalidating both cached and active history. No history fetch or guard acknowledgment occurs on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
+| transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave unresolved result without replay or clearing the money marker; restore the retained account surface after refreshing pending-marker status and invalidating both cached and active history. No history fetch or guard acknowledgment occurs on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-unknown | [Open reconciliation](ui/glossary.md#a-ask-reconcile) | [unknown-reconcile](ui/layouts.md#unknown-reconcile) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [transfer-reconcile](#transfer-reconcile) |
 | transfer-reconcile | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
 | transfer-reconcile | [Toggle choice](ui/glossary.md#a-toggle) | [reconcile-checked](ui/layouts.md#reconcile-checked) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [transfer-reconcile](#transfer-reconcile) |
-| transfer-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Owner reconciliation](ui/glossary.md#c-reconcile) · [Money uncertainty marker](ui/glossary.md#c-marker); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. Account-scoped entry: retain the original fixed payer when rebuilding the cleared form. | [own-transfer](#own-transfer) |
-| transfer-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker); only while the originating [bank session](ui/glossary.md#c-session) remains current; cancellation retains the marker and underlying context. | [transfer-unknown](#transfer-unknown) |
-| transfer-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Money uncertainty marker](ui/glossary.md#c-marker) | [transfer-unknown](#transfer-unknown) |
+| transfer-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Owner reconciliation](ui/glossary.md#c-reconcile) · [Money uncertainty marker](ui/glossary.md#c-marker); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. Account-scoped entry: keep the original fixed-source entry mode, discard all retained bank-row identities and prior draft values, then freshly resolve the locked account from bank options. | [own-transfer](#own-transfer) |
+| transfer-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker); only while the originating [bank session](ui/glossary.md#c-session) remains current; cancellation retains the marker, draft identities, reviewed-source evidence and underlying context. | [transfer-unknown](#transfer-unknown) |
+| transfer-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Money uncertainty marker](ui/glossary.md#c-marker); acknowledgment-storage failure preserves the guard and all draft/payer/reviewed-source evidence. | [transfer-unknown](#transfer-unknown) |
 | transfer-unknown | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | transfer-result | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | transfer-result | [Dismiss feedback](ui/glossary.md#a-ack-error) | [result-feedback](ui/layouts.md#result-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-result](#transfer-result) |
 | transfer-unknown | [Dismiss feedback](ui/glossary.md#a-ack-error) | [unknown-feedback](ui/layouts.md#unknown-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-unknown](#transfer-unknown) |
 | transfer-reconcile | [Dismiss feedback](ui/glossary.md#a-ack-error) | [reconcile-feedback](ui/layouts.md#reconcile-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [transfer-reconcile](#transfer-reconcile) |
-| transfer-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Owner reconciliation](ui/glossary.md#c-reconcile) · [Money uncertainty marker](ui/glossary.md#c-marker); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. General entry: retain original source-selection mode when rebuilding the cleared form. | [own-transfer-general](#own-transfer-general) |
+| transfer-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Owner reconciliation](ui/glossary.md#c-reconcile) · [Money uncertainty marker](ui/glossary.md#c-marker); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. General entry: keep general source-selection mode but discard all retained/manual payer identity, reviewed-source evidence and draft values before fresh bank options. | [own-transfer-general](#own-transfer-general) |
 
 <!-- ui-diagram:own-transfer-result:start -->
 ```mermaid
@@ -530,6 +557,8 @@ Verify bank choice labels, search and missing-balance handling.
 - Payer identity retains known bank/type/ID constraints through omitted metadata and accumulates compatible evidence while resolving to actual current bank records: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:payerIdentityRetainsKnownBankTypeAndIdsThroughOmittedMetadata,payerIdentityAccumulatesNewEvidenceWhileReturningActualCurrentBankRecords
 - Raw bank mask fields cannot expose plain or overlong recipient account numbers: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:recipientBankMasksCannotExposePlainOrOverlongAccountNumbers
 
+- Passive source/recipient summaries bound raw masks and unnamed fallback labels while preserving explicit bank labels; card context/type is capped at four digits: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:passiveSummariesBoundBankMasksAndFallbackLabelsWhilePreservingKnownNames,passiveCardRecipientSummaryCapsExplicitAndBankReportedCardsToFourDigits
+
 ### android-instrumentation (Compose flows and Android platform integration)
 
 #### Description
@@ -549,7 +578,8 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 
 - Payment balance buttons fill exact amounts, preserve the selected payer and never submit on selection: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:cardBalanceButtonsFillExactAmountsWithoutSubmitting,serviceBalanceButtonsFillExactAmountsWithoutSubmitting,unavailableOrInvalidBalanceChoicesStayDisabled,paymentBalanceChoicesFitEveryLanguageAtNormalAndLargeText
 
-- Unknown-result reconciliation requires a fresh checked confirmation, preserves the guard on cancellation/storage failure and returns to the original source-selection mode: missing
+- General unknown-result reconciliation requires a fresh checked confirmation, preserves the guard/source evidence on cancellation and acknowledgment-storage failure, and clears draft/selection only after stored acknowledgment succeeds: app/src/androidTest/java/com/santacruz/modern/TransferReconciliationScreenTest.kt:generalReconciliationResetsDraftOnlyAfterSuccessfulStoredAcknowledgment
+- Fixed-account and card-detail reconciliation require fresh checked gates, preserve the guard/source evidence on cancellation and acknowledgment-storage failure, and return to their configured source modes only after successful stored acknowledgment: app/src/androidTest/java/com/santacruz/modern/TransferReconciliationScreenTest.kt:fixedAccountReconciliationKeepsOnlyConfiguredSource,cardDetailReconciliationClearsManualFundingChoice
 
 - Toolbar and Android Back restore the populated draft and require a fresh quote before Send: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:toolbarAndAndroidBackRestoreDraftAndEditsRequestNewQuoteWithoutSending
 - Simplified home and review stay usable in seven languages at normal and large text without locale-triggered submission: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText
@@ -557,12 +587,21 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 - Partial destination read failures allow explicit retry without writes and a sole general payer remains visible before quoting: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:partialDestinationFailureRemainsVisibleAndRetryLoadsMissingCategoryWithoutWriting,soleGeneralPayerIsVisibleAndAutoSelectedBeforeExplicitQuote
 
 - Full beneficiary registration returns to the populated parent transfer and quotes the fresh raw recipient identity after payer reordering without sending money: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:successfulSaveReturnsToPopulatedGeneralTransferAndQuotesFreshRegisteredIdentityAfterReordering
-- Missing or ambiguous freshly registered recipients and retained payers block quoting without selecting a substitute: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:ambiguousRegisteredRecipientCannotSelectAnotherDestination,unavailableRegisteredRecipientCannotSelectSameSuffixDestination,ambiguousRetainedGeneralPayerCannotQuoteAfterBeneficiarySave,unavailableRetainedGeneralPayerCannotSwitchToSoleOtherPayerAfterBeneficiarySave
+- Missing or ambiguous freshly registered recipients clear the prior recipient, and missing/ambiguous retained payers block quoting without selecting a substitute: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:ambiguousRegisteredRecipientCannotSelectAnotherDestination,unavailableRegisteredRecipientCannotSelectSameSuffixDestination,ambiguousRetainedGeneralPayerCannotQuoteAfterBeneficiarySave,unavailableRetainedGeneralPayerCannotSwitchToSoleOtherPayerAfterBeneficiarySave
 - Unknown-result navigation fetches history only for the exact uniquely resolved reviewed payer and preserves the money guard without replay: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferOpensFreshHistoryForExactReviewedPayer,unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory,unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory
 
 - General payer selection survives compatible account-type enrichment and blocks ambiguous offers even when one row retains the earlier strict key: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:generalPayerSurvivesSameBankContextAddingKnownAccountType,ambiguousPayerEnrichmentBlocksEvenWhenOneOfferedRecordMatchesPreviousStrictKey
 - Known payer type survives an intermediate context that omits it and blocks a later conflicting type before preflight: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:knownPayerTypeSurvivesMissingContextAndBlocksLaterConflictingType
-- Card payment review Back preserves manually selected funding and edited amount, requiring a new exact-bank quote without submitting: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:selectedCreditCardUsesExactPayeeAndRequiresFundingSelection
+- Card payment review bounds a plain-PAN server destination mask to four visible digits; review Back preserves manually selected funding and edited amount, requiring a new exact-bank quote without submitting: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:selectedCreditCardUsesExactPayeeAndRequiresFundingSelection
+
+- Returning from unknown money invalidates both active and cached history across a different-account round trip, updates the pending notice and gates reconciliation on a fresh read: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownBackInvalidatesDirectHistoryAfterAnotherAccountRoundTrip,unknownBackInvalidatesDetailsHistoryAfterAnotherAccountRoundTrip
+- Restored uncertainty and ambiguous account-scoped payer matching cannot substitute the configured initial account for reviewed-source evidence: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferWithAmbiguousScopedPayerReturnsAccountsWithoutSubstituteHistory,restoredUnknownTransferFromAnotherAccountNeverSubstitutesHistory
+
+- LOGIN_REQUIRED during preparation reads and before quote invokes session closure without quoting or sending money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests,loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending
+
+- A failed unresolved-result history shortcut cannot restore the pre-operation cache after leaving and reentering; another fresh read is required while the money guard remains: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownHistoryShortcutFailureCannotRestorePreOperationCache
+
+- Passive locked-source and selected filtered-card summaries never expose unbounded bank masks, while explicit preflight keeps exact raw source/destination identity and sends no money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
 
 ## Test Generation Notes
 

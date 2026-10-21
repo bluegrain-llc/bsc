@@ -89,6 +89,7 @@ class LiveCardsScreenTest {
                         put("currencyFrom", "DOP"); put("currencyTo", "DOP")
                         put("commissionAmount", 0); put("electronicTaxAmount", 0); put("electronicTaxPercent", 0)
                         put("taxAmountFrom", 0); put("taxAmountTo", 0); put("exchangeRate", 1)
+                        if (numericPaymentProduct) put("payeeMaskedNumber", "5555444433331122")
                     }).toString())
                 }
                 path.endsWith("home/signOut") -> ok("null")
@@ -283,6 +284,9 @@ class LiveCardsScreenTest {
         compose.onNodeWithTag("live-payment-next").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-payment-submit").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, bank.quotes.size)
+        compose.onNodeWithText("5555444433331122", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("331122", substring = true).assertDoesNotExist()
+        compose.onAllNodesWithText("•••• 1122", substring = true).onFirst().assertExists()
         compose.onNodeWithText("Volver").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(fundingInput).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(fundingInput).assertTextContains("Ahorros · •••• 123456")

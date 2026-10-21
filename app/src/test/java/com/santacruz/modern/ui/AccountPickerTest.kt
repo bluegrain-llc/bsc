@@ -153,4 +153,36 @@ class AccountPickerTest {
         }
     }
 
+    @Test fun passiveSummariesBoundBankMasksAndFallbackLabelsWhilePreservingKnownNames() {
+        fun source(mask: String? = null, labelKey: String? = null) = LiveParty(buildJsonObject {
+            put("number", "001234567890"); put("currency", "DOP")
+            mask?.let { put("maskedNumber", it) }; labelKey?.let { put(it, "Banco: nombre / original") }
+        })
+        for (mask in listOf("001234567890", "****001234567890")) {
+            val unnamed = source(mask)
+            assertEquals("•••• 567890 · •••• 567890 · DOP", livePartySummary(unnamed))
+            assertFalse(livePartySummary(unnamed).contains("001234567890"))
+            assertEquals(mask, unnamed.raw["maskedNumber"]!!.toString().trim('"'))
+            for (label in listOf("alias", "name")) {
+                assertEquals("Banco: nombre / original · •••• 567890 · DOP", livePartySummary(source(mask, label)))
+            }
+        }
+        assertEquals("Banco: nombre / original · •••• 7890 · DOP", livePartySummary(source(labelKey = "alias")))
+    }
+
+    @Test fun passiveCardRecipientSummaryCapsExplicitAndBankReportedCardsToFourDigits() {
+        fun recipient(type: String? = null) = LiveParty(buildJsonObject {
+            put("number", "700707"); put("payeeNumber", "5555444433332222"); put("currency", "USD")
+            put("maskedNumber", "****33332222"); type?.let { put("payeeType", it) }
+        })
+        assertEquals("•••• 2222 · •••• 2222 · USD", livePartySummary(recipient(), own = false, card = true))
+        assertEquals("•••• 2222 · •••• 2222 · USD", livePartySummary(recipient("CREDIT_CARD"), own = false))
+        val named = LiveParty(buildJsonObject {
+            recipient("CREDIT_CARD").raw.forEach { (key, value) -> put(key, value) }
+            put("alias", "Tarjeta: nombre original")
+        })
+        assertEquals("Tarjeta: nombre original · •••• 2222 · USD", livePartySummary(named, own = false))
+        assertEquals("5555444433332222", named.raw["payeeNumber"]!!.toString().trim('"'))
+    }
+
 }

@@ -15,7 +15,11 @@ notification and email values stay intact; an invalid optional field opens its
 disclosure so the owner can correct it.
 
 Management uses its dedicated list/catalogue endpoints and retains raw bank
-recipient objects. Same-bank validation explicitly looks up the entered account
+recipient objects. If the initial add-form options read fails, show the actual
+bank error and code inline alongside explicit Retry options; unavailable required
+fields and validation stay absent until a successful read. Do not replace the
+failure with a quiet unavailable-options message, retry automatically, validate
+a recipient or make a write. Only an explicit retry repeats that catalogue read. Same-bank validation explicitly looks up the entered account
 and stages a review; it never registers immediately. Where a same-bank card
 requires currency selection, the owner selects actual offered currencies before
 the source-established batch registration.
@@ -142,6 +146,8 @@ Verify scan prefill, explicit delete review and current-step authorization.
 - Registration form, review and explicit continuation fit all seven languages at normal and large text without repeating validation or saving: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:beneficiaryFormReviewAndContinuationFitEveryLanguageAtNormalAndLargeTextWithoutRepeatingBankActions
 - Successful parent transfer continuation retains payer, amount and memo and uses fresh raw destination/registration identities: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:successfulSaveReturnsToPopulatedGeneralTransferAndQuotesFreshRegisteredIdentityAfterReordering
 - Missing or ambiguous recipient/payer matches cannot quote through a substitute identity after registration: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:ambiguousRegisteredRecipientCannotSelectAnotherDestination,unavailableRegisteredRecipientCannotSelectSameSuffixDestination,ambiguousRetainedGeneralPayerCannotQuoteAfterBeneficiarySave,unavailableRetainedGeneralPayerCannotSwitchToSoleOtherPayerAfterBeneficiarySave
+
+- Initial add-form catalogue failure shows the actual bank error/code and explicit retry; time alone makes no new requests, and successful retry enables fields without validation or writes: app/src/androidTest/java/com/santacruz/modern/BeneficiaryReadErrorTest.kt:initialOptionsFailureShowsActualBankErrorAndOnlyExplicitRetryRestoresForm
 
 ## Test Generation Notes
 

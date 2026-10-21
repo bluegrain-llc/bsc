@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live and offline demo home. Display: Section heading above transfer and payment entry actions. Source: ui/BankingApp.kt:236, ui/LiveBankScreen.kt:1134. Args: none. -->
+    <!-- Context: Fictional demo home beneath the account and card content. Display: Section heading for the demo service-payment shortcuts; the live home has separate Transfer and Pay actions. Source: ui/BankingApp.kt:236. Args: none. -->
     <string name="home_services">Servicios</string>
     <!-- Context: Live and offline demo home. Display: Final section heading above Beneficiaries, after accounts and services. Source: ui/BankingApp.kt:242, ui/LiveBankScreen.kt:1143. Args: none. -->
     <string name="home_recipients">Destinatarios</string>

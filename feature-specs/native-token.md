@@ -9,9 +9,12 @@ Actual enrollment eligibility and owner-account acceptance remain unverified.
 ## Behavior
 
 Home shows a compact Token BSC status and an always available native-management
-entry. Signed-out status is neutral. Ready requires an authenticated exact
-owner/device matching ACTIVE enrollment; other authenticated states call attention
-to setup. The full bank notice stays available on expansion; opening management
+entry. Visible and accessible status text distinguishes four states. Signed-out
+Guidance reads neither the private owner nor enrollment storage. Ready requires
+an authenticated exact owner/device matching ACTIVE enrollment. A readable absent,
+non-active or mismatched enrollment needs attention. An unavailable owner or
+unreadable store reports Unavailable and never claims enrollment is absent.
+Cancellation does not become a status result. The full bank notice stays available on expansion; opening management
 or expanding it never enrolls or authorizes automatically. Closing management
 refreshes local status without repeating the interrupted bank request.
 
@@ -117,12 +120,13 @@ Exercise consent, proof, durable phases, cancellation and one-answer replay.
 
 #### Description
 
-Token display and clipboard lifecycle require Android instrumentation; contract
-translation helpers belong to language-and-accessibility.
+Compute the local token notice status without banking requests, distinguish
+unreadable state from absence and retain cancellation semantics.
 
-#### Status
+#### Test cases
 
-Not covered
+- Signed-out guidance reads no private data, and Ready requires exact active owner/device binding: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:signedOutGuidanceDoesNotReadPrivateOwnerOrEnrollment,readyRequiresActiveEnrollmentForTheExactOwnerAndDevice
+- Unavailable owner/storage cannot claim absence, and cancellation is propagated: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:unreadableEnrollmentOrUnavailableOwnerCannotClaimEnrollmentIsAbsent,cancellationDoesNotBecomeAnEnrollmentStatus
 
 ### android-instrumentation (Compose flows and Android platform integration)
 
@@ -137,6 +141,8 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 - Offline display requires unlock and clears on backgrounding: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:offlineViewerRequiresUnlockAndClearsCodeWhenBackgrounded
 - Automatic authorization preserves confirmed transfer and uncertain-payment protection: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:enrolledNativeTokenAuthorizesOnlyTheConfirmedTransfer,uncertainNativeTokenPaymentRetainsMoneyGuardWithoutRetry
 - Clipboard renewal clears only the app's copied token and offline timeout closes display: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock
+
+- Compact token status states have distinct visible/accessibility wording in every shipped language at normal and enlarged text: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes
 
 ## Test Generation Notes
 

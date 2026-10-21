@@ -131,10 +131,34 @@ internal fun compactAccountType(value: CharSequence): CharSequence = when (searc
 }
 
 private fun currencyLabel(currency: String): String = if (currency in setOf("DOP", "RD$", "PESOS")) "RD$" else currency
-private fun maskedAccount(number: String, bankMask: String? = null): String {
-    val suffix = bankMask?.filter(Char::isDigit)?.takeLast(6)?.takeIf { it.length >= 4 }
-        ?: number.filter(Char::isDigit).takeLast(6).ifBlank { "••••" }
+private fun maskedAccount(number: String, bankMask: String? = null, digits: Int = 6): String {
+    val suffix = bankMask?.filter(Char::isDigit)?.takeLast(digits)?.takeIf { it.length >= 4 }
+        ?: number.filter(Char::isDigit).takeLast(digits).ifBlank { "••••" }
     return "•••• $suffix"
+}
+
+internal fun livePartyMask(party: LiveParty, own: Boolean, card: Boolean, fallbackDigits: Int = 6): String {
+    val raw = party.raw
+    val number = if (own) party.number else raw.pickerText("payeeNumber") ?: party.number
+    val cardAccount = card || listOf("payeeType", "typeShortName", "accountType", "type").any {
+        raw.pickerText(it)?.uppercase(Locale.ROOT)?.replace("_", "") in setOf("CREDITCARD", "DEBITCARD", "CC")
+    }
+    val bankMask = raw.pickerText("maskedNumber")
+    val boundedBankMask = bankMask?.takeIf { value -> value.count(Char::isDigit) in 4..6 &&
+        value.any { it in "•*xX#" } && value.all { it.isDigit() || it.isWhitespace() || it in "•*xX#-" } }
+    return when {
+        cardAccount -> maskedAccount(number, bankMask, digits = 4)
+        bankMask == null -> maskedAccount(number, digits = fallbackDigits)
+        own -> maskedAccount(number, bankMask)
+        else -> boundedBankMask ?: maskedAccount(number, bankMask)
+    }
+}
+
+/** Keep bank labels intact while never falling back to an unvalidated bank mask as the label. */
+internal fun livePartySummary(party: LiveParty, own: Boolean = true, card: Boolean = false): String {
+    val mask = livePartyMask(party, own, card, fallbackDigits = 4)
+    val label = party.raw.pickerText("alias", "name") ?: mask
+    return "$label · $mask · ${party.currency}"
 }
 
 private fun JsonObject.availableMinor(): Long? = pickerText("availableBalance")?.let { value ->
@@ -158,15 +182,7 @@ fun liveAccountOption(id: String, party: LiveParty, own: Boolean, products: List
     val raw = party.raw
     val number = if (own) party.number else raw.pickerText("payeeNumber") ?: party.number
     val product = if (own) products.filter { it.account.number == party.number && it.account.currency.name == party.currency }.singleOrNull() else null
-    val cardAccount = card || product?.type == LiveProductType.CREDIT_CARD ||
-        listOf("payeeType", "typeShortName", "accountType", "type").any {
-            raw.pickerText(it)?.uppercase(Locale.ROOT)?.replace("_", "") in setOf("CREDITCARD", "DEBITCARD", "CC")
-        }
-    val bankMask = raw.pickerText("maskedNumber")
-    val boundedBankMask = bankMask?.takeIf { value -> value.count(Char::isDigit) in 4..6 &&
-        value.any { it in "•*xX#" } && value.all { it.isDigit() || it.isWhitespace() || it in "•*xX#-" } }
-    val mask = if (cardAccount) "•••• ${maskedAccount(number, bankMask).filter(Char::isDigit).takeLast(4)}"
-        else if (own) maskedAccount(number, bankMask) else boundedBankMask ?: maskedAccount(number, bankMask)
+    val mask = livePartyMask(party, own, card || product?.type == LiveProductType.CREDIT_CARD)
     val type = raw.pickerText("typeName", "typeShortName", "accountType")
         ?: product?.raw?.pickerText("accountType", "productName") ?: raw.pickerText("alias") ?: product?.account?.name ?: message(R.string.msg_account)
     val name = if (own) compactAccountType(type) else raw.pickerText("customerName", "name", "alias")?.let(::recipientDisplayName) ?: message(R.string.msg_beneficiary)

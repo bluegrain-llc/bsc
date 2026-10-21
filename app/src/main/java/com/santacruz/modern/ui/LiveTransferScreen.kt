@@ -112,13 +112,21 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         requestJob = scope.launch {
             try {
                 action()
-                if (generation == currentGeneration) result = service.snapshot()
+                if (generation == currentGeneration) {
+                    result = service.snapshot()
+                    (result as? LivePaymentResult.Rejected)?.takeIf {
+                        it.bankCode in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "INVALID_SESSION", "LOGIN_REQUIRED")
+                    }?.let { rejected ->
+                        securityError = joinedText(plainBankText(rejected.message), " (${rejected.bankCode})")
+                        onSessionExpired?.invoke()
+                    }
+                }
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (failure: BankApiException) {
                 if (generation == currentGeneration) {
                     error = message(R.string.msg_text_e3ab0dba67b3, failure.displayMessage ?: message(R.string.msg_the_bank_was_unable_to_process_the_request), failure.code)
-                    if (failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "INVALID_SESSION")) { securityError = error; onSessionExpired?.invoke() }
+                    if (failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "INVALID_SESSION", "LOGIN_REQUIRED")) { securityError = error; onSessionExpired?.invoke() }
                     result = service.snapshot()
                 }
             } catch (_: Exception) {
@@ -165,7 +173,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                 loaded = loaded + (requestedKind to if (initialCard != null) cardPaymentOptions(initialCard, bankOptions) else bankOptions)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                if (failure is BankApiException && failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "INVALID_SESSION")) {
+                if (failure is BankApiException && failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "INVALID_SESSION", "LOGIN_REQUIRED")) {
                     securityError = joinedText(plainBankText(failure.displayMessage), " (${failure.code})")
                     onSessionExpired?.invoke()
                     throw failure
@@ -274,7 +282,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         }
         LiveBeneficiariesScreen(client, onBack = ::returnToTransfer, onChanged = ::returnToTransfer,
             onSessionExpired = onSessionExpired, startAdding = true, initialKind = beneficiaryKind,
-            onAdded = { target -> pendingBeneficiary = target; returnToTransfer() })
+            onAdded = { target -> payeeKey = ""; pendingBeneficiary = target; returnToTransfer() })
         return
     }
 
@@ -416,13 +424,12 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         val payer = reviewedSource
                         val sourceAccount = payer?.let { selected -> accountProducts.map { it.account }.filter {
                             transferNumber(it.number) == transferNumber(selected.number) && it.currency.name == transferCurrency(selected.currency)
-                        }.singleOrNull() } ?: initialSourceAccount?.takeIf { account -> payer == null ||
-                            (transferNumber(account.number) == transferNumber(payer.number) && account.currency.name == transferCurrency(payer.currency)) }
+                        }.singleOrNull() }
                         onReviewHistory(sourceAccount)
                     }
                 })
                 ErrorBanner(error)
-                OutlinedButton(onClick = { reconciliationChecked = false; confirmingReconciliation = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp), enabled = !busy) {
+                OutlinedButton(onClick = { reconciliationChecked = false; confirmingReconciliation = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("$tagPrefix-reconcile"), shape = RoundedCornerShape(17.dp), enabled = !busy) {
                     LocalizedText(message(R.string.msg_i_already_reviewed_the_result_with_the_bank))
                 }
             }
@@ -463,7 +470,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         val selectedDestinationId = if (payeeKey.isEmpty()) "" else kind.name + ":" + payeeKey
                         key("account-summaries") {
                             if (accountSourceLocked && source != null) DetailLine(message(R.string.msg_origin_account), partyDescription(source))
-                            if (payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), partyDescription(payee))
+                            if (payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), livePartySummary(payee, own = false, card = kind == LiveTransferKind.CREDIT_CARD))
                         }
                         key("destination-picker") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -495,7 +502,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     if (destinationUnavailable || (payeeKey.isNotEmpty() && payee == null)) ErrorBanner(message(R.string.ux_destination_unavailable))
                     if (optionsLoadFailed) {
                         contextFailures.forEach { failed ->
-                            ErrorBanner(message(R.string.ux_destination_load_failed, when (failed) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> message(R.string.msg_your_cards_and_services_sent_by_the_bank) }))
+                            ErrorBanner(message(R.string.ux_destination_load_failed, when (failed) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> message(R.string.ux_payment_destinations) }))
                         }
                         TextButton(onClick = { restoreDraft() }, enabled = !busy, modifier = Modifier.testTag("$tagPrefix-retry-destinations")) { LocalizedText(message(R.string.ux_retry_destinations)) }
                     }
@@ -555,12 +562,13 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     try {
                         service.acknowledgeReconciled()
                         result = service.snapshot()
-                        options = null; sourceKey = ""; payeeKey = ""; amount = ""; note = ""; selectedBalance = null; error = null
+                        options = null; sourceKey = ""; retainedSource = null; retainedPayerIdentity = null; reviewedSource = null
+                        payeeKey = ""; amount = ""; note = ""; selectedBalance = null; error = null
                         confirmingReconciliation = false
                         request(message(R.string.msg_loading_accounts_and_recipients)) { loadOptions() }
                     } catch (failure: BankApiException) { error = joinedText(plainBankText(failure.displayMessage), " (${failure.code})"); confirmingReconciliation = false }
-                }, enabled = !busy && reconciliationChecked) { LocalizedText(message(R.string.msg_confirm_review)) }
-            }, dismissButton = { TextButton(onClick = { confirmingReconciliation = false }) { LocalizedText(message(R.string.msg_cancel)) } })
+                }, enabled = !busy && reconciliationChecked, modifier = Modifier.testTag("live-reconciliation-confirm")) { LocalizedText(message(R.string.msg_confirm_review)) }
+            }, dismissButton = { TextButton(onClick = { confirmingReconciliation = false }, modifier = Modifier.testTag("live-reconciliation-cancel")) { LocalizedText(message(R.string.msg_cancel)) } })
     }
     }
 }
@@ -676,7 +684,7 @@ private fun JsonObject.liveSignedDecimal(key: String): BigDecimal? = liveString(
     try { BigDecimal(it) } catch (_: Exception) { null }
 }
 private fun normalizeLiveCurrency(value: String): String = when (val normalized = value.trim().uppercase(java.util.Locale.ROOT)) { "RD$", "PESOS" -> "DOP"; "US$", "DÓLARES", "DOLARES" -> "USD"; else -> normalized }
-private fun partyDescription(party: LiveParty): String = "${party.label} · ${party.maskedNumber} · ${party.currency}"
+private fun partyDescription(party: LiveParty): String = livePartySummary(party)
 private fun checkedPaymentBalance(kind: LiveTransferKind, payee: LiveParty, balance: JsonObject): JsonObject {
     val currency = balance.liveString("currency")
     if (kind == LiveTransferKind.CREDIT_CARD && !currency.isNullOrBlank() && normalizeLiveCurrency(currency) != normalizeLiveCurrency(payee.currency)) {
@@ -686,11 +694,18 @@ private fun checkedPaymentBalance(kind: LiveTransferKind, payee: LiveParty, bala
 }
 private fun quotedDestination(quote: LivePaymentQuote): String {
     val name = quote.payeeInfo.liveString("name")?.takeIf { it.isNotBlank() }
-        ?: quote.payeeInfo.liveString("alias")?.takeIf { it.isNotBlank() } ?: quote.draft.payee.label
+        ?: quote.payeeInfo.liveString("alias")?.takeIf { it.isNotBlank() }
+        ?: quote.draft.payee.raw.liveString("alias")?.takeIf { it.isNotBlank() }
+        ?: quote.draft.payee.raw.liveString("name")?.takeIf { it.isNotBlank() }
     val resolvedNumber = quote.payeeInfo.liveString("payeeNumber")
     val masked = quote.raw.liveString("payeeMaskedNumber")?.takeIf { it.isNotBlank() }
         ?: if (resolvedNumber != null && resolvedNumber != quote.draft.payee.number) "•••• ${resolvedNumber.takeLast(4)}" else quote.draft.payee.maskedNumber
-    return "${recipientDisplayName(plainBankText(name).toString())} · $masked · ${quote.destinationCurrency}"
+    val display = LiveParty(JsonObject(quote.draft.payee.raw + buildJsonObject {
+        put("maskedNumber", masked)
+        resolvedNumber?.let { put("payeeNumber", it) }
+    }))
+    val safeMask = livePartyMask(display, own = false, card = quote.draft.kind == LiveTransferKind.CREDIT_CARD, fallbackDigits = 4)
+    return "${name?.let { recipientDisplayName(plainBankText(it).toString()) } ?: safeMask} · $safeMask · ${quote.destinationCurrency}"
 }
 
 /** Explicit whitelist prevents sharing tokens, opaque challenge data or arbitrary server fields. */

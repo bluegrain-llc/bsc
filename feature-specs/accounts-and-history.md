@@ -25,7 +25,16 @@ history action, also available directly on each home account card; Back returns
 to details from either entry. Per-account loaded rows, pagination, query and
 direction survive Back and reopening without another bank read. Explicit history
 refresh replaces that history; account refresh, committed money operations and
-logout/expiry invalidate cached histories. Failed first reads stay unloaded with
+logout/expiry invalidate cached histories. Leaving a transfer with an outstanding
+durable money marker immediately refreshes the pending-operation banner and
+invalidates both cached histories and active rows, pagination, counts, filters
+and reconciliation controls. Selecting another account cannot cache those stale
+rows again. Its later history entry must complete a fresh read before history
+reconciliation becomes available. Normal transfer Back without a money marker
+continues to preserve loaded histories. A failed fresh read from the unresolved
+result shortcut cannot restore a pre-operation cached snapshot: leaving and
+reentering the account requires another fresh read, and reconciliation remains
+unavailable until that read succeeds. Failed first reads stay unloaded with
 explicit retry. A failed load-more read preserves already loaded rows and filters; it cannot
 silently replace them with a successful empty result. Explicit refresh invalidates
 the old rows before reloading; a failed refresh leaves history unloaded. Search over loaded title/reference/detail
@@ -417,6 +426,11 @@ Exercise account actions, explicit history loading, local filters and export iso
 - Direct account history retains loaded rows and filters until refresh, and FAQ read failures require explicit retry: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:directAccountHistoryRetainsFiltersUntilRefresh,faqReadFailureRetriesOnlyAfterExplicitTap
 
 - Unknown-transfer navigation uses a fresh history read only for the exact reviewed payer; missing or ambiguous identity returns to accounts without substitution, money replay or guard acknowledgment: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferOpensFreshHistoryForExactReviewedPayer,unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory,unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory
+
+- Returning from unknown money invalidates both active and cached history across a different-account round trip, updates the pending notice and gates reconciliation on a fresh read: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownBackInvalidatesDirectHistoryAfterAnotherAccountRoundTrip,unknownBackInvalidatesDetailsHistoryAfterAnotherAccountRoundTrip
+- Restored uncertainty and ambiguous account-scoped payer matching cannot substitute the configured initial account for reviewed-source evidence: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferWithAmbiguousScopedPayerReturnsAccountsWithoutSubstituteHistory,restoredUnknownTransferFromAnotherAccountNeverSubstitutesHistory
+
+- A failed unresolved-result history shortcut cannot restore the pre-operation cache after leaving and reentering; another fresh read is required while the money guard remains: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownHistoryShortcutFailureCannotRestorePreOperationCache
 
 ## Test Generation Notes
 

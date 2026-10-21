@@ -16,6 +16,7 @@ and `values-pt`. Each directory contains:
 - `strings.xml`: interface copy, validation, status messages and app terms.
 - `language.xml`: language controls and the app's document-type labels.
 - `demo.xml`: presentation of fictional account/service/transaction text.
+- `flows.xml`: concise navigation, operation-review and token-status copy.
 - `plurals.xml`: quantity-dependent labels and related status text.
 
 All languages ship offline. Follow the existing locale selection and formatting

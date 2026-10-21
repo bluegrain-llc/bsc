@@ -17,12 +17,33 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.Alignment
 import com.santacruz.modern.R
 import com.santacruz.modern.i18n.*
+import com.santacruz.modern.security.TokenAccount
+import com.santacruz.modern.security.TokenPhase
+import com.santacruz.modern.security.TokenRecord
+import java.util.concurrent.CancellationException
 
 internal val LocalNativeTokenRevision = staticCompositionLocalOf { 0 }
 
-/** The compact home notice keeps the bank's original requirement available on expansion. */
+enum class TokenNoticeStatus { GUIDANCE, READY, NEEDS_ATTENTION, UNAVAILABLE }
+
+/** Read-only local enrollment status; a failed read is not evidence that enrollment is absent. */
+internal fun tokenNoticeStatus(authenticated: Boolean, owner: () -> TokenAccount?, readRecord: () -> TokenRecord?): TokenNoticeStatus {
+    if (!authenticated) return TokenNoticeStatus.GUIDANCE
+    return try {
+        val account = owner() ?: return TokenNoticeStatus.UNAVAILABLE
+        val record = readRecord()
+        if (record?.phase == TokenPhase.ACTIVE && record.account.matches(account)) TokenNoticeStatus.READY
+        else TokenNoticeStatus.NEEDS_ATTENTION
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        TokenNoticeStatus.UNAVAILABLE
+    }
+}
+
+/** Full guidance in Settings/help; compact home status retains the original notice on expansion. */
 @Composable
-fun TokenBscNotice(compact: Boolean = false, activeEnrollment: Boolean = false, needsSetup: Boolean = false) {
+fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNoticeStatus.GUIDANCE) {
     if (!compact) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodyMedium)
@@ -33,11 +54,15 @@ fun TokenBscNotice(compact: Boolean = false, activeEnrollment: Boolean = false, 
     var expanded by remember { mutableStateOf(false) }
     val expansionState = localized(message(if (expanded) R.string.ux_expanded else R.string.ux_collapsed))
     Surface(Modifier.fillMaxWidth().testTag("token-bsc-notice"), shape = RoundedCornerShape(16.dp),
-        color = if (needsSetup) Lime else MaterialTheme.colorScheme.surfaceContainerLow) {
+        color = if (status == TokenNoticeStatus.NEEDS_ATTENTION) Lime else MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                LocalizedText(message(if (activeEnrollment) R.string.ux_token_ready else R.string.token_bsc_title),
-                    style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), color = Forest)
+                LocalizedText(message(when (status) {
+                    TokenNoticeStatus.GUIDANCE -> R.string.token_bsc_title
+                    TokenNoticeStatus.READY -> R.string.ux_token_ready
+                    TokenNoticeStatus.NEEDS_ATTENTION -> R.string.ux_token_attention
+                    TokenNoticeStatus.UNAVAILABLE -> R.string.ux_token_status_unavailable
+                }), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f).testTag("token-bsc-status"), color = Forest)
                 IconButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("token-bsc-notice-expand").semantics { stateDescription = expansionState }) {
                     LocalizedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         message(R.string.token_bsc_notice))

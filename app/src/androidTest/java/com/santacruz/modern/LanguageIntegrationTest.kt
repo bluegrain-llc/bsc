@@ -538,6 +538,50 @@ class LanguageIntegrationTest {
         assertTrue(bank.requests.isEmpty())
     }
 
+    @Test fun compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes() {
+        var status by mutableStateOf(TokenNoticeStatus.GUIDANCE)
+        var scale by mutableFloatStateOf(1f)
+        var openedManagement = 0
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale),
+                LocalNativeTokenAction provides { openedManagement++ }) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+                    TokenBscNotice(compact = true, status = status)
+                }
+            }
+        }
+        val labels = mapOf(TokenNoticeStatus.GUIDANCE to R.string.token_bsc_title,
+            TokenNoticeStatus.READY to R.string.ux_token_ready,
+            TokenNoticeStatus.NEEDS_ATTENTION to R.string.ux_token_attention,
+            TokenNoticeStatus.UNAVAILABLE to R.string.ux_token_status_unavailable)
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            assertEquals("All four status meanings need distinct accessible text", 4,
+                labels.values.map { message(it).resolve(displayContext).toString() }.toSet().size)
+            for (size in listOf(1f, 1.5f)) {
+                for ((value, label) in labels) {
+                    compose.runOnIdle { scale = size; status = value }
+                    compose.onNodeWithTag("token-bsc-status").performScrollTo()
+                        .assertTextEquals(message(label).resolve(displayContext).toString()).assertIsDisplayed()
+                    compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                    if (value == TokenNoticeStatus.NEEDS_ATTENTION || value == TokenNoticeStatus.UNAVAILABLE) {
+                        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                        java.io.File(folder, "$tag-token-${value.name.lowercase(Locale.ROOT)}-$size.png").outputStream().use {
+                            image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                        }
+                    }
+                    assertEquals(0, openedManagement)
+                }
+            }
+        }
+        compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
+        compose.onNodeWithText(message(R.string.token_bsc_notice).resolve(displayContext).toString()).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, openedManagement) }
+    }
+
     @Test fun simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText() {
         val bank = FakeBank()
         val client = bank.client()

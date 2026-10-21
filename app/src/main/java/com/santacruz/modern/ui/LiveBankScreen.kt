@@ -616,6 +616,21 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         onDispose { savedLogin.cancel() }
     }
 
+    fun invalidateUncertainHistory() {
+        outstandingOperation = submissionGuard.isOutstanding()
+        if (!outstandingOperation) return
+        // Clear the active snapshot too: selecting another account must not cache old rows again.
+        historyCache.clear()
+        transactions = emptyList()
+        historyLoaded = false
+        page = 0
+        maxResults = 0
+        historyQuery = ""
+        historyDirection = "ALL"
+        confirmReconciliation = false
+        reconciliationChecked = false
+    }
+
     fun rememberHistory() {
         val account = selectedAccount ?: return
         if (historyLoaded) historyCache[account.id to account.currency] = LiveHistorySnapshot(
@@ -689,6 +704,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             scannedRecipient = null
             error = null
         } else if (transferOpen) {
+            invalidateUncertainHistory()
             transferOpen = false
             error = null
         } else if (cardManagement) {
@@ -935,6 +951,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 onSessionExpired = { closeSession(exit = false, message = message(R.string.msg_your_banking_session_has_been_closed_log_in_again)) },
                 optionsCache = transferOptionsCache, accountProducts = products, balancesHidden = balancesHidden,
                 onReviewHistory = { account ->
+                    invalidateUncertainHistory()
                     transferOpen = false; transferBeneficiary = null
                     selectedCard = null; cardHistoryOpen = false; cardManagement = false
                     if (account != null) {
@@ -945,7 +962,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 },
                 initialCard = if (paymentMode) selectedCard else null,
                 initialFundingProduct = if (paymentMode && selectedCard != null) selectedCard!!.linkedProducts(products).filter { it.type == LiveProductType.DEPOSIT }.singleOrNull() else null,
-                onBack = { transferOpen = false; transferBeneficiary = null },
+                onBack = { invalidateUncertainHistory(); transferOpen = false; transferBeneficiary = null },
                 onCommitted = {
                     transferOpen = false
                     transferBeneficiary = null
@@ -1034,14 +1051,11 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             if (!terminating && !faqOpen && challenge == null && devicePending == null && selectedAccount == null && selectedCard == null) {
                 item {
                     val tokenRevision = LocalNativeTokenRevision.current
-                    val tokenActive = remember(context, client, authenticated, tokenRevision) {
-                        authenticated && runCatching {
-                            val record = com.santacruz.modern.security.EncryptedTokenStore(context).read()
-                            record?.phase == com.santacruz.modern.security.TokenPhase.ACTIVE &&
-                                record.account.matches(client!!.tokenAccount())
-                        }.getOrDefault(false)
+                    val tokenStatus = remember(context, client, authenticated, tokenRevision) {
+                        tokenNoticeStatus(authenticated, owner = { client?.tokenAccount() },
+                            readRecord = { com.santacruz.modern.security.EncryptedTokenStore(context).read() })
                     }
-                    TokenBscNotice(compact = true, activeEnrollment = tokenActive, needsSetup = authenticated && !tokenActive)
+                    TokenBscNotice(compact = true, status = tokenStatus)
                 }
             }
             if (readError != null && !terminating) item {

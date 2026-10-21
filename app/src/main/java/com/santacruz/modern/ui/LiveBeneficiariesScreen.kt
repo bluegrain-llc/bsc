@@ -408,6 +408,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                         }
                         if (current is LiveBeneficiaryResult.Rejected) ErrorBanner(joinedText(plainBankText(current.message), " (${current.code})"))
                         if (options == null) {
+                            ErrorBanner(error)
                             LocalizedText(if (busy) message(R.string.msg_consulting_bank_options) else message(R.string.msg_the_bank_options_could_not_be_consulted), color = Muted)
                             LargeButton(message(R.string.msg_consult_options), { request { busyLabel = message(R.string.msg_consulting_banks_and_recipient_options)
                 val fetched = service.options(kind); ensureScreen(); options = fetched } }, enabled = !busy)

@@ -1,29 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live bank toolbar overflow menu; signed-in and signed-out states. Display: Accessibility label for the button that opens Settings, Help and eligible Log out actions. Source: ui/LiveBankScreen.kt:1004. Args: none. -->
+    <!-- Context: Live bank toolbar overflow menu; signed-in and signed-out states. Display: Accessibility label for the button that opens Settings, Help and eligible Log out actions. Source: ui/LiveBankScreen.kt:1021. Args: none. -->
     <string name="ux_more_actions">Інші дії</string>
-    <!-- Context: Signed-out live home with saved access; manual-login fallback. Display: Button opens editable username/password form without biometric approval or a bank request. Source: ui/LiveBankScreen.kt:1430. Args: none. -->
+    <!-- Context: Signed-out live home with saved access; manual-login fallback. Display: Button opens editable username/password form without biometric approval or a bank request. Source: ui/LiveBankScreen.kt:1444. Args: none. -->
     <string name="ux_use_another_account">Використати інший обліковий запис</string>
-    <!-- Context: Signed-out live home with remembered credentials. Display: Primary login button; an explicit tap starts biometric unlock before normal bank login. The username is a preview, not proof of authentication. Source: ui/LiveBankScreen.kt:1422. Args: %1$s = remembered username from encrypted device credential storage; preview only, preserve arbitrary user text. -->
+    <!-- Context: Signed-out live home with remembered credentials. Display: Primary login button; an explicit tap starts biometric unlock before normal bank login. The username is a preview, not proof of authentication. Source: ui/LiveBankScreen.kt:1436. Args: %1$s = remembered username from encrypted device credential storage; preview only, preserve arbitrary user text. -->
     <string name="ux_login_as">Увійти як %1$s</string>
-    <!-- Context: Live home with an active locally stored Token BSC enrollment. Display: Compact status label describing local enrollment only; does not claim current bank authentication or acceptance of any operation. Source: ui/TokenBscHelp.kt:39. Args: none. -->
+    <!-- Context: Authenticated live home with a readable active local Token BSC enrollment matching the exact current owner and device. Display: Visible and accessible compact status heading describing local enrollment only; does not claim current bank approval or operation authorization. Source: ui/TokenBscHelp.kt:62. Args: none. -->
     <string name="ux_token_ready">Token BSC налаштовано</string>
-    <!-- Context: Live transfer/payment draft and new-beneficiary form. Display: Expandable section button for optional memo or beneficiary alias/comment/notification fields. Expansion never validates, saves or sends. Source: ui/LiveBeneficiariesScreen.kt:427, ui/LiveTransferScreen.kt:517. Args: none. -->
+    <!-- Context: Live transfer/payment draft and new-beneficiary form. Display: Expandable section button for optional memo or beneficiary alias/comment/notification fields. Expansion never validates, saves or sends. Source: ui/LiveBeneficiariesScreen.kt:428, ui/LiveTransferScreen.kt:524. Args: none. -->
     <string name="ux_additional_details">Додаткові відомості</string>
-    <!-- Context: Live transfer/payment review with a current bank quote. Display: Expandable section button for supplementary bank quote amounts, taxes and exchange-rate details; required fees and total debit stay visible. Source: ui/LiveTransferScreen.kt:318. Args: none. -->
+    <!-- Context: Live transfer/payment review with a current bank quote. Display: Expandable section button for supplementary bank quote amounts, taxes and exchange-rate details; required fees and total debit stay visible. Source: ui/LiveTransferScreen.kt:326. Args: none. -->
     <string name="ux_quote_details">Деталі розрахунку</string>
-    <!-- Context: Live transfer destination picker combining own accounts and saved recipients. Display: Optional category filter label; includes all successfully loaded categories with failures separately visible. Filtering never selects or submits. Source: ui/LiveTransferScreen.kt:441. Args: none. -->
+    <!-- Context: Live transfer destination picker combining own accounts and saved recipients. Display: Optional category filter label; includes all successfully loaded categories with failures separately visible. Filtering never selects or submits. Source: ui/LiveTransferScreen.kt:448. Args: none. -->
     <string name="ux_all_destinations">Усі одержувачі</string>
-    <!-- Context: Live transfer draft after one or more destination categories fail to load. Display: Inline button explicitly retries failed bank destination reads without submitting any transfer. Source: ui/LiveTransferScreen.kt:500. Args: none. -->
+    <!-- Context: Live transfer draft after one or more destination categories fail to load. Display: Inline button explicitly retries failed bank destination reads without submitting any transfer. Source: ui/LiveTransferScreen.kt:507. Args: none. -->
     <string name="ux_retry_destinations">Завантажити одержувачів знову</string>
     <!-- Context: Confirmed complete beneficiary registration with an available transfer continuation. Display: Button returns to or opens a transfer draft. A uniquely matching freshly loaded bank payee may be selected; no funds are sent. Source: ui/LiveBeneficiariesScreen.kt:375. Args: none. -->
     <string name="ux_continue_transfer">Продовжити переказ</string>
-    <!-- Context: Live transfer draft after a retained or newly registered recipient cannot be uniquely matched in fresh bank choices. Display: Inline error requires explicit selection; never substitutes another destination or submits funds. Source: ui/LiveTransferScreen.kt:495. Args: none. -->
+    <!-- Context: Live transfer draft after a retained or newly registered recipient cannot be uniquely matched in fresh bank choices. Display: Inline error requires explicit selection; never substitutes another destination or submits funds. Source: ui/LiveTransferScreen.kt:502. Args: none. -->
     <string name="ux_destination_unavailable">Вибраний одержувач недоступний або неоднозначний. Виберіть одержувача зі списку банку.</string>
-    <!-- Context: Live transfer draft when one destination category failed to load. Display: Inline error names the failed category; a separate explicit Retry reloads reads only. Source: ui/LiveTransferScreen.kt:498. Args: %1$s = localized destination category label, such as own accounts, Banco Santa Cruz or other banks. -->
+    <!-- Context: Live transfer/payment draft when one destination category failed to load. Display: Inline error names the failed category; a separate explicit Retry repeats bank reads only, without validating, authorizing or sending. Source: ui/LiveTransferScreen.kt:505. Args: %1$s = localized destination category label: own accounts, Banco Santa Cruz, other banks, or cards and services in payment mode. -->
     <string name="ux_destination_load_failed">Не вдалося завантажити одержувачів: %1$s</string>
-    <!-- Context: Expandable optional form or quote detail sections. Display: Accessibility state description for a disclosure button whose content is visible. Source: ui/Components.kt:192, ui/TokenBscHelp.kt:34. Args: none. -->
+    <!-- Context: Expandable optional form or quote detail sections. Display: Accessibility state description for a disclosure button whose content is visible. Source: ui/Components.kt:192, ui/TokenBscHelp.kt:55. Args: none. -->
     <string name="ux_expanded">Розгорнуто</string>
-    <!-- Context: Expandable optional form or quote detail sections. Display: Accessibility state description for a disclosure button whose content is hidden. Source: ui/Components.kt:192, ui/TokenBscHelp.kt:34. Args: none. -->
+    <!-- Context: Expandable optional form or quote detail sections. Display: Accessibility state description for a disclosure button whose content is hidden. Source: ui/Components.kt:192, ui/TokenBscHelp.kt:55. Args: none. -->
     <string name="ux_collapsed">Згорнуто</string>
+    <!-- Context: Authenticated live home with readable local enrollment that is absent, belongs to another owner/device or is not active. Display: Visible and accessible attention heading asks the user to review native Token BSC setup; does not enroll, replace an uncertain enrollment or authorize an operation. Source: ui/TokenBscHelp.kt:63. Args: none. -->
+    <string name="ux_token_attention">Перевірте Token BSC</string>
+    <!-- Context: Authenticated live home when the current token owner or encrypted local enrollment cannot be read. Display: Visible and accessible status heading; distinguishes unavailable status from absent enrollment and keeps native management available without changing token state. Source: ui/TokenBscHelp.kt:64. Args: none. -->
+    <string name="ux_token_status_unavailable">Статус Token BSC недоступний</string>
+    <!-- Context: Live card/service payment when destination options could not be loaded. Display: Concise category name inserted into the inline destination-read error; not a page subtitle or an authorization. Source: ui/LiveTransferScreen.kt:505. Args: none. -->
+    <string name="ux_payment_destinations">Картки та послуги</string>
 </resources>

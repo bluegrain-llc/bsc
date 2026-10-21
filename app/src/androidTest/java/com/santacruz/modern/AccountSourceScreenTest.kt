@@ -28,7 +28,7 @@ import java.util.Locale
 /** Real Compose forms; every bank response and identity is fictional. No financial submission. */
 class AccountSourceScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false) : BankTransport {
+    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         var remainingFailures = if (failingContext != null) 1 else 0
@@ -40,7 +40,9 @@ class AccountSourceScreenTest {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-anonymous"}}"""
                 request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true}}"""
                 route in setOf("getMyAccountsPayees", "getAccountsThirdPartyPayees", "getInterbankingPayees", "getCreditCardPayees", "getContractServices") -> {
-                    val payeeType = if (route == "getCreditCardPayees") "CREDIT_CARD" else if (route == "getContractServices") "SERVICE" else "ACCOUNT"
+                    val payeeType = if (route == "getCreditCardPayees") "CREDIT_CARD" else if (route == "getContractServices") "SERVICE" else if (unsafePartyMasks && route == "getAccountsThirdPartyPayees") "CREDIT_CARD" else "ACCOUNT"
+                    val sourceMask = if (unsafePartyMasks) ",\"maskedNumber\":\"000123456\"" else ""
+                    val recipientMask = if (unsafePartyMasks && route == "getAccountsThirdPartyPayees") ",\"payeeNumber\":\"5555444433332222\",\"maskedNumber\":\"5555444433332222\"" else ""
                     val chosen = if (eligible) (if (enrichSameBankPayer) "00123456" else "123456") else "777777"
                     val chosenCurrency = if (enrichSameBankPayer) "DOP" else "RD$"
                     val payerType = if (enrichSameBankPayer && route == "getAccountsThirdPartyPayees") ",\"typeShortName\":\"SAVINGS\""
@@ -48,7 +50,7 @@ class AccountSourceScreenTest {
                     val priorPayer = if (ambiguousEnrichedPayer && route == "getAccountsThirdPartyPayees") ",{\"number\":\"$chosen\",\"currency\":\"$chosenCurrency\",\"alias\":\"Chosen bank account\"}" else ""
                     val contract = if (route == "getContractServices") ",\"contractNumber\":\"fictional-service-contract\"" else ""
                     val otherPayer = if (singlePayer) "" else """{"number":"999999","currency":"DOP","alias":"Other account"},"""
-                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract}]}"""
+                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType$sourceMask}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract$recipientMask}]}"""
                 }
                 route == "getCreditCardBalance" -> paymentBalances?.let { JsonObject(it + ("currency" to JsonPrimitive("DOP"))).toString() }
                     ?: """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
@@ -75,10 +77,11 @@ class AccountSourceScreenTest {
             return BankHttpResponse(200, body)
         }
     }
-    private fun launch(bank: Bank, payment: Boolean = false, scoped: Boolean = true, language: State<String>? = null, textScale: State<Float>? = null) {
+    private fun launch(bank: Bank, payment: Boolean = false, scoped: Boolean = true, language: State<String>? = null, textScale: State<Float>? = null,
+        loggedIn: Boolean = true, onSessionExpired: (() -> Unit)? = null): MobileBankClient {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
-        runBlocking { client.login("fake-user", "fake-password") }
+        if (loggedIn) runBlocking { client.login("fake-user", "fake-password") }
         PersistentSubmissionGuard(compose.activity).acknowledgeReconciled()
         compose.setContent {
             val tag = language?.value ?: "es"
@@ -91,9 +94,11 @@ class AccountSourceScreenTest {
             CompositionLocalProvider(LocalContext provides translated, LocalConfiguration provides config, LocalAppLocale provides locale,
                 LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 SantaCruzTheme { LiveTransferScreen(client, {}, {}, paymentMode = payment,
-                    initialSourceAccount = if (scoped) Account("selected", "Chosen summary account", "000123456", Currency.DOP, 1000000) else null) }
+                    initialSourceAccount = if (scoped) Account("selected", "Chosen summary account", "000123456", Currency.DOP, 1000000) else null,
+                    onSessionExpired = onSessionExpired) }
             }
         }
+        return client
     }
     private fun pickerInput(tag: String) = compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)))
     private fun waitFor(tag: String) = compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
@@ -364,6 +369,58 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests() {
+        val bank = Bank()
+        val terminated = java.util.concurrent.atomic.AtomicInteger()
+        launch(bank, loggedIn = false, onSessionExpired = { terminated.incrementAndGet() })
+        compose.waitUntil(10_000) { terminated.get() > 0 }
+        compose.onNodeWithText("LOGIN_REQUIRED", substring = true).assertExists()
+        assertEquals(1, terminated.get())
+        assertTrue(bank.routes.isEmpty())
+        assertTrue(bank.quotes.isEmpty())
+    }
+
+    @Test fun loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending() {
+        val bank = Bank()
+        val terminated = java.util.concurrent.atomic.AtomicInteger()
+        val client = launch(bank, onSessionExpired = { terminated.incrementAndGet() })
+        waitFor("live-transfer-amount")
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.runOnIdle { client.clearSession() }
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        compose.waitUntil(10_000) { terminated.get() > 0 }
+        compose.onNode(hasText("LOGIN_REQUIRED", substring = true) and hasAnyAncestor(isDialog())).assertExists()
+        assertEquals(1, terminated.get())
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("checkTransaction"))
+        assertFalse(bank.routes.contains("submitTransaction"))
+        assertFalse(PersistentSubmissionGuard(compose.activity).isOutstanding())
+    }
+
+    @Test fun passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks() {
+        val bank = Bank(unsafePartyMasks = true); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.onNodeWithText("Chosen bank account · •••• 123456 · RD$").assertExists()
+        compose.onNodeWithText("000123456", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Banco Santa Cruz").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination") and hasClickAction()).performClick()
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        compose.onNodeWithText("Fictional destination · •••• 2222 · DOP").assertExists()
+        compose.onNodeWithText("5555444433332222", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("332222", substring = true).assertDoesNotExist()
+        assertTrue(bank.quotes.isEmpty())
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        waitFor("live-transfer-submit")
+        assertEquals("5555444433332222", bank.quotes.single()["payeeNumber"]!!.jsonPrimitive.content)
+        assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
         assertFalse(bank.routes.contains("submitTransaction"))
     }
 

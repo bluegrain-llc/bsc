@@ -383,9 +383,11 @@ def table_rows(content, columns, fail, companion_columns=()):
     tables = []
     # Generated references are not maintained rows. A flow's other declared
     # table owns its rows; every remaining pipe row must be diagnosed.
+    # With no primary schema, check ownership only (preambles/generated output).
     source = MarkdownSource(content).without(GENERATED)
     lines = source.splitlines()
     visible_lines = source.visible.splitlines()
+    row_lines = lines if columns else visible_lines
     covered = set()
 
     def cells(line):
@@ -410,7 +412,7 @@ def table_rows(content, columns, fail, companion_columns=()):
                 len(values) == width and all(re.fullmatch(r":?-+:?", value) for value in values))
 
     for i, line in enumerate(lines):
-        if not markdown_table_row(line):
+        if not markdown_table_row(row_lines[i]):
             continue
         header = cells(line)
         if header not in (columns, *companion_columns):
@@ -422,7 +424,7 @@ def table_rows(content, columns, fail, companion_columns=()):
         covered.update((i, i + 1))
         rows = []
         for j, row in enumerate(lines[i + 2:], i + 2):
-            if not markdown_table_row(row):
+            if not markdown_table_row(row_lines[j]):
                 break
             covered.add(j)
             values = source_cells(row, visible_lines[j])
@@ -434,9 +436,10 @@ def table_rows(content, columns, fail, companion_columns=()):
         if header == columns:
             tables.append(rows)
     for i, line in enumerate(lines):
-        if i not in covered and markdown_table_row(line):
-            fail(f"orphan {columns[0]} row outside its maintained table: {line}")
-    if len(tables) != 1 or not tables[0]:
+        if i not in covered and markdown_table_row(row_lines[i]):
+            label = columns[0] if columns else "unowned"
+            fail(f"orphan {label} row outside its maintained table: {line}")
+    if columns and (len(tables) != 1 or not tables[0]):
         fail(f"needs exactly one nonempty {' / '.join(columns)} table")
     return tables[0] if tables else []
 
@@ -566,6 +569,8 @@ def validate_ui(root, write_diagrams=False):
         content = texts[file]
         dependencies(file, content.without(GENERATED), "layout")
         headings = list(re.finditer(r"^## (" + ID + r")$", content, re.M))
+        table_rows(content.slice(0, headings[0].start() if headings else len(content)),
+                   None, lambda msg: fail(file, f"before layout heading: {msg}"))
         if not headings:
             fail(file, "layout document needs kebab-case level-two layout headings")
         for i, heading in enumerate(headings):
@@ -627,6 +632,8 @@ def validate_ui(root, write_diagrams=False):
         flow_body = content.slice(offset, offset + len(flow_body))
         modeled.append(file.stem)
         headings = list(re.finditer(r"^### (" + ID + r")$", flow_body, re.M))
+        table_rows(flow_body.slice(0, headings[0].start() if headings else len(flow_body)),
+                   None, lambda msg: fail(file, f"before flow heading: {msg}"))
         if not headings:
             fail(file, "User Flows needs kebab-case level-three flow headings")
         for i, heading in enumerate(headings):
@@ -726,15 +733,18 @@ def validate_ui(root, write_diagrams=False):
         matches = [m for m in GENERATED.finditer(body) if m.group(1) == key]
         if len(matches) != 1:
             fail(file, f"{key}: needs one marked generated diagram section")
-        # Generated reference tables have two cells; maintained tables have more.
-        # Reject even a range starting midway through a maintained table.
-        elif any(markdown_table_row(line) and len(line.strip().strip("|").split("|")) in
-                 {len(c) for c in (GLOSSARY_COLUMNS, LAYOUT_COLUMNS, STATE_COLUMNS, TRANSITION_COLUMNS)}
-                 for line in markdown_blocks(matches[0].group()).splitlines()):
-            fail(file, f"{key}: generated diagram encloses maintained table rows")
-        elif matches[0].group() != expected:
+            continue
+        match = matches[0]
+        # Only the generated reference table owns pipe rows here. Preserve
+        # malformed source of any width; document masks exclude literal examples.
+        generated_source = body.slice(match.start() + len(f"<!-- ui-diagram:{key}:start -->\n"),
+                                      match.end() - len(f"<!-- ui-diagram:{key}:end -->"))
+        table_rows(generated_source, None,
+                   lambda msg: fail(file, f"{key}: generated diagram encloses maintained table rows: {msg}"),
+                   (("Node", "Reference"),))
+        if match.group() != expected:
             if write_diagrams:
-                updates[file] = updates.get(file, texts[file]).replace(matches[0].group(), expected, 1)
+                updates[file] = updates.get(file, texts[file]).replace(match.group(), expected, 1)
             else:
                 fail(file, f"stale diagram {key}; run --write-diagrams")
     if not errors and write_diagrams:

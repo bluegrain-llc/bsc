@@ -209,6 +209,104 @@ class UIContractsTest(unittest.TestCase):
                 self.assertEqual(before, {p: p.read_bytes() for p in before})
                 file.write_text(original)
 
+    def test_unowned_transition_rows_and_tables_before_first_flow_never_disappear(self):
+        original = self.flow.read_text()
+        row = next(line for line in original.splitlines() if line.startswith('| failed |'))
+        for source in ['failed', 'absent']:
+            for whole_table in [False, True]:
+                with self.subTest(source=source, whole_table=whole_table):
+                    moved = row.replace('| failed |', '| ' + source + ' |', 1)
+                    if whole_table:
+                        moved = table(CHECKER.TRANSITION_COLUMNS, [moved.strip('|').split('|')])
+                    content = original.replace(row + '\n', '', 1)
+                    self.flow.write_text(content.replace('### enter', moved + '\n\n### enter', 1))
+                    before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                    self.assertIn('before flow heading: orphan unowned row', self.errors())
+                    errors, report = self.check(write=True)
+                    self.assertIn('before flow heading: orphan unowned row', '\n'.join(errors))
+                    self.assertEqual(4, report['states'])
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+                    self.assertEqual(4, CHECKER.GENERATED.search(self.flow.read_text()).group().count(' -->|'))
+
+    def test_unowned_layout_and_state_rows_include_malformed_or_missing_headings(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, heading, columns, prefix in [
+            (self.layout, '## form', CHECKER.LAYOUT_COLUMNS, '| ' + anchor('destination')),
+            (self.flow, '### enter', CHECKER.STATE_COLUMNS, '| ' + anchor('external')),
+        ]:
+            for keep_heading in [False, True]:
+                for width in [1, len(columns), len(columns) + 1]:
+                    with self.subTest(file=file.name, keep_heading=keep_heading, width=width):
+                        for path, source in originals.items():
+                            path.write_bytes(source)
+                        original = file.read_text()
+                        row = next(line for line in original.splitlines() if line.startswith(prefix))
+                        values = [value.strip() for value in row.strip('|').split('|')]
+                        if file == self.layout:
+                            values[1] = 'invalid-parent'
+                        values = values[:width] + ['extra'] * max(0, width - len(values))
+                        moved = table(columns, [values])
+                        content = original.replace(row + '\n', '', 1)
+                        file.write_text(content.replace(heading, moved + ('\n' + heading if keep_heading else ''), 1))
+                        before = {p: p.read_bytes() for p in originals}
+                        self.assertIn('orphan unowned row', self.errors())
+                        self.assertIn('orphan unowned row', '\n'.join(self.check(write=True)[0]))
+                        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_introductory_prose_and_literal_tables_do_not_declare_unowned_source(self):
+        for file, heading in [(self.layout, '## form'), (self.flow, '### enter')]:
+            self.replace(file, heading, 'Explanatory introduction.\n\n'
+                         '```text\n| not | maintained | source |\n```\n\n'
+                         '    | indented | literal |\n\n'
+                         '<!--\n| hidden | table |\n-->\n\n' + heading)
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        self.assertEqual([], self.check()[0])
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_generated_range_preserves_malformed_source_regardless_of_width(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, key, prefix in [
+            (self.layout, 'form', '| ' + anchor('destination')),
+            (self.flow, 'enter', '| ' + anchor('external')),
+            (self.flow, 'enter', '| failed |'),
+        ]:
+            for width in [1, 2, 6, 8, 10]:
+                with self.subTest(prefix=prefix, width=width):
+                    for path, source in originals.items():
+                        path.write_bytes(source)
+                    original = file.read_text()
+                    row = next(line for line in original.splitlines() if line.startswith(prefix))
+                    values = [value.strip() for value in row.strip('|').split('|')]
+                    if prefix == '| failed |':
+                        values[0] = 'absent'
+                    elif file == self.layout:
+                        values[1] = 'invalid-parent'
+                    values = values[:width] + ['extra'] * max(0, width - len(values))
+                    marker = f'<!-- ui-diagram:{key}:start -->\n'
+                    content = original.replace(marker, '', 1)
+                    file.write_text(content.replace(row, marker + '| ' + ' | '.join(values) + ' |', 1))
+                    before = {p: p.read_bytes() for p in originals}
+                    self.assertIn('encloses maintained table rows', self.errors())
+                    self.assertIn('encloses maintained table rows', '\n'.join(self.check(write=True)[0]))
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+                    self.assertEqual(4, CHECKER.GENERATED.search(self.flow.read_text()).group().count(' -->|'))
+
+    def test_generated_reference_rows_and_literal_neighbors_regenerate_by_ownership(self):
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        self.replace(self.flow, '<!-- ui-diagram:enter:start -->',
+                     '<!-- ui-diagram:enter:start -->\n'
+                     '```text\n| one | two | three | four | five | six |\n```\n\n'
+                     '    | one | two | three | four | five | six |\n\n'
+                     '<!--\n| one | two | three | four | five | six |\n-->')
+        # Stale generated table rows remain owned by their Node/Reference table,
+        # even when their formatting needs regeneration.
+        self.replace(self.flow, '| n0 | [editing](#editing)',
+                     '| extra | cells | in | generated | reference | [editing](#editing)')
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual([], self.check()[0])
+
     def test_legacy_unmigrated_feature_is_reported_separately(self):
         (self.docs / 'legacy.md').write_text('# Legacy\n\n## Behavior\n\nUnmigrated.\n')
         errors, report = self.check()

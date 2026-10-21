@@ -3,7 +3,10 @@
 import importlib.util
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -164,6 +167,24 @@ class FeatureSpecsTest(unittest.TestCase):
         # UI validation owns generated staleness; the legacy pass must allow it
         # to regenerate after maintained rows remove a state or layout.
         self.assertEqual('', self.errors())
+
+    def test_malformed_legacy_url_retains_cli_errors_and_test_mappings(self):
+        self.replace('Contract.', 'Contract. [broken](https://[)')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('malformed link https://[', result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('malformed link https://[' in error for error in retained['errors']))
+        self.assertEqual({'example': {'unit': [1, 1]}}, retained['test_mappings'])
+        self.assertEqual(['example'], retained['ui_pilot']['unmigrated'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
 
     def test_optional_user_flows_must_follow_behavior(self):
         self.replace('## Entry Points', '## User Flows\n\nPilot.\n\n## Entry Points')

@@ -70,6 +70,14 @@ def inside(root, path):
     return path.resolve().is_relative_to(root.resolve())
 
 
+def parse_link(file, link, fail):
+    try:
+        return urlsplit(link)
+    except ValueError as failure:
+        fail(file, f"malformed link {link}: {failure}")
+        return None
+
+
 def validate(root):
     root = Path(root).resolve()
     directory = root / "feature-specs"
@@ -122,7 +130,9 @@ def validate(root):
             continue
         content = file.read_text(encoding="utf-8")
         for link in LINKS.findall(GENERATED.sub("", content)):
-            parsed = urlsplit(link)
+            parsed = parse_link(file, link, fail)
+            if parsed is None:
+                continue
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
             target = file.parent / unquote(parsed.path)
@@ -223,10 +233,11 @@ TRANSITION_COLUMNS = ("From", "Trigger", "Element", "Outcome", "To")
 
 def markdown_anchors(content):
     """GitHub-style ordinary headings, including duplicate heading suffixes."""
-    anchors = list(ANCHOR.findall(content))
     seen = {}
-    # Fences may contain heading-shaped data; never interpret it as an anchor.
+    # Fences and inline code display literal anchor examples, not fragment targets.
     content = re.sub(r"^```[^\n]*\n.*?^```\s*$", "", content, flags=re.M | re.S)
+    rendered = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", content, flags=re.S)
+    anchors = list(ANCHOR.findall(rendered))
     for heading in re.findall(r"^#{1,6} (.+)$", content, re.M):
         slug = re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
         count = seen.get(slug, 0)
@@ -239,12 +250,12 @@ def table_rows(content, columns, fail):
     tables = []
     lines = content.splitlines()
     for i, line in enumerate(lines):
-        if i and line.startswith("| ") and not lines[i - 1].strip():
+        if i and line.startswith("|") and not lines[i - 1].strip():
             cells = tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
             if len(cells) == len(columns) and cells != columns:
                 fail(f"orphan {columns[0]} row outside its maintained table: {line}")
     for i, line in enumerate(lines):
-        if not line.startswith("| "):
+        if not line.startswith("|"):
             continue
         cells = tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
         if cells != columns:
@@ -311,7 +322,9 @@ def validate_ui(root, write_diagrams=False):
     # Check fragments as well as paths, including same-document links.
     for file, content in texts.items():
         for _, link in REFERENCE.findall(GENERATED.sub("", content)):
-            parsed = urlsplit(link)
+            parsed = parse_link(file, link, fail)
+            if parsed is None:
+                continue
             if parsed.scheme or parsed.netloc:
                 continue
             target = (file.parent / unquote(parsed.path)).resolve() if parsed.path else file
@@ -340,7 +353,9 @@ def validate_ui(root, write_diagrams=False):
     def resolve(file, cell):
         refs = []
         for label, link in REFERENCE.findall(cell):
-            parsed = urlsplit(link)
+            parsed = parse_link(file, link, fail)
+            if parsed is None:
+                continue
             target = (file.parent / unquote(parsed.path)).resolve() if parsed.path else file
             refs.append((target, unquote(parsed.fragment), label))
         return refs
@@ -536,6 +551,12 @@ def validate_ui(root, write_diagrams=False):
         matches = [m for m in GENERATED.finditer(body) if m.group(1) == key]
         if len(matches) != 1:
             fail(file, f"{key}: needs one marked generated diagram section")
+        # Generated reference tables have two cells; maintained tables have more.
+        # Reject even a range starting midway through a maintained table.
+        elif any(line.startswith("|") and len(line.strip().strip("|").split("|")) in
+                 {len(c) for c in (GLOSSARY_COLUMNS, LAYOUT_COLUMNS, STATE_COLUMNS, TRANSITION_COLUMNS)}
+                 for line in matches[0].group().splitlines()):
+            fail(file, f"{key}: generated diagram encloses maintained table rows")
         elif matches[0].group() != expected:
             if write_diagrams:
                 updates[file] = updates.get(file, texts[file]).replace(matches[0].group(), expected, 1)

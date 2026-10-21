@@ -3,6 +3,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -185,6 +186,27 @@ class UIContractsTest(unittest.TestCase):
         self.flow.write_text(self.flow.read_text().replace(block, '').replace('## Behavior', block + '\n\n## Behavior'))
         self.assertIn('needs one marked generated diagram section', self.errors())
 
+    def test_generated_range_cannot_enclose_maintained_tables_or_rows(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, key, prefix in [
+            (self.layout, 'form', '| Element |'),
+            (self.layout, 'form', '| ' + anchor('source')),
+            (self.flow, 'enter', '| State |'),
+            (self.flow, 'enter', '| From |'),
+        ]:
+            with self.subTest(prefix=prefix):
+                for path, source in originals.items():
+                    path.write_bytes(source)
+                original = file.read_text()
+                marker = f'<!-- ui-diagram:{key}:start -->\n'
+                content = original.replace(marker, '', 1)
+                file.write_text(content.replace(prefix, marker + prefix, 1))
+                before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                self.assertIn('encloses maintained table rows', self.errors())
+                self.assertIn('encloses maintained table rows', '\n'.join(self.check(write=True)[0]))
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
+                file.write_text(original)
+
     def test_legacy_unmigrated_feature_is_reported_separately(self):
         (self.docs / 'legacy.md').write_text('# Legacy\n\n## Behavior\n\nUnmigrated.\n')
         errors, report = self.check()
@@ -222,6 +244,49 @@ class UIContractsTest(unittest.TestCase):
     def test_blank_line_cannot_hide_transition_rows(self):
         self.replace(self.flow, '| failed | ' + self.ref('choose', True), '\n| failed | ' + self.ref('choose', True))
         self.assertIn('orphan From row', self.errors())
+
+    def test_orphan_transition_rows_do_not_depend_on_delimiter_spacing(self):
+        original = self.flow.read_text()
+        for prefix in ['|absent |', '| absent |', '|  absent |']:
+            with self.subTest(prefix=prefix):
+                self.flow.write_text(original.replace('| failed |', '\n' + prefix, 1))
+                before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                self.assertIn('orphan From row', self.errors())
+                self.assertIn('orphan From row', '\n'.join(self.check(write=True)[0]))
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_literal_anchor_examples_cannot_satisfy_fragment_references(self):
+        schema = self.ui / 'README.md'
+        with self.flow.open('a') as file:
+            file.write('\n[Example](ui/README.md#example)\n')
+        for example in ['`<a id="example"></a>`', '``<a id="example"></a> `text` ``',
+                        '```html\n<a id="example"></a>\n```']:
+            with self.subTest(example=example):
+                schema.write_text('# Schema\n\n' + example + '\n')
+                self.assertIn('broken anchor ui/README.md#example', self.errors())
+                with schema.open('a') as file:
+                    file.write('\n<a id="example"></a>\n')
+                self.assertEqual([], self.check()[0])
+
+    def test_malformed_glossary_url_retains_cli_report_and_source(self):
+        with self.glossary.open('a') as file:
+            file.write('\n[broken](https://[)\n')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('malformed link https://[', result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('malformed link https://[' in error for error in retained['errors']))
+        self.assertEqual(['journey', 'other'], retained['ui_pilot']['modeled'])
+        self.assertEqual(4, retained['ui_pilot']['states'])
+        self.assertIn('test_mappings', retained)
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
 
     def test_report_is_retained_when_validation_fails(self):
         from contextlib import redirect_stderr

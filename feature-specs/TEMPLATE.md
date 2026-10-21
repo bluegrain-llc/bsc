@@ -11,6 +11,9 @@ success evidence, errors, cancellation and recovery. State what survives logout,
 backgrounding and process death where relevant. Distinguish implementation
 coverage from owner-account validation. Link related feature contracts.
 
+Optional linked UI contracts go in a `User Flows` section immediately after
+Behavior. Follow [the UI schema](ui/README.md); omit that section until modeled.
+
 ## Entry Points
 
 Use local Markdown links to implementation files and supporting research.

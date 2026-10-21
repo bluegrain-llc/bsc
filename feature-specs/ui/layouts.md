@@ -1,0 +1,1216 @@
+# Pilot semantic layouts
+
+## notice
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="notice-root"></a>notice-root | — | [Independent-app notice](glossary.md#p-notice) | [Page](glossary.md#w-page) | — | [Independent-app notice](glossary.md#p-notice) | always |
+| <a id="notice-language"></a>notice-language | notice-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language) | always |
+| <a id="notice-explanation"></a>notice-explanation | notice-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
+| <a id="notice-terms"></a>notice-terms | notice-root | [Independent-app consent](glossary.md#c-consent) | [Button](glossary.md#w-button) | [Open terms](glossary.md#a-open-terms) | [Independent-app consent](glossary.md#c-consent) | always |
+| <a id="notice-privacy"></a>notice-privacy | notice-root | [Privacy policy](glossary.md#c-privacy) | [Button](glossary.md#w-button) | [Open privacy](glossary.md#a-privacy) | [Privacy policy](glossary.md#c-privacy) | always |
+| <a id="notice-agree"></a>notice-agree | notice-root | [Independent-app consent](glossary.md#c-consent) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Independent-app consent](glossary.md#c-consent); enabled after [Open terms](glossary.md#a-open-terms). | always |
+| <a id="notice-feedback"></a>notice-feedback | notice-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) · [Request feedback](glossary.md#c-feedback); passive inline acceptance-save error, only after a failed save; retry through Continue with the existing reading/checkbox gates. | always |
+| <a id="notice-continue"></a>notice-continue | notice-root | [Independent-app consent](glossary.md#c-consent) | [Button](glossary.md#w-button) | [Accept and continue](glossary.md#a-accept) | [Independent-app consent](glossary.md#c-consent); requires opened terms and checked acceptance; failed save stays here. | always |
+
+<!-- ui-diagram:notice:start -->
+```mermaid
+flowchart TD
+    n0["Independent-app notice"]
+    n1["Language"]
+    n2["Independent-app consent"]
+    n3["Independent-app consent"]
+    n4["Privacy policy"]
+    n5["Independent-app consent"]
+    n6["Request feedback"]
+    n7["Independent-app consent"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [notice-root](#notice-root) · [Independent-app notice](glossary.md#p-notice) · [Page](glossary.md#w-page) |
+| n1 | [notice-language](#notice-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n2 | [notice-explanation](#notice-explanation) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n3 | [notice-terms](#notice-terms) · [Independent-app consent](glossary.md#c-consent) · [Button](glossary.md#w-button) |
+| n4 | [notice-privacy](#notice-privacy) · [Privacy policy](glossary.md#c-privacy) · [Button](glossary.md#w-button) |
+| n5 | [notice-agree](#notice-agree) · [Independent-app consent](glossary.md#c-consent) · [Checkbox](glossary.md#w-check) |
+| n6 | [notice-feedback](#notice-feedback) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n7 | [notice-continue](#notice-continue) · [Independent-app consent](glossary.md#c-consent) · [Button](glossary.md#w-button) |
+<!-- ui-diagram:notice:end -->
+
+## app-terms
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="app-terms-root"></a>app-terms-root | — | [App terms](glossary.md#p-terms) | [Page](glossary.md#w-page) | — | [App terms](glossary.md#p-terms) | always |
+| <a id="app-terms-back"></a>app-terms-back | app-terms-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); top-bar and system Back. | always |
+| <a id="app-terms-body"></a>app-terms-body | app-terms-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
+| <a id="app-terms-return"></a>app-terms-return | app-terms-root | [Independent-app consent](glossary.md#c-consent) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+
+<!-- ui-diagram:app-terms:start -->
+```mermaid
+flowchart TD
+    n0["App terms"]
+    n1["Bank session"]
+    n2["Independent-app consent"]
+    n3["Independent-app consent"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [app-terms-root](#app-terms-root) · [App terms](glossary.md#p-terms) · [Page](glossary.md#w-page) |
+| n1 | [app-terms-back](#app-terms-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [app-terms-body](#app-terms-body) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n3 | [app-terms-return](#app-terms-return) · [Independent-app consent](glossary.md#c-consent) · [Button](glossary.md#w-button) |
+<!-- ui-diagram:app-terms:end -->
+
+## sms-choice
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="sms-choice-root"></a>sms-choice-root | — | [First-use SMS choice](glossary.md#p-sms-choice) | [Page](glossary.md#w-page) | — | [First-use SMS choice](glossary.md#p-sms-choice) | always |
+| <a id="sms-choice-explanation"></a>sms-choice-explanation | sms-choice-root | [SMS assistance](glossary.md#c-sms) | [Text](glossary.md#w-text) | — | [SMS assistance](glossary.md#c-sms) | always |
+| <a id="sms-choice-enable"></a>sms-choice-enable | sms-choice-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Enable SMS assistance](glossary.md#a-enable-sms) | [SMS assistance](glossary.md#c-sms) | always |
+| <a id="sms-choice-manual"></a>sms-choice-manual | sms-choice-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Use manual codes](glossary.md#a-skip-sms) | [SMS assistance](glossary.md#c-sms) | always |
+
+<!-- ui-diagram:sms-choice:start -->
+```mermaid
+flowchart TD
+    n0["First-use SMS choice"]
+    n1["SMS assistance"]
+    n2["SMS assistance"]
+    n3["SMS assistance"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [sms-choice-root](#sms-choice-root) · [First-use SMS choice](glossary.md#p-sms-choice) · [Page](glossary.md#w-page) |
+| n1 | [sms-choice-explanation](#sms-choice-explanation) · [SMS assistance](glossary.md#c-sms) · [Text](glossary.md#w-text) |
+| n2 | [sms-choice-enable](#sms-choice-enable) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n3 | [sms-choice-manual](#sms-choice-manual) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+<!-- ui-diagram:sms-choice:end -->
+
+## signed-out
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="signed-out-root"></a>signed-out-root | — | [Signed-out home](glossary.md#p-home) | [Page](glossary.md#w-page) | — | [Signed-out home](glossary.md#p-home) | always |
+| <a id="signed-out-back"></a>signed-out-back | signed-out-root | [Invoking context](glossary.md#c-return-context) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); top-bar arrow and system Back invoke the same control. | always |
+| <a id="signed-out-language"></a>signed-out-language | signed-out-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language) | always |
+| <a id="signed-out-settings"></a>signed-out-settings | signed-out-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms) | always |
+| <a id="signed-out-faq"></a>signed-out-faq | signed-out-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary) · [Connection configuration](glossary.md#c-config); enabled while idle and FAQ not already open; unavailable integration cannot load FAQ content. | always |
+| <a id="signed-out-token-notice"></a>signed-out-token-notice | signed-out-root | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | [Token BSC notice](glossary.md#c-token-notice); Only on main home with no FAQ, pending challenge/device, selected account/card or session closure. Present even when connection configuration is missing. | always |
+| <a id="signed-out-token-help"></a>signed-out-token-help | signed-out-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); same home conditions as the [Token BSC notice](glossary.md#c-token-notice). Host supplies native management; enabled by the control, with any busy feedback modal intercepting underlying input. | always |
+| <a id="signed-out-login"></a>signed-out-login | signed-out-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Open login](glossary.md#a-open-login) | [Open login](glossary.md#a-open-login) · [Saved access](glossary.md#c-saved); preview only when saved; requires configured connection and idle banking/biometric UI. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-status"></a>signed-out-status | signed-out-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); passive result card only on configured home when info is present after enrollment/required setup returns to fresh login or [saved access](glossary.md#c-saved) is forgotten. Preserve actual bank/local wording; closing the [credential dialog](glossary.md#p-credentials) retains it. The host clears it when starting its next bank request or closing the [bank session](glossary.md#c-session). | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-explanation"></a>signed-out-explanation | signed-out-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-configuration"></a>signed-out-configuration | signed-out-root | [Connection configuration](glossary.md#c-config) | [Text](glossary.md#w-text) | — | [Connection configuration](glossary.md#c-config); exclusive connection-setup explanation and configured-installation remedy; normal login and independent-app home explanation are absent. | [Configuration missing](glossary.md#s-blocked) · [Blocked FAQ requested](glossary.md#s-blocked-faq) |
+| <a id="signed-out-portal"></a>signed-out-portal | signed-out-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open official channel](glossary.md#a-portal) | [Connection configuration](glossary.md#c-config) · [Open official channel](glossary.md#a-portal); follows setup explanation, opens BSC En Línea in browser; no native login/unlock. | [Configuration missing](glossary.md#s-blocked) · [Blocked FAQ requested](glossary.md#s-blocked-faq) |
+| <a id="signed-out-browser-feedback"></a>signed-out-browser-feedback | signed-out-root | [Request feedback](glossary.md#c-feedback) | [System surface](glossary.md#w-system) | — | [Request feedback](glossary.md#c-feedback); transient Android Toast only after an official browser launch fails because no browser is available or access is denied; no app acknowledgment. Preserve the [invoking context](glossary.md#c-return-context). | always |
+| <a id="signed-out-feedback"></a>signed-out-feedback | signed-out-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:signed-out:start -->
+```mermaid
+flowchart TD
+    n0["Signed-out home"]
+    n1["Invoking context"]
+    n2["Language"]
+    n3["SMS assistance"]
+    n4["Journey boundary"]
+    n5["Token BSC notice"]
+    n6["Native token help"]
+    n7["Credentials"]
+    n8["Request feedback"]
+    n9["Independent-app consent"]
+    n10["Connection configuration"]
+    n11["Journey boundary"]
+    n12["Request feedback"]
+    n13["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+    n0 --> n13
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [signed-out-root](#signed-out-root) · [Signed-out home](glossary.md#p-home) · [Page](glossary.md#w-page) |
+| n1 | [signed-out-back](#signed-out-back) · [Invoking context](glossary.md#c-return-context) · [Button](glossary.md#w-button) |
+| n2 | [signed-out-language](#signed-out-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n3 | [signed-out-settings](#signed-out-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n4 | [signed-out-faq](#signed-out-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n5 | [signed-out-token-notice](#signed-out-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
+| n6 | [signed-out-token-help](#signed-out-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n7 | [signed-out-login](#signed-out-login) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
+| n8 | [signed-out-status](#signed-out-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n9 | [signed-out-explanation](#signed-out-explanation) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n10 | [signed-out-configuration](#signed-out-configuration) · [Connection configuration](glossary.md#c-config) · [Text](glossary.md#w-text) |
+| n11 | [signed-out-portal](#signed-out-portal) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n12 | [signed-out-browser-feedback](#signed-out-browser-feedback) · [Request feedback](glossary.md#c-feedback) · [System surface](glossary.md#w-system) |
+| n13 | [signed-out-feedback](#signed-out-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:signed-out:end -->
+
+## credentials
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="credentials-root"></a>credentials-root | — | [Credential dialog](glossary.md#p-credentials) | [Page](glossary.md#w-page) | — | [Credential dialog](glossary.md#p-credentials) | always |
+| <a id="credentials-cancel"></a>credentials-cancel | credentials-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Credentials](glossary.md#c-credentials) | always |
+| <a id="credentials-username"></a>credentials-username | credentials-root | [Credentials](glossary.md#c-credentials) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Credentials](glossary.md#c-credentials) | always |
+| <a id="credentials-password"></a>credentials-password | credentials-root | [Credentials](glossary.md#c-credentials) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Credentials](glossary.md#c-credentials) | always |
+| <a id="credentials-password-display"></a>credentials-password-display | credentials-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Change password display](glossary.md#a-password) | [Credentials](glossary.md#c-credentials) | always |
+| <a id="credentials-remember"></a>credentials-remember | credentials-root | [Remember login](glossary.md#c-remember) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Remember login](glossary.md#c-remember) | always |
+| <a id="credentials-storage-help"></a>credentials-storage-help | credentials-root | [Remember login](glossary.md#c-remember) | [Text](glossary.md#w-text) | — | [Remember login](glossary.md#c-remember); unavailable biometrics explained. | always |
+| <a id="credentials-login"></a>credentials-login | credentials-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Submit login](glossary.md#a-login) | [Credentials](glossary.md#c-credentials) | always |
+| <a id="credentials-saved"></a>credentials-saved | credentials-root | [Saved access](glossary.md#c-saved) | [Button](glossary.md#w-button) | [Unlock saved access](glossary.md#a-biometric) | [Saved access](glossary.md#c-saved); present only when credentials saved. | always |
+| <a id="credentials-forget"></a>credentials-forget | credentials-root | [Saved access](glossary.md#c-saved) | [Button](glossary.md#w-button) | [Forget saved access](glossary.md#a-forget) | [Saved access](glossary.md#c-saved); present only when credentials saved. | always |
+| <a id="credentials-recover"></a>credentials-recover | credentials-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Recover access](glossary.md#a-recover) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="credentials-browser-feedback"></a>credentials-browser-feedback | credentials-root | [Request feedback](glossary.md#c-feedback) | [System surface](glossary.md#w-system) | — | [Request feedback](glossary.md#c-feedback); transient Android Toast only after an official browser launch fails because no browser is available or access is denied; no app acknowledgment. Preserve the [invoking context](glossary.md#c-return-context). | always |
+| <a id="credentials-feedback"></a>credentials-feedback | credentials-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:credentials:start -->
+```mermaid
+flowchart TD
+    n0["Credential dialog"]
+    n1["Credentials"]
+    n2["Credentials"]
+    n3["Credentials"]
+    n4["Credentials"]
+    n5["Remember login"]
+    n6["Remember login"]
+    n7["Credentials"]
+    n8["Saved access"]
+    n9["Saved access"]
+    n10["Journey boundary"]
+    n11["Request feedback"]
+    n12["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [credentials-root](#credentials-root) · [Credential dialog](glossary.md#p-credentials) · [Page](glossary.md#w-page) |
+| n1 | [credentials-cancel](#credentials-cancel) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
+| n2 | [credentials-username](#credentials-username) · [Credentials](glossary.md#c-credentials) · [Field](glossary.md#w-field) |
+| n3 | [credentials-password](#credentials-password) · [Credentials](glossary.md#c-credentials) · [Field](glossary.md#w-field) |
+| n4 | [credentials-password-display](#credentials-password-display) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
+| n5 | [credentials-remember](#credentials-remember) · [Remember login](glossary.md#c-remember) · [Checkbox](glossary.md#w-check) |
+| n6 | [credentials-storage-help](#credentials-storage-help) · [Remember login](glossary.md#c-remember) · [Text](glossary.md#w-text) |
+| n7 | [credentials-login](#credentials-login) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
+| n8 | [credentials-saved](#credentials-saved) · [Saved access](glossary.md#c-saved) · [Button](glossary.md#w-button) |
+| n9 | [credentials-forget](#credentials-forget) · [Saved access](glossary.md#c-saved) · [Button](glossary.md#w-button) |
+| n10 | [credentials-recover](#credentials-recover) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n11 | [credentials-browser-feedback](#credentials-browser-feedback) · [Request feedback](glossary.md#c-feedback) · [System surface](glossary.md#w-system) |
+| n12 | [credentials-feedback](#credentials-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:credentials:end -->
+
+## biometric
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="biometric-root"></a>biometric-root | — | [Biometric prompt](glossary.md#p-biometric) | [Page](glossary.md#w-page) | — | [Biometric prompt](glossary.md#p-biometric) | always |
+| <a id="biometric-prompt"></a>biometric-prompt | biometric-root | [Credentials](glossary.md#c-credentials) | [System surface](glossary.md#w-system) | — | [Remember login](glossary.md#c-remember) · [Saved access](glossary.md#c-saved) | always |
+
+<!-- ui-diagram:biometric:start -->
+```mermaid
+flowchart TD
+    n0["Biometric prompt"]
+    n1["Credentials"]
+    n0 --> n1
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [biometric-root](#biometric-root) · [Biometric prompt](glossary.md#p-biometric) · [Page](glossary.md#w-page) |
+| n1 | [biometric-prompt](#biometric-prompt) · [Credentials](glossary.md#c-credentials) · [System surface](glossary.md#w-system) |
+<!-- ui-diagram:biometric:end -->
+
+## accounts
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="accounts-root"></a>accounts-root | — | [Accounts](glossary.md#p-accounts) | [Page](glossary.md#w-page) | — | [Accounts](glossary.md#p-accounts) | always |
+| <a id="accounts-back"></a>accounts-back | accounts-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="accounts-refresh"></a>accounts-refresh | accounts-root | [Bank account](glossary.md#c-account) | [Button](glossary.md#w-button) | [Refresh](glossary.md#a-refresh) | [Bank account](glossary.md#c-account) | always |
+| <a id="accounts-language"></a>accounts-language | accounts-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language) | always |
+| <a id="accounts-settings"></a>accounts-settings | accounts-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms) | always |
+| <a id="accounts-faq"></a>accounts-faq | accounts-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="accounts-privacy"></a>accounts-privacy | accounts-root | [Balance privacy](glossary.md#c-balance) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Balance privacy](glossary.md#c-balance) | always |
+| <a id="accounts-logout"></a>accounts-logout | accounts-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Request logout](glossary.md#a-logout) | [Bank session](glossary.md#c-session) | always |
+| <a id="accounts-token-notice"></a>accounts-token-notice | accounts-root | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | [Token BSC notice](glossary.md#c-token-notice); Only on main home with no FAQ, pending challenge/device, selected account/card or session closure. | always |
+| <a id="accounts-token-help"></a>accounts-token-help | accounts-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); same home conditions as the [Token BSC notice](glossary.md#c-token-notice). Host supplies native management; enabled by the control, with any busy feedback modal intercepting underlying input. | always |
+| <a id="accounts-heading"></a>accounts-heading | accounts-root | [Accounts](glossary.md#p-accounts) | [Text](glossary.md#w-text) | — | Localized [Accounts](glossary.md#p-accounts) heading after any [token notice](glossary.md#c-token-notice)/[help](glossary.md#c-token-help), before passive [status feedback](glossary.md#c-feedback), [money uncertainty](glossary.md#c-marker) and the [account catalogue](glossary.md#c-account), including its explicit empty result. Visible on authenticated account-list home with no selected [account](glossary.md#c-account)/[card](glossary.md#s-cards) and no superseding [session closure](glossary.md#s-logout), connection setup failure or [FAQ](glossary.md#s-settings) surface. | always |
+| <a id="accounts-status"></a>accounts-status | accounts-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); passive card only when a result/status is present, preserving bank/local wording. A completed [owner reconciliation](glossary.md#c-reconcile) reports the recorded review without repeating the old operation or proving settlement. Retained through account selection and [Back](glossary.md#a-back); the host clears it when starting its next bank request or closing the [bank session](glossary.md#c-session). | always |
+| <a id="accounts-guard"></a>accounts-guard | accounts-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker); only while unresolved marker exists. | always |
+| <a id="accounts-list"></a>accounts-list | accounts-root | [Bank account](glossary.md#c-account) | [List](glossary.md#w-list) | — | [Bank account](glossary.md#c-account); empty result explicit; optional cards independent. | always |
+| <a id="accounts-row"></a>accounts-row | accounts-list | [Bank account](glossary.md#c-account) | [Button](glossary.md#w-button) | [Choose account](glossary.md#a-select) | [Bank account](glossary.md#c-account); one repeated account row with masked number, currency and privacy-aware available balance; enabled while idle. | always |
+| <a id="accounts-linked-cards"></a>accounts-linked-cards | accounts-row | [Account-linked cards](glossary.md#c-linked-cards) | [List](glossary.md#w-list) | [Open another journey](glossary.md#a-other) | [Account-linked cards](glossary.md#c-linked-cards); independent compact preview buttons for at most the first two linked cards; absent if none exist. | always |
+| <a id="accounts-cards-more"></a>accounts-cards-more | accounts-row | [Account-linked cards](glossary.md#c-linked-cards) | [Button](glossary.md#w-button) | [Show account cards](glossary.md#a-account-cards) | [Account-linked cards](glossary.md#c-linked-cards); separate +N control only when this account has more than two linked cards. | always |
+| <a id="accounts-other-cards"></a>accounts-other-cards | accounts-root | [Journey boundary](glossary.md#c-boundary) | [List](glossary.md#w-list) | [Open another journey](glossary.md#a-other) | [Cards](glossary.md#s-cards); unlinked cards, when supplied. | always |
+| <a id="accounts-services"></a>accounts-services | accounts-root | [Services](glossary.md#c-services) | [Named section](glossary.md#w-section) | — | [Services](glossary.md#c-services); visible heading before the related controls, after the account and optional unlinked-card catalogue. | always |
+| <a id="accounts-transfer"></a>accounts-transfer | accounts-services | [Funding account](glossary.md#c-source) | [Button](glossary.md#w-button) | [Start transfer](glossary.md#a-transfer) | [Funding account](glossary.md#c-source) | always |
+| <a id="accounts-payment"></a>accounts-payment | accounts-services | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="accounts-recipients"></a>accounts-recipients | accounts-root | [Recipients](glossary.md#c-recipients) | [Named section](glossary.md#w-section) | — | [Recipients](glossary.md#c-recipients); visible final entry-group heading after [Services](glossary.md#c-services). | always |
+| <a id="accounts-beneficiaries"></a>accounts-beneficiaries | accounts-recipients | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="accounts-independent"></a>accounts-independent | accounts-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
+| <a id="accounts-feedback"></a>accounts-feedback | accounts-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:accounts:start -->
+```mermaid
+flowchart TD
+    n0["Accounts"]
+    n1["Bank session"]
+    n2["Bank account"]
+    n3["Language"]
+    n4["SMS assistance"]
+    n5["Journey boundary"]
+    n6["Balance privacy"]
+    n7["Bank session"]
+    n8["Token BSC notice"]
+    n9["Native token help"]
+    n10["Accounts"]
+    n11["Request feedback"]
+    n12["Money uncertainty marker"]
+    n13["Bank account"]
+    n14["Bank account"]
+    n15["Account-linked cards"]
+    n16["Account-linked cards"]
+    n17["Journey boundary"]
+    n18["Services"]
+    n19["Funding account"]
+    n20["Journey boundary"]
+    n21["Recipients"]
+    n22["Journey boundary"]
+    n23["Independent-app consent"]
+    n24["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+    n0 --> n13
+    n13 --> n14
+    n14 --> n15
+    n14 --> n16
+    n0 --> n17
+    n0 --> n18
+    n18 --> n19
+    n18 --> n20
+    n0 --> n21
+    n21 --> n22
+    n0 --> n23
+    n0 --> n24
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [accounts-root](#accounts-root) · [Accounts](glossary.md#p-accounts) · [Page](glossary.md#w-page) |
+| n1 | [accounts-back](#accounts-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [accounts-refresh](#accounts-refresh) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n3 | [accounts-language](#accounts-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n4 | [accounts-settings](#accounts-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n5 | [accounts-faq](#accounts-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n6 | [accounts-privacy](#accounts-privacy) · [Balance privacy](glossary.md#c-balance) · [Button](glossary.md#w-button) |
+| n7 | [accounts-logout](#accounts-logout) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n8 | [accounts-token-notice](#accounts-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
+| n9 | [accounts-token-help](#accounts-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n10 | [accounts-heading](#accounts-heading) · [Accounts](glossary.md#p-accounts) · [Text](glossary.md#w-text) |
+| n11 | [accounts-status](#accounts-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n12 | [accounts-guard](#accounts-guard) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n13 | [accounts-list](#accounts-list) · [Bank account](glossary.md#c-account) · [List](glossary.md#w-list) |
+| n14 | [accounts-row](#accounts-row) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n15 | [accounts-linked-cards](#accounts-linked-cards) · [Account-linked cards](glossary.md#c-linked-cards) · [List](glossary.md#w-list) |
+| n16 | [accounts-cards-more](#accounts-cards-more) · [Account-linked cards](glossary.md#c-linked-cards) · [Button](glossary.md#w-button) |
+| n17 | [accounts-other-cards](#accounts-other-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
+| n18 | [accounts-services](#accounts-services) · [Services](glossary.md#c-services) · [Named section](glossary.md#w-section) |
+| n19 | [accounts-transfer](#accounts-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
+| n20 | [accounts-payment](#accounts-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n21 | [accounts-recipients](#accounts-recipients) · [Recipients](glossary.md#c-recipients) · [Named section](glossary.md#w-section) |
+| n22 | [accounts-beneficiaries](#accounts-beneficiaries) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n23 | [accounts-independent](#accounts-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n24 | [accounts-feedback](#accounts-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:accounts:end -->
+
+## details
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="details-root"></a>details-root | — | [Account details](glossary.md#p-details) | [Page](glossary.md#w-page) | — | [Account details](glossary.md#p-details) | always |
+| <a id="details-back"></a>details-back | details-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="details-refresh"></a>details-refresh | details-root | [Bank account](glossary.md#c-account) | [Button](glossary.md#w-button) | [Refresh](glossary.md#a-refresh) | [Bank account](glossary.md#c-account) | always |
+| <a id="details-language"></a>details-language | details-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language) | always |
+| <a id="details-settings"></a>details-settings | details-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms) | always |
+| <a id="details-faq"></a>details-faq | details-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="details-privacy"></a>details-privacy | details-root | [Balance privacy](glossary.md#c-balance) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Balance privacy](glossary.md#c-balance) | always |
+| <a id="details-logout"></a>details-logout | details-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Request logout](glossary.md#a-logout) | [Bank session](glossary.md#c-session) | always |
+| <a id="details-summary"></a>details-summary | details-root | [Bank account](glossary.md#c-account) | [Text](glossary.md#w-text) | — | [Bank account](glossary.md#c-account) | always |
+| <a id="details-cards"></a>details-cards | details-root | [Account-linked cards](glossary.md#c-linked-cards) | [List](glossary.md#w-list) | [Open another journey](glossary.md#a-other) | [Cards](glossary.md#s-cards); full linked-card panel only when cards exist. | always |
+| <a id="details-status"></a>details-status | details-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); passive card only when a result/status is present, preserving bank/local wording. A completed [owner reconciliation](glossary.md#c-reconcile) reports the recorded review without repeating the old operation or proving settlement. Retained through account selection and [Back](glossary.md#a-back); the host clears it when starting its next bank request or closing the [bank session](glossary.md#c-session). | always |
+| <a id="details-guard"></a>details-guard | details-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker); only while unresolved marker exists. | always |
+| <a id="details-number"></a>details-number | details-root | [Account number](glossary.md#c-number) | [Text](glossary.md#w-text) | — | [Account number](glossary.md#c-number); non-credit products only. | always |
+| <a id="details-reveal"></a>details-reveal | details-root | [Account number](glossary.md#c-number) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Account number](glossary.md#c-number); non-credit products only. | always |
+| <a id="details-copy"></a>details-copy | details-root | [Account number](glossary.md#c-number) | [Button](glossary.md#w-button) | [Copy sensitive value](glossary.md#a-copy) | [Account number](glossary.md#c-number); non-credit products only. | always |
+| <a id="details-actions"></a>details-actions | details-root | [Account actions](glossary.md#c-account-actions) | [Named section](glossary.md#w-section) | — | [Account actions](glossary.md#c-account-actions); visible heading and group for credit and non-credit products, following any [account number](glossary.md#c-number) controls. | always |
+| <a id="details-transfer"></a>details-transfer | details-actions | [Funding account](glossary.md#c-source) | [Button](glossary.md#w-button) | [Start transfer](glossary.md#a-transfer) | [Funding account](glossary.md#c-source); non-credit products only. | always |
+| <a id="details-scan"></a>details-scan | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Recipient QR](glossary.md#s-qr); scan icon beside transfer, non-credit products only. | always |
+| <a id="details-payment"></a>details-payment | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Other transfers and payments](glossary.md#s-other-transfer); non-credit products only. | always |
+| <a id="details-history"></a>details-history | details-actions | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history) | always |
+| <a id="details-statements"></a>details-statements | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Statements](glossary.md#s-statements); supported products only. | always |
+| <a id="details-share-qr"></a>details-share-qr | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Recipient QR](glossary.md#s-qr); non-credit products only. | always |
+| <a id="details-independent"></a>details-independent | details-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
+| <a id="details-feedback"></a>details-feedback | details-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:details:start -->
+```mermaid
+flowchart TD
+    n0["Account details"]
+    n1["Bank session"]
+    n2["Bank account"]
+    n3["Language"]
+    n4["SMS assistance"]
+    n5["Journey boundary"]
+    n6["Balance privacy"]
+    n7["Bank session"]
+    n8["Bank account"]
+    n9["Account-linked cards"]
+    n10["Request feedback"]
+    n11["Money uncertainty marker"]
+    n12["Account number"]
+    n13["Account number"]
+    n14["Account number"]
+    n15["Account actions"]
+    n16["Funding account"]
+    n17["Journey boundary"]
+    n18["Journey boundary"]
+    n19["Account activity"]
+    n20["Journey boundary"]
+    n21["Journey boundary"]
+    n22["Independent-app consent"]
+    n23["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+    n0 --> n13
+    n0 --> n14
+    n0 --> n15
+    n15 --> n16
+    n15 --> n17
+    n15 --> n18
+    n15 --> n19
+    n15 --> n20
+    n15 --> n21
+    n0 --> n22
+    n0 --> n23
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [details-root](#details-root) · [Account details](glossary.md#p-details) · [Page](glossary.md#w-page) |
+| n1 | [details-back](#details-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [details-refresh](#details-refresh) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n3 | [details-language](#details-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n4 | [details-settings](#details-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n5 | [details-faq](#details-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n6 | [details-privacy](#details-privacy) · [Balance privacy](glossary.md#c-balance) · [Button](glossary.md#w-button) |
+| n7 | [details-logout](#details-logout) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n8 | [details-summary](#details-summary) · [Bank account](glossary.md#c-account) · [Text](glossary.md#w-text) |
+| n9 | [details-cards](#details-cards) · [Account-linked cards](glossary.md#c-linked-cards) · [List](glossary.md#w-list) |
+| n10 | [details-status](#details-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n11 | [details-guard](#details-guard) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n12 | [details-number](#details-number) · [Account number](glossary.md#c-number) · [Text](glossary.md#w-text) |
+| n13 | [details-reveal](#details-reveal) · [Account number](glossary.md#c-number) · [Button](glossary.md#w-button) |
+| n14 | [details-copy](#details-copy) · [Account number](glossary.md#c-number) · [Button](glossary.md#w-button) |
+| n15 | [details-actions](#details-actions) · [Account actions](glossary.md#c-account-actions) · [Named section](glossary.md#w-section) |
+| n16 | [details-transfer](#details-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
+| n17 | [details-scan](#details-scan) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n18 | [details-payment](#details-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n19 | [details-history](#details-history) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n20 | [details-statements](#details-statements) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n21 | [details-share-qr](#details-share-qr) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n22 | [details-independent](#details-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n23 | [details-feedback](#details-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:details:end -->
+
+## history
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="history-root"></a>history-root | — | [Account history](glossary.md#p-history) | [Page](glossary.md#w-page) | — | [Account history](glossary.md#p-history) | always |
+| <a id="history-back"></a>history-back | history-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="history-refresh"></a>history-refresh | history-root | [Bank account](glossary.md#c-account) | [Button](glossary.md#w-button) | [Refresh](glossary.md#a-refresh) | [Bank account](glossary.md#c-account) | always |
+| <a id="history-language"></a>history-language | history-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language) | always |
+| <a id="history-settings"></a>history-settings | history-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms) | always |
+| <a id="history-faq"></a>history-faq | history-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="history-privacy"></a>history-privacy | history-root | [Balance privacy](glossary.md#c-balance) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Balance privacy](glossary.md#c-balance) | always |
+| <a id="history-logout"></a>history-logout | history-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Request logout](glossary.md#a-logout) | [Bank session](glossary.md#c-session) | always |
+| <a id="history-summary"></a>history-summary | history-root | [Bank account](glossary.md#c-account) | [Text](glossary.md#w-text) | — | [Bank account](glossary.md#c-account) | always |
+| <a id="history-status"></a>history-status | history-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); passive card only when a result/status is present, preserving bank/local wording. A completed [owner reconciliation](glossary.md#c-reconcile) reports the recorded review without repeating the old operation or proving settlement. Retained through account selection and [Back](glossary.md#a-back); the host clears it when starting its next bank request or closing the [bank session](glossary.md#c-session). | always |
+| <a id="history-guard"></a>history-guard | history-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker); only while unresolved marker exists. | always |
+| <a id="history-reconcile"></a>history-reconcile | history-root | [Money uncertainty marker](glossary.md#c-marker) | [Button](glossary.md#w-button) | [Open reconciliation](glossary.md#a-ask-reconcile) | [Money uncertainty marker](glossary.md#c-marker) · [Owner reconciliation](glossary.md#c-reconcile); only when history loaded and marker present. | [History loaded](glossary.md#s-history) |
+| <a id="history-number"></a>history-number | history-root | [Account number](glossary.md#c-number) | [Text](glossary.md#w-text) | — | [Account number](glossary.md#c-number) | always |
+| <a id="history-reveal"></a>history-reveal | history-root | [Account number](glossary.md#c-number) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Account number](glossary.md#c-number) | always |
+| <a id="history-copy"></a>history-copy | history-root | [Account number](glossary.md#c-number) | [Button](glossary.md#w-button) | [Copy sensitive value](glossary.md#a-copy) | [Account number](glossary.md#c-number) | always |
+| <a id="history-search"></a>history-search | history-root | [Account activity](glossary.md#c-history) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Account activity](glossary.md#c-history) | always |
+| <a id="history-direction"></a>history-direction | history-root | [Account activity](glossary.md#c-history) | [Choice group](glossary.md#w-choice) | [Edit value](glossary.md#a-edit) | [Account activity](glossary.md#c-history) | always |
+| <a id="history-counts"></a>history-counts | history-root | [Account activity](glossary.md#c-history) | [Text](glossary.md#w-text) | — | [Account activity](glossary.md#c-history) | [History loaded](glossary.md#s-history) |
+| <a id="history-export"></a>history-export | history-root | [Activity CSV export](glossary.md#c-export) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Activity CSV export](glossary.md#c-export); visible whenever history is loaded; enabled only with nonempty filtered rows. | [History loaded](glossary.md#s-history) |
+| <a id="history-export-explanation"></a>history-export-explanation | history-root | [Activity CSV export](glossary.md#c-export) | [Text](glossary.md#w-text) | — | [Activity CSV export](glossary.md#c-export); passive explanation that only loaded, filtered rows are included. | [History loaded](glossary.md#s-history) |
+| <a id="history-export-error"></a>history-export-error | history-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Activity CSV export](glossary.md#c-export) · [Request feedback](glossary.md#c-feedback); passive local file/share failure only when present, without dismissal. Retained across filter edits and history refresh in the same component/account; cleared by a successful export or component/account recreation, independently of bank modal feedback. Retry through the enabled export button. | always |
+| <a id="history-rows"></a>history-rows | history-root | [Account activity](glossary.md#c-history) | [List](glossary.md#w-list) | — | [Account activity](glossary.md#c-history) | always |
+| <a id="history-more"></a>history-more | history-root | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history); only when bank total exceeds loaded count. | [History loaded](glossary.md#s-history) |
+| <a id="history-independent"></a>history-independent | history-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
+| <a id="history-feedback"></a>history-feedback | history-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:history:start -->
+```mermaid
+flowchart TD
+    n0["Account history"]
+    n1["Bank session"]
+    n2["Bank account"]
+    n3["Language"]
+    n4["SMS assistance"]
+    n5["Journey boundary"]
+    n6["Balance privacy"]
+    n7["Bank session"]
+    n8["Bank account"]
+    n9["Request feedback"]
+    n10["Money uncertainty marker"]
+    n11["Money uncertainty marker"]
+    n12["Account number"]
+    n13["Account number"]
+    n14["Account number"]
+    n15["Account activity"]
+    n16["Account activity"]
+    n17["Account activity"]
+    n18["Activity CSV export"]
+    n19["Activity CSV export"]
+    n20["Request feedback"]
+    n21["Account activity"]
+    n22["Account activity"]
+    n23["Independent-app consent"]
+    n24["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+    n0 --> n13
+    n0 --> n14
+    n0 --> n15
+    n0 --> n16
+    n0 --> n17
+    n0 --> n18
+    n0 --> n19
+    n0 --> n20
+    n0 --> n21
+    n0 --> n22
+    n0 --> n23
+    n0 --> n24
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [history-root](#history-root) · [Account history](glossary.md#p-history) · [Page](glossary.md#w-page) |
+| n1 | [history-back](#history-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [history-refresh](#history-refresh) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n3 | [history-language](#history-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n4 | [history-settings](#history-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n5 | [history-faq](#history-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n6 | [history-privacy](#history-privacy) · [Balance privacy](glossary.md#c-balance) · [Button](glossary.md#w-button) |
+| n7 | [history-logout](#history-logout) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n8 | [history-summary](#history-summary) · [Bank account](glossary.md#c-account) · [Text](glossary.md#w-text) |
+| n9 | [history-status](#history-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n10 | [history-guard](#history-guard) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n11 | [history-reconcile](#history-reconcile) · [Money uncertainty marker](glossary.md#c-marker) · [Button](glossary.md#w-button) |
+| n12 | [history-number](#history-number) · [Account number](glossary.md#c-number) · [Text](glossary.md#w-text) |
+| n13 | [history-reveal](#history-reveal) · [Account number](glossary.md#c-number) · [Button](glossary.md#w-button) |
+| n14 | [history-copy](#history-copy) · [Account number](glossary.md#c-number) · [Button](glossary.md#w-button) |
+| n15 | [history-search](#history-search) · [Account activity](glossary.md#c-history) · [Field](glossary.md#w-field) |
+| n16 | [history-direction](#history-direction) · [Account activity](glossary.md#c-history) · [Choice group](glossary.md#w-choice) |
+| n17 | [history-counts](#history-counts) · [Account activity](glossary.md#c-history) · [Text](glossary.md#w-text) |
+| n18 | [history-export](#history-export) · [Activity CSV export](glossary.md#c-export) · [Button](glossary.md#w-button) |
+| n19 | [history-export-explanation](#history-export-explanation) · [Activity CSV export](glossary.md#c-export) · [Text](glossary.md#w-text) |
+| n20 | [history-export-error](#history-export-error) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n21 | [history-rows](#history-rows) · [Account activity](glossary.md#c-history) · [List](glossary.md#w-list) |
+| n22 | [history-more](#history-more) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n23 | [history-independent](#history-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n24 | [history-feedback](#history-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:history:end -->
+
+## transfer
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="transfer-root"></a>transfer-root | — | [Own-account transfer](glossary.md#p-transfer) | [Page](glossary.md#w-page) | — | [Own-account transfer](glossary.md#p-transfer) | always |
+| <a id="transfer-back"></a>transfer-back | transfer-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="transfer-kind"></a>transfer-kind | transfer-root | [Transfer kind](glossary.md#c-kind) | [Choice group](glossary.md#w-choice) | [Choose transfer kind](glossary.md#a-kind) | [Transfer kind](glossary.md#c-kind) | always |
+| <a id="transfer-source"></a>transfer-source | transfer-root | [Funding account](glossary.md#c-source) | [Account picker](glossary.md#w-picker) | [Open picker](glossary.md#a-picker) · [Search choices](glossary.md#a-search) · [Choose account](glossary.md#a-select) | [Funding account](glossary.md#c-source) | [General transfer draft](glossary.md#s-transfer-general) |
+| <a id="transfer-destination"></a>transfer-destination | transfer-root | [Destination account](glossary.md#c-destination) | [Account picker](glossary.md#w-picker) | [Open picker](glossary.md#a-picker) · [Search choices](glossary.md#a-search) · [Choose account](glossary.md#a-select) | [Destination account](glossary.md#c-destination) | always |
+| <a id="transfer-add"></a>transfer-add | transfer-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Add beneficiary](glossary.md#a-beneficiary) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="transfer-catalogue"></a>transfer-catalogue | transfer-root | [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) | [Text](glossary.md#w-text) | — | [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination); empty, unavailable fixed source or failed preload explained; failed preload retries on picker opening. | always |
+| <a id="transfer-amount"></a>transfer-amount | transfer-root | [Principal amount](glossary.md#c-amount) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Principal amount](glossary.md#c-amount); after options load. | always |
+| <a id="transfer-memo"></a>transfer-memo | transfer-root | [Transfer memo](glossary.md#c-memo) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Transfer memo](glossary.md#c-memo); after options load. | always |
+| <a id="transfer-quote-help"></a>transfer-quote-help | transfer-root | [Bank quote](glossary.md#c-quote) | [Text](glossary.md#w-text) | — | [Bank quote](glossary.md#c-quote) | always |
+| <a id="transfer-next"></a>transfer-next | transfer-root | [Bank quote](glossary.md#c-quote) | [Button](glossary.md#w-button) | [Request quote](glossary.md#a-quote) | [Funding account](glossary.md#c-source) · [Bank quote](glossary.md#c-quote); requires options and eligible fixed payer. | always |
+| <a id="transfer-feedback"></a>transfer-feedback | transfer-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:transfer:start -->
+```mermaid
+flowchart TD
+    n0["Own-account transfer"]
+    n1["Bank session"]
+    n2["Transfer kind"]
+    n3["Funding account"]
+    n4["Destination account"]
+    n5["Journey boundary"]
+    n6["Funding account / Destination account"]
+    n7["Principal amount"]
+    n8["Transfer memo"]
+    n9["Bank quote"]
+    n10["Bank quote"]
+    n11["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [transfer-root](#transfer-root) · [Own-account transfer](glossary.md#p-transfer) · [Page](glossary.md#w-page) |
+| n1 | [transfer-back](#transfer-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [transfer-kind](#transfer-kind) · [Transfer kind](glossary.md#c-kind) · [Choice group](glossary.md#w-choice) |
+| n3 | [transfer-source](#transfer-source) · [Funding account](glossary.md#c-source) · [Account picker](glossary.md#w-picker) |
+| n4 | [transfer-destination](#transfer-destination) · [Destination account](glossary.md#c-destination) · [Account picker](glossary.md#w-picker) |
+| n5 | [transfer-add](#transfer-add) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n6 | [transfer-catalogue](#transfer-catalogue) · [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) · [Text](glossary.md#w-text) |
+| n7 | [transfer-amount](#transfer-amount) · [Principal amount](glossary.md#c-amount) · [Field](glossary.md#w-field) |
+| n8 | [transfer-memo](#transfer-memo) · [Transfer memo](glossary.md#c-memo) · [Field](glossary.md#w-field) |
+| n9 | [transfer-quote-help](#transfer-quote-help) · [Bank quote](glossary.md#c-quote) · [Text](glossary.md#w-text) |
+| n10 | [transfer-next](#transfer-next) · [Bank quote](glossary.md#c-quote) · [Button](glossary.md#w-button) |
+| n11 | [transfer-feedback](#transfer-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:transfer:end -->
+
+## review
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="review-root"></a>review-root | — | [Transfer review](glossary.md#p-review) | [Page](glossary.md#w-page) | — | [Transfer review](glossary.md#p-review) | always |
+| <a id="review-back"></a>review-back | review-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="review-system-back"></a>review-system-back | review-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); system Back leaves the transfer; the page arrow instead cancels the quote and rebuilds the form. | always |
+| <a id="review-parties"></a>review-parties | review-root | [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) · [Transfer memo](glossary.md#c-memo) | [Text](glossary.md#w-text) | — | [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) · [Transfer memo](glossary.md#c-memo) | always |
+| <a id="review-network"></a>review-network | review-root | [Bank network](glossary.md#c-network) | [Choice group](glossary.md#w-choice) | [Choose bank network](glossary.md#a-network) | [Bank network](glossary.md#c-network); only when choices offered, with bank policy. | always |
+| <a id="review-amounts"></a>review-amounts | review-root | [Bank quote](glossary.md#c-quote) | [Text](glossary.md#w-text) | — | [Bank quote](glossary.md#c-quote) | always |
+| <a id="review-warning"></a>review-warning | review-root | [Real-money confirmation](glossary.md#c-confirm) | [Text](glossary.md#w-text) | — | [Real-money confirmation](glossary.md#c-confirm) | always |
+| <a id="review-confirm"></a>review-confirm | review-root | [Real-money confirmation](glossary.md#c-confirm) | [Button](glossary.md#w-button) | [Review send consent](glossary.md#a-confirm) | [Real-money confirmation](glossary.md#c-confirm); known debit/charges and required network selection gate. | always |
+| <a id="review-feedback"></a>review-feedback | review-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:review:start -->
+```mermaid
+flowchart TD
+    n0["Transfer review"]
+    n1["Bank session"]
+    n2["Bank session"]
+    n3["Funding account / Destination account / Transfer memo"]
+    n4["Bank network"]
+    n5["Bank quote"]
+    n6["Real-money confirmation"]
+    n7["Real-money confirmation"]
+    n8["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [review-root](#review-root) · [Transfer review](glossary.md#p-review) · [Page](glossary.md#w-page) |
+| n1 | [review-back](#review-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [review-system-back](#review-system-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n3 | [review-parties](#review-parties) · [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) · [Transfer memo](glossary.md#c-memo) · [Text](glossary.md#w-text) |
+| n4 | [review-network](#review-network) · [Bank network](glossary.md#c-network) · [Choice group](glossary.md#w-choice) |
+| n5 | [review-amounts](#review-amounts) · [Bank quote](glossary.md#c-quote) · [Text](glossary.md#w-text) |
+| n6 | [review-warning](#review-warning) · [Real-money confirmation](glossary.md#c-confirm) · [Text](glossary.md#w-text) |
+| n7 | [review-confirm](#review-confirm) · [Real-money confirmation](glossary.md#c-confirm) · [Button](glossary.md#w-button) |
+| n8 | [review-feedback](#review-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:review:end -->
+
+## send-confirm
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="send-confirm-root"></a>send-confirm-root | — | [Send confirmation](glossary.md#p-confirm) | [Page](glossary.md#w-page) | — | [Send confirmation](glossary.md#p-confirm) | always |
+| <a id="send-confirm-warning"></a>send-confirm-warning | send-confirm-root | [Real-money confirmation](glossary.md#c-confirm) | [Text](glossary.md#w-text) | — | [Real-money confirmation](glossary.md#c-confirm) | always |
+| <a id="send-confirm-send"></a>send-confirm-send | send-confirm-root | [Real-money confirmation](glossary.md#c-confirm) | [Button](glossary.md#w-button) | [Send reviewed transfer](glossary.md#a-send) | [Real-money confirmation](glossary.md#c-confirm) | always |
+| <a id="send-confirm-cancel"></a>send-confirm-cancel | send-confirm-root | [Real-money confirmation](glossary.md#c-confirm) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Real-money confirmation](glossary.md#c-confirm) | always |
+
+<!-- ui-diagram:send-confirm:start -->
+```mermaid
+flowchart TD
+    n0["Send confirmation"]
+    n1["Real-money confirmation"]
+    n2["Real-money confirmation"]
+    n3["Real-money confirmation"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [send-confirm-root](#send-confirm-root) · [Send confirmation](glossary.md#p-confirm) · [Page](glossary.md#w-page) |
+| n1 | [send-confirm-warning](#send-confirm-warning) · [Real-money confirmation](glossary.md#c-confirm) · [Text](glossary.md#w-text) |
+| n2 | [send-confirm-send](#send-confirm-send) · [Real-money confirmation](glossary.md#c-confirm) · [Button](glossary.md#w-button) |
+| n3 | [send-confirm-cancel](#send-confirm-cancel) · [Real-money confirmation](glossary.md#c-confirm) · [Button](glossary.md#w-button) |
+<!-- ui-diagram:send-confirm:end -->
+
+## login-challenge
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="login-challenge-root"></a>login-challenge-root | — | [Bank authorization](glossary.md#p-authorization) | [Page](glossary.md#w-page) | — | [Bank authorization](glossary.md#p-authorization) | always |
+| <a id="login-challenge-system-back"></a>login-challenge-system-back | login-challenge-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Bank session](glossary.md#c-session); Top-bar/system Back asks to close pending session; body Back returns directly. | always |
+| <a id="login-challenge-language"></a>login-challenge-language | login-challenge-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language); Interface choice only. | always |
+| <a id="login-challenge-settings"></a>login-challenge-settings | login-challenge-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms); Existing settings boundary. | always |
+| <a id="login-challenge-faq"></a>login-challenge-faq | login-challenge-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary); Public FAQ boundary. | always |
+| <a id="login-challenge-instructions"></a>login-challenge-instructions | login-challenge-root | [Bank challenge](glossary.md#c-challenge) | [Text](glossary.md#w-text) | — | [Bank challenge](glossary.md#c-challenge) | always |
+| <a id="login-challenge-help"></a>login-challenge-help | login-challenge-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); only for supported non-question or combined login [bank challenge](glossary.md#c-challenge). Remains available when no delivery scope exists. | always |
+| <a id="login-challenge-delivery"></a>login-challenge-delivery | login-challenge-root | [Code delivery](glossary.md#c-delivery) | [Choice group](glossary.md#w-choice) | [Choose delivery](glossary.md#a-delivery) | [Code delivery](glossary.md#c-delivery); supported non-question or combined login challenge with a current delivery scope and bank-offered media only; never question-only or unscoped SII-TOTP. | always |
+| <a id="login-challenge-official"></a>login-challenge-official | login-challenge-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open official channel](glossary.md#a-portal) | [Code delivery](glossary.md#c-delivery); only when this supported [bank challenge](glossary.md#c-challenge) has a current delivery scope and unsupported bank-offered media; disabled while busy. | always |
+| <a id="login-challenge-status"></a>login-challenge-status | login-challenge-root | [Code delivery](glossary.md#c-delivery) · [SMS assistance](glossary.md#c-sms) | [Text](glossary.md#w-text) | — | [Code delivery](glossary.md#c-delivery) · [SMS assistance](glossary.md#c-sms); only for supported non-question or combined login [bank challenge](glossary.md#c-challenge) with a current non-null delivery scope. Conditional text: SMS-selected autofill guidance, TOKEN-selected native-code guidance, pending-send status while sending, and manual-code guidance after a delivery failure. No delivery-status text for question-only or unscoped SII-TOTP; EMAIL alone supplies no SMS/TOKEN guidance. Text does not itself display a platform consent prompt or submit an answer. | always |
+| <a id="login-challenge-answer"></a>login-challenge-answer | login-challenge-root | [Challenge answer](glossary.md#c-answer) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Challenge answer](glossary.md#c-answer) | always |
+| <a id="login-challenge-token"></a>login-challenge-token | login-challenge-root | [Challenge answer](glossary.md#c-answer) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Challenge answer](glossary.md#c-answer); separate token field for combined question/token only. | [Combined login challenge](glossary.md#s-combined) |
+| <a id="login-challenge-verify"></a>login-challenge-verify | login-challenge-root | [Bank challenge](glossary.md#c-challenge) | [Button](glossary.md#w-button) | [Verify with bank](glossary.md#a-verify) | [Bank challenge](glossary.md#c-challenge) | always |
+| <a id="login-challenge-consent"></a>login-challenge-consent | login-challenge-root | [SMS assistance](glossary.md#c-sms) | [System surface](glossary.md#w-system) | — | [SMS assistance](glossary.md#c-sms); optional platform prompt only for a current supported SMS-selected [bank challenge](glossary.md#c-challenge) with a non-null scope, excluding question-only and SII-TOTP mechanisms, while idle, assistance opted in and the eligible code field empty. Combined login binds only its separate token field. Requires a live unexpired consent intent matching that field (or an early intent waiting for its first field), foreground app and available platform support; no prompt for EMAIL/TOKEN, opt-out, an entered code or a stale/replaced field. Decline/unavailability leaves manual entry and explicit [Verify](glossary.md#a-verify). | always |
+| <a id="login-challenge-browser-feedback"></a>login-challenge-browser-feedback | login-challenge-root | [Request feedback](glossary.md#c-feedback) | [System surface](glossary.md#w-system) | — | [Request feedback](glossary.md#c-feedback); transient Android Toast only after an official browser launch fails because no browser is available or access is denied; no app acknowledgment. Preserve the [invoking context](glossary.md#c-return-context). | always |
+| <a id="login-challenge-back"></a>login-challenge-back | login-challenge-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="login-challenge-feedback"></a>login-challenge-feedback | login-challenge-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:login-challenge:start -->
+```mermaid
+flowchart TD
+    n0["Bank authorization"]
+    n1["Bank session"]
+    n2["Language"]
+    n3["SMS assistance"]
+    n4["Journey boundary"]
+    n5["Bank challenge"]
+    n6["Native token help"]
+    n7["Code delivery"]
+    n8["Journey boundary"]
+    n9["Code delivery / SMS assistance"]
+    n10["Challenge answer"]
+    n11["Challenge answer"]
+    n12["Bank challenge"]
+    n13["SMS assistance"]
+    n14["Request feedback"]
+    n15["Bank session"]
+    n16["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+    n0 --> n13
+    n0 --> n14
+    n0 --> n15
+    n0 --> n16
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [login-challenge-root](#login-challenge-root) · [Bank authorization](glossary.md#p-authorization) · [Page](glossary.md#w-page) |
+| n1 | [login-challenge-system-back](#login-challenge-system-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [login-challenge-language](#login-challenge-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n3 | [login-challenge-settings](#login-challenge-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n4 | [login-challenge-faq](#login-challenge-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n5 | [login-challenge-instructions](#login-challenge-instructions) · [Bank challenge](glossary.md#c-challenge) · [Text](glossary.md#w-text) |
+| n6 | [login-challenge-help](#login-challenge-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n7 | [login-challenge-delivery](#login-challenge-delivery) · [Code delivery](glossary.md#c-delivery) · [Choice group](glossary.md#w-choice) |
+| n8 | [login-challenge-official](#login-challenge-official) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n9 | [login-challenge-status](#login-challenge-status) · [Code delivery](glossary.md#c-delivery) · [SMS assistance](glossary.md#c-sms) · [Text](glossary.md#w-text) |
+| n10 | [login-challenge-answer](#login-challenge-answer) · [Challenge answer](glossary.md#c-answer) · [Field](glossary.md#w-field) |
+| n11 | [login-challenge-token](#login-challenge-token) · [Challenge answer](glossary.md#c-answer) · [Field](glossary.md#w-field) |
+| n12 | [login-challenge-verify](#login-challenge-verify) · [Bank challenge](glossary.md#c-challenge) · [Button](glossary.md#w-button) |
+| n13 | [login-challenge-consent](#login-challenge-consent) · [SMS assistance](glossary.md#c-sms) · [System surface](glossary.md#w-system) |
+| n14 | [login-challenge-browser-feedback](#login-challenge-browser-feedback) · [Request feedback](glossary.md#c-feedback) · [System surface](glossary.md#w-system) |
+| n15 | [login-challenge-back](#login-challenge-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n16 | [login-challenge-feedback](#login-challenge-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:login-challenge:end -->
+
+## operation-challenge
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="operation-challenge-root"></a>operation-challenge-root | — | [Bank authorization](glossary.md#p-authorization) | [Page](glossary.md#w-page) | — | [Bank authorization](glossary.md#p-authorization) | always |
+| <a id="operation-challenge-back"></a>operation-challenge-back | operation-challenge-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="operation-challenge-instructions"></a>operation-challenge-instructions | operation-challenge-root | [Bank challenge](glossary.md#c-challenge) | [Text](glossary.md#w-text) | — | [Bank challenge](glossary.md#c-challenge) | always |
+| <a id="operation-challenge-help"></a>operation-challenge-help | operation-challenge-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); only for supported non-question [bank challenge](glossary.md#c-challenge). Remains available when no delivery scope exists. | always |
+| <a id="operation-challenge-delivery"></a>operation-challenge-delivery | operation-challenge-root | [Code delivery](glossary.md#c-delivery) | [Choice group](glossary.md#w-choice) | [Choose delivery](glossary.md#a-delivery) | [Code delivery](glossary.md#c-delivery); supported non-question challenge with a current delivery scope and bank-offered media only; never question-only or unscoped SII-TOTP. | always |
+| <a id="operation-challenge-official"></a>operation-challenge-official | operation-challenge-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open official channel](glossary.md#a-portal) | [Code delivery](glossary.md#c-delivery); only when this supported [bank challenge](glossary.md#c-challenge) has a current delivery scope and unsupported bank-offered media; disabled while busy. | always |
+| <a id="operation-challenge-status"></a>operation-challenge-status | operation-challenge-root | [Code delivery](glossary.md#c-delivery) · [SMS assistance](glossary.md#c-sms) | [Text](glossary.md#w-text) | — | [Code delivery](glossary.md#c-delivery) · [SMS assistance](glossary.md#c-sms); only for supported non-question [bank challenge](glossary.md#c-challenge) with a current non-null delivery scope. Conditional text: SMS-selected autofill guidance, TOKEN-selected native-code guidance, pending-send status while sending, and manual-code guidance after a delivery failure. No delivery-status text for question-only or unscoped SII-TOTP; EMAIL alone supplies no SMS/TOKEN guidance. Text does not itself display a platform consent prompt or submit an answer. | always |
+| <a id="operation-challenge-answer"></a>operation-challenge-answer | operation-challenge-root | [Challenge answer](glossary.md#c-answer) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Challenge answer](glossary.md#c-answer) | always |
+| <a id="operation-challenge-verify"></a>operation-challenge-verify | operation-challenge-root | [Bank challenge](glossary.md#c-challenge) | [Button](glossary.md#w-button) | [Verify with bank](glossary.md#a-verify) | [Bank challenge](glossary.md#c-challenge) | always |
+| <a id="operation-challenge-consent"></a>operation-challenge-consent | operation-challenge-root | [SMS assistance](glossary.md#c-sms) | [System surface](glossary.md#w-system) | — | [SMS assistance](glossary.md#c-sms); optional platform prompt only for a current supported SMS-selected [bank challenge](glossary.md#c-challenge) with a non-null scope, excluding question-only and SII-TOTP mechanisms, while idle, assistance opted in and the eligible code field empty. Requires a live unexpired consent intent matching that field (or an early intent waiting for its first field), foreground app and available platform support; no prompt for EMAIL/TOKEN, opt-out, an entered code or a stale/replaced field. Decline/unavailability leaves manual entry and explicit [Verify](glossary.md#a-verify). | always |
+| <a id="operation-challenge-browser-feedback"></a>operation-challenge-browser-feedback | operation-challenge-root | [Request feedback](glossary.md#c-feedback) | [System surface](glossary.md#w-system) | — | [Request feedback](glossary.md#c-feedback); transient Android Toast only after an official browser launch fails because no browser is available or access is denied; no app acknowledgment. Preserve the [invoking context](glossary.md#c-return-context). | always |
+| <a id="operation-challenge-feedback"></a>operation-challenge-feedback | operation-challenge-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:operation-challenge:start -->
+```mermaid
+flowchart TD
+    n0["Bank authorization"]
+    n1["Bank session"]
+    n2["Bank challenge"]
+    n3["Native token help"]
+    n4["Code delivery"]
+    n5["Journey boundary"]
+    n6["Code delivery / SMS assistance"]
+    n7["Challenge answer"]
+    n8["Bank challenge"]
+    n9["SMS assistance"]
+    n10["Request feedback"]
+    n11["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [operation-challenge-root](#operation-challenge-root) · [Bank authorization](glossary.md#p-authorization) · [Page](glossary.md#w-page) |
+| n1 | [operation-challenge-back](#operation-challenge-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [operation-challenge-instructions](#operation-challenge-instructions) · [Bank challenge](glossary.md#c-challenge) · [Text](glossary.md#w-text) |
+| n3 | [operation-challenge-help](#operation-challenge-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n4 | [operation-challenge-delivery](#operation-challenge-delivery) · [Code delivery](glossary.md#c-delivery) · [Choice group](glossary.md#w-choice) |
+| n5 | [operation-challenge-official](#operation-challenge-official) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n6 | [operation-challenge-status](#operation-challenge-status) · [Code delivery](glossary.md#c-delivery) · [SMS assistance](glossary.md#c-sms) · [Text](glossary.md#w-text) |
+| n7 | [operation-challenge-answer](#operation-challenge-answer) · [Challenge answer](glossary.md#c-answer) · [Field](glossary.md#w-field) |
+| n8 | [operation-challenge-verify](#operation-challenge-verify) · [Bank challenge](glossary.md#c-challenge) · [Button](glossary.md#w-button) |
+| n9 | [operation-challenge-consent](#operation-challenge-consent) · [SMS assistance](glossary.md#c-sms) · [System surface](glossary.md#w-system) |
+| n10 | [operation-challenge-browser-feedback](#operation-challenge-browser-feedback) · [Request feedback](glossary.md#c-feedback) · [System surface](glossary.md#w-system) |
+| n11 | [operation-challenge-feedback](#operation-challenge-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:operation-challenge:end -->
+
+## unsupported
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="unsupported-root"></a>unsupported-root | — | [Bank authorization](glossary.md#p-authorization) | [Page](glossary.md#w-page) | — | [Bank authorization](glossary.md#p-authorization) | always |
+| <a id="unsupported-system-back"></a>unsupported-system-back | unsupported-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Bank session](glossary.md#c-session); Top-bar/system Back asks to close pending session; body Back returns directly. | always |
+| <a id="unsupported-language"></a>unsupported-language | unsupported-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language); Interface choice only. | always |
+| <a id="unsupported-settings"></a>unsupported-settings | unsupported-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms); Existing settings boundary. | always |
+| <a id="unsupported-faq"></a>unsupported-faq | unsupported-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary); Public FAQ boundary. | always |
+| <a id="unsupported-instructions"></a>unsupported-instructions | unsupported-root | [Bank challenge](glossary.md#c-challenge) | [Text](glossary.md#w-text) | — | [Bank challenge](glossary.md#c-challenge) | always |
+| <a id="unsupported-portal"></a>unsupported-portal | unsupported-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open official channel](glossary.md#a-portal) | [Journey boundary](glossary.md#c-boundary) | always |
+| <a id="unsupported-browser-feedback"></a>unsupported-browser-feedback | unsupported-root | [Request feedback](glossary.md#c-feedback) | [System surface](glossary.md#w-system) | — | [Request feedback](glossary.md#c-feedback); transient Android Toast only after an official browser launch fails because no browser is available or access is denied; no app acknowledgment. Preserve the [invoking context](glossary.md#c-return-context). | always |
+| <a id="unsupported-back"></a>unsupported-back | unsupported-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="unsupported-feedback"></a>unsupported-feedback | unsupported-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:unsupported:start -->
+```mermaid
+flowchart TD
+    n0["Bank authorization"]
+    n1["Bank session"]
+    n2["Language"]
+    n3["SMS assistance"]
+    n4["Journey boundary"]
+    n5["Bank challenge"]
+    n6["Journey boundary"]
+    n7["Request feedback"]
+    n8["Bank session"]
+    n9["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [unsupported-root](#unsupported-root) · [Bank authorization](glossary.md#p-authorization) · [Page](glossary.md#w-page) |
+| n1 | [unsupported-system-back](#unsupported-system-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [unsupported-language](#unsupported-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n3 | [unsupported-settings](#unsupported-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n4 | [unsupported-faq](#unsupported-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n5 | [unsupported-instructions](#unsupported-instructions) · [Bank challenge](glossary.md#c-challenge) · [Text](glossary.md#w-text) |
+| n6 | [unsupported-portal](#unsupported-portal) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n7 | [unsupported-browser-feedback](#unsupported-browser-feedback) · [Request feedback](glossary.md#c-feedback) · [System surface](glossary.md#w-system) |
+| n8 | [unsupported-back](#unsupported-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n9 | [unsupported-feedback](#unsupported-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:unsupported:end -->
+
+## bank-contract
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="bank-contract-root"></a>bank-contract-root | — | [Bank contract](glossary.md#p-bank-contract) | [Page](glossary.md#w-page) | — | [Bank contract](glossary.md#p-bank-contract) | always |
+| <a id="bank-contract-back"></a>bank-contract-back | bank-contract-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="bank-contract-terms"></a>bank-contract-terms | bank-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Text](glossary.md#w-text) | — | [Bank contract](glossary.md#c-bank-terms) | always |
+| <a id="bank-contract-load"></a>bank-contract-load | bank-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Load bank terms](glossary.md#a-load-terms) | [Bank contract](glossary.md#c-bank-terms); only when readable terms unavailable; operation entry also automatically loads terms once. | always |
+| <a id="bank-contract-agree"></a>bank-contract-agree | bank-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Bank contract](glossary.md#c-bank-terms); requires readable terms and reading gate. | always |
+| <a id="bank-contract-accept"></a>bank-contract-accept | bank-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Accept and continue](glossary.md#a-accept) | [Bank contract](glossary.md#c-bank-terms) | always |
+| <a id="bank-contract-feedback"></a>bank-contract-feedback | bank-contract-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:bank-contract:start -->
+```mermaid
+flowchart TD
+    n0["Bank contract"]
+    n1["Bank session"]
+    n2["Bank contract"]
+    n3["Bank contract"]
+    n4["Bank contract"]
+    n5["Bank contract"]
+    n6["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [bank-contract-root](#bank-contract-root) · [Bank contract](glossary.md#p-bank-contract) · [Page](glossary.md#w-page) |
+| n1 | [bank-contract-back](#bank-contract-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [bank-contract-terms](#bank-contract-terms) · [Bank contract](glossary.md#c-bank-terms) · [Text](glossary.md#w-text) |
+| n3 | [bank-contract-load](#bank-contract-load) · [Bank contract](glossary.md#c-bank-terms) · [Button](glossary.md#w-button) |
+| n4 | [bank-contract-agree](#bank-contract-agree) · [Bank contract](glossary.md#c-bank-terms) · [Checkbox](glossary.md#w-check) |
+| n5 | [bank-contract-accept](#bank-contract-accept) · [Bank contract](glossary.md#c-bank-terms) · [Button](glossary.md#w-button) |
+| n6 | [bank-contract-feedback](#bank-contract-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:bank-contract:end -->
+
+## result
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="result-root"></a>result-root | — | [Transfer result](glossary.md#p-result) | [Page](glossary.md#w-page) | — | [Transfer result](glossary.md#p-result) | always |
+| <a id="result-back"></a>result-back | result-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="result-evidence"></a>result-evidence | result-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt) | always |
+| <a id="result-warning"></a>result-warning | result-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt) | always |
+| <a id="result-share"></a>result-share | result-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference. | always |
+| <a id="result-accounts"></a>result-accounts | result-root | [Bank account](glossary.md#c-account) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Bank account](glossary.md#c-account) | always |
+| <a id="result-feedback"></a>result-feedback | result-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:result:start -->
+```mermaid
+flowchart TD
+    n0["Transfer result"]
+    n1["Bank session"]
+    n2["Bank evidence"]
+    n3["Bank evidence"]
+    n4["Bank evidence"]
+    n5["Bank account"]
+    n6["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [result-root](#result-root) · [Transfer result](glossary.md#p-result) · [Page](glossary.md#w-page) |
+| n1 | [result-back](#result-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [result-evidence](#result-evidence) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n3 | [result-warning](#result-warning) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n4 | [result-share](#result-share) · [Bank evidence](glossary.md#c-receipt) · [Button](glossary.md#w-button) |
+| n5 | [result-accounts](#result-accounts) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n6 | [result-feedback](#result-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:result:end -->
+
+## unknown
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="unknown-root"></a>unknown-root | — | [Transfer result](glossary.md#p-result) | [Page](glossary.md#w-page) | — | [Transfer result](glossary.md#p-result) | always |
+| <a id="unknown-back"></a>unknown-back | unknown-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="unknown-explanation"></a>unknown-explanation | unknown-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker) | always |
+| <a id="unknown-evidence"></a>unknown-evidence | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt); only actual received evidence if available. | always |
+| <a id="unknown-share"></a>unknown-share | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference, explicitly unresolved. | always |
+| <a id="unknown-warning"></a>unknown-warning | unknown-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker) · [Owner reconciliation](glossary.md#c-reconcile); persistent passive warning after any received [bank evidence](glossary.md#c-receipt): the request may have completed; do not send it again from this screen. Check source-account [activity](glossary.md#c-history) and reference or contact the bank. Remains after modal [feedback](glossary.md#c-feedback) is dismissed; no acknowledgment, settlement or retry is implied. | always |
+| <a id="unknown-accounts"></a>unknown-accounts | unknown-root | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Account activity](glossary.md#c-history) | always |
+| <a id="unknown-reconcile"></a>unknown-reconcile | unknown-root | [Owner reconciliation](glossary.md#c-reconcile) | [Button](glossary.md#w-button) | [Open reconciliation](glossary.md#a-ask-reconcile) | [Owner reconciliation](glossary.md#c-reconcile) | always |
+| <a id="unknown-feedback"></a>unknown-feedback | unknown-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:unknown:start -->
+```mermaid
+flowchart TD
+    n0["Transfer result"]
+    n1["Bank session"]
+    n2["Money uncertainty marker"]
+    n3["Bank evidence"]
+    n4["Bank evidence"]
+    n5["Money uncertainty marker"]
+    n6["Account activity"]
+    n7["Owner reconciliation"]
+    n8["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [unknown-root](#unknown-root) · [Transfer result](glossary.md#p-result) · [Page](glossary.md#w-page) |
+| n1 | [unknown-back](#unknown-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [unknown-explanation](#unknown-explanation) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n3 | [unknown-evidence](#unknown-evidence) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n4 | [unknown-share](#unknown-share) · [Bank evidence](glossary.md#c-receipt) · [Button](glossary.md#w-button) |
+| n5 | [unknown-warning](#unknown-warning) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n6 | [unknown-accounts](#unknown-accounts) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n7 | [unknown-reconcile](#unknown-reconcile) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
+| n8 | [unknown-feedback](#unknown-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:unknown:end -->
+
+## reconcile
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="reconcile-root"></a>reconcile-root | — | [Reconciliation confirmation](glossary.md#p-reconcile) | [Page](glossary.md#w-page) | — | [Reconciliation confirmation](glossary.md#p-reconcile) | always |
+| <a id="reconcile-explanation"></a>reconcile-explanation | reconcile-root | [Owner reconciliation](glossary.md#c-reconcile) | [Text](glossary.md#w-text) | — | [Owner reconciliation](glossary.md#c-reconcile) | always |
+| <a id="reconcile-checked"></a>reconcile-checked | reconcile-root | [Owner reconciliation](glossary.md#c-reconcile) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Owner reconciliation](glossary.md#c-reconcile) | always |
+| <a id="reconcile-confirm"></a>reconcile-confirm | reconcile-root | [Owner reconciliation](glossary.md#c-reconcile) | [Button](glossary.md#w-button) | [Acknowledge checked status](glossary.md#a-reconcile) | [Owner reconciliation](glossary.md#c-reconcile); checked and idle only. | always |
+| <a id="reconcile-cancel"></a>reconcile-cancel | reconcile-root | [Owner reconciliation](glossary.md#c-reconcile) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Owner reconciliation](glossary.md#c-reconcile) | always |
+| <a id="reconcile-feedback"></a>reconcile-feedback | reconcile-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:reconcile:start -->
+```mermaid
+flowchart TD
+    n0["Reconciliation confirmation"]
+    n1["Owner reconciliation"]
+    n2["Owner reconciliation"]
+    n3["Owner reconciliation"]
+    n4["Owner reconciliation"]
+    n5["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [reconcile-root](#reconcile-root) · [Reconciliation confirmation](glossary.md#p-reconcile) · [Page](glossary.md#w-page) |
+| n1 | [reconcile-explanation](#reconcile-explanation) · [Owner reconciliation](glossary.md#c-reconcile) · [Text](glossary.md#w-text) |
+| n2 | [reconcile-checked](#reconcile-checked) · [Owner reconciliation](glossary.md#c-reconcile) · [Checkbox](glossary.md#w-check) |
+| n3 | [reconcile-confirm](#reconcile-confirm) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
+| n4 | [reconcile-cancel](#reconcile-cancel) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
+| n5 | [reconcile-feedback](#reconcile-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:reconcile:end -->
+
+## logout
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="logout-root"></a>logout-root | — | [Logout confirmation](glossary.md#p-logout) | [Page](glossary.md#w-page) | — | [Logout confirmation](glossary.md#p-logout) | always |
+| <a id="logout-explanation"></a>logout-explanation | logout-root | [Bank session](glossary.md#c-session) | [Text](glossary.md#w-text) | — | [Bank session](glossary.md#c-session) | always |
+| <a id="logout-confirm"></a>logout-confirm | logout-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Confirm logout](glossary.md#a-close-session) | [Bank session](glossary.md#c-session) | always |
+| <a id="logout-cancel"></a>logout-cancel | logout-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Invoking context](glossary.md#c-return-context); dismiss/cancel keeps the underlying surface and any provisional challenge unchanged only while the originating [bank session](glossary.md#c-session) remains current. | always |
+
+<!-- ui-diagram:logout:start -->
+```mermaid
+flowchart TD
+    n0["Logout confirmation"]
+    n1["Bank session"]
+    n2["Bank session"]
+    n3["Bank session"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [logout-root](#logout-root) · [Logout confirmation](glossary.md#p-logout) · [Page](glossary.md#w-page) |
+| n1 | [logout-explanation](#logout-explanation) · [Bank session](glossary.md#c-session) · [Text](glossary.md#w-text) |
+| n2 | [logout-confirm](#logout-confirm) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n3 | [logout-cancel](#logout-cancel) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+<!-- ui-diagram:logout:end -->
+
+## operation-unsupported
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="operation-unsupported-root"></a>operation-unsupported-root | — | [Bank authorization](glossary.md#p-authorization) | [Page](glossary.md#w-page) | — | [Bank authorization](glossary.md#p-authorization) | always |
+| <a id="operation-unsupported-back"></a>operation-unsupported-back | operation-unsupported-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="operation-unsupported-instructions"></a>operation-unsupported-instructions | operation-unsupported-root | [Bank challenge](glossary.md#c-challenge) | [Text](glossary.md#w-text) | — | [Bank challenge](glossary.md#c-challenge) | always |
+| <a id="operation-unsupported-return"></a>operation-unsupported-return | operation-unsupported-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); body return to accounts; enabled only when no [bank request is pending](glossary.md#s-busy). | always |
+| <a id="operation-unsupported-feedback"></a>operation-unsupported-feedback | operation-unsupported-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:operation-unsupported:start -->
+```mermaid
+flowchart TD
+    n0["Bank authorization"]
+    n1["Bank session"]
+    n2["Bank challenge"]
+    n3["Bank session"]
+    n4["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [operation-unsupported-root](#operation-unsupported-root) · [Bank authorization](glossary.md#p-authorization) · [Page](glossary.md#w-page) |
+| n1 | [operation-unsupported-back](#operation-unsupported-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [operation-unsupported-instructions](#operation-unsupported-instructions) · [Bank challenge](glossary.md#c-challenge) · [Text](glossary.md#w-text) |
+| n3 | [operation-unsupported-return](#operation-unsupported-return) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n4 | [operation-unsupported-feedback](#operation-unsupported-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:operation-unsupported:end -->
+
+
+## login-contract
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="login-contract-root"></a>login-contract-root | — | [Bank contract](glossary.md#p-bank-contract) | [Page](glossary.md#w-page) | — | [Bank contract](glossary.md#p-bank-contract) | always |
+| <a id="login-contract-system-back"></a>login-contract-system-back | login-contract-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Bank session](glossary.md#c-session); Top-bar/system Back asks to close pending session; body Back returns directly. | always |
+| <a id="login-contract-language"></a>login-contract-language | login-contract-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language); Interface choice only. | always |
+| <a id="login-contract-settings"></a>login-contract-settings | login-contract-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms); Existing settings boundary. | always |
+| <a id="login-contract-faq"></a>login-contract-faq | login-contract-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary); Public FAQ boundary. | always |
+| <a id="login-contract-terms"></a>login-contract-terms | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Text](glossary.md#w-text) | — | [Bank contract](glossary.md#c-bank-terms); actual text present only after readable terms load. | always |
+| <a id="login-contract-load"></a>login-contract-load | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Load bank terms](glossary.md#a-load-terms) | [Bank contract](glossary.md#c-bank-terms); present only when readable terms are unavailable; enabled only while no request is [pending](glossary.md#s-busy). | always |
+| <a id="login-contract-agree"></a>login-contract-agree | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Bank contract](glossary.md#c-bank-terms); present only after readable terms load. Enabled only after text layout and reaching its end, while no request is [pending](glossary.md#s-busy). | always |
+| <a id="login-contract-accept"></a>login-contract-accept | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Accept and continue](glossary.md#a-accept) | [Bank contract](glossary.md#c-bank-terms); present only after readable terms load. Enabled only after text layout, reaching its end and checking [acceptance](glossary.md#w-check), while no request is [pending](glossary.md#s-busy). | always |
+| <a id="login-contract-back"></a>login-contract-back | login-contract-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="login-contract-feedback"></a>login-contract-feedback | login-contract-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
+
+<!-- ui-diagram:login-contract:start -->
+```mermaid
+flowchart TD
+    n0["Bank contract"]
+    n1["Bank session"]
+    n2["Language"]
+    n3["SMS assistance"]
+    n4["Journey boundary"]
+    n5["Bank contract"]
+    n6["Bank contract"]
+    n7["Bank contract"]
+    n8["Bank contract"]
+    n9["Bank session"]
+    n10["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [login-contract-root](#login-contract-root) · [Bank contract](glossary.md#p-bank-contract) · [Page](glossary.md#w-page) |
+| n1 | [login-contract-system-back](#login-contract-system-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [login-contract-language](#login-contract-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
+| n3 | [login-contract-settings](#login-contract-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
+| n4 | [login-contract-faq](#login-contract-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n5 | [login-contract-terms](#login-contract-terms) · [Bank contract](glossary.md#c-bank-terms) · [Text](glossary.md#w-text) |
+| n6 | [login-contract-load](#login-contract-load) · [Bank contract](glossary.md#c-bank-terms) · [Button](glossary.md#w-button) |
+| n7 | [login-contract-agree](#login-contract-agree) · [Bank contract](glossary.md#c-bank-terms) · [Checkbox](glossary.md#w-check) |
+| n8 | [login-contract-accept](#login-contract-accept) · [Bank contract](glossary.md#c-bank-terms) · [Button](glossary.md#w-button) |
+| n9 | [login-contract-back](#login-contract-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n10 | [login-contract-feedback](#login-contract-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:login-contract:end -->

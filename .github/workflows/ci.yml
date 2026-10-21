@@ -54,6 +54,7 @@ jobs:
           name: checks-${{ github.run_id }}
           retention-days: 14
           path: |
+            artifacts/ci/feature-specs.json
             app/build/reports/tests/
             app/build/reports/lint-results-release.*
             app/build/test-results/

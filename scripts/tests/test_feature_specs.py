@@ -3,7 +3,10 @@
 import importlib.util
 from contextlib import redirect_stderr, redirect_stdout
 import io
+import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -57,6 +60,16 @@ class FeatureSpecsTest(unittest.TestCase):
         errors, report = CHECKER.validate(self.root)
         self.assertEqual([], errors)
         self.assertEqual((1, 1), report["example"]["unit"])
+
+    def test_cli_uses_one_visible_link_validator_for_legacy_specs(self):
+        with self.feature.open('a') as file:
+            file.write('\n`[literal](absent.md)` <!-- [hidden](absent.md) -->\n'
+                       '[broken][target]\n[target]: absent.md\n')
+        with patch.object(CHECKER, '__file__', str(self.root / 'scripts/check-feature-specs.py')):
+            error = io.StringIO()
+            with redirect_stderr(error):
+                self.assertEqual(1, CHECKER.main())
+        self.assertEqual(1, error.getvalue().count('broken or outside-repository link absent.md'))
 
     def test_missing_function_and_unannotated_helper_are_rejected(self):
         self.replace(":works", ":absent,helper")
@@ -156,6 +169,76 @@ class FeatureSpecsTest(unittest.TestCase):
             with redirect_stderr(error):
                 self.assertEqual(1, CHECKER.main())
             self.assertIn("missing @Test fun", error.getvalue())
+
+    def test_stale_generated_links_do_not_block_source_validation(self):
+        self.replace('## Entry Points', '## User Flows\n\n'
+            '<!-- ui-diagram:example:start -->\n[Old state](#removed)\n'
+            '[Old layout](ui/removed.md#old)\n<!-- ui-diagram:example:end -->\n\n## Entry Points')
+        # UI validation owns generated staleness; the legacy pass must allow it
+        # to regenerate after maintained rows remove a state or layout.
+        self.assertEqual('', self.errors())
+
+    def test_malformed_legacy_url_retains_cli_errors_and_test_mappings(self):
+        self.replace('Contract.', 'Contract. [broken](https://[)')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('malformed link https://[', result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('malformed link https://[' in error for error in retained['errors']))
+        self.assertEqual({'example': {'unit': [1, 1]}}, retained['test_mappings'])
+        self.assertEqual(['example'], retained['ui_pilot']['unmigrated'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_optional_user_flows_must_follow_behavior(self):
+        self.replace('## Entry Points', '## User Flows\n\nPilot.\n\n## Entry Points')
+        self.assertEqual('', self.errors())
+        self.replace('## User Flows\n\nPilot.\n\n', '')
+        self.replace('## Invariants', '## User Flows\n\nPilot.\n\n## Invariants')
+        self.assertIn('required sections must appear once', self.errors())
+
+    def test_invalid_decoded_legacy_path_retains_cli_errors_and_test_mappings(self):
+        self.replace('../tests/ExampleTest.kt)', 'missing%00.md)')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('invalid local link missing%00.md', result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('invalid local link missing%00.md' in error for error in retained['errors']))
+        self.assertEqual({'example': {'unit': [1, 1]}}, retained['test_mappings'])
+        self.assertEqual(['example'], retained['ui_pilot']['unmigrated'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_overlong_legacy_path_retains_cli_errors_and_test_mappings(self):
+        link = 'x' * 300 + '.md'
+        self.replace('Contract.', f'Contract. [broken]({link})')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('invalid local link ' + link, result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('invalid local link ' + link in error for error in retained['errors']))
+        self.assertEqual({'example': {'unit': [1, 1]}}, retained['test_mappings'])
+        self.assertEqual(['example'], retained['ui_pilot']['unmigrated'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
 
 
 if __name__ == "__main__":

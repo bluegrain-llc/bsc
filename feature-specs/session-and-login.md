@@ -56,6 +56,191 @@ remote closure. Late responses cannot resurrect a logged-out session. Saved
 biometric login remains until explicitly removed; uncertainty markers and token
 vaults follow their own recovery contracts.
 
+## User Flows
+
+### login
+
+| State | Meaning | Layout |
+| --- | --- | --- |
+| <a id="login-notice"></a>login-notice | [Consent required](ui/glossary.md#s-notice) | [notice](ui/layouts.md#notice) |
+| <a id="login-terms"></a>login-terms | [Reading app terms](ui/glossary.md#s-terms) | [app-terms](ui/layouts.md#app-terms) |
+| <a id="login-sms"></a>login-sms | [SMS choice required](ui/glossary.md#s-sms-choice) | [sms-choice](ui/layouts.md#sms-choice) |
+| <a id="login-home"></a>login-home | [Signed out](ui/glossary.md#s-signed-out) | [signed-out](ui/layouts.md#signed-out) |
+| <a id="login-blocked"></a>login-blocked | [Configuration missing](ui/glossary.md#s-blocked) | [signed-out](ui/layouts.md#signed-out) |
+| <a id="login-blocked-faq"></a>login-blocked-faq | [Blocked FAQ requested](ui/glossary.md#s-blocked-faq) | [signed-out](ui/layouts.md#signed-out) |
+| <a id="login-exit"></a>login-exit | [Activity finished](ui/glossary.md#s-exited); [Session and entry lifecycle](session-and-login.md#behavior) | — |
+| <a id="login-entry"></a>login-entry | [Entering credentials](ui/glossary.md#s-credentials) | [credentials](ui/layouts.md#credentials) |
+| <a id="login-biometric"></a>login-biometric | [Biometric approval pending](ui/glossary.md#s-biometric) | [biometric](ui/layouts.md#biometric) |
+| <a id="login-token"></a>login-token | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
+| <a id="login-recovery"></a>login-recovery | [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) | — |
+| <a id="login-setup"></a>login-setup | [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) | — |
+| <a id="login-privacy"></a>login-privacy | [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) | — |
+| <a id="login-settings"></a>login-settings | [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) | — |
+
+| From | Trigger | Element | Outcome | To |
+| --- | --- | --- | --- | --- |
+| login-notice | [Open terms](ui/glossary.md#a-open-terms) | [notice-terms](ui/layouts.md#notice-terms) | [Independent-app consent](ui/glossary.md#c-consent) | [login-terms](#login-terms) |
+| login-terms | [Back](ui/glossary.md#a-back) | [app-terms-return](ui/layouts.md#app-terms-return) | [Independent-app consent](ui/glossary.md#c-consent); body Return closes terms, retaining the opened gate and current checkbox value; it never checks acceptance or grants banking access. | [login-notice](#login-notice) |
+| login-terms | [Back](ui/glossary.md#a-back) | [app-terms-back](ui/layouts.md#app-terms-back) | [Independent-app consent](ui/glossary.md#c-consent); top-bar or system Back closes terms, retaining the opened gate and current checkbox value; initially unchecked acceptance stays unchecked and banking remains blocked. | [login-notice](#login-notice) |
+| login-notice | [Toggle choice](ui/glossary.md#a-toggle) | [notice-agree](ui/layouts.md#notice-agree) | [Independent-app consent](ui/glossary.md#c-consent) | [login-notice](#login-notice) |
+| login-notice | [Choose language](ui/glossary.md#a-language) | [notice-language](ui/layouts.md#notice-language) | [Language](ui/glossary.md#c-language) | [login-notice](#login-notice) |
+| login-notice | [Open privacy](ui/glossary.md#a-privacy) | [notice-privacy](ui/layouts.md#notice-privacy) | [Privacy policy](ui/glossary.md#c-privacy) | [login-privacy](#login-privacy) |
+| login-notice | [Accept and continue](ui/glossary.md#a-accept) | [notice-continue](ui/layouts.md#notice-continue) | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Terms opened, acceptance checked and saved; assistance choice not yet persisted. | [login-sms](#login-sms) |
+| login-notice | [Accept and continue](ui/glossary.md#a-accept) | [notice-continue](ui/layouts.md#notice-continue) | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Terms opened, acceptance checked and saved; assistance choice already persisted. | [login-home](#login-home) |
+| login-notice | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Independent-app consent](ui/glossary.md#c-consent); failed acceptance save shows a passive inline error; Continue retries with terms opened and acceptance checked. No consent is granted on failure. | [login-notice](#login-notice) |
+| login-notice | [Launch](ui/glossary.md#e-launch) | — | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Current terms already accepted and assistance choice unset. | [login-sms](#login-sms) |
+| login-notice | [Launch](ui/glossary.md#e-launch) | — | [Independent-app consent](ui/glossary.md#c-consent) · [SMS assistance](ui/glossary.md#c-sms); Current terms accepted and assistance already chosen. | [login-home](#login-home) |
+| login-sms | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [sms-choice-enable](ui/layouts.md#sms-choice-enable) | [SMS assistance](ui/glossary.md#c-sms); only after the synchronous preference save succeeds; this surface supplies no caught storage-error feedback or recovery control. | [login-home](#login-home) |
+| login-sms | [Use manual codes](ui/glossary.md#a-skip-sms) | [sms-choice-manual](ui/layouts.md#sms-choice-manual) | [SMS assistance](ui/glossary.md#c-sms); only after the synchronous preference save succeeds; this surface supplies no caught storage-error feedback or recovery control. | [login-home](#login-home) |
+| login-sms | [Launch](ui/glossary.md#e-launch) | — | [SMS assistance](ui/glossary.md#c-sms); Current terms accepted and assistance already chosen. | [login-home](#login-home) |
+| login-home | [Open login](ui/glossary.md#a-open-login) | [signed-out-login](ui/layouts.md#signed-out-login) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
+| login-home | [Launch](ui/glossary.md#e-launch) | — | [Connection configuration](ui/glossary.md#c-config) | [login-blocked](#login-blocked) |
+| login-blocked | [Launch](ui/glossary.md#e-launch) | — | [Connection configuration](ui/glossary.md#c-config); This installed APK still has no configured integration. | [login-blocked](#login-blocked) |
+| login-home | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) | [login-settings](#login-settings) |
+| login-home | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](#login-settings) |
+| login-home | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language) | [login-home](#login-home) |
+| login-entry | [Edit value](ui/glossary.md#a-edit) | [credentials-username](ui/layouts.md#credentials-username) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
+| login-entry | [Edit value](ui/glossary.md#a-edit) | [credentials-password](ui/layouts.md#credentials-password) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
+| login-entry | [Change password display](ui/glossary.md#a-password) | [credentials-password-display](ui/layouts.md#credentials-password-display) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
+| login-entry | [Toggle choice](ui/glossary.md#a-toggle) | [credentials-remember](ui/layouts.md#credentials-remember) | [Remember login](ui/glossary.md#c-remember) | [login-entry](#login-entry) |
+| login-entry | [Forget saved access](ui/glossary.md#a-forget) | [credentials-forget](ui/layouts.md#credentials-forget) | [Saved access](ui/glossary.md#c-saved); successful removal records passive [request feedback](ui/glossary.md#c-feedback), retained on home after closing the credential dialog; no bank login. | [login-entry](#login-entry) |
+| login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Journey boundary](ui/glossary.md#c-boundary); browser opens the official reset page; retain the invoking credential dialog. | [login-recovery](#login-recovery) |
+| login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Request feedback](ui/glossary.md#c-feedback) · [Invoking context](ui/glossary.md#c-return-context); browser launch failure shows a transient Android Toast with no app acknowledgment; credentials remain open and no bank request occurs. | [login-entry](#login-entry) |
+| login-entry | [Back](ui/glossary.md#a-back) | [credentials-cancel](ui/layouts.md#credentials-cancel) | [Credentials](ui/glossary.md#c-credentials) | [login-home](#login-home) |
+| login-entry | [Unlock saved access](ui/glossary.md#a-biometric) | [credentials-saved](ui/layouts.md#credentials-saved) | [Saved access](ui/glossary.md#c-saved) | [login-biometric](#login-biometric) |
+| login-entry | [Submit login](ui/glossary.md#a-login) | [credentials-login](ui/layouts.md#credentials-login) | [Remember login](ui/glossary.md#c-remember); Remembering/saved selection requires biometric approval first. | [login-biometric](#login-biometric) |
+| login-entry | [Submit login](ui/glossary.md#a-login) | [credentials-login](ui/layouts.md#credentials-login) | [Bank session](ui/glossary.md#c-session); Only manual login with remembering disabled; advance after actual trusted bank authentication. A read failure may leave the authenticated accounts surface with feedback. | [accounts](accounts-and-history.md#accounts) |
+| login-entry | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [login-entry](#login-entry) |
+| login-entry | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-login](bank-authorization.md#authorize-login) |
+| login-entry | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+| login-entry | [Enrollment or setup required](ui/glossary.md#e-enrollment) | — | [Journey boundary](ui/glossary.md#c-boundary) | [login-setup](#login-setup) |
+| login-biometric | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
+| login-biometric | [System prompt approved](ui/glossary.md#e-approve-system) | — | [Bank session](ui/glossary.md#c-session); Save/unlock approved; submit login once, advance only after trusted bank authentication. | [accounts](accounts-and-history.md#accounts) |
+| login-biometric | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [login-entry](#login-entry) |
+| login-biometric | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-login](bank-authorization.md#authorize-login) |
+| login-biometric | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+| login-biometric | [Enrollment or setup required](ui/glossary.md#e-enrollment) | — | [Journey boundary](ui/glossary.md#c-boundary) | [login-setup](#login-setup) |
+| login-home | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-home](#login-home) |
+| login-blocked | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-blocked](#login-blocked) |
+| login-entry | [Dismiss feedback](ui/glossary.md#a-ack-error) | [credentials-feedback](ui/layouts.md#credentials-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-entry](#login-entry) |
+| login-home | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Invoking context](ui/glossary.md#c-return-context); Main home only; open native management over retained signed-out home; no login or enrollment inferred. | [login-token](#login-token) |
+| login-blocked | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Connection configuration](ui/glossary.md#c-config); Main home notice/entry remains present without integration; native-token eligibility and unavailable configuration remain its boundary. | [login-token](#login-token) |
+| login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only when opened from configured signed-out home; no trusted bank session established. | [login-home](#login-home) |
+| login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); Only when opened from configuration-blocked home; installed integration remains unavailable. | [login-blocked](#login-blocked) |
+| login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure shows a transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
+| login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
+| login-blocked | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no retained subview finishes the Activity despite unavailable integration. | [login-exit](#login-exit) |
+| login-blocked | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); local settings open over the retained blocked home; closing settings restores that context without configuring integration. | [login-settings](#login-settings) |
+| login-blocked | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language) · [Connection configuration](ui/glossary.md#c-config); local language remains available. | [login-blocked](#login-blocked) |
+| login-blocked | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Connection configuration](ui/glossary.md#c-config); set FAQ-open flag, but failed setup leaves a null client, so no bank read occurs and setup guidance remains visible; hide home token notice and disable FAQ. | [login-blocked-faq](#login-blocked-faq) |
+| login-blocked-faq | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); top-bar or system Back clears FAQ-open flag first; this interaction does not finish the Activity. | [login-blocked](#login-blocked) |
+| login-blocked-faq | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language); retain FAQ-open flag and setup guidance. | [login-blocked-faq](#login-blocked-faq) |
+| login-blocked-faq | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); closing local settings restores the blocked FAQ-request context, still without a successful FAQ read. | [login-settings](#login-settings) |
+| login-blocked-faq | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); browser continuation retains the FAQ-open flag and blocked native integration; failed launch shows transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment, retaining this same context. | [login-blocked-faq](#login-blocked-faq) |
+
+<!-- ui-diagram:login:start -->
+```mermaid
+flowchart TD
+    n0["Consent required"]
+    n1["Reading app terms"]
+    n2["SMS choice required"]
+    n3["Signed out"]
+    n4["Configuration missing"]
+    n5["Blocked FAQ requested"]
+    n6["Activity finished"]
+    n7["Entering credentials"]
+    n8["Biometric approval pending"]
+    n9["Native token help"]
+    n10["Official password recovery"]
+    n11["Enrollment and required setup"]
+    n12["Privacy information"]
+    n13["Settings and public FAQ"]
+    x0["Accounts ready"]
+    x1["Manual challenge"]
+    x2["Bank terms pending"]
+    n0 -->|"Open terms"| n1
+    n1 -->|"Back"| n0
+    n1 -->|"Back"| n0
+    n0 -->|"Toggle choice"| n0
+    n0 -->|"Choose language"| n0
+    n0 -->|"Open privacy"| n12
+    n0 -->|"Accept and continue"| n2
+    n0 -->|"Accept and continue"| n3
+    n0 -->|"Request failure"| n0
+    n0 -->|"Launch"| n2
+    n0 -->|"Launch"| n3
+    n2 -->|"Enable SMS assistance"| n3
+    n2 -->|"Use manual codes"| n3
+    n2 -->|"Launch"| n3
+    n3 -->|"Open login"| n7
+    n3 -->|"Launch"| n4
+    n4 -->|"Launch"| n4
+    n3 -->|"Open settings"| n13
+    n3 -->|"Open FAQ"| n13
+    n3 -->|"Choose language"| n3
+    n7 -->|"Edit value"| n7
+    n7 -->|"Edit value"| n7
+    n7 -->|"Change password display"| n7
+    n7 -->|"Toggle choice"| n7
+    n7 -->|"Forget saved access"| n7
+    n7 -->|"Recover access"| n10
+    n7 -->|"Recover access"| n7
+    n7 -->|"Back"| n3
+    n7 -->|"Unlock saved access"| n8
+    n7 -->|"Submit login"| n8
+    n7 -->|"Submit login"| x0
+    n7 -->|"Request failure"| n7
+    n7 -->|"Challenge required"| x1
+    n7 -->|"Contract required"| x2
+    n7 -->|"Enrollment or setup required"| n11
+    n8 -->|"System prompt canceled"| n7
+    n8 -->|"System prompt approved"| x0
+    n8 -->|"Request failure"| n7
+    n8 -->|"Challenge required"| x1
+    n8 -->|"Contract required"| x2
+    n8 -->|"Enrollment or setup required"| n11
+    n3 -->|"Dismiss feedback"| n3
+    n4 -->|"Dismiss feedback"| n4
+    n7 -->|"Dismiss feedback"| n7
+    n3 -->|"Open another journey"| n9
+    n4 -->|"Open another journey"| n9
+    n9 -->|"Native token closed"| n3
+    n9 -->|"Native token closed"| n4
+    n4 -->|"Open official channel"| n4
+    n3 -->|"Back"| n6
+    n4 -->|"Back"| n6
+    n4 -->|"Open settings"| n13
+    n4 -->|"Choose language"| n4
+    n4 -->|"Open FAQ"| n5
+    n5 -->|"Back"| n4
+    n5 -->|"Choose language"| n5
+    n5 -->|"Open settings"| n13
+    n5 -->|"Open official channel"| n5
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [login-notice](#login-notice) · [Consent required](ui/glossary.md#s-notice) |
+| n1 | [login-terms](#login-terms) · [Reading app terms](ui/glossary.md#s-terms) |
+| n2 | [login-sms](#login-sms) · [SMS choice required](ui/glossary.md#s-sms-choice) |
+| n3 | [login-home](#login-home) · [Signed out](ui/glossary.md#s-signed-out) |
+| n4 | [login-blocked](#login-blocked) · [Configuration missing](ui/glossary.md#s-blocked) |
+| n5 | [login-blocked-faq](#login-blocked-faq) · [Blocked FAQ requested](ui/glossary.md#s-blocked-faq) |
+| n6 | [login-exit](#login-exit) · [Activity finished](ui/glossary.md#s-exited); [Session and entry lifecycle](session-and-login.md#behavior) |
+| n7 | [login-entry](#login-entry) · [Entering credentials](ui/glossary.md#s-credentials) |
+| n8 | [login-biometric](#login-biometric) · [Biometric approval pending](ui/glossary.md#s-biometric) |
+| n9 | [login-token](#login-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| n10 | [login-recovery](#login-recovery) · [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) |
+| n11 | [login-setup](#login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) |
+| n12 | [login-privacy](#login-privacy) · [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) |
+| n13 | [login-settings](#login-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) |
+| x0 | [accounts](accounts-and-history.md#accounts) |
+| x1 | [authorize-login](bank-authorization.md#authorize-login) |
+| x2 | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+<!-- ui-diagram:login:end -->
+
+
+
 ## Entry Points
 
 - [MainActivity.kt](../app/src/main/java/com/santacruz/modern/MainActivity.kt)

@@ -74,7 +74,8 @@ prose stays bank-authored; display conversion follows
 | accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history | [Read activity](ui/glossary.md#a-history) | [history-more](ui/layouts.md#history-more) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
-| accounts-history | [Share bank evidence](ui/glossary.md#a-share) | [history-export](ui/layouts.md#history-export) | [Activity CSV export](ui/glossary.md#c-export) | [accounts-history](#accounts-history) |
+| accounts-history | [Share bank evidence](ui/glossary.md#a-share) | [history-export](ui/layouts.md#history-export) | [Activity CSV export](ui/glossary.md#c-export); loaded history with nonempty filtered rows only; successful file creation and Sharesheet launch clear any local export error, without fetching bank activity or confirming recipient delivery. | [accounts-history](#accounts-history) |
+| accounts-history | [Share bank evidence](ui/glossary.md#a-share) | [history-export](ui/layouts.md#history-export) | [Activity CSV export](ui/glossary.md#c-export) · [Request feedback](ui/glossary.md#c-feedback); loaded history with nonempty filtered rows only; a local file/share exception shows passive inline feedback and retains the history/filters for retry through Export. No bank request or modal acknowledgment. | [accounts-history](#accounts-history) |
 | accounts-history | [Open reconciliation](ui/glossary.md#a-ask-reconcile) | [history-reconcile](ui/layouts.md#history-reconcile) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [accounts-reconcile](#accounts-reconcile) |
 | accounts-reconcile | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
 | accounts-reconcile | [Toggle choice](ui/glossary.md#a-toggle) | [reconcile-checked](ui/layouts.md#reconcile-checked) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [accounts-reconcile](#accounts-reconcile) |
@@ -190,6 +191,7 @@ flowchart TD
     n2 -->|"Edit value"| n2
     n2 -->|"Edit value"| n2
     n2 -->|"Read activity"| n2
+    n2 -->|"Share bank evidence"| n2
     n2 -->|"Share bank evidence"| n2
     n2 -->|"Open reconciliation"| n3
     n3 -->|"Session ended"| x2

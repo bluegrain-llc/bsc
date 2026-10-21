@@ -80,7 +80,8 @@ vaults follow their own recovery contracts.
 | From | Trigger | Element | Outcome | To |
 | --- | --- | --- | --- | --- |
 | login-notice | [Open terms](ui/glossary.md#a-open-terms) | [notice-terms](ui/layouts.md#notice-terms) | [Independent-app consent](ui/glossary.md#c-consent) | [login-terms](#login-terms) |
-| login-terms | [Back](ui/glossary.md#a-back) | [app-terms-return](ui/layouts.md#app-terms-return) | [Independent-app consent](ui/glossary.md#c-consent) | [login-notice](#login-notice) |
+| login-terms | [Back](ui/glossary.md#a-back) | [app-terms-return](ui/layouts.md#app-terms-return) | [Independent-app consent](ui/glossary.md#c-consent); body Return closes terms, retaining the opened gate and current checkbox value; it never checks acceptance or grants banking access. | [login-notice](#login-notice) |
+| login-terms | [Back](ui/glossary.md#a-back) | [app-terms-back](ui/layouts.md#app-terms-back) | [Independent-app consent](ui/glossary.md#c-consent); top-bar or system Back closes terms, retaining the opened gate and current checkbox value; initially unchecked acceptance stays unchecked and banking remains blocked. | [login-notice](#login-notice) |
 | login-notice | [Toggle choice](ui/glossary.md#a-toggle) | [notice-agree](ui/layouts.md#notice-agree) | [Independent-app consent](ui/glossary.md#c-consent) | [login-notice](#login-notice) |
 | login-notice | [Choose language](ui/glossary.md#a-language) | [notice-language](ui/layouts.md#notice-language) | [Language](ui/glossary.md#c-language) | [login-notice](#login-notice) |
 | login-notice | [Open privacy](ui/glossary.md#a-privacy) | [notice-privacy](ui/layouts.md#notice-privacy) | [Privacy policy](ui/glossary.md#c-privacy) | [login-privacy](#login-privacy) |
@@ -158,6 +159,7 @@ flowchart TD
     x1["Manual challenge"]
     x2["Bank terms pending"]
     n0 -->|"Open terms"| n1
+    n1 -->|"Back"| n0
     n1 -->|"Back"| n0
     n0 -->|"Toggle choice"| n0
     n0 -->|"Choose language"| n0

@@ -255,6 +255,81 @@ class UIContractsTest(unittest.TestCase):
                 self.assertIn('orphan From row', '\n'.join(self.check(write=True)[0]))
                 self.assertEqual(before, {p: p.read_bytes() for p in before})
 
+    def test_nonblank_interruptions_cannot_hide_transition_rows(self):
+        original = self.flow.read_text()
+        for interruption in ['Source responses vary.', '<!-- explanation -->']:
+            with self.subTest(interruption=interruption):
+                self.flow.write_text(original.replace('| failed |', interruption + '\n| absent |', 1))
+                before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                self.assertIn('orphan From row', self.errors())
+                self.assertIn('orphan From row', '\n'.join(self.check(write=True)[0]))
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
+                self.assertEqual(4, CHECKER.GENERATED.search(self.flow.read_text()).group().count(' -->|'))
+
+    def test_separator_requires_exact_columns_and_a_delimiter_in_every_cell(self):
+        original = self.flow.read_text()
+        for separator in ['| --- |', '| --- | --- | --- | --- | --- | --- |',
+                          '| --- | | --- | --- | --- |', '| --- | : | --- | --- | --- |',
+                          '| --- | -:- | --- | --- | --- |', '|| --- | --- | --- | --- | --- ||']:
+            with self.subTest(separator=separator):
+                self.flow.write_text(original.replace('| --- | --- | --- | --- | --- |', separator, 1))
+                before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                self.assertIn('table needs a Markdown separator', self.errors())
+                self.assertIn('table needs a Markdown separator', '\n'.join(self.check(write=True)[0]))
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_aligned_separator_formatting_is_preserved(self):
+        self.replace(self.flow, '| --- | --- | --- | --- | --- |', '|:---|---:|:---:|----|-|')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        self.assertEqual([], self.check()[0])
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_external_transition_destination_is_not_a_local_state(self):
+        self.replace(self.flow, '[Retry](#failed)', '[Retry](https://example.invalid#failed)')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        self.assertIn('invalid transition destination', self.errors())
+        self.assertIn('contract reference must be local', '\n'.join(self.check(write=True)[0]))
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_external_contract_references_cannot_alias_local_files(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, old, remote in [
+            (self.glossary, 'A bank-owned identity.', 'https://example.invalid#account'),
+            (self.layout, self.ref('account'), f'https://example.invalid{self.glossary}#account'),
+            (self.flow, '[Form](ui/layouts.md#form)', f'https://example.invalid{self.layout}#form'),
+            (self.flow, '[Source](ui/layouts.md#source)', f'https://example.invalid{self.layout}#source'),
+            (self.flow, '[Other](other.md#behavior)', f'https://example.invalid{self.docs}/other.md#behavior'),
+        ]:
+            with self.subTest(old=old):
+                for path, source in originals.items():
+                    path.write_bytes(source)
+                self.replace(file, old, f'[Remote]({remote})')
+                self.assertIn('contract reference must be local', self.errors())
+
+    def test_explanatory_prose_may_link_external_documents(self):
+        for file in [self.glossary, self.layout, self.flow]:
+            with file.open('a') as output:
+                output.write('\nBackground: [reference](https://example.invalid#account).\n')
+        self.assertEqual([], self.check()[0])
+
+    def test_images_cannot_supply_required_navigable_contract_references(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, reference, error in [
+            (self.flow, '[Source](ui/layouts.md#source)', 'unresolved control'),
+            (self.flow, '[Retry](#failed)', 'invalid transition destination'),
+            (self.flow, '[Form](ui/layouts.md#form)', 'unresolved layout'),
+            (self.layout, self.ref('picker'), 'semantic cell needs glossary reference'),
+        ]:
+            with self.subTest(reference=reference):
+                for path, source in originals.items():
+                    path.write_bytes(source)
+                self.replace(file, reference, '!' + reference)
+                before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+                self.assertIn(error, self.errors())
+                self.assertIn(error, '\n'.join(self.check(write=True)[0]))
+                self.assertEqual(before, {p: p.read_bytes() for p in before})
+
     def test_literal_anchor_examples_cannot_satisfy_fragment_references(self):
         schema = self.ui / 'README.md'
         with self.flow.open('a') as file:
@@ -283,6 +358,26 @@ class UIContractsTest(unittest.TestCase):
         self.assertIn('malformed link https://[', result.stderr)
         retained = json.loads(report.read_text())
         self.assertTrue(any('malformed link https://[' in error for error in retained['errors']))
+        self.assertEqual(['journey', 'other'], retained['ui_pilot']['modeled'])
+        self.assertEqual(4, retained['ui_pilot']['states'])
+        self.assertIn('test_mappings', retained)
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_invalid_decoded_glossary_path_retains_cli_report_and_source(self):
+        with self.glossary.open('a') as file:
+            file.write('\n[broken](missing%00.md)\n')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('invalid local link missing%00.md', result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('invalid local link missing%00.md' in error for error in retained['errors']))
         self.assertEqual(['journey', 'other'], retained['ui_pilot']['modeled'])
         self.assertEqual(4, retained['ui_pilot']['states'])
         self.assertIn('test_mappings', retained)

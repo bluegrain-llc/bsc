@@ -193,6 +193,24 @@ class FeatureSpecsTest(unittest.TestCase):
         self.replace('## Invariants', '## User Flows\n\nPilot.\n\n## Invariants')
         self.assertIn('required sections must appear once', self.errors())
 
+    def test_invalid_decoded_legacy_path_retains_cli_errors_and_test_mappings(self):
+        self.replace('../tests/ExampleTest.kt)', 'missing%00.md)')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('invalid local link missing%00.md', result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('invalid local link missing%00.md' in error for error in retained['errors']))
+        self.assertEqual({'example': {'unit': [1, 1]}}, retained['test_mappings'])
+        self.assertEqual(['example'], retained['ui_pilot']['unmigrated'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
 
 if __name__ == "__main__":
     unittest.main()

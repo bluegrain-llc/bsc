@@ -78,6 +78,15 @@ def parse_link(file, link, fail):
         return None
 
 
+def local_link_target(file, parsed, link, fail):
+    """Decode a local reference without letting invalid path text abort reports."""
+    try:
+        return (file.parent / unquote(parsed.path)).resolve() if parsed.path else file
+    except ValueError as failure:
+        fail(file, f"invalid local link {link}: {failure}")
+        return None
+
+
 def validate(root):
     root = Path(root).resolve()
     directory = root / "feature-specs"
@@ -135,7 +144,9 @@ def validate(root):
                 continue
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
-            target = file.parent / unquote(parsed.path)
+            target = local_link_target(file, parsed, link, fail)
+            if target is None:
+                continue
             if not inside(root, target) or not target.exists():
                 fail(file, f"broken or outside-repository link {link}")
         if file == readme:
@@ -223,7 +234,7 @@ def validate(root):
 ID = r"[a-z][a-z0-9-]*"
 CATEGORIES = {"concept", "page", "widget", "action", "event", "state"}
 ANCHOR = re.compile(r'<a id="(' + ID + r')"></a>')
-REFERENCE = re.compile(r"\[([^\]\n]+)\]\(([^)\n]+)\)")
+REFERENCE = re.compile(r"(?<!!)\[([^\]\n]+)\]\(([^)\n]+)\)")
 GENERATED = re.compile(r"<!-- ui-diagram:(" + ID + r"):start -->\n.*?<!-- ui-diagram:\1:end -->", re.DOTALL)
 GLOSSARY_COLUMNS = ("ID", "Name", "Category", "Definition")
 LAYOUT_COLUMNS = ("Element", "Parent", "Concept", "Widget", "Actions", "Content", "Visible in")
@@ -249,30 +260,40 @@ def markdown_anchors(content):
 def table_rows(content, columns, fail):
     tables = []
     lines = content.splitlines()
-    for i, line in enumerate(lines):
-        if i and line.startswith("|") and not lines[i - 1].strip():
-            cells = tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
-            if len(cells) == len(columns) and cells != columns:
-                fail(f"orphan {columns[0]} row outside its maintained table: {line}")
+    covered = set()
+
+    def cells(line):
+        return tuple(cell.strip() for cell in line.strip().removeprefix("|").removesuffix("|").split("|"))
+
+    def separator(line):
+        values = cells(line)
+        return (line.startswith("|") and line.rstrip().endswith("|") and
+                len(values) == len(columns) and all(re.fullmatch(r":?-+:?", value) for value in values))
+
     for i, line in enumerate(lines):
         if not line.startswith("|"):
             continue
-        cells = tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
-        if cells != columns:
+        if cells(line) != columns:
             continue
-        if i + 1 >= len(lines) or not re.fullmatch(r"\|[\s:|\-]+\|", lines[i + 1]):
+        if i + 1 >= len(lines) or not separator(lines[i + 1]):
             fail("table needs a Markdown separator")
             continue
+        covered.update((i, i + 1))
         rows = []
-        for row in lines[i + 2:]:
+        for j, row in enumerate(lines[i + 2:], i + 2):
             if not row.startswith("|"):
                 break
-            values = [cell.strip() for cell in row.strip().strip("|").split("|")]
+            covered.add(j)
+            values = cells(row)
             if len(values) != len(columns) or any(not value for value in values):
                 fail(f"invalid {columns[0]} table row: {row}")
             else:
                 rows.append(values)
         tables.append(rows)
+    for i, line in enumerate(lines):
+        if (i not in covered and line.startswith("|") and len(cells(line)) == len(columns)
+                and cells(line) != columns and not separator(line)):
+            fail(f"orphan {columns[0]} row outside its maintained table: {line}")
     if len(tables) != 1 or not tables[0]:
         fail(f"needs exactly one nonempty {' / '.join(columns)} table")
     return tables[0] if tables else []
@@ -327,7 +348,9 @@ def validate_ui(root, write_diagrams=False):
                 continue
             if parsed.scheme or parsed.netloc:
                 continue
-            target = (file.parent / unquote(parsed.path)).resolve() if parsed.path else file
+            target = local_link_target(file, parsed, link, fail)
+            if target is None:
+                continue
             if not inside(root, target) or not target.exists():
                 fail(file, f"broken or outside-repository link {link}")
             elif parsed.fragment:
@@ -350,13 +373,19 @@ def validate_ui(root, write_diagrams=False):
             fail(glossary, f"invalid glossary category {category}")
         terms[key] = (name, category)
 
-    def resolve(file, cell):
+    def resolve(file, cell, required_local=True):
         refs = []
         for label, link in REFERENCE.findall(cell):
             parsed = parse_link(file, link, fail)
             if parsed is None:
                 continue
-            target = (file.parent / unquote(parsed.path)).resolve() if parsed.path else file
+            if parsed.scheme or parsed.netloc:
+                if required_local:
+                    fail(file, f"contract reference must be local: {link}")
+                continue
+            target = local_link_target(file, parsed, link, fail)
+            if target is None:
+                continue
             refs.append((target, unquote(parsed.fragment), label))
         return refs
 
@@ -376,7 +405,7 @@ def validate_ui(root, write_diagrams=False):
         return found
 
     def dependencies(file, content, layer):
-        for target, key, _ in resolve(file, content):
+        for target, key, _ in resolve(file, content, required_local=False):
             if layer == "glossary" and target != glossary:
                 fail(file, "prohibited dependency: glossary may reference only glossary terms")
             if layer == "layout" and target != glossary and target != file:
@@ -448,7 +477,7 @@ def validate_ui(root, write_diagrams=False):
         flow_body = section(content, "User Flows", 2)
         # No layout references in Behavior, Entry Points or other legacy sections.
         outside = re.sub(r"^## User Flows\n.*?(?=^## |\Z)", "", content, flags=re.M | re.S)
-        if any(target in {p for p, _ in layouts} for target, _, _ in resolve(file, outside)):
+        if any(target in {p for p, _ in layouts} for target, _, _ in resolve(file, outside, required_local=False)):
             fail(file, "prohibited dependency: only User Flows may reference layouts")
         if flow_body is None:
             continue

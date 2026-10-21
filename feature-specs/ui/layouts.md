@@ -115,9 +115,12 @@ flowchart TD
 | <a id="signed-out-language"></a>signed-out-language | signed-out-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language) | always |
 | <a id="signed-out-settings"></a>signed-out-settings | signed-out-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms) | always |
 | <a id="signed-out-faq"></a>signed-out-faq | signed-out-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary) | always |
-| <a id="signed-out-login"></a>signed-out-login | signed-out-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Open login](glossary.md#a-open-login) | [Open login](glossary.md#a-open-login) · [Saved access](glossary.md#c-saved); preview only when saved. | always |
-| <a id="signed-out-explanation"></a>signed-out-explanation | signed-out-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
-| <a id="signed-out-configuration"></a>signed-out-configuration | signed-out-root | [Connection configuration](glossary.md#c-config) | [Text](glossary.md#w-text) | — | [Connection configuration](glossary.md#c-config) | [Configuration missing](glossary.md#s-blocked) |
+| <a id="signed-out-token-notice"></a>signed-out-token-notice | signed-out-root | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | [Token BSC notice](glossary.md#c-token-notice); Only on main home with no FAQ, pending challenge/device, selected account/card or session closure. Present even when connection configuration is missing. | always |
+| <a id="signed-out-token-help"></a>signed-out-token-help | signed-out-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); same home conditions as the [Token BSC notice](glossary.md#c-token-notice). Host supplies native management; enabled by the control, with any busy feedback modal intercepting underlying input. | always |
+| <a id="signed-out-login"></a>signed-out-login | signed-out-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Open login](glossary.md#a-open-login) | [Open login](glossary.md#a-open-login) · [Saved access](glossary.md#c-saved); preview only when saved; requires configured connection and idle banking/biometric UI. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-explanation"></a>signed-out-explanation | signed-out-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-configuration"></a>signed-out-configuration | signed-out-root | [Connection configuration](glossary.md#c-config) | [Text](glossary.md#w-text) | — | [Connection configuration](glossary.md#c-config); exclusive connection-setup explanation and configured-installation remedy; normal login and independent-app home explanation are absent. | [Configuration missing](glossary.md#s-blocked) |
+| <a id="signed-out-portal"></a>signed-out-portal | signed-out-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open official channel](glossary.md#a-portal) | [Connection configuration](glossary.md#c-config) · [Open official channel](glossary.md#a-portal); follows setup explanation, opens BSC En Línea in browser; no native login/unlock. | [Configuration missing](glossary.md#s-blocked) |
 | <a id="signed-out-feedback"></a>signed-out-feedback | signed-out-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
 <!-- ui-diagram:signed-out:start -->
@@ -127,10 +130,13 @@ flowchart TD
     n1["Language"]
     n2["SMS assistance"]
     n3["Journey boundary"]
-    n4["Credentials"]
-    n5["Independent-app consent"]
-    n6["Connection configuration"]
-    n7["Request feedback"]
+    n4["Token BSC notice"]
+    n5["Native token help"]
+    n6["Credentials"]
+    n7["Independent-app consent"]
+    n8["Connection configuration"]
+    n9["Journey boundary"]
+    n10["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -138,6 +144,9 @@ flowchart TD
     n0 --> n5
     n0 --> n6
     n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
 ```
 
 | Node | Reference |
@@ -146,10 +155,13 @@ flowchart TD
 | n1 | [signed-out-language](#signed-out-language) · [Language](glossary.md#c-language) · [Button](glossary.md#w-button) |
 | n2 | [signed-out-settings](#signed-out-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
 | n3 | [signed-out-faq](#signed-out-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n4 | [signed-out-login](#signed-out-login) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
-| n5 | [signed-out-explanation](#signed-out-explanation) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n6 | [signed-out-configuration](#signed-out-configuration) · [Connection configuration](glossary.md#c-config) · [Text](glossary.md#w-text) |
-| n7 | [signed-out-feedback](#signed-out-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n4 | [signed-out-token-notice](#signed-out-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
+| n5 | [signed-out-token-help](#signed-out-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n6 | [signed-out-login](#signed-out-login) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
+| n7 | [signed-out-explanation](#signed-out-explanation) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n8 | [signed-out-configuration](#signed-out-configuration) · [Connection configuration](glossary.md#c-config) · [Text](glossary.md#w-text) |
+| n9 | [signed-out-portal](#signed-out-portal) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n10 | [signed-out-feedback](#signed-out-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:signed-out:end -->
 
 ## credentials
@@ -246,6 +258,8 @@ flowchart TD
 | <a id="accounts-faq"></a>accounts-faq | accounts-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary) | always |
 | <a id="accounts-privacy"></a>accounts-privacy | accounts-root | [Balance privacy](glossary.md#c-balance) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Balance privacy](glossary.md#c-balance) | always |
 | <a id="accounts-logout"></a>accounts-logout | accounts-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Request logout](glossary.md#a-logout) | [Bank session](glossary.md#c-session) | always |
+| <a id="accounts-token-notice"></a>accounts-token-notice | accounts-root | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | [Token BSC notice](glossary.md#c-token-notice); Only on main home with no FAQ, pending challenge/device, selected account/card or session closure. | always |
+| <a id="accounts-token-help"></a>accounts-token-help | accounts-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); same home conditions as the [Token BSC notice](glossary.md#c-token-notice). Host supplies native management; enabled by the control, with any busy feedback modal intercepting underlying input. | always |
 | <a id="accounts-guard"></a>accounts-guard | accounts-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker); only while unresolved marker exists. | always |
 | <a id="accounts-list"></a>accounts-list | accounts-root | [Bank account](glossary.md#c-account) | [List](glossary.md#w-list) | [Choose account](glossary.md#a-select) | [Bank account](glossary.md#c-account); empty result explicit; optional cards independent. | always |
 | <a id="accounts-linked-cards"></a>accounts-linked-cards | accounts-root | [Journey boundary](glossary.md#c-boundary) | [List](glossary.md#w-list) | [Open another journey](glossary.md#a-other) | [Cards](glossary.md#s-cards); linked compact cards and more control inside each account row. | always |
@@ -267,15 +281,17 @@ flowchart TD
     n5["Journey boundary"]
     n6["Balance privacy"]
     n7["Bank session"]
-    n8["Money uncertainty marker"]
-    n9["Bank account"]
-    n10["Journey boundary"]
-    n11["Journey boundary"]
-    n12["Funding account"]
+    n8["Token BSC notice"]
+    n9["Native token help"]
+    n10["Money uncertainty marker"]
+    n11["Bank account"]
+    n12["Journey boundary"]
     n13["Journey boundary"]
-    n14["Journey boundary"]
-    n15["Independent-app consent"]
-    n16["Request feedback"]
+    n14["Funding account"]
+    n15["Journey boundary"]
+    n16["Journey boundary"]
+    n17["Independent-app consent"]
+    n18["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -292,6 +308,8 @@ flowchart TD
     n0 --> n14
     n0 --> n15
     n0 --> n16
+    n0 --> n17
+    n0 --> n18
 ```
 
 | Node | Reference |
@@ -304,15 +322,17 @@ flowchart TD
 | n5 | [accounts-faq](#accounts-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
 | n6 | [accounts-privacy](#accounts-privacy) · [Balance privacy](glossary.md#c-balance) · [Button](glossary.md#w-button) |
 | n7 | [accounts-logout](#accounts-logout) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
-| n8 | [accounts-guard](#accounts-guard) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
-| n9 | [accounts-list](#accounts-list) · [Bank account](glossary.md#c-account) · [List](glossary.md#w-list) |
-| n10 | [accounts-linked-cards](#accounts-linked-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
-| n11 | [accounts-other-cards](#accounts-other-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
-| n12 | [accounts-transfer](#accounts-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
-| n13 | [accounts-payment](#accounts-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n14 | [accounts-beneficiaries](#accounts-beneficiaries) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n15 | [accounts-independent](#accounts-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n16 | [accounts-feedback](#accounts-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n8 | [accounts-token-notice](#accounts-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
+| n9 | [accounts-token-help](#accounts-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n10 | [accounts-guard](#accounts-guard) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n11 | [accounts-list](#accounts-list) · [Bank account](glossary.md#c-account) · [List](glossary.md#w-list) |
+| n12 | [accounts-linked-cards](#accounts-linked-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
+| n13 | [accounts-other-cards](#accounts-other-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
+| n14 | [accounts-transfer](#accounts-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
+| n15 | [accounts-payment](#accounts-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n16 | [accounts-beneficiaries](#accounts-beneficiaries) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n17 | [accounts-independent](#accounts-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n18 | [accounts-feedback](#accounts-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:accounts:end -->
 
 ## details
@@ -1010,7 +1030,7 @@ flowchart TD
 | <a id="logout-root"></a>logout-root | — | [Logout confirmation](glossary.md#p-logout) | [Page](glossary.md#w-page) | — | [Logout confirmation](glossary.md#p-logout) | always |
 | <a id="logout-explanation"></a>logout-explanation | logout-root | [Bank session](glossary.md#c-session) | [Text](glossary.md#w-text) | — | [Bank session](glossary.md#c-session) | always |
 | <a id="logout-confirm"></a>logout-confirm | logout-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Confirm logout](glossary.md#a-close-session) | [Bank session](glossary.md#c-session) | always |
-| <a id="logout-cancel"></a>logout-cancel | logout-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Bank session](glossary.md#c-session) | always |
+| <a id="logout-cancel"></a>logout-cancel | logout-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Invoking context](glossary.md#c-return-context); dismiss/cancel keeps the underlying surface and any provisional challenge unchanged. | always |
 
 <!-- ui-diagram:logout:start -->
 ```mermaid

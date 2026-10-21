@@ -69,6 +69,7 @@ vaults follow their own recovery contracts.
 | <a id="login-blocked"></a>login-blocked | [Configuration missing](ui/glossary.md#s-blocked) | [signed-out](ui/layouts.md#signed-out) |
 | <a id="login-entry"></a>login-entry | [Entering credentials](ui/glossary.md#s-credentials) | [credentials](ui/layouts.md#credentials) |
 | <a id="login-biometric"></a>login-biometric | [Biometric approval pending](ui/glossary.md#s-biometric) | [biometric](ui/layouts.md#biometric) |
+| <a id="login-token"></a>login-token | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
 | <a id="login-recovery"></a>login-recovery | [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) | — |
 | <a id="login-setup"></a>login-setup | [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) | — |
 | <a id="login-privacy"></a>login-privacy | [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) | — |
@@ -121,6 +122,11 @@ vaults follow their own recovery contracts.
 | login-home | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-home](#login-home) |
 | login-blocked | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-blocked](#login-blocked) |
 | login-entry | [Dismiss feedback](ui/glossary.md#a-ack-error) | [credentials-feedback](ui/layouts.md#credentials-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-entry](#login-entry) |
+| login-home | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Invoking context](ui/glossary.md#c-return-context); Main home only; open native management over retained signed-out home; no login or enrollment inferred. | [login-token](#login-token) |
+| login-blocked | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Connection configuration](ui/glossary.md#c-config); Main home notice/entry remains present without integration; native-token eligibility and unavailable configuration remain its boundary. | [login-token](#login-token) |
+| login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only when opened from configured signed-out home; no trusted bank session established. | [login-home](#login-home) |
+| login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); Only when opened from configuration-blocked home; installed integration remains unavailable. | [login-blocked](#login-blocked) |
+| login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure is visible; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
 
 <!-- ui-diagram:login:start -->
 ```mermaid
@@ -132,10 +138,11 @@ flowchart TD
     n4["Configuration missing"]
     n5["Entering credentials"]
     n6["Biometric approval pending"]
-    n7["Official password recovery"]
-    n8["Enrollment and required setup"]
-    n9["Privacy information"]
-    n10["Settings and public FAQ"]
+    n7["Native token help"]
+    n8["Official password recovery"]
+    n9["Enrollment and required setup"]
+    n10["Privacy information"]
+    n11["Settings and public FAQ"]
     x0["Accounts ready"]
     x1["Manual challenge"]
     x2["Bank terms pending"]
@@ -143,7 +150,7 @@ flowchart TD
     n1 -->|"Back"| n0
     n0 -->|"Toggle choice"| n0
     n0 -->|"Choose language"| n0
-    n0 -->|"Open privacy"| n9
+    n0 -->|"Open privacy"| n10
     n0 -->|"Accept and continue"| n2
     n0 -->|"Accept and continue"| n3
     n0 -->|"Request failure"| n0
@@ -156,15 +163,15 @@ flowchart TD
     n3 -->|"Open login"| n5
     n3 -->|"Launch"| n4
     n4 -->|"Launch"| n4
-    n3 -->|"Open settings"| n10
-    n3 -->|"Open FAQ"| n10
+    n3 -->|"Open settings"| n11
+    n3 -->|"Open FAQ"| n11
     n3 -->|"Choose language"| n3
     n5 -->|"Edit value"| n5
     n5 -->|"Edit value"| n5
     n5 -->|"Change password display"| n5
     n5 -->|"Toggle choice"| n5
     n5 -->|"Forget saved access"| n5
-    n5 -->|"Recover access"| n7
+    n5 -->|"Recover access"| n8
     n5 -->|"Back"| n3
     n5 -->|"Unlock saved access"| n6
     n5 -->|"Submit login"| n6
@@ -172,18 +179,23 @@ flowchart TD
     n5 -->|"Request failure"| n5
     n5 -->|"Challenge required"| x1
     n5 -->|"Contract required"| x2
-    n5 -->|"Enrollment or setup required"| n8
+    n5 -->|"Enrollment or setup required"| n9
     n6 -->|"System prompt canceled"| n5
     n6 -->|"System prompt approved"| x0
     n6 -->|"Request failure"| n5
     n6 -->|"Challenge required"| x1
     n6 -->|"Contract required"| x2
-    n6 -->|"Enrollment or setup required"| n8
+    n6 -->|"Enrollment or setup required"| n9
     n0 -->|"Dismiss feedback"| n0
     n2 -->|"Dismiss feedback"| n2
     n3 -->|"Dismiss feedback"| n3
     n4 -->|"Dismiss feedback"| n4
     n5 -->|"Dismiss feedback"| n5
+    n3 -->|"Open another journey"| n7
+    n4 -->|"Open another journey"| n7
+    n7 -->|"Native token closed"| n3
+    n7 -->|"Native token closed"| n4
+    n4 -->|"Open official channel"| n4
 ```
 
 | Node | Reference |
@@ -195,10 +207,11 @@ flowchart TD
 | n4 | [login-blocked](#login-blocked) · [Configuration missing](ui/glossary.md#s-blocked) |
 | n5 | [login-entry](#login-entry) · [Entering credentials](ui/glossary.md#s-credentials) |
 | n6 | [login-biometric](#login-biometric) · [Biometric approval pending](ui/glossary.md#s-biometric) |
-| n7 | [login-recovery](#login-recovery) · [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) |
-| n8 | [login-setup](#login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) |
-| n9 | [login-privacy](#login-privacy) · [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) |
-| n10 | [login-settings](#login-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) |
+| n7 | [login-token](#login-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| n8 | [login-recovery](#login-recovery) · [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) |
+| n9 | [login-setup](#login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) |
+| n10 | [login-privacy](#login-privacy) · [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) |
+| n11 | [login-settings](#login-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) |
 | x0 | [accounts](accounts-and-history.md#accounts) |
 | x1 | [authorize-login](bank-authorization.md#authorize-login) |
 | x2 | [auth-login-contract](bank-authorization.md#auth-login-contract) |

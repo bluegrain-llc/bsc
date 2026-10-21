@@ -70,7 +70,7 @@ prose stays bank-authored; display conversion follows
 | accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
 | accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Back](ui/glossary.md#a-back) | [details-back](ui/layouts.md#details-back) | [Bank account](ui/glossary.md#c-account) | [accounts-list](#accounts-list) |
-| accounts-list | [Back](ui/glossary.md#a-back) | [accounts-back](ui/layouts.md#accounts-back) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-list | [Back](ui/glossary.md#a-back) | [accounts-back](ui/layouts.md#accounts-back) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
 | accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history | [Read activity](ui/glossary.md#a-history) | [history-more](ui/layouts.md#history-more) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
@@ -80,7 +80,15 @@ prose stays bank-authored; display conversion follows
 | accounts-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Owner reconciliation](ui/glossary.md#c-reconcile); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. | [accounts-history](#accounts-history) |
 | accounts-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts-history](#accounts-history) |
 | accounts-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Money uncertainty marker](ui/glossary.md#c-marker) · [Request feedback](ui/glossary.md#c-feedback) | [accounts-history](#accounts-history) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Bank session](ui/glossary.md#c-session); Restore the invoking list, details or history surface. | [accounts-list](#accounts-list) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-list](#accounts-list); dismiss dialog without changing session or selected account. | [accounts-list](#accounts-list) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-detail](#accounts-detail); dismiss dialog without changing session or selected account. | [accounts-detail](#accounts-detail) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-history](#accounts-history); dismiss dialog without changing session or selected account. | [accounts-history](#accounts-history) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-history-pending](#accounts-history-pending); dismiss dialog without changing session or selected account. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-challenge](bank-authorization.md#auth-login-challenge); preserve provisional login and its pending authorization, without private account access. | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-question](bank-authorization.md#auth-login-question); preserve provisional login and its pending authorization, without private account access. | [auth-login-question](bank-authorization.md#auth-login-question) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-combined](bank-authorization.md#auth-login-combined); preserve provisional login and its pending authorization, without private account access. | [auth-login-combined](bank-authorization.md#auth-login-combined) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-contract](bank-authorization.md#auth-login-contract); preserve provisional login and its pending authorization, without private account access. | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-unsupported](bank-authorization.md#auth-login-unsupported); preserve provisional login and its pending authorization, without private account access. | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
 | accounts-logout | [Confirm logout](ui/glossary.md#a-close-session) | [logout-confirm](ui/layouts.md#logout-confirm) | [Bank session](ui/glossary.md#c-session) | [login-home](session-and-login.md#login-home) |
 | accounts-logout | [Request failure](ui/glossary.md#e-error) | — | [Bank session](ui/glossary.md#c-session) · [Request feedback](ui/glossary.md#c-feedback) | [login-home](session-and-login.md#login-home) |
 | accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-linked-cards](ui/layouts.md#accounts-linked-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
@@ -95,7 +103,7 @@ prose stays bank-authored; display conversion follows
 | accounts-list | [Choose language](ui/glossary.md#a-language) | [accounts-language](ui/layouts.md#accounts-language) | [Language](ui/glossary.md#c-language) | [accounts-list](#accounts-list) |
 | accounts-list | [Open settings](ui/glossary.md#a-settings) | [accounts-settings](ui/layouts.md#accounts-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-list | [Open FAQ](ui/glossary.md#a-faq) | [accounts-faq](ui/layouts.md#accounts-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-list | [Request logout](ui/glossary.md#a-logout) | [accounts-logout](ui/layouts.md#accounts-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-list | [Request logout](ui/glossary.md#a-logout) | [accounts-logout](ui/layouts.md#accounts-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
 | accounts-list | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-list](#accounts-list) |
 | accounts-list | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account) · [Account activity](ui/glossary.md#c-history); Current surface remains only if selected account still exists; invalidate dependent transfer contexts. A missing selection returns to accounts. | [accounts-detail](#accounts-detail) |
@@ -103,7 +111,7 @@ prose stays bank-authored; display conversion follows
 | accounts-detail | [Choose language](ui/glossary.md#a-language) | [details-language](ui/layouts.md#details-language) | [Language](ui/glossary.md#c-language) | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Open settings](ui/glossary.md#a-settings) | [details-settings](ui/layouts.md#details-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-detail | [Open FAQ](ui/glossary.md#a-faq) | [details-faq](ui/layouts.md#details-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-detail | [Request logout](ui/glossary.md#a-logout) | [details-logout](ui/layouts.md#details-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-detail | [Request logout](ui/glossary.md#a-logout) | [details-logout](ui/layouts.md#details-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
 | accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | accounts-history | [Refresh](ui/glossary.md#a-refresh) | [history-refresh](ui/layouts.md#history-refresh) | [Bank account](ui/glossary.md#c-account) · [Account activity](ui/glossary.md#c-history); Current surface remains only if selected account still exists; invalidate dependent transfer contexts. A missing selection returns to accounts. | [accounts-history-pending](#accounts-history-pending) |
@@ -111,7 +119,7 @@ prose stays bank-authored; display conversion follows
 | accounts-history | [Choose language](ui/glossary.md#a-language) | [history-language](ui/layouts.md#history-language) | [Language](ui/glossary.md#c-language) | [accounts-history](#accounts-history) |
 | accounts-history | [Open settings](ui/glossary.md#a-settings) | [history-settings](ui/layouts.md#history-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-history | [Open FAQ](ui/glossary.md#a-faq) | [history-faq](ui/layouts.md#history-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-history | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-history | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
 | accounts-history | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-history](#accounts-history) |
 | accounts-history | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-reveal](ui/layouts.md#details-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-detail](#accounts-detail) |
@@ -126,7 +134,7 @@ prose stays bank-authored; display conversion follows
 | accounts-history-pending | [Choose language](ui/glossary.md#a-language) | [history-language](ui/layouts.md#history-language) | [Language](ui/glossary.md#c-language) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Open settings](ui/glossary.md#a-settings) | [history-settings](ui/layouts.md#history-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-history-pending | [Open FAQ](ui/glossary.md#a-faq) | [history-faq](ui/layouts.md#history-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-history-pending | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) | [accounts-logout](#accounts-logout) |
+| accounts-history-pending | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
 | accounts-history-pending | [Toggle choice](ui/glossary.md#a-toggle) | [history-reveal](ui/layouts.md#history-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Copy sensitive value](ui/glossary.md#a-copy) | [history-copy](ui/layouts.md#history-copy) | [Account number](ui/glossary.md#c-number) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Bank response](ui/glossary.md#e-ok) | — | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
@@ -139,6 +147,9 @@ prose stays bank-authored; display conversion follows
 | accounts-history | [Dismiss feedback](ui/glossary.md#a-ack-error) | [history-feedback](ui/layouts.md#history-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-history](#accounts-history) |
 | accounts-reconcile | [Dismiss feedback](ui/glossary.md#a-ack-error) | [reconcile-feedback](ui/layouts.md#reconcile-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-reconcile](#accounts-reconcile) |
 | accounts-history-pending | [Dismiss feedback](ui/glossary.md#a-ack-error) | [history-feedback](ui/layouts.md#history-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-token-help](ui/layouts.md#accounts-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Invoking context](ui/glossary.md#c-return-context); Main home only; open native management over the retained banking composition; opening alone neither replays a bank request nor accepts enrollment. | [accounts-token](#accounts-token) |
+| accounts-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only while the original trusted [bank session](ui/glossary.md#c-session) remains current: home entry restores its account list; native-token internals remain outside this pilot. | [accounts-list](#accounts-list) |
+| accounts-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); If the parent session expired/closed while native management was open, preserve local closure and show signed-out home; never restore private accounts. | [login-home](session-and-login.md#login-home) |
 
 <!-- ui-diagram:accounts:start -->
 ```mermaid
@@ -158,7 +169,12 @@ flowchart TD
     n12["History not loaded"]
     x0["General transfer draft"]
     x1["Account-scoped draft"]
-    x2["Signed out"]
+    x2["Manual challenge"]
+    x3["Security question"]
+    x4["Combined login challenge"]
+    x5["Bank terms pending"]
+    x6["Unsupported authorization"]
+    x7["Signed out"]
     n0 -->|"Choose account"| n1
     n0 -->|"Start transfer"| x0
     n1 -->|"Start transfer"| x1
@@ -177,8 +193,16 @@ flowchart TD
     n3 -->|"Back"| n2
     n3 -->|"Request failure"| n2
     n4 -->|"Back"| n0
-    n4 -->|"Confirm logout"| x2
-    n4 -->|"Request failure"| x2
+    n4 -->|"Back"| n1
+    n4 -->|"Back"| n2
+    n4 -->|"Back"| n12
+    n4 -->|"Back"| x2
+    n4 -->|"Back"| x3
+    n4 -->|"Back"| x4
+    n4 -->|"Back"| x5
+    n4 -->|"Back"| x6
+    n4 -->|"Confirm logout"| x7
+    n4 -->|"Request failure"| x7
     n0 -->|"Open another journey"| n7
     n0 -->|"Open another journey"| n8
     n0 -->|"Open another journey"| n9
@@ -193,7 +217,7 @@ flowchart TD
     n0 -->|"Open FAQ"| n11
     n0 -->|"Request logout"| n4
     n0 -->|"Request failure"| n0
-    n0 -->|"Session ended"| x2
+    n0 -->|"Session ended"| x7
     n1 -->|"Refresh"| n1
     n1 -->|"Toggle choice"| n1
     n1 -->|"Choose language"| n1
@@ -201,7 +225,7 @@ flowchart TD
     n1 -->|"Open FAQ"| n11
     n1 -->|"Request logout"| n4
     n1 -->|"Request failure"| n1
-    n1 -->|"Session ended"| x2
+    n1 -->|"Session ended"| x7
     n2 -->|"Refresh"| n12
     n2 -->|"Toggle choice"| n2
     n2 -->|"Choose language"| n2
@@ -209,7 +233,7 @@ flowchart TD
     n2 -->|"Open FAQ"| n11
     n2 -->|"Request logout"| n4
     n2 -->|"Request failure"| n2
-    n2 -->|"Session ended"| x2
+    n2 -->|"Session ended"| x7
     n1 -->|"Toggle choice"| n1
     n1 -->|"Copy sensitive value"| n1
     n2 -->|"Toggle choice"| n2
@@ -227,7 +251,7 @@ flowchart TD
     n12 -->|"Copy sensitive value"| n12
     n12 -->|"Bank response"| n2
     n12 -->|"Request failure"| n12
-    n12 -->|"Session ended"| x2
+    n12 -->|"Session ended"| x7
     n0 -->|"Open another journey"| n7
     n1 -->|"Open another journey"| n6
     n0 -->|"Dismiss feedback"| n0
@@ -235,6 +259,9 @@ flowchart TD
     n2 -->|"Dismiss feedback"| n2
     n3 -->|"Dismiss feedback"| n3
     n12 -->|"Dismiss feedback"| n12
+    n0 -->|"Open another journey"| n10
+    n10 -->|"Native token closed"| n0
+    n10 -->|"Native token closed"| x7
 ```
 
 | Node | Reference |
@@ -254,7 +281,12 @@ flowchart TD
 | n12 | [accounts-history-pending](#accounts-history-pending) · [History not loaded](ui/glossary.md#s-history-pending) |
 | x0 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
 | x1 | [own-transfer](transfers-and-payments.md#own-transfer) |
-| x2 | [login-home](session-and-login.md#login-home) |
+| x2 | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
+| x3 | [auth-login-question](bank-authorization.md#auth-login-question) |
+| x4 | [auth-login-combined](bank-authorization.md#auth-login-combined) |
+| x5 | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+| x6 | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
+| x7 | [login-home](session-and-login.md#login-home) |
 <!-- ui-diagram:accounts:end -->
 
 

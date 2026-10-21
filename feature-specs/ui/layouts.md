@@ -1131,6 +1131,7 @@ flowchart TD
 | <a id="operation-unsupported-root"></a>operation-unsupported-root | — | [Bank authorization](glossary.md#p-authorization) | [Page](glossary.md#w-page) | — | [Bank authorization](glossary.md#p-authorization) | always |
 | <a id="operation-unsupported-back"></a>operation-unsupported-back | operation-unsupported-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
 | <a id="operation-unsupported-instructions"></a>operation-unsupported-instructions | operation-unsupported-root | [Bank challenge](glossary.md#c-challenge) | [Text](glossary.md#w-text) | — | [Bank challenge](glossary.md#c-challenge) | always |
+| <a id="operation-unsupported-return"></a>operation-unsupported-return | operation-unsupported-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); body return to accounts; enabled only when no [bank request is pending](glossary.md#s-busy). | always |
 | <a id="operation-unsupported-feedback"></a>operation-unsupported-feedback | operation-unsupported-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
 <!-- ui-diagram:operation-unsupported:start -->
@@ -1139,10 +1140,12 @@ flowchart TD
     n0["Bank authorization"]
     n1["Bank session"]
     n2["Bank challenge"]
-    n3["Request feedback"]
+    n3["Bank session"]
+    n4["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
+    n0 --> n4
 ```
 
 | Node | Reference |
@@ -1150,7 +1153,8 @@ flowchart TD
 | n0 | [operation-unsupported-root](#operation-unsupported-root) · [Bank authorization](glossary.md#p-authorization) · [Page](glossary.md#w-page) |
 | n1 | [operation-unsupported-back](#operation-unsupported-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
 | n2 | [operation-unsupported-instructions](#operation-unsupported-instructions) · [Bank challenge](glossary.md#c-challenge) · [Text](glossary.md#w-text) |
-| n3 | [operation-unsupported-feedback](#operation-unsupported-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n3 | [operation-unsupported-return](#operation-unsupported-return) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n4 | [operation-unsupported-feedback](#operation-unsupported-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:operation-unsupported:end -->
 
 

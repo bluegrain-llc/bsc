@@ -95,6 +95,102 @@ class UIContractsTest(unittest.TestCase):
         self.assertEqual([], report['unmigrated'])
         self.assertEqual(4, report['states'])
 
+    def test_reference_links_resolve_in_cells_and_enforce_dependencies_and_anchors(self):
+        self.replace(self.layout, self.ref('account'), '[Account][Bank identity]')
+        with self.layout.open('a') as file:
+            file.write('\n[bank identity]:\n  glossary.md#account "Account identity"\n'
+                       '[bank identity]: missing.md\n')
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual([], self.check()[0])
+        for use in ['[Flow][target]', '[target][]', '[target]']:
+            with self.subTest(use=use):
+                original = self.layout.read_text()
+                self.layout.write_text(original + '\n' + use + '\n[target]: ../journey.md#absent\n')
+                errors = self.errors()
+                self.assertIn('broken anchor ../journey.md#absent', errors)
+                self.assertIn('layouts may reference only glossary', errors)
+                self.layout.write_text(original)
+        with self.glossary.open('a') as file:
+            file.write('\n[Layout][target]\n[target]: layouts.md#form\n')
+        self.assertIn('glossary may reference only glossary', self.errors())
+
+    def test_reference_images_and_literal_references_cannot_supply_semantics(self):
+        with self.layout.open('a') as file:
+            file.write('\n[target]: glossary.md#picker\n')
+        original = self.layout.read_text()
+        for use in ['![Picker][target]', '![target][]', '![target]', '`[target]`', '\\[target]']:
+            with self.subTest(use=use):
+                self.layout.write_text(original.replace(self.ref('picker'), use, 1))
+                self.assertIn('semantic cell needs glossary reference', self.errors())
+
+    def test_escaped_pipes_and_optional_link_titles_are_supported_in_tables(self):
+        self.replace(self.layout, self.ref('account') + ' | always',
+                     self.ref('account') + ' \\| visible label `literal \\| [hidden](missing.md)` | always')
+        self.replace(self.layout, self.ref('picker'), '[Picker](glossary.md#picker "Control title")')
+        self.replace(self.flow, '[Source](ui/layouts.md#source)', '[Source](<ui/layouts.md#source> \'Source title\')')
+        self.replace(self.flow, '[Destination](ui/layouts.md#destination)', '[Destination](ui/layouts.md#destination (Picker title))')
+        before = self.layout.read_text().split('<!-- ui-diagram:', 1)[0]
+        self.assertEqual([], self.check(write=True)[0])
+        self.assertEqual(before, self.layout.read_text().split('<!-- ui-diagram:', 1)[0])
+        self.assertEqual([], self.check()[0])
+
+    def test_literal_headings_do_not_declare_layouts_or_flows(self):
+        for file, heading, literal in [(self.layout, '## form', '## example'),
+                                       (self.flow, '### enter', '### example')]:
+            self.replace(file, heading, '```text\n' + literal + '\n```\n\n'
+                         '<!--\n' + literal + '\n-->\n\n' + heading)
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        errors, report = self.check(write=True)
+        self.assertEqual([], errors)
+        self.assertEqual(1, report['layouts'])
+        self.assertEqual(2, report['flows'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_generated_reference_table_cannot_swallow_contiguous_maintained_rows(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, key, prefix in [(self.layout, 'form', '| ' + anchor('destination')),
+                                  (self.flow, 'enter', '| ' + anchor('external')),
+                                  (self.flow, 'enter', '| failed |')]:
+            for width in [2, None]:
+                with self.subTest(prefix=prefix, width=width):
+                    for path, source in originals.items():
+                        path.write_bytes(source)
+                    original = file.read_text()
+                    row = next(line for line in original.splitlines() if line.startswith(prefix))
+                    moved = row if width is None else '| ' + ' | '.join(row.strip('|').split('|')[:width]) + ' |'
+                    content = original.replace(row + '\n', '', 1)
+                    file.write_text(content.replace(f'<!-- ui-diagram:{key}:end -->',
+                                                    moved + f'\n<!-- ui-diagram:{key}:end -->'))
+                    before = {p: p.read_bytes() for p in originals}
+                    self.assertIn('invalid generated reference row', '\n'.join(self.check(write=True)[0]))
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_regeneration_changes_only_the_owning_block_after_identical_literal(self):
+        originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        for file, key, heading in [(self.layout, 'form', '## form'), (self.flow, 'enter', '### enter')]:
+            for full_block in [False, True]:
+                with self.subTest(file=file.name, full_block=full_block):
+                    for path, source in originals.items():
+                        path.write_bytes(source)
+                    source = file.read_text()
+                    block = CHECKER.GENERATED.search(source).group() if full_block else marked(key).rstrip()
+                    source = CHECKER.GENERATED.sub(lambda match: block, source)
+                    literal = '````html\n' + block + '\n````\n\n'
+                    file.write_text(source.replace(heading, literal + heading + '\n\n' + literal, 1))
+                    self.replace(self.glossary, 'Choose account', 'Select account')
+                    self.assertEqual([], self.check(write=True)[0])
+                    self.assertEqual(2, file.read_text().count(literal))
+                    self.assertEqual([], self.check()[0])
+
+    def test_heading_fragments_use_displayed_text_and_remove_closing_hashes(self):
+        schema = self.ui / 'README.md'
+        schema.write_text('# Schema\n\n## Foo ##\n\n## [Foo](glossary.md#account) bar\n')
+        with self.flow.open('a') as file:
+            file.write('\n[First](ui/README.md#foo) [Second](ui/README.md#foo-bar)\n')
+        self.assertEqual([], self.check()[0])
+        self.replace(self.flow, '#foo-bar)', '#fooglossarymdaccount-bar)')
+        self.assertIn('broken anchor', self.errors())
+
     def test_read_only_staleness_and_deterministic_regeneration(self):
         self.replace(self.glossary, 'Choose account', 'Select account')
         before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
@@ -299,10 +395,10 @@ class UIContractsTest(unittest.TestCase):
                      '```text\n| one | two | three | four | five | six |\n```\n\n'
                      '    | one | two | three | four | five | six |\n\n'
                      '<!--\n| one | two | three | four | five | six |\n-->')
-        # Stale generated table rows remain owned by their Node/Reference table,
-        # even when their formatting needs regeneration.
+        # Stale generated references remain regenerable when they retain the
+        # generated table schema; arbitrary maintained rows are not owned here.
         self.replace(self.flow, '| n0 | [editing](#editing)',
-                     '| extra | cells | in | generated | reference | [editing](#editing)')
+                     '| n99 | [removed](#removed)')
         self.assertEqual([], self.check(write=True)[0])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
         self.assertEqual([], self.check()[0])
@@ -601,8 +697,8 @@ class UIContractsTest(unittest.TestCase):
     def test_required_links_retain_document_block_context_before_contract_headings(self):
         originals = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
         for file, heading, reference, error in [
-            (self.flow, '### enter', '[Source](ui/layouts.md#source)', 'unresolved control'),
-            (self.layout, '## form', self.ref('picker'), 'semantic cell needs glossary reference'),
+            (self.flow, '### enter', '[Source](ui/layouts.md#source)', 'User Flows needs kebab-case'),
+            (self.layout, '## form', self.ref('picker'), 'layout document needs kebab-case'),
         ]:
             for opening, closing in [('<!-- explanation', '-->'), ('```text', '\n```')]:
                 with self.subTest(heading=heading, opening=opening):

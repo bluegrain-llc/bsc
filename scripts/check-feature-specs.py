@@ -56,8 +56,8 @@ def kotlin_code(source):
 def section(text, title, level):
     marker = "#" * level
     match = re.search(rf"^{marker} {re.escape(title)}\n(.*?)(?=^#{{1,{level}}} |\Z)",
-                      text, re.MULTILINE | re.DOTALL)
-    return match.group(1).strip() if match else None
+                      markdown_blocks(text), re.MULTILINE | re.DOTALL)
+    return text[match.start(1):match.end(1)].strip() if match else None
 
 
 def groups(text):
@@ -108,11 +108,13 @@ def validate(root):
     directory = root / "feature-specs"
     errors, report = [], {}
     readme = directory / "README.md"
-    if not readme.is_file():
-        return ["feature-specs/README.md is missing"], report
-
     def fail(file, message):
         errors.append(f"{file.relative_to(root)}: {message}")
+
+    texts = {p: MarkdownSource(p.read_text(encoding="utf-8")) for p in directory.rglob("*.md")}
+    validate_markdown_links(root, texts, fail)
+    if not readme.is_file():
+        return [*errors, "feature-specs/README.md is missing"], report
 
     def test_places(file, body):
         for heading in re.findall(r"^### .+$", body, re.MULTILINE):
@@ -154,17 +156,6 @@ def validate(root):
             fail(file, "file is missing")
             continue
         content = file.read_text(encoding="utf-8")
-        for link in LINKS.findall(GENERATED.sub("", content)):
-            parsed = parse_link(file, link, fail)
-            if parsed is None:
-                continue
-            if parsed.scheme or parsed.netloc or not parsed.path:
-                continue
-            target = local_link_target(file, parsed, link, fail)
-            if target is None:
-                continue
-            if not inside(root, target) or not local_link_exists(file, target, link, fail):
-                fail(file, f"broken or outside-repository link {link}")
         if file == readme:
             continue
         is_template = file.name == "TEMPLATE.md"
@@ -172,7 +163,7 @@ def validate(root):
             fail(file, "filename must be kebab-case")
         if re.search(r"^.*Feature ID\s*:", content, re.MULTILINE | re.IGNORECASE):
             fail(file, "feature identity comes from the filename")
-        headings = re.findall(r"^## (.+)$", content, re.MULTILINE)
+        headings = re.findall(r"^## (.+)$", markdown_blocks(content), re.MULTILINE)
         expected_sections = list(SECTIONS)
         if "User Flows" in headings:
             expected_sections.insert(2, "User Flows")
@@ -250,7 +241,8 @@ def validate(root):
 ID = r"[a-z][a-z0-9-]*"
 CATEGORIES = {"concept", "page", "widget", "action", "event", "state"}
 ANCHOR = re.compile(r'<a id="(' + ID + r')"></a>')
-REFERENCE = re.compile(r"\[([^\]\n]+)\]\(([^)\n]+)\)")
+REFERENCE = re.compile(r"\[([^\]\n]+)\](?:\((<[^>\n]*>|(?:[^()\n]|\([^()\n]*\))+)\)|\[([^\]\n]*)\])?")
+REFERENCE_DEFINITION = re.compile(r"^ {0,3}\[([^\]\n]+)\]:[ \t]*(?:\n[ \t]*)?(<[^>\n]*>|\S+)(?:[ \t]+[^\n]*)?$", re.M)
 GENERATED = re.compile(r"<!-- ui-diagram:(" + ID + r"):start -->\n.*?<!-- ui-diagram:\1:end -->", re.DOTALL)
 GLOSSARY_COLUMNS = ("ID", "Name", "Category", "Definition")
 LAYOUT_COLUMNS = ("Element", "Parent", "Concept", "Widget", "Actions", "Content", "Visible in")
@@ -270,10 +262,25 @@ def markdown_mask(match):
     return re.sub(r"[^\n]", " ", match.group())
 
 
+def markdown_fences(content):
+    """Mask fenced literals using the opening delimiter's character and length."""
+    opening = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*(?:\n|$)", re.M)
+    parts, cursor = [], 0
+    while match := opening.search(content, cursor):
+        delimiter = match[1]
+        closing = re.compile(r"^ {0,3}" + re.escape(delimiter[0]) +
+                             "{" + str(len(delimiter)) + r",}[ \t]*(?:\n|$)", re.M)
+        end_match = closing.search(content, match.end())
+        end = end_match.end() if end_match else len(content)
+        parts.extend((content[cursor:match.start()], re.sub(r"[^\n]", " ", content[match.start():end])))
+        cursor = end
+    return "".join(parts) + content[cursor:]
+
+
 def markdown_blocks(content):
     # A block comment/fence can hide subsequent headings and whole tables.
-    masked = re.sub(r"^```[^\n]*\n.*?(?:^```[ \t]*$|\Z)|^ {0,3}<!--[\s\S]*?(?:-->|\Z)",
-                    markdown_mask, content, flags=re.M | re.S)
+    masked = re.sub(r"^ {0,3}<!--[\s\S]*?(?:-->|\Z)",
+                    markdown_mask, markdown_fences(content), flags=re.M | re.S)
     parts, paragraph, table = [], False, False
     lines = list(zip(content.splitlines(keepends=True), masked.splitlines(keepends=True)))
     for i, (raw, line) in enumerate(lines):
@@ -315,7 +322,7 @@ def markdown_inline_source(content):
         elif brackets:
             start = brackets.pop()
             if (start and visible[start - 1] == "!" and not markdown_escaped(content, start - 1)
-                    and re.match(r"\]\([^\n)]*\)", visible[i:])):
+                    and re.match(r"\](?:\([^\n)]*\)|\[[^\]\n]*\])?", visible[i:])):
                 images.append((start - 1, i + 1))
     for start, end in reversed(images):
         visible = visible[:start] + re.sub(r"[^\n]", " ", visible[start:end]) + visible[end:]
@@ -330,21 +337,38 @@ def markdown_visible_source(content):
     """Keep document block context, then parse literals within paragraphs/cells."""
     blocks = markdown_blocks(content)
     parts = re.split(r"(^ {0,3}\|[^\n]*$|\n[ \t]*\n)", blocks, flags=re.M)
-    return "".join("|".join(markdown_inline_source(cell) for cell in part.split("|"))
-                   if markdown_table_row(part) else markdown_inline_source(part) for part in parts)
+    visible = []
+    for part in parts:
+        if not markdown_table_row(part):
+            visible.append(markdown_inline_source(part))
+            continue
+        cursor = 0
+        for start, end in table_cell_spans(part):
+            visible.extend((part[cursor:start], markdown_inline_source(part[start:end])))
+            cursor = end
+        visible.append(part[cursor:])
+    return "".join(visible)
 
 
 class MarkdownSource(str):
     """Original text with its document-level visible mask retained on slices."""
-    def __new__(cls, content, visible=None):
+    def __new__(cls, content, visible=None, definitions=None, offset=0):
         result = super().__new__(cls, content)
         if visible is None:
             visible = content.visible if isinstance(content, cls) else markdown_visible_source(content)
         result.visible = visible
+        if isinstance(content, cls):
+            definitions = content.definitions if definitions is None else definitions
+            offset = content.offset
+        result.definitions = definitions if definitions is not None else {}
+        if definitions is None:
+            for match in REFERENCE_DEFINITION.finditer(markdown_blocks(content)):
+                result.definitions.setdefault(reference_label(match[1]), link_destination(match[2]))
+        result.offset = offset
         return result
 
     def slice(self, start, end):
-        return MarkdownSource(self[start:end], self.visible[start:end])
+        return MarkdownSource(self[start:end], self.visible[start:end], self.definitions, self.offset + start)
 
     def without(self, pattern):
         parts, masks, cursor = [], [], 0
@@ -352,16 +376,36 @@ class MarkdownSource(str):
             parts.append(self[cursor:match.start()])
             masks.append(self.visible[cursor:match.start()])
             cursor = match.end()
-        return MarkdownSource("".join(parts) + self[cursor:], "".join(masks) + self.visible[cursor:])
+        return MarkdownSource("".join(parts) + self[cursor:], "".join(masks) + self.visible[cursor:], self.definitions)
+
+
+def reference_label(label):
+    return " ".join(label.split()).casefold()
+
+
+def link_destination(target):
+    # Optional CommonMark titles are metadata, not part of a path or fragment.
+    match = re.fullmatch(r'''\s*(<[^>\n]*>|\S+?)(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^\n]*\)))?\s*''', target)
+    destination = match[1] if match else target
+    return destination[1:-1] if destination.startswith("<") and destination.endswith(">") else destination
 
 
 def markdown_references(content):
-    visible = MarkdownSource(content).visible
+    source = MarkdownSource(content)
+    visible = source.visible
     for match in REFERENCE.finditer(content):
         start = match.start()
-        if (visible[start] == "[" and visible[match.end(1):match.start(2)] == "]("
-                and not markdown_escaped(content, start)):
-            yield match.groups()
+        if visible[start] != "[" or markdown_escaped(content, start):
+            continue
+        if match.end() < len(content) and content[match.end()] == ":":
+            continue  # A reference definition is not a navigable link.
+        if match[2] is not None:
+            if visible[match.end(1):match.start(2)] == "](":
+                yield match[1], link_destination(match[2])
+        else:
+            label = match[3] or match[1]
+            if reference_label(label) in source.definitions:
+                yield match[1], source.definitions[reference_label(label)]
 
 
 def markdown_anchors(content):
@@ -372,11 +416,49 @@ def markdown_anchors(content):
                if not markdown_escaped(content, match.start())]
     content = markdown_blocks(content)
     for heading in re.findall(r"^#{1,6} (.+)$", content, re.M):
+        heading = re.sub(r"\s+#+\s*$", "", heading).strip()
+        heading = REFERENCE.sub(lambda match: match[1], heading)
+        heading = re.sub(r"<[^>]*>", "", heading)
         slug = re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
         count = seen.get(slug, 0)
         seen[slug] = count + 1
         anchors.append(f"{slug}-{count}" if count else slug)
     return anchors
+
+
+def validate_markdown_links(root, texts, fail):
+    """One visible-reference model for legacy specs and linked UI contracts."""
+    anchors = {p: markdown_anchors(t) for p, t in texts.items()}
+    for file, content in texts.items():
+        for _, link in markdown_references(content.without(GENERATED)):
+            parsed = parse_link(file, link, fail)
+            if parsed is None or parsed.scheme or parsed.netloc:
+                continue
+            target = local_link_target(file, parsed, link, fail)
+            if target is None:
+                continue
+            if not inside(root, target) or not local_link_exists(file, target, link, fail):
+                fail(file, f"broken or outside-repository link {link}")
+            elif parsed.fragment:
+                target_anchors = anchors.get(target)
+                if target_anchors is None and target.suffix == ".md":
+                    target_anchors = markdown_anchors(target.read_text(encoding="utf-8"))
+                if target_anchors is not None and unquote(parsed.fragment) not in target_anchors:
+                    fail(file, f"broken anchor {link}")
+
+
+def table_cell_spans(line):
+    """GFM escapes a pipe even inside a code span; keep source offsets intact."""
+    boundaries = [i for i, char in enumerate(line) if char == "|" and not markdown_escaped(line, i)]
+    end = len(line.rstrip())
+    if boundaries and boundaries[-1] == end - 1:
+        end -= 1
+    starts = boundaries[1:] if boundaries else []
+    cursor = boundaries[0] + 1 if boundaries else 0
+    for stop in [i for i in starts if i < end] + [end]:
+        value = line[cursor:stop]
+        yield cursor + len(value) - len(value.lstrip()), cursor + len(value.rstrip())
+        cursor = stop + 1
 
 
 def table_rows(content, columns, fail, companion_columns=()):
@@ -391,20 +473,11 @@ def table_rows(content, columns, fail, companion_columns=()):
     covered = set()
 
     def cells(line):
-        return tuple(cell.strip() for cell in line.strip().removeprefix("|").removesuffix("|").split("|"))
+        return tuple(line[start:end] for start, end in table_cell_spans(line))
 
     def source_cells(line, visible):
-        end = len(line.rstrip())
-        if line[:end].endswith("|"):
-            end -= 1
-        cursor = line.index("|") + 1
-        values = []
-        for part in line[cursor:end].split("|"):
-            start = cursor + len(part) - len(part.lstrip())
-            stop = cursor + len(part.rstrip())
-            values.append(MarkdownSource(line[start:stop], visible[start:stop]))
-            cursor += len(part) + 1
-        return tuple(values)
+        return tuple(MarkdownSource(line[start:stop], visible[start:stop], source.definitions)
+                     for start, stop in table_cell_spans(line))
 
     def separator(line, width):
         values = cells(line)
@@ -428,6 +501,8 @@ def table_rows(content, columns, fail, companion_columns=()):
                 break
             covered.add(j)
             values = source_cells(row, visible_lines[j])
+            if header == ("Node", "Reference") and (len(values) != 2 or not re.fullmatch(r"[nx]\d+", values[0])):
+                fail(f"invalid generated reference row: {row}")
             if header == columns:
                 if len(values) != len(columns) or any(not value for value in values):
                     fail(f"invalid {columns[0]} table row: {row}")
@@ -467,7 +542,7 @@ def generated_block(identifier, nodes, edges, references):
     return "\n".join(lines)
 
 
-def validate_ui(root, write_diagrams=False):
+def validate_ui(root, write_diagrams=False, check_links=True):
     """Validate references before writing anything; rewrite only marked blocks."""
     root = Path(root).resolve()
     docs = root / "feature-specs"
@@ -485,25 +560,8 @@ def validate_ui(root, write_diagrams=False):
         for name in sorted(set(names)):
             if names.count(name) > 1:
                 fail(file, f"duplicate ID {name}")
-    # Check fragments as well as paths, including same-document links.
-    for file, content in texts.items():
-        for _, link in markdown_references(content.without(GENERATED)):
-            parsed = parse_link(file, link, fail)
-            if parsed is None:
-                continue
-            if parsed.scheme or parsed.netloc:
-                continue
-            target = local_link_target(file, parsed, link, fail)
-            if target is None:
-                continue
-            if not inside(root, target) or not local_link_exists(file, target, link, fail):
-                fail(file, f"broken or outside-repository link {link}")
-            elif parsed.fragment:
-                target_anchors = anchors.get(target)
-                if target_anchors is None and target.suffix == ".md":
-                    target_anchors = markdown_anchors(target.read_text(encoding="utf-8"))
-                if target_anchors is not None and unquote(parsed.fragment) not in target_anchors:
-                    fail(file, f"broken anchor {link}")
+    if check_links:
+        validate_markdown_links(root, texts, fail)
     glossary = ui / "glossary.md"
     terms = {}
     for identifier, name, category, definition in table_rows(
@@ -568,7 +626,7 @@ def validate_ui(root, write_diagrams=False):
             continue
         content = texts[file]
         dependencies(file, content.without(GENERATED), "layout")
-        headings = list(re.finditer(r"^## (" + ID + r")$", content, re.M))
+        headings = list(re.finditer(r"^## (" + ID + r")$", content.visible, re.M))
         table_rows(content.slice(0, headings[0].start() if headings else len(content)),
                    None, lambda msg: fail(file, f"before layout heading: {msg}"))
         if not headings:
@@ -621,17 +679,20 @@ def validate_ui(root, write_diagrams=False):
     flows, states, modeled = {}, {}, []
     for file in sorted(docs.glob("*.md")):
         content = texts[file]
-        flow_body = section(content, "User Flows", 2)
+        flow_section = re.search(r"^## User Flows\n(.*?)(?=^#{1,2} |\Z)", content.visible, re.M | re.S)
         # No layout references in Behavior, Entry Points or other legacy sections.
-        outside = content.without(re.compile(r"^## User Flows\n.*?(?=^## |\Z)", re.M | re.S))
+        outside = content
+        if flow_section:
+            outside = MarkdownSource(content[:flow_section.start()] + content[flow_section.end():],
+                                     content.visible[:flow_section.start()] + content.visible[flow_section.end():],
+                                     content.definitions)
         if any(target in {p for p, _ in layouts} for target, _, _ in resolve(file, outside, required_local=False)):
             fail(file, "prohibited dependency: only User Flows may reference layouts")
-        if flow_body is None:
+        if flow_section is None:
             continue
-        offset = content.index(flow_body, re.search(r"^## User Flows\n", content, re.M).end())
-        flow_body = content.slice(offset, offset + len(flow_body))
+        flow_body = content.slice(flow_section.start(1), flow_section.end(1))
         modeled.append(file.stem)
-        headings = list(re.finditer(r"^### (" + ID + r")$", flow_body, re.M))
+        headings = list(re.finditer(r"^### (" + ID + r")$", flow_body.visible, re.M))
         table_rows(flow_body.slice(0, headings[0].start() if headings else len(flow_body)),
                    None, lambda msg: fail(file, f"before flow heading: {msg}"))
         if not headings:
@@ -721,7 +782,8 @@ def validate_ui(root, write_diagrams=False):
     for file, key, _, _ in blocks:
         expected_keys.setdefault(file, set()).add(key)
     for file, content in texts.items():
-        unfenced = re.sub(r"^```[^\n]*\n.*?^```[ \t]*$", "", content, flags=re.M | re.S)
+        # Keep marker comments, but exclude markers shown in literal code blocks.
+        unfenced = markdown_fences(content)
         actual = GENERATED.findall(unfenced)
         if len(actual) != len(set(actual)) or set(actual) != expected_keys.get(file, set()):
             fail(file, "generated diagram markers must match declared layouts/flows exactly once")
@@ -730,7 +792,8 @@ def validate_ui(root, write_diagrams=False):
             fail(file, "malformed generated diagram markers")
     updates = {}
     for file, key, body, expected in blocks:
-        matches = [m for m in GENERATED.finditer(body) if m.group(1) == key]
+        unfenced = markdown_fences(body)
+        matches = [m for m in GENERATED.finditer(body) if m.group(1) == key and unfenced[m.start()] == "<"]
         if len(matches) != 1:
             fail(file, f"{key}: needs one marked generated diagram section")
             continue
@@ -744,11 +807,14 @@ def validate_ui(root, write_diagrams=False):
                    (("Node", "Reference"),))
         if match.group() != expected:
             if write_diagrams:
-                updates[file] = updates.get(file, texts[file]).replace(match.group(), expected, 1)
+                updates.setdefault(file, []).append((body.offset + match.start(), body.offset + match.end(), expected))
             else:
                 fail(file, f"stale diagram {key}; run --write-diagrams")
     if not errors and write_diagrams:
-        for file, content in updates.items():
+        for file, replacements in updates.items():
+            content = texts[file]
+            for start, end, expected in sorted(replacements, reverse=True):
+                content = content[:start] + expected + content[end:]
             file.write_text(content, encoding="utf-8")
     features = sorted(p.stem for p in docs.glob("*.md") if p.name not in {"README.md", "TEMPLATE.md"})
     return errors, {"modeled": modeled, "unmigrated": sorted(set(features) - set(modeled)),
@@ -806,7 +872,7 @@ def main(argv=None):
     parser.add_argument("--report", type=Path, help="write validation and optional impact JSON (also on failure)")
     args = parser.parse_args([] if argv is None else argv)
     errors, report = validate(root)
-    ui_errors, ui_report = validate_ui(root, args.write_diagrams and not errors)
+    ui_errors, ui_report = validate_ui(root, args.write_diagrams and not errors, check_links=False)
     errors.extend(ui_errors)
     result = {"errors": errors, "test_mappings": report, "ui_pilot": ui_report}
     if args.base:

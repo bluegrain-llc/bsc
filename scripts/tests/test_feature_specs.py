@@ -61,6 +61,16 @@ class FeatureSpecsTest(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual((1, 1), report["example"]["unit"])
 
+    def test_cli_uses_one_visible_link_validator_for_legacy_specs(self):
+        with self.feature.open('a') as file:
+            file.write('\n`[literal](absent.md)` <!-- [hidden](absent.md) -->\n'
+                       '[broken][target]\n[target]: absent.md\n')
+        with patch.object(CHECKER, '__file__', str(self.root / 'scripts/check-feature-specs.py')):
+            error = io.StringIO()
+            with redirect_stderr(error):
+                self.assertEqual(1, CHECKER.main())
+        self.assertEqual(1, error.getvalue().count('broken or outside-repository link absent.md'))
+
     def test_missing_function_and_unannotated_helper_are_rejected(self):
         self.replace(":works", ":absent,helper")
         self.assertIn("missing @Test fun tests/ExampleTest.kt:absent", self.errors())

@@ -20,6 +20,7 @@ class CardOperationsScreenTest {
     private val writes = mutableListOf<JsonObject>()
     @Before fun prepare() {
         compose.runOnUiThread { AppLanguage.set("es") }
+        compose.waitUntil(5_000) { compose.activity.resources.configuration.locales[0].language == "es" }
         compose.waitForIdle()
     }
     private fun service(kind: CardOperation) = LiveCardOperations(kind, { _, path, body, _ ->

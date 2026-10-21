@@ -338,9 +338,10 @@ flowchart TD
 | transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave unresolved result without replay or clearing the money marker; restore the retained account surface. No history fetch occurs on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
 | transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave unresolved result without replay or clearing the money marker; restore the retained account surface. No history fetch occurs on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-unknown | [Open reconciliation](ui/glossary.md#a-ask-reconcile) | [unknown-reconcile](ui/layouts.md#unknown-reconcile) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [transfer-reconcile](#transfer-reconcile) |
+| transfer-reconcile | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
 | transfer-reconcile | [Toggle choice](ui/glossary.md#a-toggle) | [reconcile-checked](ui/layouts.md#reconcile-checked) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [transfer-reconcile](#transfer-reconcile) |
 | transfer-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Owner reconciliation](ui/glossary.md#c-reconcile) · [Money uncertainty marker](ui/glossary.md#c-marker); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. Account-scoped entry: retain the original fixed payer when rebuilding the cleared form. | [own-transfer](#own-transfer) |
-| transfer-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker) | [transfer-unknown](#transfer-unknown) |
+| transfer-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker); only while the originating [bank session](ui/glossary.md#c-session) remains current; cancellation retains the marker and underlying context. | [transfer-unknown](#transfer-unknown) |
 | transfer-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Money uncertainty marker](ui/glossary.md#c-marker) | [transfer-unknown](#transfer-unknown) |
 | transfer-unknown | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | transfer-result | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
@@ -357,8 +358,8 @@ flowchart TD
     n2["Owner check pending"]
     x0["Accounts ready"]
     x1["Account selected"]
-    x2["Account-scoped draft"]
-    x3["Signed out"]
+    x2["Signed out"]
+    x3["Account-scoped draft"]
     x4["General transfer draft"]
     n0 -->|"Outcome unknown"| n1
     n0 -->|"Restore unresolved operation"| n1
@@ -371,12 +372,13 @@ flowchart TD
     n1 -->|"Back"| x1
     n1 -->|"Back"| x0
     n1 -->|"Open reconciliation"| n2
+    n2 -->|"Session ended"| x2
     n2 -->|"Toggle choice"| n2
-    n2 -->|"Acknowledge checked status"| x2
+    n2 -->|"Acknowledge checked status"| x3
     n2 -->|"Back"| n1
     n2 -->|"Request failure"| n1
-    n1 -->|"Session ended"| x3
-    n0 -->|"Session ended"| x3
+    n1 -->|"Session ended"| x2
+    n0 -->|"Session ended"| x2
     n0 -->|"Dismiss feedback"| n0
     n1 -->|"Dismiss feedback"| n1
     n2 -->|"Dismiss feedback"| n2
@@ -390,8 +392,8 @@ flowchart TD
 | n2 | [transfer-reconcile](#transfer-reconcile) · [Owner check pending](ui/glossary.md#s-reconcile) |
 | x0 | [accounts-list](accounts-and-history.md#accounts-list) |
 | x1 | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| x2 | [own-transfer](#own-transfer) |
-| x3 | [login-home](session-and-login.md#login-home) |
+| x2 | [login-home](session-and-login.md#login-home) |
+| x3 | [own-transfer](#own-transfer) |
 | x4 | [own-transfer-general](#own-transfer-general) |
 <!-- ui-diagram:own-transfer-result:end -->
 

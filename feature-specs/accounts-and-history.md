@@ -76,19 +76,21 @@ prose stays bank-authored; display conversion follows
 | accounts-history | [Read activity](ui/glossary.md#a-history) | [history-more](ui/layouts.md#history-more) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history | [Share bank evidence](ui/glossary.md#a-share) | [history-export](ui/layouts.md#history-export) | [Activity CSV export](ui/glossary.md#c-export) | [accounts-history](#accounts-history) |
 | accounts-history | [Open reconciliation](ui/glossary.md#a-ask-reconcile) | [history-reconcile](ui/layouts.md#history-reconcile) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [accounts-reconcile](#accounts-reconcile) |
+| accounts-reconcile | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
 | accounts-reconcile | [Toggle choice](ui/glossary.md#a-toggle) | [reconcile-checked](ui/layouts.md#reconcile-checked) | [Owner reconciliation](ui/glossary.md#c-reconcile) | [accounts-reconcile](#accounts-reconcile) |
-| accounts-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Owner reconciliation](ui/glossary.md#c-reconcile); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. | [accounts-history](#accounts-history) |
-| accounts-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker) | [accounts-history](#accounts-history) |
+| accounts-reconcile | [Acknowledge checked status](ui/glossary.md#a-reconcile) | [reconcile-confirm](ui/layouts.md#reconcile-confirm) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Owner reconciliation](ui/glossary.md#c-reconcile); Requires checked owner confirmation and idle UI; history entry additionally requires loaded history. Clears only money marker, never proves settlement or repeats funds. Record passive [request feedback](ui/glossary.md#c-feedback) confirming the review; retain it through account Back navigation until the host starts its next bank request or closes the [bank session](ui/glossary.md#c-session). | [accounts-history](#accounts-history) |
+| accounts-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker); only while the originating [bank session](ui/glossary.md#c-session) remains current; cancellation retains the marker and underlying context. | [accounts-history](#accounts-history) |
 | accounts-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Money uncertainty marker](ui/glossary.md#c-marker) · [Request feedback](ui/glossary.md#c-feedback) | [accounts-history](#accounts-history) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-list](#accounts-list); dismiss dialog without changing session or selected account. | [accounts-list](#accounts-list) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-detail](#accounts-detail); dismiss dialog without changing session or selected account. | [accounts-detail](#accounts-detail) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-history](#accounts-history); dismiss dialog without changing session or selected account. | [accounts-history](#accounts-history) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [accounts-history-pending](#accounts-history-pending); dismiss dialog without changing session or selected account. | [accounts-history-pending](#accounts-history-pending) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-challenge](bank-authorization.md#auth-login-challenge); preserve provisional login and its pending authorization, without private account access. | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-question](bank-authorization.md#auth-login-question); preserve provisional login and its pending authorization, without private account access. | [auth-login-question](bank-authorization.md#auth-login-question) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-combined](bank-authorization.md#auth-login-combined); preserve provisional login and its pending authorization, without private account access. | [auth-login-combined](bank-authorization.md#auth-login-combined) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-contract](bank-authorization.md#auth-login-contract); preserve provisional login and its pending authorization, without private account access. | [auth-login-contract](bank-authorization.md#auth-login-contract) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only when logout was opened from [auth-login-unsupported](bank-authorization.md#auth-login-unsupported); preserve provisional login and its pending authorization, without private account access. | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
+| accounts-logout | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-list](#accounts-list); dismiss dialog without changing session or selected account. | [accounts-list](#accounts-list) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-detail](#accounts-detail); dismiss dialog without changing session or selected account. | [accounts-detail](#accounts-detail) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-history](#accounts-history); dismiss dialog without changing session or selected account. | [accounts-history](#accounts-history) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-history-pending](#accounts-history-pending); dismiss dialog without changing session or selected account. | [accounts-history-pending](#accounts-history-pending) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [auth-login-challenge](bank-authorization.md#auth-login-challenge); preserve provisional login and its pending authorization, without private account access. | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [auth-login-question](bank-authorization.md#auth-login-question); preserve provisional login and its pending authorization, without private account access. | [auth-login-question](bank-authorization.md#auth-login-question) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [auth-login-combined](bank-authorization.md#auth-login-combined); preserve provisional login and its pending authorization, without private account access. | [auth-login-combined](bank-authorization.md#auth-login-combined) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [auth-login-contract](bank-authorization.md#auth-login-contract); preserve provisional login and its pending authorization, without private account access. | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [auth-login-unsupported](bank-authorization.md#auth-login-unsupported); preserve provisional login and its pending authorization, without private account access. | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
 | accounts-logout | [Confirm logout](ui/glossary.md#a-close-session) | [logout-confirm](ui/layouts.md#logout-confirm) | [Bank session](ui/glossary.md#c-session) | [login-home](session-and-login.md#login-home) |
 | accounts-logout | [Request failure](ui/glossary.md#e-error) | — | [Bank session](ui/glossary.md#c-session) · [Request feedback](ui/glossary.md#c-feedback) | [login-home](session-and-login.md#login-home) |
 | accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-linked-cards](ui/layouts.md#accounts-linked-cards) | [Account-linked cards](ui/glossary.md#c-linked-cards) · [Invoking context](ui/glossary.md#c-return-context); preview opens card details over the retained account list; card internals and their return handling remain the linked boundary. | [accounts-cards](#accounts-cards) |
@@ -171,12 +173,12 @@ flowchart TD
     n12["History not loaded"]
     x0["General transfer draft"]
     x1["Account-scoped draft"]
-    x2["Manual challenge"]
-    x3["Security question"]
-    x4["Combined login challenge"]
-    x5["Bank terms pending"]
-    x6["Unsupported authorization"]
-    x7["Signed out"]
+    x2["Signed out"]
+    x3["Manual challenge"]
+    x4["Security question"]
+    x5["Combined login challenge"]
+    x6["Bank terms pending"]
+    x7["Unsupported authorization"]
     n0 -->|"Choose account"| n1
     n0 -->|"Start transfer"| x0
     n1 -->|"Start transfer"| x1
@@ -190,21 +192,23 @@ flowchart TD
     n2 -->|"Read activity"| n2
     n2 -->|"Share bank evidence"| n2
     n2 -->|"Open reconciliation"| n3
+    n3 -->|"Session ended"| x2
     n3 -->|"Toggle choice"| n3
     n3 -->|"Acknowledge checked status"| n2
     n3 -->|"Back"| n2
     n3 -->|"Request failure"| n2
+    n4 -->|"Session ended"| x2
     n4 -->|"Back"| n0
     n4 -->|"Back"| n1
     n4 -->|"Back"| n2
     n4 -->|"Back"| n12
-    n4 -->|"Back"| x2
     n4 -->|"Back"| x3
     n4 -->|"Back"| x4
     n4 -->|"Back"| x5
     n4 -->|"Back"| x6
-    n4 -->|"Confirm logout"| x7
-    n4 -->|"Request failure"| x7
+    n4 -->|"Back"| x7
+    n4 -->|"Confirm logout"| x2
+    n4 -->|"Request failure"| x2
     n0 -->|"Open another journey"| n7
     n0 -->|"Open another journey"| n8
     n0 -->|"Open another journey"| n9
@@ -219,7 +223,7 @@ flowchart TD
     n0 -->|"Open FAQ"| n11
     n0 -->|"Request logout"| n4
     n0 -->|"Request failure"| n0
-    n0 -->|"Session ended"| x7
+    n0 -->|"Session ended"| x2
     n1 -->|"Refresh"| n1
     n1 -->|"Toggle choice"| n1
     n1 -->|"Choose language"| n1
@@ -227,7 +231,7 @@ flowchart TD
     n1 -->|"Open FAQ"| n11
     n1 -->|"Request logout"| n4
     n1 -->|"Request failure"| n1
-    n1 -->|"Session ended"| x7
+    n1 -->|"Session ended"| x2
     n2 -->|"Refresh"| n12
     n2 -->|"Toggle choice"| n2
     n2 -->|"Choose language"| n2
@@ -235,7 +239,7 @@ flowchart TD
     n2 -->|"Open FAQ"| n11
     n2 -->|"Request logout"| n4
     n2 -->|"Request failure"| n2
-    n2 -->|"Session ended"| x7
+    n2 -->|"Session ended"| x2
     n1 -->|"Toggle choice"| n1
     n1 -->|"Copy sensitive value"| n1
     n2 -->|"Toggle choice"| n2
@@ -253,7 +257,7 @@ flowchart TD
     n12 -->|"Copy sensitive value"| n12
     n12 -->|"Bank response"| n2
     n12 -->|"Request failure"| n12
-    n12 -->|"Session ended"| x7
+    n12 -->|"Session ended"| x2
     n0 -->|"Open another journey"| n7
     n1 -->|"Open another journey"| n6
     n0 -->|"Dismiss feedback"| n0
@@ -263,7 +267,7 @@ flowchart TD
     n12 -->|"Dismiss feedback"| n12
     n0 -->|"Open another journey"| n10
     n10 -->|"Native token closed"| n0
-    n10 -->|"Native token closed"| x7
+    n10 -->|"Native token closed"| x2
     n0 -->|"Show account cards"| n1
     n1 -->|"Refresh"| n0
 ```
@@ -285,12 +289,12 @@ flowchart TD
 | n12 | [accounts-history-pending](#accounts-history-pending) · [History not loaded](ui/glossary.md#s-history-pending) |
 | x0 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
 | x1 | [own-transfer](transfers-and-payments.md#own-transfer) |
-| x2 | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
-| x3 | [auth-login-question](bank-authorization.md#auth-login-question) |
-| x4 | [auth-login-combined](bank-authorization.md#auth-login-combined) |
-| x5 | [auth-login-contract](bank-authorization.md#auth-login-contract) |
-| x6 | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
-| x7 | [login-home](session-and-login.md#login-home) |
+| x2 | [login-home](session-and-login.md#login-home) |
+| x3 | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
+| x4 | [auth-login-question](bank-authorization.md#auth-login-question) |
+| x5 | [auth-login-combined](bank-authorization.md#auth-login-combined) |
+| x6 | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+| x7 | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
 <!-- ui-diagram:accounts:end -->
 
 

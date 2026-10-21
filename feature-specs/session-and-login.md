@@ -102,8 +102,9 @@ vaults follow their own recovery contracts.
 | login-entry | [Edit value](ui/glossary.md#a-edit) | [credentials-password](ui/layouts.md#credentials-password) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
 | login-entry | [Change password display](ui/glossary.md#a-password) | [credentials-password-display](ui/layouts.md#credentials-password-display) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
 | login-entry | [Toggle choice](ui/glossary.md#a-toggle) | [credentials-remember](ui/layouts.md#credentials-remember) | [Remember login](ui/glossary.md#c-remember) | [login-entry](#login-entry) |
-| login-entry | [Forget saved access](ui/glossary.md#a-forget) | [credentials-forget](ui/layouts.md#credentials-forget) | [Saved access](ui/glossary.md#c-saved) | [login-entry](#login-entry) |
-| login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Journey boundary](ui/glossary.md#c-boundary) | [login-recovery](#login-recovery) |
+| login-entry | [Forget saved access](ui/glossary.md#a-forget) | [credentials-forget](ui/layouts.md#credentials-forget) | [Saved access](ui/glossary.md#c-saved); successful removal records passive [request feedback](ui/glossary.md#c-feedback), retained on home after closing the credential dialog; no bank login. | [login-entry](#login-entry) |
+| login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Journey boundary](ui/glossary.md#c-boundary); browser opens the official reset page; retain the invoking credential dialog. | [login-recovery](#login-recovery) |
+| login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Request feedback](ui/glossary.md#c-feedback) · [Invoking context](ui/glossary.md#c-return-context); browser launch failure shows a transient Android Toast with no app acknowledgment; credentials remain open and no bank request occurs. | [login-entry](#login-entry) |
 | login-entry | [Back](ui/glossary.md#a-back) | [credentials-cancel](ui/layouts.md#credentials-cancel) | [Credentials](ui/glossary.md#c-credentials) | [login-home](#login-home) |
 | login-entry | [Unlock saved access](ui/glossary.md#a-biometric) | [credentials-saved](ui/layouts.md#credentials-saved) | [Saved access](ui/glossary.md#c-saved) | [login-biometric](#login-biometric) |
 | login-entry | [Submit login](ui/glossary.md#a-login) | [credentials-login](ui/layouts.md#credentials-login) | [Remember login](ui/glossary.md#c-remember); Remembering/saved selection requires biometric approval first. | [login-biometric](#login-biometric) |
@@ -125,7 +126,7 @@ vaults follow their own recovery contracts.
 | login-blocked | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Connection configuration](ui/glossary.md#c-config); Main home notice/entry remains present without integration; native-token eligibility and unavailable configuration remain its boundary. | [login-token](#login-token) |
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only when opened from configured signed-out home; no trusted bank session established. | [login-home](#login-home) |
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); Only when opened from configuration-blocked home; installed integration remains unavailable. | [login-blocked](#login-blocked) |
-| login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure is visible; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
+| login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure shows a transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
 | login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
 | login-blocked | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no retained subview finishes the Activity despite unavailable integration. | [login-exit](#login-exit) |
 | login-blocked | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); local settings open over the retained blocked home; closing settings restores that context without configuring integration. | [login-settings](#login-settings) |
@@ -134,8 +135,7 @@ vaults follow their own recovery contracts.
 | login-blocked-faq | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); top-bar or system Back clears FAQ-open flag first; this interaction does not finish the Activity. | [login-blocked](#login-blocked) |
 | login-blocked-faq | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language); retain FAQ-open flag and setup guidance. | [login-blocked-faq](#login-blocked-faq) |
 | login-blocked-faq | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); closing local settings restores the blocked FAQ-request context, still without a successful FAQ read. | [login-settings](#login-settings) |
-| login-blocked-faq | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); browser continuation retains the FAQ-open flag and blocked native integration; browser failures remain visible. | [login-blocked-faq](#login-blocked-faq) |
-| login-blocked-faq | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); acknowledge an actual browser error only, without retrying or supplying FAQ data. | [login-blocked-faq](#login-blocked-faq) |
+| login-blocked-faq | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); browser continuation retains the FAQ-open flag and blocked native integration; failed launch shows transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment, retaining this same context. | [login-blocked-faq](#login-blocked-faq) |
 
 <!-- ui-diagram:login:start -->
 ```mermaid
@@ -182,6 +182,7 @@ flowchart TD
     n7 -->|"Toggle choice"| n7
     n7 -->|"Forget saved access"| n7
     n7 -->|"Recover access"| n10
+    n7 -->|"Recover access"| n7
     n7 -->|"Back"| n3
     n7 -->|"Unlock saved access"| n8
     n7 -->|"Submit login"| n8
@@ -213,7 +214,6 @@ flowchart TD
     n5 -->|"Choose language"| n5
     n5 -->|"Open settings"| n13
     n5 -->|"Open official channel"| n5
-    n5 -->|"Dismiss feedback"| n5
 ```
 
 | Node | Reference |

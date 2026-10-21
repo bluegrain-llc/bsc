@@ -386,12 +386,13 @@ flowchart TD
 | <a id="details-number"></a>details-number | details-root | [Account number](glossary.md#c-number) | [Text](glossary.md#w-text) | — | [Account number](glossary.md#c-number); non-credit products only. | always |
 | <a id="details-reveal"></a>details-reveal | details-root | [Account number](glossary.md#c-number) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Account number](glossary.md#c-number); non-credit products only. | always |
 | <a id="details-copy"></a>details-copy | details-root | [Account number](glossary.md#c-number) | [Button](glossary.md#w-button) | [Copy sensitive value](glossary.md#a-copy) | [Account number](glossary.md#c-number); non-credit products only. | always |
-| <a id="details-transfer"></a>details-transfer | details-root | [Funding account](glossary.md#c-source) | [Button](glossary.md#w-button) | [Start transfer](glossary.md#a-transfer) | [Funding account](glossary.md#c-source); non-credit products only. | always |
-| <a id="details-scan"></a>details-scan | details-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Recipient QR](glossary.md#s-qr); scan icon beside transfer, non-credit products only. | always |
-| <a id="details-payment"></a>details-payment | details-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Other transfers and payments](glossary.md#s-other-transfer); non-credit products only. | always |
-| <a id="details-history"></a>details-history | details-root | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history) | always |
-| <a id="details-statements"></a>details-statements | details-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Statements](glossary.md#s-statements); supported products only. | always |
-| <a id="details-share-qr"></a>details-share-qr | details-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Recipient QR](glossary.md#s-qr); non-credit products only. | always |
+| <a id="details-actions"></a>details-actions | details-root | [Account actions](glossary.md#c-account-actions) | [Named section](glossary.md#w-section) | — | [Account actions](glossary.md#c-account-actions); visible heading and group for credit and non-credit products, following any [account number](glossary.md#c-number) controls. | always |
+| <a id="details-transfer"></a>details-transfer | details-actions | [Funding account](glossary.md#c-source) | [Button](glossary.md#w-button) | [Start transfer](glossary.md#a-transfer) | [Funding account](glossary.md#c-source); non-credit products only. | always |
+| <a id="details-scan"></a>details-scan | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Recipient QR](glossary.md#s-qr); scan icon beside transfer, non-credit products only. | always |
+| <a id="details-payment"></a>details-payment | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Other transfers and payments](glossary.md#s-other-transfer); non-credit products only. | always |
+| <a id="details-history"></a>details-history | details-actions | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history) | always |
+| <a id="details-statements"></a>details-statements | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Statements](glossary.md#s-statements); supported products only. | always |
+| <a id="details-share-qr"></a>details-share-qr | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Recipient QR](glossary.md#s-qr); non-credit products only. | always |
 | <a id="details-independent"></a>details-independent | details-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
 | <a id="details-feedback"></a>details-feedback | details-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
@@ -413,14 +414,15 @@ flowchart TD
     n12["Account number"]
     n13["Account number"]
     n14["Account number"]
-    n15["Funding account"]
-    n16["Journey boundary"]
+    n15["Account actions"]
+    n16["Funding account"]
     n17["Journey boundary"]
-    n18["Account activity"]
-    n19["Journey boundary"]
+    n18["Journey boundary"]
+    n19["Account activity"]
     n20["Journey boundary"]
-    n21["Independent-app consent"]
-    n22["Request feedback"]
+    n21["Journey boundary"]
+    n22["Independent-app consent"]
+    n23["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -436,13 +438,14 @@ flowchart TD
     n0 --> n13
     n0 --> n14
     n0 --> n15
-    n0 --> n16
-    n0 --> n17
-    n0 --> n18
-    n0 --> n19
-    n0 --> n20
-    n0 --> n21
+    n15 --> n16
+    n15 --> n17
+    n15 --> n18
+    n15 --> n19
+    n15 --> n20
+    n15 --> n21
     n0 --> n22
+    n0 --> n23
 ```
 
 | Node | Reference |
@@ -462,14 +465,15 @@ flowchart TD
 | n12 | [details-number](#details-number) · [Account number](glossary.md#c-number) · [Text](glossary.md#w-text) |
 | n13 | [details-reveal](#details-reveal) · [Account number](glossary.md#c-number) · [Button](glossary.md#w-button) |
 | n14 | [details-copy](#details-copy) · [Account number](glossary.md#c-number) · [Button](glossary.md#w-button) |
-| n15 | [details-transfer](#details-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
-| n16 | [details-scan](#details-scan) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n17 | [details-payment](#details-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n18 | [details-history](#details-history) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
-| n19 | [details-statements](#details-statements) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n20 | [details-share-qr](#details-share-qr) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n21 | [details-independent](#details-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n22 | [details-feedback](#details-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n15 | [details-actions](#details-actions) · [Account actions](glossary.md#c-account-actions) · [Named section](glossary.md#w-section) |
+| n16 | [details-transfer](#details-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
+| n17 | [details-scan](#details-scan) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n18 | [details-payment](#details-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n19 | [details-history](#details-history) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n20 | [details-statements](#details-statements) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n21 | [details-share-qr](#details-share-qr) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n22 | [details-independent](#details-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n23 | [details-feedback](#details-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:details:end -->
 
 ## history
@@ -1010,6 +1014,7 @@ flowchart TD
 | <a id="unknown-explanation"></a>unknown-explanation | unknown-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker) | always |
 | <a id="unknown-evidence"></a>unknown-evidence | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt); only actual received evidence if available. | always |
 | <a id="unknown-share"></a>unknown-share | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference, explicitly unresolved. | always |
+| <a id="unknown-warning"></a>unknown-warning | unknown-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker) · [Owner reconciliation](glossary.md#c-reconcile); persistent passive warning after any received [bank evidence](glossary.md#c-receipt): the request may have completed; do not send it again from this screen. Check source-account [activity](glossary.md#c-history) and reference or contact the bank. Remains after modal [feedback](glossary.md#c-feedback) is dismissed; no acknowledgment, settlement or retry is implied. | always |
 | <a id="unknown-accounts"></a>unknown-accounts | unknown-root | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Account activity](glossary.md#c-history) | always |
 | <a id="unknown-reconcile"></a>unknown-reconcile | unknown-root | [Owner reconciliation](glossary.md#c-reconcile) | [Button](glossary.md#w-button) | [Open reconciliation](glossary.md#a-ask-reconcile) | [Owner reconciliation](glossary.md#c-reconcile) | always |
 | <a id="unknown-feedback"></a>unknown-feedback | unknown-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
@@ -1022,9 +1027,10 @@ flowchart TD
     n2["Money uncertainty marker"]
     n3["Bank evidence"]
     n4["Bank evidence"]
-    n5["Account activity"]
-    n6["Owner reconciliation"]
-    n7["Request feedback"]
+    n5["Money uncertainty marker"]
+    n6["Account activity"]
+    n7["Owner reconciliation"]
+    n8["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -1032,6 +1038,7 @@ flowchart TD
     n0 --> n5
     n0 --> n6
     n0 --> n7
+    n0 --> n8
 ```
 
 | Node | Reference |
@@ -1041,9 +1048,10 @@ flowchart TD
 | n2 | [unknown-explanation](#unknown-explanation) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
 | n3 | [unknown-evidence](#unknown-evidence) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
 | n4 | [unknown-share](#unknown-share) · [Bank evidence](glossary.md#c-receipt) · [Button](glossary.md#w-button) |
-| n5 | [unknown-accounts](#unknown-accounts) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
-| n6 | [unknown-reconcile](#unknown-reconcile) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
-| n7 | [unknown-feedback](#unknown-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n5 | [unknown-warning](#unknown-warning) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n6 | [unknown-accounts](#unknown-accounts) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n7 | [unknown-reconcile](#unknown-reconcile) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
+| n8 | [unknown-feedback](#unknown-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:unknown:end -->
 
 ## reconcile
@@ -1151,10 +1159,10 @@ flowchart TD
 | <a id="login-contract-language"></a>login-contract-language | login-contract-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language); Interface choice only. | always |
 | <a id="login-contract-settings"></a>login-contract-settings | login-contract-root | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms); Existing settings boundary. | always |
 | <a id="login-contract-faq"></a>login-contract-faq | login-contract-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary); Public FAQ boundary. | always |
-| <a id="login-contract-terms"></a>login-contract-terms | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Text](glossary.md#w-text) | — | [Bank contract](glossary.md#c-bank-terms) | always |
-| <a id="login-contract-load"></a>login-contract-load | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Load bank terms](glossary.md#a-load-terms) | [Bank contract](glossary.md#c-bank-terms); only when readable terms unavailable. | always |
-| <a id="login-contract-agree"></a>login-contract-agree | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Bank contract](glossary.md#c-bank-terms); requires readable terms and reading gate. | always |
-| <a id="login-contract-accept"></a>login-contract-accept | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Accept and continue](glossary.md#a-accept) | [Bank contract](glossary.md#c-bank-terms) | always |
+| <a id="login-contract-terms"></a>login-contract-terms | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Text](glossary.md#w-text) | — | [Bank contract](glossary.md#c-bank-terms); actual text present only after readable terms load. | always |
+| <a id="login-contract-load"></a>login-contract-load | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Load bank terms](glossary.md#a-load-terms) | [Bank contract](glossary.md#c-bank-terms); present only when readable terms are unavailable; enabled only while no request is [pending](glossary.md#s-busy). | always |
+| <a id="login-contract-agree"></a>login-contract-agree | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Bank contract](glossary.md#c-bank-terms); present only after readable terms load. Enabled only after text layout and reaching its end, while no request is [pending](glossary.md#s-busy). | always |
+| <a id="login-contract-accept"></a>login-contract-accept | login-contract-root | [Bank contract](glossary.md#c-bank-terms) | [Button](glossary.md#w-button) | [Accept and continue](glossary.md#a-accept) | [Bank contract](glossary.md#c-bank-terms); present only after readable terms load. Enabled only after text layout, reaching its end and checking [acceptance](glossary.md#w-check), while no request is [pending](glossary.md#s-busy). | always |
 | <a id="login-contract-back"></a>login-contract-back | login-contract-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
 | <a id="login-contract-feedback"></a>login-contract-feedback | login-contract-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 

@@ -22,6 +22,7 @@
 | <a id="c-saved"></a>c-saved | Saved access | concept | Optional bound username preview and encrypted [credentials](#c-credentials); preview cannot authenticate. Forget removes both local blobs. |
 | <a id="c-config"></a>c-config | Connection configuration | concept | Independently configured bank integration required before login or biometric unlock; an unconfigured build replaces normal login content with installation guidance and an [official-channel action](#a-portal). |
 | <a id="c-account"></a>c-account | Bank account | concept | Bank-owned product identity, [account number](#c-number), currency and available balance. DOP and USD remain separate; missing data is never invented. |
+| <a id="c-account-actions"></a>c-account-actions | Account actions | concept | Visible named group for the selected [bank account](#c-account), containing product-eligible controls for [transfers](#a-transfer), [payments](#s-other-transfer), [account activity](#c-history), [statements](#s-statements) and [QR](#s-qr) journey entry. |
 | <a id="c-balance"></a>c-balance | Balance privacy | concept | Masks summary/history/picker balances; does not hide reviewed amounts or redact explicit exports. |
 | <a id="c-number"></a>c-number | Account number | concept | Masked separately from balances; explicit reveal/hide and sensitive copy retain exact bank identity. |
 | <a id="c-history"></a>c-history | Account activity | concept | Explicitly fetched account rows with loaded/visible counts and bank total; local search and direction filtering do not fetch. |

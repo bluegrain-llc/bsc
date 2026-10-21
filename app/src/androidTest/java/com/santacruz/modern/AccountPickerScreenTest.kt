@@ -131,6 +131,8 @@ class AccountPickerScreenTest {
         compose.runOnIdle { org.junit.Assert.assertTrue(loading.value); ready.value = true }
         compose.onNodeWithText("María Pérez").assertDoesNotExist()
         compose.runOnIdle { loading.value = false }
+        // Dialog teardown restores Android window focus asynchronously.
+        compose.waitUntil(10_000) { compose.onNodeWithText("María Pérez").isDisplayed() }
         compose.onNodeWithText("María Pérez").assertIsDisplayed().performClick()
         compose.runOnIdle { org.junit.Assert.assertEquals("first", selected.value) }
         compose.onNode(input).assertTextContains("María Pérez")

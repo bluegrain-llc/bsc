@@ -440,6 +440,9 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
         products = loaded
         accounts = loaded.map { it.account }
+        selectedAccount?.let { previous ->
+            selectedAccount = accounts.firstOrNull { it.id == previous.id && it.currency == previous.currency }
+        }
         accountsLoaded = true
         outstandingOperation = submissionGuard.isOutstanding()
         transferOptionsCache?.clear()
@@ -1008,10 +1011,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         val account = selectedAccount
                         historyCache.clear()
                         if (account != null && historyOpen) loadHistory(account)
-                        else perform { bank ->
-                            loadAccounts(bank)
-                            if (account != null) selectedAccount = accounts.firstOrNull { it.id == account.id && it.currency == account.currency }
-                        }
+                        else perform { bank -> loadAccounts(bank) }
                     }, enabled = !busy && !terminating, modifier = Modifier.testTag("live-refresh")) {
                         LocalizedIcon(Icons.Default.Refresh, message(R.string.msg_update))
                     }
@@ -1057,9 +1057,15 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             if (!terminating && !faqOpen && challenge == null && devicePending == null && selectedAccount == null && selectedCard == null) {
                 item {
                     val tokenRevision = LocalNativeTokenRevision.current
-                    val tokenStatus = remember(context, client, authenticated, tokenRevision) {
-                        tokenNoticeStatus(authenticated, owner = { client?.tokenAccount() },
-                            readRecord = { com.santacruz.modern.security.EncryptedTokenStore(context).read() })
+                    var tokenStatus by remember(context, client, authenticated, tokenRevision) { mutableStateOf(TokenNoticeStatus.GUIDANCE) }
+                    LaunchedEffect(context, client, authenticated, tokenRevision) {
+                        try {
+                            tokenStatus = tokenNoticeStatus(authenticated, owner = { client?.tokenAccount() },
+                                readRecord = { com.santacruz.modern.security.EncryptedTokenStore(context).read() })
+                        } catch (failure: BankApiException) {
+                            if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
+                            else tokenStatus = TokenNoticeStatus.UNAVAILABLE
+                        }
                     }
                     TokenBscNotice(compact = true, status = tokenStatus)
                 }

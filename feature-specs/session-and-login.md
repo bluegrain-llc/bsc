@@ -18,7 +18,8 @@ continue automatically; security questions and non-login operations retain expli
 verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens the live home even if a demo session was previously stored.
 The home contains a primary Log in action. Without saved access, tapping opens a
 secure, scrollable username/password/Remember login dialog without biometrics or a
-bank request. With saved access, the primary action names the bound username and
+bank request. With saved access, the primary action names the bound username
+when its preview is available, otherwise uses a generic login label, and
 explicitly requests biometric unlock, then submits login once on approval. A
 separate other-account action opens blank manual entry with remembering off.
 Closing the dialog discards manual secrets; launch alone never prompts or logs in.
@@ -55,7 +56,11 @@ elapsed time and the bank's timeout. Logout attempts bank revocation once, clear
 local session/challenge/private state even on failure, and reports incomplete
 remote closure. Late responses cannot resurrect a logged-out session. Saved
 biometric login remains until explicitly removed; uncertainty markers and token
-vaults follow their own recovery contracts.
+vaults follow their own recovery contracts. The deferred home token-status
+check cannot hide recognized global session expiry/closure as enrollment
+unavailability: existing parent closure removes private UI and presents the
+actual session message while retaining the money marker. Token-specific
+eligibility failures remain local Unavailable status.
 
 ## User Flows
 
@@ -364,6 +369,8 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 - Saved-login primary and other-account actions fit all seven languages at normal and large text; biometrics still require an explicit primary-action tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
 
 - Transfer preparation LOGIN_REQUIRED responses close the parent session through the session-expiry callback without quote or money requests: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests,loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending
+
+- Deferred home token-status observation of an expired client session closes private UI with expiry feedback and retains the money marker without further bank requests: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
 
 ## Test Generation Notes
 

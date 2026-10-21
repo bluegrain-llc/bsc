@@ -157,6 +157,7 @@ class BeneficiaryContinuationTest {
         compose.onNodeWithTag("live-beneficiaries-validate").performScrollTo().performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Entendido").assertDoesNotExist()
+        compose.onNodeWithText("Escribe un número de cuenta válido de 4 a 34 dígitos.", substring = true).performScrollTo().assertIsDisplayed()
         assertFalse(bank.routes.contains("validatePayee"))
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().performTextReplacement("0000123456")
         compose.onNodeWithTag("live-beneficiaries-additional-details").performScrollTo().performClick()
@@ -183,6 +184,7 @@ class BeneficiaryContinuationTest {
         waitForTag("live-beneficiaries-email")
         compose.onNodeWithTag("live-beneficiaries-email").assertTextContains("invalid-email")
         compose.onNodeWithText("Entendido").assertDoesNotExist()
+        compose.onNodeWithText("Escribe el correo al que deseas enviar la notificación.", substring = true).performScrollTo().assertIsDisplayed()
         assertFalse(bank.routes.contains("validatePayee"))
         assertTrue(bank.writes.isEmpty())
     }

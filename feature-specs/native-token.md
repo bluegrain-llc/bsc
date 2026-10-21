@@ -14,6 +14,11 @@ Guidance reads neither the private owner nor enrollment storage. Ready requires
 an authenticated exact owner/device matching ACTIVE enrollment. A readable absent,
 non-active or mismatched enrollment needs attention. An unavailable owner or
 unreadable store reports Unavailable and never claims enrollment is absent.
+Global SESSION_EXPIRED, SESSION_CLOSED or LOGIN_REQUIRED errors from this
+deferred local check instead propagate to the existing parent session-closure
+handling, remove private UI, show the actual session message and retain opaque
+money protection. TOKEN_LOGIN_REQUIRED eligibility and other owner/storage
+failures remain Unavailable; they do not acquire a new enrollment status.
 Cancellation does not become a status result. The full bank notice stays available on expansion; opening management
 or expanding it never enrolls or authorizes automatically. Closing management
 refreshes local status without repeating the interrupted bank request.
@@ -126,7 +131,9 @@ unreadable state from absence and retain cancellation semantics.
 #### Test cases
 
 - Signed-out guidance reads no private data, and Ready requires exact active owner/device binding: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:signedOutGuidanceDoesNotReadPrivateOwnerOrEnrollment,readyRequiresActiveEnrollmentForTheExactOwnerAndDevice
-- Unavailable owner/storage cannot claim absence, and cancellation is propagated: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:unreadableEnrollmentOrUnavailableOwnerCannotClaimEnrollmentIsAbsent,cancellationDoesNotBecomeAnEnrollmentStatus
+- Unavailable owner/storage and token-specific TOKEN_LOGIN_REQUIRED eligibility cannot claim absence or global session closure; cancellation is propagated: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:unreadableEnrollmentOrUnavailableOwnerCannotClaimEnrollmentIsAbsent,cancellationDoesNotBecomeAnEnrollmentStatus
+
+- Global bank expiry propagates rather than becoming unavailable enrollment; token-specific eligibility remains unavailable in the existing local-failure case: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:expiredBankSessionIsNotReportedAsUnavailableEnrollment
 
 ### android-instrumentation (Compose flows and Android platform integration)
 
@@ -143,6 +150,8 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 - Clipboard renewal clears only the app's copied token and offline timeout closes display: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock
 
 - Compact token status states have distinct visible/accessibility wording in every shipped language at normal and enlarged text: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes
+
+- Home token-status expiry closes private UI with actual session feedback and preserves money protection without an extra bank request: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
 
 ## Test Generation Notes
 

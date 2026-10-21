@@ -6,12 +6,12 @@
     <string name="follow_system">Як у системі</string>
     <!-- Context: Language-picker dialog, irrespective of selected language. Display: Dismiss button; preserves current selection and returns to the underlying screen without another action. Source: ui/LanguagePicker.kt:58. Args: none. -->
     <string name="language_close">Закрити</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: Dominican cédula. Translate the label, not the CEDULA wire value; do not substitute a local tax ID. Source: ui/LiveBeneficiariesScreen.kt:535. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: Dominican cédula. Translate the label, not the CEDULA wire value; do not substitute a local tax ID. Source: ui/LiveBeneficiariesScreen.kt:576. -->
     <string name="document_id">Посвідчення особи</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: passport (PASAPORTE wire value stays unchanged). Source: ui/LiveBeneficiariesScreen.kt:536. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: passport (PASAPORTE wire value stays unchanged). Source: ui/LiveBeneficiariesScreen.kt:577. -->
     <string name="document_passport">Паспорт</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: the bank’s CEDULA_EXT category. Keep it distinct from passport; do not redefine eligibility. Source: ui/LiveBeneficiariesScreen.kt:537. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: the bank’s CEDULA_EXT category. Keep it distinct from passport; do not redefine eligibility. Source: ui/LiveBeneficiariesScreen.kt:578. -->
     <string name="document_foreign_id">Іноземне посвідчення особи</string>
-    <!-- Context: Live beneficiary management. Display: Document-type choice: foreign passport (PASAPORTE_EXT wire value stays unchanged). Source: ui/LiveBeneficiariesScreen.kt:538. -->
+    <!-- Context: Live beneficiary management. Display: Document-type choice: foreign passport (PASAPORTE_EXT wire value stays unchanged). Source: ui/LiveBeneficiariesScreen.kt:579. -->
     <string name="document_foreign_passport">Іноземний паспорт</string>
 </resources>

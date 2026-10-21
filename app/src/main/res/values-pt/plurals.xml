@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live login, accounts and history. Display: Loading label for live sign-in; ongoing action, not successful login. Source: ui/LiveBankScreen.kt:1259. -->
+    <!-- Context: Live login, accounts and history. Display: Loading label for live sign-in; ongoing action, not successful login. Source: ui/LiveBankScreen.kt:1352. -->
     <string name="signing_in">"Entrando…"</string>
     <!-- Context: Live account details and history export. Display: Suffix immediately following the visible/loaded transaction count. Preserve the quoted leading space. Source: ui/LiveAccountTools.kt:103. Args: %1$d = total transaction count reported by the bank. -->
     <string name="of_total">" de %1$d"</string>

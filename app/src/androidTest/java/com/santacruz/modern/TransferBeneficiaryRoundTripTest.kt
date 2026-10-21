@@ -164,7 +164,7 @@ class TransferBeneficiaryRoundTripTest {
         saveAndReturn(bank)
         input("live-transfer-source").performScrollTo().assertTextContains("Ahorros · •••• 100002")
         input("live-transfer-destination").performScrollTo().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
-        compose.onNodeWithText("El beneficiario seleccionado no está disponible o no es único. Elige un destino de la lista del banco.").assertExists()
+        compose.onNodeWithText("El destino seleccionado no está disponible o no es único. Elige un destino de la lista del banco.").assertExists()
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(bank.quotes.isEmpty())

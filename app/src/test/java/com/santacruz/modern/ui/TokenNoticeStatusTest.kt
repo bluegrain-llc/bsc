@@ -36,10 +36,21 @@ class TokenNoticeStatusTest {
         assertEquals(TokenNoticeStatus.UNAVAILABLE, tokenNoticeStatus(true,
             { throw IllegalStateException("No trusted fixture owner") }, { error("Must not read without an owner") }))
         assertEquals(TokenNoticeStatus.UNAVAILABLE, tokenNoticeStatus(true, { null }, { error("Must not read without an owner") }))
+        assertEquals(TokenNoticeStatus.UNAVAILABLE, tokenNoticeStatus(true,
+            { throw com.santacruz.modern.network.BankApiException("TOKEN_LOGIN_REQUIRED", "Fictional token eligibility") },
+            { error("Token eligibility must not become a global session failure") }))
     }
 
     @Test(expected = CancellationException::class)
     fun cancellationDoesNotBecomeAnEnrollmentStatus() {
         tokenNoticeStatus(true, { owner }, { throw CancellationException() })
+    }
+
+    @Test fun expiredBankSessionIsNotReportedAsUnavailableEnrollment() {
+        val failure = com.santacruz.modern.network.BankApiException("SESSION_EXPIRED", "Fictional expired session")
+        val actual = assertThrows(com.santacruz.modern.network.BankApiException::class.java) {
+            tokenNoticeStatus(true, { throw failure }, { error("Must not inspect enrollment after session expiry") })
+        }
+        assertSame(failure, actual)
     }
 }

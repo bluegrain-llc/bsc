@@ -26,7 +26,7 @@ internal val LocalNativeTokenRevision = staticCompositionLocalOf { 0 }
 
 enum class TokenNoticeStatus { GUIDANCE, READY, NEEDS_ATTENTION, UNAVAILABLE }
 
-/** Read-only local enrollment status; a failed read is not evidence that enrollment is absent. */
+/** Local enrollment status; session failures propagate, while other failed reads do not imply absence. */
 internal fun tokenNoticeStatus(authenticated: Boolean, owner: () -> TokenAccount?, readRecord: () -> TokenRecord?): TokenNoticeStatus {
     if (!authenticated) return TokenNoticeStatus.GUIDANCE
     return try {
@@ -36,6 +36,9 @@ internal fun tokenNoticeStatus(authenticated: Boolean, owner: () -> TokenAccount
         else TokenNoticeStatus.NEEDS_ATTENTION
     } catch (cancellation: CancellationException) {
         throw cancellation
+    } catch (failure: com.santacruz.modern.network.BankApiException) {
+        if (failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED")) throw failure
+        TokenNoticeStatus.UNAVAILABLE
     } catch (_: Exception) {
         TokenNoticeStatus.UNAVAILABLE
     }

@@ -73,6 +73,7 @@ class LiveScreenTest {
         var answeredChallenge: JsonObject? = null
         var beneficiaryDeleted = false
         var beneficiaryWrites = 0
+        var accountBalance = "1500.25"
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
             paths += path
@@ -110,7 +111,7 @@ class LiveScreenTest {
                         """,{"accountNumber":"00876543","alias":"Cuenta duplicada","accountCurrency":"DOP","availableBalance":900.00}""" else ""
                     ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":1500.25},{"accountNumber":"00876543","alias":"Cuenta de origen","accountCurrency":"DOP","availableBalance":900.00}$duplicate]""")
                 }
-                path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":1500.25}]""")
+                path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":$accountBalance}]""")
                 path.endsWith("cab/creditcardsforactivateblock") -> ok("""{"CreditCards":[]}""")
                 path.endsWith("cab/getVisaCreditCards") -> ok("[]")
                 path.endsWith("digitalWallet/getCardListNonUI") -> ok("""{"Code":"0000","Data":[]}""")
@@ -152,9 +153,9 @@ class LiveScreenTest {
         }
         private fun ok(body: String) = BankHttpResponse(200, body)
     }
-    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null, smsConsent: com.santacruz.modern.ui.SmsConsentSession? = null, openLogin: Boolean = true) {
+    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null, smsConsent: com.santacruz.modern.ui.SmsConsentSession? = null, openLogin: Boolean = true, monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000L }) {
         val client = MobileBankClient(ClientSigningConfiguration("test-app", "test-secret"),
-            DeviceIdentity("fake-device", "Pixel", "Google", "Android", "15"), bank)
+            DeviceIdentity("fake-device", "Pixel", "Google", "Android", "15"), bank, monotonicMillis = monotonicMillis)
         compose.setContent { androidx.compose.runtime.CompositionLocalProvider(com.santacruz.modern.ui.LocalSmsConsent provides smsConsent) { SpanishFixture {
             key(generation?.value) {
             if (savedLogin == null) LiveBankScreen(onExit = onExit, clientFactory = { client }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } })
@@ -746,6 +747,57 @@ class LiveScreenTest {
         compose.onNodeWithText("Ahorro en pesos").assertDoesNotExist()
         compose.onNodeWithText("Modo de prueba").assertDoesNotExist()
         compose.onNodeWithText("184,250.75", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun accountRefreshRetryReplacesTheSelectedAccountWithItsFreshBankBalance() {
+        val bank = FakeBank().apply { accountBalance = "10.25" }
+        val oldBalance = hasText("RD$ 10.25") or hasText("RD$ 10,25")
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-account-actions").assertExists()
+        compose.onNode(oldBalance).assertExists()
+        compose.runOnIdle { bank.failAccounts = true }
+        compose.onNodeWithTag("live-refresh").performClick()
+        waitForText("Servicio no disponible (W9914)")
+        assertEquals(2, bank.paths.count { it.endsWith("summary/summary/accounts") })
+        compose.runOnIdle { bank.failAccounts = false; bank.accountBalance = "26.75" }
+        compose.onNodeWithTag("live-read-retry").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-read-error").fetchSemanticsNodes().isEmpty() }
+        assertEquals(3, bank.paths.count { it.endsWith("summary/summary/accounts") })
+        compose.onNodeWithTag("live-account-actions").assertExists()
+        compose.onNode(hasText("RD$ 26.75") or hasText("RD$ 26,75")).assertExists()
+        compose.onNode(oldBalance).assertDoesNotExist()
+        compose.onNodeWithTag("live-account-number").assertTextContains("•••• 3456")
+        assertTrue(bank.businessPosts.isEmpty())
+        assertTrue(bank.transferQuotes.isEmpty())
+        assertTrue(bank.transferSubmissions.isEmpty())
+    }
+
+    @Test fun expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard() {
+        val guard = PersistentSubmissionGuard(InstrumentationRegistry.getInstrumentation().targetContext)
+        guard.acknowledgeReconciled(); guard.begin()
+        try {
+            var now = 0L
+            val expiredClockReads = java.util.concurrent.atomic.AtomicInteger()
+            val bank = FakeBank()
+            launch(bank, monotonicMillis = { if (now > 0L) expiredClockReads.incrementAndGet(); now })
+            signIn(); waitForText("Cuenta del simulador")
+            compose.onNodeWithText("Cuenta del simulador").performClick()
+            compose.onNodeWithTag("live-account-actions").assertExists()
+            val requestsBeforeExpiry = bank.paths.toList()
+            compose.runOnIdle { now = 30 * 60_000L }
+            compose.onNodeWithContentDescription("Volver").performClick()
+            compose.waitUntil(10_000) { expiredClockReads.get() > 0 }
+            assertEquals(requestsBeforeExpiry, bank.paths)
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isEmpty() }
+            compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
+            waitForText("La sesión del banco expiró. Vuelve a iniciar sesión.")
+            compose.onNodeWithText("La sesión del banco expiró. Vuelve a iniciar sesión.", substring = true).assertExists()
+            assertTrue(guard.isOutstanding())
+            assertTrue(bank.businessPosts.isEmpty())
+            assertTrue(bank.transferQuotes.isEmpty())
+            assertTrue(bank.transferSubmissions.isEmpty())
+        } finally { guard.acknowledgeReconciled() }
     }
     @Test fun accountReadShowsBlockingProgressAndRepeatedErrorsRequireAcknowledgement() {
         val gate = CompletableDeferred<Unit>()

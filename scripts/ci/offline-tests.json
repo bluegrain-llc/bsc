@@ -178,6 +178,8 @@
     "LiveScreenTest#unknownBackInvalidatesDetailsHistoryAfterAnotherAccountRoundTrip",
     "LiveScreenTest#unknownHistoryShortcutFailureCannotRestorePreOperationCache",
     "LiveScreenTest#acknowledgedUnknownTransferCannotReusePreOperationHistory",
+    "LiveScreenTest#accountRefreshRetryReplacesTheSelectedAccountWithItsFreshBankBalance",
+    "LiveScreenTest#expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard",
     "LoginPrerequisitesScreenTest#requiredPasswordIsConfirmedAndReturnsToLoginWithoutReadingAccounts",
     "LoginPrerequisitesScreenTest#fiveQuestionsRequireReviewAndExplicitConfirmation",
     "NativeTokenScreenTest#contractConsentAndBankProofPrecedeCodeDisplayAndUnlinkNeedsConfirmation",

@@ -11,7 +11,11 @@ After trusted login, accounts load from the actual account response using availa
 balances. Read failures show the original bank error/code inline with explicit
 Retry; they never seed demo data or repeat requests automatically. Session
 closure remains prominent rather than a correctable read error. Accounts become usable
-independently of optional background card reads. Refresh invalidates dependent
+independently of optional background card reads. Every successful catalogue
+refresh, including explicit Retry after a failed detail refresh, rematches the
+selected account by the same ID/currency to its newly returned row. Current
+balance and related product/card associations update together; if that account
+is absent, clear its selection rather than substitute another account. Refresh invalidates dependent
 transfer contexts and statement selections; logout clears private memory.
 
 The authenticated home shows an account-list heading above the account catalogue.
@@ -130,7 +134,8 @@ prose stays bank-authored; display conversion follows
 | accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-payment](ui/layouts.md#details-payment) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-payments](#accounts-payments) |
 | accounts-list | [Refresh](ui/glossary.md#a-refresh) | [accounts-refresh](ui/layouts.md#accounts-refresh) | [Bank account](ui/glossary.md#c-account); reload catalogue and invalidate dependent transfer contexts; keep the account-list surface for both empty and nonempty results. | [accounts-list](#accounts-list) |
 | accounts-list | [Retry read](ui/glossary.md#a-retry-read) | [accounts-retry-read](ui/layouts.md#accounts-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-list](#accounts-list) |
-| accounts-detail | [Retry read](ui/glossary.md#a-retry-read) | [details-retry-read](ui/layouts.md#details-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Retry read](ui/glossary.md#a-retry-read) | [details-retry-read](ui/layouts.md#details-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Bank account](ui/glossary.md#c-account); successful catalogue retry still offers the same account ID/currency: replace its selected row with current bank balance/product/card associations and retain details. No money instruction or reconciliation acknowledgment. | [accounts-detail](#accounts-detail) |
+| accounts-detail | [Retry read](ui/glossary.md#a-retry-read) | [details-retry-read](ui/layouts.md#details-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Bank account](ui/glossary.md#c-account); successful catalogue retry has no matching account ID/currency: clear selection without substitution, retain existing list empty/nonempty presentation. | [accounts-list](#accounts-list) |
 | accounts-history | [Retry read](ui/glossary.md#a-retry-read) | [history-retry-read](ui/layouts.md#history-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-history](#accounts-history) |
 | accounts-history-pending | [Retry read](ui/glossary.md#a-retry-read) | [history-retry-read](ui/layouts.md#history-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-history-pending](#accounts-history-pending) |
 | accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-token-expand](ui/layouts.md#accounts-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); show or hide full notice without a bank request. | [accounts-list](#accounts-list) |
@@ -139,8 +144,8 @@ prose stays bank-authored; display conversion follows
 | accounts-list | [Open FAQ](ui/glossary.md#a-faq) | [accounts-faq](ui/layouts.md#accounts-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-list | [Request logout](ui/glossary.md#a-logout) | [accounts-logout](ui/layouts.md#accounts-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
 | accounts-list | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-list](#accounts-list) |
-| accounts-list | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
-| accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account); reload catalogue and invalidate dependent transfer contexts; matching account ID/currency remains, so re-resolve the selected account and retain details. | [accounts-detail](#accounts-detail) |
+| accounts-list | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure, including recognized expiry observed by the deferred home token-status check, clears private memory and shows the actual session feedback. Durable money uncertainty remains protected. | [login-home](session-and-login.md#login-home) |
+| accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account); reload catalogue and invalidate dependent transfer contexts; matching account ID/currency remains, so replace its selected row with current bank balance/product/card associations and retain details. | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-privacy](ui/layouts.md#details-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Open settings](ui/glossary.md#a-settings) | [details-settings](ui/layouts.md#details-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
 | accounts-detail | [Open FAQ](ui/glossary.md#a-faq) | [details-faq](ui/layouts.md#details-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
@@ -256,6 +261,7 @@ flowchart TD
     n0 -->|"Refresh"| n0
     n0 -->|"Retry read"| n0
     n1 -->|"Retry read"| n1
+    n1 -->|"Retry read"| n0
     n2 -->|"Retry read"| n2
     n12 -->|"Retry read"| n12
     n0 -->|"Toggle choice"| n0
@@ -434,6 +440,9 @@ Exercise account actions, explicit history loading, local filters and export iso
 - A failed unresolved-result history shortcut cannot restore the pre-operation cache after leaving and reentering; another fresh read is required while the money guard remains: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownHistoryShortcutFailureCannotRestorePreOperationCache
 
 - Unknown-result entry invalidates active/cached rows before checked acknowledgment clears the guard, so Back and an account round trip cannot restore pre-operation history: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:acknowledgedUnknownTransferCannotReusePreOperationHistory
+
+- Successful explicit Retry after a failed detail catalogue refresh replaces the same selected account with its fresh balance, retaining actions/account identity with no money request: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:accountRefreshRetryReplacesTheSelectedAccountWithItsFreshBankBalance
+- Client expiry observed by the home token-status check closes private UI with prominent expiry feedback, no extra banking requests and the existing money guard retained: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
 
 ## Test Generation Notes
 

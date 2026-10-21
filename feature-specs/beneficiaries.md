@@ -39,7 +39,10 @@ Scanned recipients can prefill a draft, preserving request details, but never
 validate/save automatically. On a successful bank-validated registration review, one explicit Save sends
 exactly the staged registration; registration has no redundant second dialog.
 Returning from review to edit cancels the old review, reloads bank catalogues and
-restores uniquely matching raw catalogue selections and typed fields. A fresh
+restores equal current bank/type/document catalogue rows and typed fields;
+missing rows remain unselected, and currencies are restored by their bank codes.
+This catalogue-value restoration does not claim uniqueness of option rows or
+relax the separate unique fresh payer/payee requirements for money transfers. A fresh
 validation is required before Save. Display actual acknowledgments, including positional partial
 batch results, without inventing an ID or a new list row. Reload bank lists as
 needed to establish registered recipients. Only a fully acknowledged ADD offers explicit continuation to transfer; partial,
@@ -149,7 +152,7 @@ Verify scan prefill, explicit delete review and current-step authorization.
 - System SMS autofill requires explicit verification after beneficiary deletion review: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:beneficiaryDeletionRetainsReviewAndExplicitSmsVerification
 
 - Reviewed Save submits once, and only explicit continuation hands off staged identity after full success or completed verification: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:reviewedSaveSubmitsOnceAndOnlyExplicitContinuationHandsOffStagedIdentity,partialMultiCurrencyRegistrationCannotOfferTransferContinuation,registrationChallengeRetainsStagedIdentityUntilExplicitVerificationAndContinuation
-- Correctable account validation remains inline and review Back preserves optional inputs: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:invalidAccountCanBeCorrectedInlineAndReviewBackRetainsOptionalInputs,invalidNotificationEmailReopensOptionalDetailsWithoutAnAcknowledgmentDialog
+- Visible localized account/email validation feedback requires no modal acknowledgment or bank validation/write; correction and review Back retain optional inputs: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:invalidAccountCanBeCorrectedInlineAndReviewBackRetainsOptionalInputs,invalidNotificationEmailReopensOptionalDetailsWithoutAnAcknowledgmentDialog
 
 - Registration form, review and explicit continuation fit all seven languages at normal and large text without repeating validation or saving: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:beneficiaryFormReviewAndContinuationFitEveryLanguageAtNormalAndLargeTextWithoutRepeatingBankActions
 - Successful parent transfer continuation retains payer, amount and memo and uses fresh raw destination/registration identities: app/src/androidTest/java/com/santacruz/modern/TransferBeneficiaryRoundTripTest.kt:successfulSaveReturnsToPopulatedGeneralTransferAndQuotesFreshRegisteredIdentityAfterReordering

@@ -25,13 +25,14 @@ history action, also available directly on each home account card; Back returns
 to details from either entry. Per-account loaded rows, pagination, query and
 direction survive Back and reopening without another bank read. Explicit history
 refresh replaces that history; account refresh, committed money operations and
-logout/expiry invalidate cached histories. Leaving a transfer with an outstanding
-durable money marker immediately refreshes the pending-operation banner and
+logout/expiry invalidate cached histories. Entering a transfer's Unknown result
+with an outstanding durable money marker immediately refreshes the pending-operation banner and
 invalidates both cached histories and active rows, pagination, counts, filters
 and reconciliation controls. Selecting another account cannot cache those stale
 rows again. Its later history entry must complete a fresh read before history
-reconciliation becomes available. Normal transfer Back without a money marker
-continues to preserve loaded histories. A failed fresh read from the unresolved
+reconciliation becomes available. A later successful checked acknowledgment can clear the marker but cannot
+restore those invalidated rows, even after Back and a different-account round
+trip. Normal unsubmitted transfer Back continues to preserve loaded histories. A failed fresh read from the unresolved
 result shortcut cannot restore a pre-operation cached snapshot: leaving and
 reentering the account requires another fresh read, and reconciliation remains
 unavailable until that read succeeds. Failed first reads stay unloaded with
@@ -431,6 +432,8 @@ Exercise account actions, explicit history loading, local filters and export iso
 - Restored uncertainty and ambiguous account-scoped payer matching cannot substitute the configured initial account for reviewed-source evidence: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferWithAmbiguousScopedPayerReturnsAccountsWithoutSubstituteHistory,restoredUnknownTransferFromAnotherAccountNeverSubstitutesHistory
 
 - A failed unresolved-result history shortcut cannot restore the pre-operation cache after leaving and reentering; another fresh read is required while the money guard remains: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownHistoryShortcutFailureCannotRestorePreOperationCache
+
+- Unknown-result entry invalidates active/cached rows before checked acknowledgment clears the guard, so Back and an account round trip cannot restore pre-operation history: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:acknowledgedUnknownTransferCannotReusePreOperationHistory
 
 ## Test Generation Notes
 

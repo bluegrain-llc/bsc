@@ -39,7 +39,7 @@
     <string name="msg_your_test_session_could_not_be_saved_try_again">Ваш тестовий сеанс не вдалося зберегти. Спробуйте знову.</string>
     <!-- Context: Demo session, profile and operation forms. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: AppViewModel.kt:65. -->
     <string name="msg_could_not_open_demo_reset_data_to_continue">Не вдалося відкрити демо. Щоб продовжити, скиньте дані.</string>
-    <!-- Context: Live transfer destination filter/category label and demo transfer choices. Display: Own-account category; live filtering narrows the merged list without selecting a recipient or requesting a transfer. Source: i18n/DemoText.kt:35, ui/LiveTransferScreen.kt:446, ui/LiveTransferScreen.kt:460, ui/LiveTransferScreen.kt:505, ui/Operations.kt:73. Args: none. -->
+    <!-- Context: Live transfer destination filter/category label and demo transfer choices. Display: Own-account category; live filtering narrows the merged list without selecting a recipient or requesting a transfer. Source: i18n/DemoText.kt:35, ui/LiveTransferScreen.kt:454, ui/LiveTransferScreen.kt:468, ui/LiveTransferScreen.kt:513, ui/Operations.kt:73. Args: none. -->
     <string name="msg_among_my_accounts">Між власними рахунками</string>
     <!-- Context: Demo accounts, beneficiaries and transaction validation. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: data/BankRepository.kt:234. -->
     <string name="msg_the_test_data_contains_an_invalid_record">Тестові дані містять недійсний запис.</string>
@@ -293,9 +293,9 @@
     <string name="msg_the_bank_did_not_return_a_valid_public_session">Банк не повернув дійсну публічну сесію.</string>
     <!-- Context: Unconfirmed live-operation reconciliation. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: network/SubmissionGuard.kt:56. -->
     <string name="msg_there_is_an_operation_whose_result_you_must_check">Перш ніж надсилати нову операцію, перевірте результат попередньої в історії операцій.</string>
-    <!-- Context: Unconfirmed live-operation reconciliation. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: network/SubmissionGuard.kt:49. -->
+    <!-- Context: Explicit reconciliation could not commit removal of its existing protection marker. Display: Safety error keeps the original marker latched in memory and leaves the review unresolved; the owner must verify status and explicitly retry reconciliation, never replay a bank write. Source: network/SubmissionGuard.kt:54. Args: none. -->
     <string name="msg_your_review_could_not_be_saved_check_your_movements">Не вдалося зберегти підтвердження перевірки. Перевірте операції за рахунком і спробуйте ще раз.</string>
-    <!-- Context: Unconfirmed live-operation reconciliation. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: network/SubmissionGuard.kt:43. -->
+    <!-- Context: Completing a live operation could not commit removal of its duplicate-protection marker. Display: Safety failure requiring bank-history/status review; the original opaque marker is restored in memory before the error, without resubmitting or declaring the bank outcome. Source: network/SubmissionGuard.kt:45. Args: none. -->
     <string name="msg_check_the_results_of_your_movements_before_starting_another">Перевірте результат попередньої операції, перш ніж починати нову.</string>
     <!-- Context: Unconfirmed live-operation reconciliation. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: network/SubmissionGuard.kt:37. -->
     <string name="msg_failed_to_save_duplicate_protection_the_operation_will_not">Не вдалося зберегти захист від повторного надсилання. Операцію не буде надіслано.</string>
@@ -467,7 +467,7 @@
     <string name="msg_bank_contract">Банківський договір</string>
     <!-- Context: Demo/live navigation, bank-contract and PDF viewers, Token BSC help/enrollment, QR screens and required-login security-question review. Display: Back button or spoken back-arrow label; returns to the previous screen or editable question draft without authorizing it. Source: ui/BankingApp.kt:180, ui/LiveBankScreen.kt:926, ui/LiveBeneficiariesScreen.kt:503, ui/LiveStatementsScreen.kt:172, ui/LiveTransferScreen.kt:487, ui/LoginSetupFields.kt:40, ui/NativeTokenScreen.kt:140, ui/RecipientCodes.kt:242, ui/TokenBscHelp.kt:47. Args: none. -->
     <string name="msg_back">Назад</string>
-    <!-- Context: Live destination filters/categories and beneficiary/QR bank-kind choices. Display: Other-bank category label, preserving the distinction from Banco Santa Cruz destinations. Source: ui/LiveBeneficiariesScreen.kt:393, ui/LiveBeneficiariesScreen.kt:505, ui/LiveTransferScreen.kt:446, ui/LiveTransferScreen.kt:460, ui/LiveTransferScreen.kt:505. Args: none. -->
+    <!-- Context: Live destination filters/categories and beneficiary/QR bank-kind choices. Display: Other-bank category label, preserving the distinction from Banco Santa Cruz destinations. Source: ui/LiveBeneficiariesScreen.kt:393, ui/LiveBeneficiariesScreen.kt:505, ui/LiveTransferScreen.kt:454, ui/LiveTransferScreen.kt:468, ui/LiveTransferScreen.kt:513. Args: none. -->
     <string name="msg_other_banks">Інші банки</string>
     <!-- Context: Live login, accounts and history; Live beneficiary management. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBankScreen.kt:829, ui/LiveBeneficiariesScreen.kt:455. -->
     <string name="msg_continue_checking">Продовжити перевірку</string>
@@ -479,7 +479,7 @@
     <string name="msg_confirm_bank_review">Підтвердити перевірку результату</string>
     <!-- Context: Secure live login cancellation; demo/live confirmation dialogs and reviews, bank-channel handoff, native card-operation draft review, Token BSC enrollment/unlink/translation and statement bulk selection. Display: Cancel button dismisses the current dialog/review or clears that local draft/selection; closing the login dialog discards manually entered credentials without deleting remembered access; it does not cancel an already submitted bank operation. Translation cancellation retains the bank original. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:793, ui/LiveBankScreen.kt:1372, ui/LiveBeneficiariesScreen.kt:443, ui/LiveCardOperationsScreen.kt:114, ui/LiveCardsUi.kt:138, ui/LiveStatementsScreen.kt:254, ui/LiveTransferScreen.kt:415, ui/LiveTransferScreen.kt:438, ui/NativeTokenScreen.kt:231, ui/NativeTokenScreen.kt:258, ui/People.kt:88, ui/TokenContractContent.kt:42. Args: none. -->
     <string name="msg_cancel">Скасувати</string>
-    <!-- Context: Live beneficiary management. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBeneficiariesScreen.kt:442. -->
+    <!-- Context: Retained ADD alternative on the live beneficiary confirmation button; only DELETE currently opens the dialog. Display: Retained button branch, not the active ADD review Save label. Does not describe an additional current save-confirmation step. Source: ui/LiveBeneficiariesScreen.kt:483. Args: none. -->
     <string name="msg_save_to_bank">Зберегти в банку</string>
     <!-- Context: Live beneficiary management. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBeneficiariesScreen.kt:442. -->
     <string name="msg_delete_in_bank">Видалити в банку</string>
@@ -487,11 +487,11 @@
     <string name="msg_saving_beneficiary_in_the_bank">Збереження одержувача в банку…</string>
     <!-- Context: Live beneficiary management. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveBeneficiariesScreen.kt:442. -->
     <string name="msg_deleting_beneficiary">Видалення одержувача…</string>
-    <!-- Context: Live beneficiary management. Display: Dialog body or explanatory copy. Allow wrapping and preserve the action’s consequences. Source: ui/LiveBeneficiariesScreen.kt:441. -->
+    <!-- Context: Retained ADD alternative in the live beneficiary confirmation dialog, whose current caller opens only DELETE confirmation. Display: Retained body branch, not displayed by current ADD review; the actual Save consequence is stated on that review. Source: ui/LiveBeneficiariesScreen.kt:482. Args: none. -->
     <string name="msg_the_revised_data_will_be_sent_to_the_bank">Перевірені дані будуть надіслані до банку для збереження одержувача майбутніх операцій. Банк може запросити додаткове підтвердження.</string>
     <!-- Context: Live beneficiary management. Display: Dialog body or explanatory copy. Allow wrapping and preserve the action’s consequences. Source: ui/LiveBeneficiariesScreen.kt:441. -->
     <string name="msg_you_will_delete_a_saved_beneficiary_your_previous_movements">Ви видалите збереженого одержувача. Історія операцій збережеться. Банк може запросити додаткове підтвердження.</string>
-    <!-- Context: Live beneficiary management. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveBeneficiariesScreen.kt:440. -->
+    <!-- Context: Retained ADD alternative in the live beneficiary confirmation dialog; current code opens that dialog only for DELETE, so this ADD title branch is unreachable. Display: Retained confirmation title; current ADD submits from its separate explicit review Save action. Source: ui/LiveBeneficiariesScreen.kt:481. Args: none. -->
     <string name="msg_save_this_recipient_in_the_bank">Зберегти цього одержувача в банку?</string>
     <!-- Context: Live beneficiary management. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveBeneficiariesScreen.kt:440. -->
     <string name="msg_delete_this_destination_in_the_bank">Видалити цього одержувача в банку?</string>
@@ -655,9 +655,9 @@
     <string name="msg_requesting_the_code_from_the_bank">Запит коду в банку…</string>
     <!-- Context: Live beneficiary management. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveBeneficiariesScreen.kt:128. -->
     <string name="msg_loading_beneficiaries_from_the_bank">Завантаження одержувачів з банку…</string>
-    <!-- Context: Live beneficiary catalogue/form reads and transfer/payment requests. Display: Connection-failure text in the calling inline error banner or feedback dialog; the initial beneficiary catalogue failure remains visible beside explicit Consult options even before any form is available. Does not imply that a bank write failed safely or can be replayed. Source: ui/LiveBeneficiariesScreen.kt:123, ui/LiveTransferScreen.kt:134. Args: none. -->
+    <!-- Context: Live beneficiary catalogue/form reads and transfer/payment requests. Display: Connection-failure text in the calling inline error banner or feedback dialog; the initial beneficiary catalogue failure remains visible beside explicit Consult options even before any form is available. Does not imply that a bank write failed safely or can be replayed. Source: ui/LiveBeneficiariesScreen.kt:123, ui/LiveTransferScreen.kt:135, ui/LiveTransferScreen.kt:184. Args: none. -->
     <string name="msg_the_bank_query_could_not_be_completed_check_your">Не вдалося завершити банківський запит. Перевірте підключення.</string>
-    <!-- Context: Live beneficiary and transfer/payment failures with a bank error message and code. Display: The calling inline banner or feedback dialog, including initial beneficiary options-unavailable recovery. Preserve the resolved bank wording, unchanged code and operation-outcome uncertainty. Source: ui/LiveBeneficiariesScreen.kt:122, ui/LiveTransferScreen.kt:128. Args: %1$s = resolved error message; %2$s = unchanged bank error code. -->
+    <!-- Context: Live beneficiary and transfer/payment failures with a bank error message and code. Display: The calling inline banner or feedback dialog, including initial beneficiary options-unavailable recovery. Preserve the resolved bank wording, unchanged code and operation-outcome uncertainty. Source: ui/LiveBeneficiariesScreen.kt:122, ui/LiveTransferScreen.kt:129. Args: %1$s = resolved error message; %2$s = unchanged bank error code. -->
     <string name="msg_text_e3ab0dba67b3">%1$s (%2$s)</string>
     <!-- Context: Live login, accounts and history; Live beneficiary management; Live transfer and payment flow. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveBankScreen.kt:229, ui/LiveBankScreen.kt:326, ui/LiveBeneficiariesScreen.kt:74, ui/LiveBeneficiariesScreen.kt:89, ui/LiveTransferScreen.kt:62, ui/LiveTransferScreen.kt:84. -->
     <string name="msg_consulting_the_bank">Запит даних із банку…</string>
@@ -789,7 +789,7 @@
     <string name="msg_account_not_available">Рахунок недоступний</string>
     <!-- Context: Demo account details and action shortcuts; Live login, accounts and history. Display: Account action opening the user’s receiving QR. It shares account details, not an authorization code. Source: ui/BankingApp.kt:299, ui/LiveBankScreen.kt:1195. -->
     <string name="msg_share_my_qr">Поділитися моїм QR</string>
-    <!-- Context: Live account card direct history action, live account details, and demo account details. Display: Button opens the selected account history only after an explicit tap; does not start a transfer or reveal masked account numbers. Source: ui/BankingApp.kt:305, ui/LiveBankScreen.kt:1229, ui/LiveBankScreen.kt:1266. Args: none. -->
+    <!-- Context: Live account card direct history action, live account details, and demo account details. Display: Button opens the selected account history only after an explicit tap; does not start a transfer or reveal masked account numbers. Source: ui/BankingApp.kt:305, ui/LiveBankScreen.kt:1233, ui/LiveBankScreen.kt:1270. Args: none. -->
     <string name="msg_see_movements">Переглянути операції</string>
     <!-- Context: Demo account payment shortcut; live home/account payment entry; live card/service payment form. Display: Pay action label. Entry opens the payment form; on that form it requests a bank quote and opens review, without submitting money. The adjacent banner explains the quote and confirmation steps. Source: ui/BankingApp.kt:295, ui/LiveBankScreen.kt:1141, ui/LiveBankScreen.kt:1178, ui/LiveTransferScreen.kt:415. Args: none. -->
     <string name="msg_pay">Сплатити</string>
@@ -835,7 +835,7 @@
     <string name="msg_show_balances">Показати баланси</string>
     <!-- Context: Demo home: account cards, card summary and recent transactions. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/BankingApp.kt:198. -->
     <string name="msg_everything_in_its_place">Все на своїх місцях.</string>
-    <!-- Context: Demo settings and live banking overflow/logout confirmation. Display: Menu item requests logout confirmation; the confirmation action closes the session. Does not delete remembered credentials or reset bank data. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:837, ui/LiveBankScreen.kt:1030. Args: none. -->
+    <!-- Context: Demo settings and live banking overflow/logout confirmation. Display: Menu item requests logout confirmation; the confirmation action closes the session. Does not delete remembered credentials or reset bank data. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:842, ui/LiveBankScreen.kt:1036. Args: none. -->
     <string name="msg_sign_out">Вийти</string>
     <!-- Context: Demo accounts, history and settings. Display: Confirmation-dialog action for signing out or resetting demo data. Do not confuse logout with deleting saved credentials. Source: ui/BankingApp.kt:169. -->
     <string name="msg_reset">Скинути</string>
@@ -897,7 +897,7 @@
     <string name="msg_check_codes_by_sms">Автоматично перевіряти коди з SMS</string>
     <!-- Context: SMS access setup and settings. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/SmsSettings.kt:36. -->
     <string name="msg_banco_santa_cruz_codes">Коди Banco Santa Cruz</string>
-    <!-- Context: Live banking overflow menu and SMS/language settings. Display: Menu item opens settings; also the settings page heading. Source: ui/SmsSettings.kt:42, ui/LiveBankScreen.kt:1024. Args: none. -->
+    <!-- Context: Live banking overflow menu and SMS/language settings. Display: Menu item opens settings; also the settings page heading. Source: ui/SmsSettings.kt:42, ui/LiveBankScreen.kt:1030. Args: none. -->
     <string name="msg_settings">Налаштування</string>
     <!-- Context: Historical SMS UI, unused since system OTP autofill replaced inbox reading in 1.11.0. Display: Retained text resource; not presented by the current app. Source: unused; no current production reference. Args: none. -->
     <string name="msg_waiting_for_your_decision_on_the_permit">Чекаємо на ваше рішення щодо дозволу…</string>
@@ -1021,7 +1021,7 @@
     <string name="msg_original_amount">Сума списання</string>
     <!-- Context: Live transfer and payment flow. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:566. -->
     <string name="msg_currency_of_origin">Валюта списання</string>
-    <!-- Context: Live transfer/payment draft, demo transfer/payment forms and live bank receipt/reference fields. Display: Funding-account selector label, fixed-payer summary label or bank-reported source-account field label. A sole eligible general payer is visibly selected; retained missing/ambiguous funding is never substituted. Preserve bank-provided receipt values. Source: ui/LiveTransferScreen.kt:466, ui/LiveTransferScreen.kt:472, ui/LiveTransferScreen.kt:714, ui/Operations.kt:77, ui/Operations.kt:130. Args: none. -->
+    <!-- Context: Live transfer/payment draft, demo transfer/payment forms and live bank receipt/reference fields. Display: Funding-account selector label, fixed-payer summary label or bank-reported source-account field label. A sole eligible general payer is visibly selected; retained missing/ambiguous funding is never substituted. Preserve bank-provided receipt values. Source: ui/LiveTransferScreen.kt:474, ui/LiveTransferScreen.kt:480, ui/LiveTransferScreen.kt:722, ui/Operations.kt:77, ui/Operations.kt:130. Args: none. -->
     <string name="msg_origin_account">Звідки</string>
     <!-- Context: Live transfer and payment flow; Completed demo operation receipt. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:564, ui/Operations.kt:217. -->
     <string name="msg_operation">Операція</string>
@@ -1067,17 +1067,17 @@
     <string name="msg_confirm_only_after_reviewing_account_transactions_or_receiving_confirmation">Підтвердьте лише після перевірки операцій за рахунком або отримання підтвердження від банку. Це дозволить виконати нову операцію, але не надішле попередню повторно.</string>
     <!-- Context: Live transfer and payment flow. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveTransferScreen.kt:418. -->
     <string name="msg_confirm_result_review">Підтвердити перевірку результату</string>
-    <!-- Context: Live transfer review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed transfer once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:345. Args: none. -->
+    <!-- Context: Live transfer review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed transfer once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:353. Args: none. -->
     <string name="msg_send_transfer">Відправити переказ</string>
-    <!-- Context: Live payment review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed payment once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:345. Args: none. -->
+    <!-- Context: Live payment review with current bank amounts, costs and real-money notice. Display: Final explicit action submits the reviewed payment once; bank authorization may follow. Opening review or changing its language never sends funds. Source: ui/LiveTransferScreen.kt:353. Args: none. -->
     <string name="msg_send_payment">Відправити платіж</string>
     <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:413. -->
     <string name="msg_sending_transfer_to_bank">Надсилання переказу в банк...</string>
     <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:413. -->
     <string name="msg_sending_payment_to_bank">Надсилання платежу до банку…</string>
-    <!-- Context: Live transfer/payment review immediately before the explicit Send button. Display: Inline real-money consent notice states the actual total debit, source and recipient. No second confirmation dialog follows. Source: ui/LiveTransferScreen.kt:342. Args: %1$s = formatted total debit including fees, or quoted-amount fallback; %2$s = source account description; %3$s = recipient description. -->
+    <!-- Context: Live transfer/payment review immediately before the explicit Send button. Display: Inline real-money consent notice states the actual total debit, source and recipient. No second confirmation dialog follows. Source: ui/LiveTransferScreen.kt:350. Args: %1$s = formatted total debit including fees, or quoted-amount fallback; %2$s = source account description; %3$s = recipient description. -->
     <string name="msg_you_will_send_from_to_funds_will_be_debited">Ви надішлете %1$s від %2$s до %3$s. Кошти будуть списані з вашого рахунку.</string>
-    <!-- Context: Live transfer and payment flow. Display: Dialog body or explanatory copy. Allow wrapping and preserve the action’s consequences. Source: ui/LiveTransferScreen.kt:409. -->
+    <!-- Context: Live transfer/payment review when the total debit cannot be formed because required bank charges are missing. Display: Amount phrase nested into the inline real-money consent notice; the missing-cost label remains visible and Send stays disabled. This is not a computed total or successful submission. Source: ui/LiveTransferScreen.kt:351. Args: none. -->
     <string name="msg_the_quoted_amount">вказану суму</string>
     <!-- Context: Retained translated resource with no current application call site after the banking-flow simplification. Display: Unused; does not describe a currently visible dialog, button or bank action. Source: unused; retained translated resource. Args: none. -->
     <string name="msg_send_this_transfer">Надіслати цей переказ?</string>
@@ -1093,7 +1093,7 @@
     <string name="msg_continue_and_check_quote">Продовжити та запитати розрахунок</string>
     <!-- Context: Live transfer/card/service payment entry. Display: Informational banner beside Pay or Continue and request quote. Explains that this step obtains a bank quote and that reviewing amounts, fees and exchange rate precedes final confirmation. Source: ui/LiveTransferScreen.kt:414. Args: none. -->
     <string name="msg_continue_request_a_quote_from_the_bank_review_the">Банк виконає попередній розрахунок. Перевірте суми, комісії та обмінний курс перед підтвердженням.</string>
-    <!-- Context: Live transfer/payment optional memo entry and its validation. Display: Supporting guidance and inline error for a nonblank memo outside 3 to 100 trimmed characters or containing control characters; validation expands Additional details to expose the field, without submitting. Source: ui/LiveTransferScreen.kt:526, ui/LiveTransferScreen.kt:533. Args: none. -->
+    <!-- Context: Live transfer/payment optional memo entry and its validation. Display: Supporting guidance and inline error for a nonblank memo outside 3 to 100 trimmed characters or containing control characters; validation expands Additional details to expose the field, without submitting. Source: ui/LiveTransferScreen.kt:534, ui/LiveTransferScreen.kt:541. Args: none. -->
     <string name="msg_if_you_write_a_concept_use_to_characters">Призначення платежу має містити від 3 до 100 символів, якщо його вказано.</string>
     <!-- Context: Live transfer and payment flow. Display: Supporting text below live amount input. Currency fragment may be absent. Do not imply a debit happens before explicit confirmation. Source: ui/LiveTransferScreen.kt:385. Args: %1$s = optional currency phrase, including its leading space (msg_in), or empty text; sentence must work in both cases. -->
     <string name="msg_without_thousands_separators_the_bank_quotes_the_debit_before">Без роздільників тисяч. Перед підтвердженням банк розрахує суму списання%1$s.</string>
@@ -1113,11 +1113,11 @@
     <string name="msg_selected_card">Вибрана картка</string>
     <!-- Context: Live transfer and payment flow. Display: Supporting explanation on the live bank screen. Preserve whether information comes from the bank and which verification or device step is required. Source: ui/LiveTransferScreen.kt:349. -->
     <string name="msg_accounts_and_beneficiaries_sent_by_the_bank">Рахунки та одержувачі, надіслані банком</string>
-    <!-- Context: Live card/service payment draft. Display: Page subtitle identifying payment products returned by the bank; load-failure category names use a separate concise resource. Source: ui/LiveTransferScreen.kt:441. Args: none. -->
+    <!-- Context: Live card/service payment draft. Display: Page subtitle identifying payment products returned by the bank; load-failure category names use a separate concise resource. Source: ui/LiveTransferScreen.kt:449. Args: none. -->
     <string name="msg_your_cards_and_services_sent_by_the_bank">Ваші картки та послуги, надіслані банком</string>
     <!-- Context: Live transfer/payment unknown result with a durable duplicate-submission guard. Display: Button opens an acknowledgement dialog and checkbox; only confirmed acknowledgement clears the local guard and allows a new operation, never retries or cancels the previous one. Source: ui/LiveTransferScreen.kt:339. Args: none. -->
     <string name="msg_i_already_reviewed_the_result_with_the_bank">Я вже перевірив результат у банку</string>
-    <!-- Context: Live transfer/payment with an uncertain submission result. Display: Explicit button opens fresh history only for a known reviewed payer that uniquely matches a current owned account; otherwise returns to account selection without substitute history. Does not replay the operation or clear its uncertainty marker. Source: ui/LiveTransferScreen.kt:422. Args: none. -->
+    <!-- Context: Live transfer/payment with an uncertain submission result. Display: Explicit button opens fresh history only for a known reviewed payer that uniquely matches a current owned account; otherwise returns to account selection without substitute history. Does not replay the operation or clear its uncertainty marker. Source: ui/LiveTransferScreen.kt:430. Args: none. -->
     <string name="msg_return_to_my_accounts_and_review">Повернутися до рахунків і перевірити результат</string>
     <!-- Context: Live transfer and payment flow. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/LiveTransferScreen.kt:335. -->
     <string name="msg_the_request_may_have_been_completed_do_not_send">Запит могло бути виконано. Не надсилайте його знову з цього екрана. Відкрийте операції за рахунком списання і перевірте номер операції або зв’яжіться з банком.</string>
@@ -1295,23 +1295,23 @@
     <string name="msg_failed_to_delete_saved_access_try_again">Не вдалося видалити збережений доступ. Спробуйте знову.</string>
     <!-- Context: Live login, accounts and history. Display: Feedback after a local action (copy, saved-login deletion, logout or reconciliation). Do not claim an additional bank-side result. Source: ui/LiveBankScreen.kt:1424. -->
     <string name="msg_saved_access_removed_from_this_device">Збережений доступ видалено з цього пристрою.</string>
-    <!-- Context: Live manual credential dialog after explicit username/password entry. Display: Login button submits the entered credentials; biometric approval precedes submission when remembering access is enabled and available. Not a required-security-setup heading. Source: ui/LiveBankScreen.kt:1529. Args: none. -->
+    <!-- Context: Live manual credential dialog after explicit username/password entry. Display: Login button submits the entered credentials; biometric approval precedes submission when remembering access is enabled and available. Not a required-security-setup heading. Source: ui/LiveBankScreen.kt:1533. Args: none. -->
     <string name="msg_access_the_bank">Увійти в банк</string>
     <!-- Context: Live login form when the remember-username-and-password checkbox is disabled because strong Android biometrics are unavailable. Display: Help below the checkbox points to device Settings, not app Settings; configure a supported strong biometric method, such as fingerprint. Does not promise every phone supports it or that setup itself authorizes bank access. Source: ui/LiveBankScreen.kt:1400. Args: none. -->
     <string name="msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41">Щоб увімкнути цю функцію, налаштуйте вхід за відбитком пальця або іншу безпечну біометричну перевірку в налаштуваннях пристрою.</string>
     <!-- Context: Live login below the Remember login checkbox, including when manual login remains available. Display: Help explains that saved username AND password are encrypted and require biometric unlock; this does not require biometrics for manually entered credentials or satisfy bank checks. Source: ui/LiveBankScreen.kt:1397. Args: none. -->
     <string name="msg_encrypted_access_on_this_device_every_startup_requires_biometrics">Збережені дані для входу зашифровані на цьому пристрої та розблоковуються за допомогою біометрії. Банк також може запросити код із SMS або підтвердження пристрою.</string>
-    <!-- Context: Secure live login dialog. Display: Checkbox remembers both username and password after biometric storage approval, not bank acceptance. Defaults checked for saved access or first login with strong biometrics available; manual entry can opt out. Source: ui/LiveBankScreen.kt:1406. Args: none. -->
+    <!-- Context: Live manual-login dialog. Display: Checkbox requests storing both username and password after strong biometric approval; first manual entry defaults checked when biometrics are available, while another-account and failed-unlock entry start unchecked. Disabled when strong biometrics are unavailable. Storage approval is not bank authentication. Source: ui/LiveBankScreen.kt:1521. Args: none. -->
     <string name="msg_remember_user">Запам’ятати дані для входу</string>
-    <!-- Context: Live login during manual password entry, while the field is masked. Display: Password-icon accessibility action reveals the manually entered characters; unavailable for the fixed saved-access placeholder. Source: ui/LiveBankScreen.kt:1383. Args: none. -->
+    <!-- Context: Live manual-login password field while typed characters are masked. Display: Accessibility action reveals only the currently entered password; does not decrypt or reveal a saved credential. Source: ui/LiveBankScreen.kt:1510. Args: none. -->
     <string name="msg_show_password">Показати пароль</string>
-    <!-- Context: Live login during manual password entry, while characters are visible. Display: Password-icon accessibility action masks the manually entered password again. Source: ui/LiveBankScreen.kt:1383. Args: none. -->
+    <!-- Context: Live manual-login password field while typed characters are visible. Display: Accessibility action masks the currently entered password again. Source: ui/LiveBankScreen.kt:1510. Args: none. -->
     <string name="msg_hide_password">Приховати пароль</string>
     <!-- Context: Retained translated resource with no current application call site after the banking-flow simplification. Display: Unused; does not describe a currently visible dialog, button or bank action. Source: unused; retained translated resource. Args: none. -->
     <string name="msg_enter_another_password">Ввести інший пароль</string>
-    <!-- Context: Secure live login dialog. Display: Password input label. Saved access uses a fixed masked placeholder and requires biometric unlock; the placeholder is not a decrypted password. Manual passwords remain memory-only. Source: ui/LiveBankScreen.kt:1390. Args: none. -->
+    <!-- Context: Editable live manual-login dialog, including another-account entry or fallback after biometric unlock fails. Display: Label for the password currently typed by the user. Saved biometric login submits credentials without populating this field; typed passwords remain in memory. Source: ui/LiveBankScreen.kt:1504. Args: none. -->
     <string name="msg_password">Пароль</string>
-    <!-- Context: Secure live login dialog. Display: Username input label; remembered username may be prefilled from the credential-bound preview. Changing it selects manual password entry and does not alter stored credentials. Source: ui/LiveBankScreen.kt:1381. Args: none. -->
+    <!-- Context: Editable live manual-login dialog, including biometric-error fallback that may retain the remembered username preview. Display: Username field label; changing the text clears the current typed password and hides its characters, without changing stored credentials. Source: ui/LiveBankScreen.kt:1495. Args: none. -->
     <string name="msg_user">Ім’я користувача</string>
     <!-- Context: Removed live login connection widget; currently unused. Display: Retained widget helper. Source: unused. Args: none. -->
     <string name="msg_save_your_access_only_if_you_choose_to_use">Збережіть свій доступ, лише якщо ви вирішите використовувати біометрію.</string>
@@ -1379,7 +1379,7 @@
     <string name="msg_hide_balance_sheets">Приховати баланси</string>
     <!-- Context: Live login, accounts and history. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBankScreen.kt:1072. -->
     <string name="msg_show_balances_8117e">Показати баланси</string>
-    <!-- Context: Live login, accounts and history. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveBankScreen.kt:1052, ui/LiveBankScreen.kt:1068. -->
+    <!-- Context: Read-only live card movements on initial history entry, currency action or explicit Retry. Display: Progress label while bank activity is loading; a correctable failure leaves inline feedback and Retry rather than authorizing an operation. Source: ui/LiveBankScreen.kt:678. Args: none. -->
     <string name="msg_loading_card_movements">Завантаження операцій за карткою…</string>
     <!-- Context: Live login, accounts and history. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveBankScreen.kt:1045. -->
     <string name="msg_card_movements">Операції за карткою</string>
@@ -1393,7 +1393,7 @@
     <string name="msg_close_reply">Приховати відповідь</string>
     <!-- Context: Live login, accounts and history. Display: Empty-state explanation for filtered history, a period without transactions, no returned accounts or no matching FAQ questions. Source: ui/LiveBankScreen.kt:994. -->
     <string name="msg_we_did_not_find_any_questions_with_that_search">Ми не знайшли жодного запитання за цим пошуком.</string>
-    <!-- Context: Live account, history or FAQ read failure. Display: Inline Retry button repeats only the failed read after an explicit tap; no dismissal or write retry is implied. Source: ui/LiveBankScreen.kt:1067, ui/LiveBankScreen.kt:1096. Args: none. -->
+    <!-- Context: Correctable live account, deposit-history, card-movement or public FAQ read failure. Display: Inline Retry repeats the failed read after an explicit tap, without a modal dismissal or write retry. Source: ui/LiveBankScreen.kt:1073, ui/LiveBankScreen.kt:1102. Args: none. -->
     <string name="msg_try_again">Спробувати ще раз</string>
     <!-- Context: Live login, accounts and history. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveBankScreen.kt:980. -->
     <string name="msg_search_for_a_question">Пошук запитання</string>
@@ -1403,7 +1403,7 @@
     <string name="msg_we_could_not_prepare_the_connection_reopen_the_app">Не вдалося підготувати підключення. Знову відкрийте програму.</string>
     <!-- Context: Live login, accounts and history. Display: Live login/device-validation or card-authorization step heading. State the step without implying that verification has succeeded. Source: ui/LiveBankScreen.kt:969. -->
     <string name="msg_connect_with_your_bank">Підключіться до свого банку</string>
-    <!-- Context: Live banking overflow menu. Display: Menu item opens the public bank FAQ without personal login. Source: ui/LiveBankScreen.kt:1027. Args: none. -->
+    <!-- Context: Live banking overflow menu. Display: Menu item opens the public bank FAQ without personal login. Source: ui/LiveBankScreen.kt:1033. Args: none. -->
     <string name="msg_bank_faq">Поширені запитання про банк</string>
     <!-- Context: Retained resource with no current production call site. Check new UI usage before reuse; do not infer context from its legacy key. Display: Currently unused. Source: unused; no current production reference. -->
     <string name="msg_connection_to_the_bank_personal">Підключення до банку · Персональний</string>
@@ -1711,7 +1711,7 @@
     <string name="msg_purpose_and_availability">2. Призначення та доступність</string>
     <!-- Context: Live transfer and payment flow. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:565. -->
     <string name="msg_recipient">Одержувач</string>
-    <!-- Context: Live transfer/payment optional Additional details section and demo transfer/payment forms. Display: Optional memo field label; entering or expanding it never submits an operation. Source: ui/LiveTransferScreen.kt:525, ui/Operations.kt:87, ui/Operations.kt:162. Args: none. -->
+    <!-- Context: Live transfer/payment optional Additional details section and demo transfer/payment forms. Display: Optional memo field label; entering or expanding it never submits an operation. Source: ui/LiveTransferScreen.kt:533, ui/Operations.kt:87, ui/Operations.kt:162. Args: none. -->
     <string name="msg_concept_optional">Призначення платежу (необов’язково)</string>
     <!-- Context: Live transfer and payment flow. Display: Optional source-currency phrase inside live amount-entry help. Caller supplies the preceding space; preserve a standalone ISO code. Source: ui/LiveTransferScreen.kt:385. Args: %1$s = ISO source currency code; optional phrase inside amount-entry help. -->
     <string name="msg_in">у %1$s</string>
@@ -1965,10 +1965,10 @@
     <string name="qr_save_failed">Не вдалося зберегти QR. Спробуйте ще раз.</string>
     <!-- Context: My QR in demo/live mode. Display: Error banner when the Android print dialog cannot be opened; does not claim a printing outcome. Source: ui/RecipientCodes.kt:317. Args: none. -->
     <string name="qr_print_failed">Не вдалося відкрити вікно друку QR. Спробуйте ще раз.</string>
-    <!-- Context: Live transfer/payment draft after a fixed or previously selected payer cannot resolve uniquely in the current bank options with compatible known identity. Display: Inline error blocks quoting with that unavailable selection and requires choosing eligible funding or returning to the source account; never substitutes another payer. Source: ui/LiveTransferScreen.kt:510, ui/Operations.kt:62, ui/Operations.kt:110. Args: none. -->
+    <!-- Context: Live transfer/payment draft after a fixed or previously selected payer cannot resolve uniquely in the current bank options with compatible known identity. Display: Inline error blocks quoting with that unavailable selection and requires choosing eligible funding or returning to the source account; never substitutes another payer. Source: ui/LiveTransferScreen.kt:518, ui/Operations.kt:62, ui/Operations.kt:110. Args: none. -->
     <string name="msg_selected_source_unavailable">Цей рахунок недоступний для списання в цій операції. Поверніться та виберіть інший рахунок.</string>
     <!-- Context: Live startup when the installed APK lacks its bank connection configuration; no login or bank request can start. Display: Setup failure explanation and recovery instruction; install a configured version rather than reopen this one. Source: ui/LiveBankScreen.kt:971. Args: none. -->
     <string name="msg_bank_configuration_missing">У цій версії відсутні налаштування підключення до банку. Для входу встановіть налаштовану версію застосунку.</string>
-    <!-- Context: Signed-out live home and manual credential dialog. Display: Entry opens editable manual credentials when no access is saved, or requests biometric unlock when saved access has no usable username preview; also the manual-dialog heading. No startup login is implied. Source: ui/LiveBankScreen.kt:1437, ui/LiveBankScreen.kt:1480. Args: none. -->
+    <!-- Context: Signed-out live home and manual credential dialog. Display: Entry opens editable manual credentials when no access is saved, or requests biometric unlock when saved access has no usable username preview; also the manual-dialog heading. No startup login is implied. Source: ui/LiveBankScreen.kt:1441, ui/LiveBankScreen.kt:1484. Args: none. -->
     <string name="msg_log_in">Увійти</string>
 </resources>

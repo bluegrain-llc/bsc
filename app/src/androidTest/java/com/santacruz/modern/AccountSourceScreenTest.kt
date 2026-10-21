@@ -28,14 +28,15 @@ import java.util.Locale
 /** Real Compose forms; every bank response and identity is fictional. No financial submission. */
 class AccountSourceScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false) : BankTransport {
+    private enum class QuoteCosts { ZERO, FEES, MISSING }
+    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false, val quoteCosts: QuoteCosts = QuoteCosts.ZERO) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         var remainingFailures = if (failingContext != null) 1 else 0
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val route = java.net.URI(request.url).path.substringAfterLast('/')
             routes += route
-            if (route == failingContext && remainingFailures-- > 0) return BankHttpResponse(503, "{\"Code\":\"UNAVAILABLE\"}")
+            if (route == failingContext && remainingFailures-- > 0) return BankHttpResponse(503, "{\"Code\":\"UNAVAILABLE\",\"Message\":\"<p>Destinos ficticios temporalmente no disponibles.</p>\"}")
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-anonymous"}}"""
                 request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true}}"""
@@ -64,11 +65,17 @@ class AccountSourceScreenTest {
                     val input = BankProtocol.json.parseToJsonElement(request.body!!).jsonObject
                     quotes += input
                     JsonObject(input + buildJsonObject {
-                        put("currencyFrom", "DOP"); put("currencyTo", "DOP"); put("commissionAmount", 0)
+                        put("currencyFrom", "DOP"); put("currencyTo", "DOP")
                         val servicePayment = input["transactionType"]?.jsonPrimitive?.content == "PAYSERVICE"
-                        val tax = if (servicePayment) java.math.BigDecimal(input["amountTo"]!!.jsonPrimitive.content)
-                            .multiply(java.math.BigDecimal("0.0015")) else java.math.BigDecimal.ZERO
-                        put("electronicTaxAmount", JsonPrimitive(tax)); put("electronicTaxPercent", if (servicePayment) 0.15 else 0); put("exchangeRate", 1)
+                        val tax = if (quoteCosts == QuoteCosts.FEES) java.math.BigDecimal("0.20")
+                            else if (servicePayment) java.math.BigDecimal(input["amountTo"]!!.jsonPrimitive.content)
+                                .multiply(java.math.BigDecimal("0.0015")) else java.math.BigDecimal.ZERO
+                        if (quoteCosts != QuoteCosts.MISSING) {
+                            put("commissionAmount", if (quoteCosts == QuoteCosts.FEES) JsonPrimitive("1.50") else JsonPrimitive(0))
+                            put("electronicTaxAmount", JsonPrimitive(tax))
+                        }
+                        if (quoteCosts != QuoteCosts.FEES) put("electronicTaxPercent", if (servicePayment) 0.15 else 0)
+                        put("exchangeRate", 1)
                         if (servicePayment) put("networks", JsonNull)
                     }).toString()
                 }
@@ -262,10 +269,14 @@ class AccountSourceScreenTest {
         assertFalse(bank.routes.contains("submitTransaction"))
     }
     @Test fun toolbarAndAndroidBackRestoreDraftAndEditsRequestNewQuoteWithoutSending() {
-        val bank = Bank(); launch(bank)
+        val bank = Bank(quoteCosts = QuoteCosts.FEES); launch(bank)
         waitFor("live-transfer-amount")
         compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
         review("live-transfer")
+        compose.onNodeWithText("DOP 1,50").assertExists()
+        compose.onNodeWithText("DOP 0,20").assertExists()
+        compose.onNodeWithText("Enviarás DOP 11,70 desde Chosen bank account · •••• 3456 · RD$ hacia Fictional destination · •••• 0002 · DOP. Se debitarán los fondos de tu cuenta.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("live-transfer-submit").assertIsEnabled()
         compose.onNodeWithText("Volver").performScrollTo().performClick()
         waitFor("live-transfer-amount")
         pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
@@ -274,6 +285,7 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         waitFor("live-transfer-submit")
         assertEquals(2, bank.quotes.size)
+        compose.onNodeWithText("Enviarás DOP 21,70 desde Chosen bank account · •••• 3456 · RD$ hacia Fictional destination · •••• 0002 · DOP. Se debitarán los fondos de tu cuenta.").performScrollTo().assertIsDisplayed()
         assertEquals(2000L, Money.parseMinor(bank.quotes.last()["amountTo"]!!.jsonPrimitive.content))
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitFor("live-transfer-amount")
@@ -283,11 +295,24 @@ class AccountSourceScreenTest {
     }
 
     @Test fun partialDestinationFailureRemainsVisibleAndRetryLoadsMissingCategoryWithoutWriting() {
-        val bank = Bank(failingContext = "getInterbankingPayees"); launch(bank)
+        val language = mutableStateOf("es")
+        val bank = Bank(failingContext = "getInterbankingPayees"); launch(bank, language = language)
         waitFor("live-transfer-retry-destinations")
         compose.onNodeWithTag("live-transfer-amount").assertExists()
+        compose.onNodeWithText("Destinos ficticios temporalmente no disponibles. (UNAVAILABLE)", substring = true).assertExists()
+        compose.onNodeWithText("No se pudieron cargar los destinos: Otros bancos", substring = true).assertExists()
+        compose.onNodeWithText("Entendido").assertDoesNotExist()
+        assertEquals(1, bank.routes.count { it == "getInterbankingPayees" })
+        assertTrue(bank.quotes.isEmpty())
+        compose.runOnIdle { language.value = "en" }
+        compose.onNodeWithText("Could not load destinations: Other banks", substring = true).assertExists()
+        compose.onNodeWithText("Destinos ficticios temporalmente no disponibles. (UNAVAILABLE)", substring = true).assertExists()
+        assertEquals(1, bank.routes.count { it == "getInterbankingPayees" })
+        assertFalse(bank.routes.contains("submitTransaction"))
+        compose.runOnIdle { language.value = "es" }
         compose.onNodeWithTag("live-transfer-retry-destinations").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-retry-destinations").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("UNAVAILABLE", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Otros bancos").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
         compose.onNodeWithText("Fictional destination", substring = true).assertExists()
@@ -422,6 +447,44 @@ class AccountSourceScreenTest {
         assertEquals("5555444433332222", bank.quotes.single()["payeeNumber"]!!.jsonPrimitive.content)
         assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
         assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun addBeneficiaryDefaultsToExplicitOtherBankFilterWithoutWritingAndRetainsDraftOnCancel() {
+        val bank = Bank(); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("25.00")
+        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional other-bank memo")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithText("Otros bancos").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().performClick()
+        waitFor("live-beneficiaries-number")
+        compose.onNodeWithText("Otros bancos").assertIsSelected()
+        compose.onNodeWithTag("live-beneficiaries-bank").assertExists()
+        assertTrue(bank.routes.contains("getBankList"))
+        assertFalse(bank.routes.any { it in setOf("validatePayee", "validateDocumentNumber", "addPayee", "addPayees", "submitTransaction") })
+        assertTrue(bank.quotes.isEmpty())
+        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-amount").assertTextContains("25.00")
+        compose.onNodeWithTag("live-transfer-note").performScrollTo().assertTextContains("Fictional other-bank memo")
+        compose.onNodeWithText("Otros bancos").assertIsSelected()
+        assertFalse(bank.routes.any { it in setOf("validatePayee", "validateDocumentNumber", "addPayee", "addPayees", "submitTransaction") })
+        assertTrue(bank.quotes.isEmpty())
+    }
+
+    @Test fun missingRequiredQuotedCostsShowMissingChargesAndDisableSendWithoutChallengeOrSubmission() {
+        val bank = Bank(quoteCosts = QuoteCosts.MISSING); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        review("live-transfer")
+        compose.onNodeWithText("Faltan cargos cotizados por el banco").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("live-transfer-submit").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("live-transaction-code").assertDoesNotExist()
+        assertEquals(1, bank.quotes.size)
+        assertEquals(1000L, Money.parseMinor(bank.quotes.single()["amountTo"]!!.jsonPrimitive.content))
+        assertFalse(bank.routes.contains("submitTransaction"))
+        assertFalse(PersistentSubmissionGuard(compose.activity).isOutstanding())
     }
 
 }

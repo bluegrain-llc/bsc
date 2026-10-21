@@ -45,7 +45,8 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     optionsCache: LiveTransferOptionsCache? = null, accountProducts: List<LiveAccountProduct> = emptyList(),
     balancesHidden: Boolean = false, onSessionExpired: (() -> Unit)? = null,
     initialBeneficiary: BeneficiaryTransferTarget? = null,
-    onReviewHistory: ((com.santacruz.modern.data.Account?) -> Unit)? = null) {
+    onReviewHistory: ((com.santacruz.modern.data.Account?) -> Unit)? = null,
+    onUncertainResult: (() -> Unit)? = null) {
     val context = LocalContext.current
     val service = remember(client, paymentMode, optionsCache) { LivePaymentService(client, PersistentSubmissionGuard(context.applicationContext), optionsCache) }
     val scope = rememberCoroutineScope()
@@ -53,7 +54,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     var kind by remember(paymentMode, initialKind) { mutableStateOf(if (paymentMode) LiveTransferKind.CREDIT_CARD else initialKind) }
     var options by remember { mutableStateOf<LiveTransferOptions?>(null) }
     var contexts by remember { mutableStateOf<Map<LiveTransferKind, LiveTransferOptions>>(emptyMap()) }
-    var contextFailures by remember { mutableStateOf<Set<LiveTransferKind>>(emptySet()) }
+    var contextFailures by remember { mutableStateOf<Map<LiveTransferKind, CharSequence>>(emptyMap()) }
     var destinationFilter by remember { mutableStateOf<LiveTransferKind?>(null) }
     var destinationUnavailable by remember { mutableStateOf(false) }
     var pendingBeneficiary by remember { mutableStateOf(initialBeneficiary) }
@@ -166,7 +167,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     suspend fun loadOptions() {
         val kinds = if (paymentMode) listOf(kind) else listOf(LiveTransferKind.OWN, LiveTransferKind.SAME_BANK, LiveTransferKind.OTHER_BANK)
         var loaded = contexts
-        var failed = emptySet<LiveTransferKind>()
+        var failed = emptyMap<LiveTransferKind, CharSequence>()
         for (requestedKind in kinds) {
             try {
                 val bankOptions = service.options(requestedKind)
@@ -178,7 +179,10 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     onSessionExpired?.invoke()
                     throw failure
                 }
-                loaded = loaded - requestedKind; failed = failed + requestedKind
+                loaded = loaded - requestedKind
+                val detail = if (failure is BankApiException) joinedText(plainBankText(failure.displayMessage), " (${failure.code})")
+                    else message(R.string.msg_the_bank_query_could_not_be_completed_check_your)
+                failed = failed + (requestedKind to detail)
             }
         }
         contexts = loaded; contextFailures = failed
@@ -210,6 +214,10 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         }
     }
     BackHandler { leave() }
+
+    LaunchedEffect(result is LivePaymentResult.Unknown) {
+        if (result is LivePaymentResult.Unknown) onUncertainResult?.invoke()
+    }
 
     LaunchedEffect(if (paymentMode) kind else null, beneficiaryRevision) {
         if (result is LivePaymentResult.Unknown || result is LivePaymentResult.Completed) return@LaunchedEffect
@@ -491,7 +499,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                 if (!paymentMode) IconButton(onClick = {
                                     focus.clearFocus()
                                     optionsLoadJob?.cancel()
-                                    addingBeneficiary = if (kind == LiveTransferKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else LiveBeneficiaryKind.SAME_BANK
+                                    addingBeneficiary = if ((destinationFilter ?: kind) == LiveTransferKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else LiveBeneficiaryKind.SAME_BANK
                                 }, enabled = !busy, modifier = Modifier.size(48.dp).testTag("live-transfer-add-beneficiary")) {
                                     LocalizedIcon(Icons.Default.PersonAddAlt, message(R.string.msg_add_beneficiary), Modifier.size(20.dp))
                                 }
@@ -501,14 +509,14 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     ErrorBanner(selectionError)
                     if (destinationUnavailable || (payeeKey.isNotEmpty() && payee == null)) ErrorBanner(message(R.string.ux_destination_unavailable))
                     if (optionsLoadFailed) {
-                        contextFailures.forEach { failed ->
-                            ErrorBanner(message(R.string.ux_destination_load_failed, when (failed) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> message(R.string.ux_payment_destinations) }))
+                        contextFailures.forEach { (failed, detail) ->
+                            ErrorBanner(joinedText(message(R.string.ux_destination_load_failed, when (failed) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> message(R.string.ux_payment_destinations) }), "\n", detail))
                         }
                         TextButton(onClick = { restoreDraft() }, enabled = !busy, modifier = Modifier.testTag("$tagPrefix-retry-destinations")) { LocalizedText(message(R.string.ux_retry_destinations)) }
                     }
                     if (options != null) {
                         if ((accountSourceLocked || retainedSource != null) && source == null) ErrorBanner(message(R.string.msg_selected_source_unavailable))
-                        val destinationReadFailed = contextFailures.any { paymentMode || destinationFilter == null || it == destinationFilter }
+                        val destinationReadFailed = contextFailures.keys.any { paymentMode || destinationFilter == null || it == destinationFilter }
                         if (options!!.accounts.isEmpty() || (destinationOptions.isEmpty() && !destinationReadFailed)) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
                         if (paymentMode && payee != null) {
                             LiveBalanceCard(selectedBalance, balanceError, recipientCurrency ?: payee.currency, kind == LiveTransferKind.CREDIT_CARD, !busy,

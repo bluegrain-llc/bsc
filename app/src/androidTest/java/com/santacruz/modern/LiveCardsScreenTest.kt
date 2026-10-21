@@ -52,6 +52,7 @@ class LiveCardsScreenTest {
         val cardBodies = mutableListOf<JsonObject>()
         val quotes = mutableListOf<JsonObject>()
         var blocked = false
+        var failCardHistory = false
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
             paths += path
@@ -80,6 +81,8 @@ class LiveCardsScreenTest {
                 path.endsWith("summary/summary/account/detail/$creditNumber") -> ok("""{"Summary":{"currentBalance":1000,"availableBalance":9000,"minPayment":100,"paymentDate":"2026-11-01"}}""")
                 path.endsWith("payee/getCreditCardPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","typeShortName":"SAVINGS","alias":"Origen ficticio"}],"Payees":[{"number":"another-card","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122"},{"number":"$creditNumber","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122","alias":"Tarjeta correcta"}]}""")
                 path.endsWith("payee/getCreditCardBalance") -> ok("""{"currency":"DOP","currentBalance":1000,"minPayment":100,"activateCurrentBalance":true,"activateMinPayment":true}""")
+                path.endsWith("account/getRecentTransactions") && failCardHistory -> BankHttpResponse(500,
+                    """{"Code":"CARD_HISTORY_FAILED","Message":"Movimientos ficticios no disponibles"}""")
                 path.endsWith("account/getRecentTransactions") -> ok("""{"maxResults":1,"transactions":[{"postedDate":"2026-10-14T00:00:00Z","description":"Consumo ficticio","type":"DEBIT","amount":25,"referenceNumber":"FAKE-CARD"}]}""")
                 path.endsWith("getStatementDates") || path.endsWith("getCreditCardStatementDates") -> ok("[]")
                 path.endsWith("payments/checkTransaction") -> {
@@ -263,6 +266,40 @@ class LiveCardsScreenTest {
         back(); compose.onNodeWithTag("live-card-details").assertExists()
         back(); compose.onNodeWithTag("live-accounts").assertExists()
     }
+    @Test fun cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting() {
+        val bank = FakeBank().apply { failCardHistory = true }; launch(bank)
+        scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
+        compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
+        assertFalse(bank.paths.any { it.endsWith("getRecentTransactions") })
+        scroll(hasTestTag("live-card-history")); compose.onNodeWithTag("live-card-history").performClick()
+        fun assertReadFailure(expectedReads: Int) {
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-read-error").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Movimientos ficticios no disponibles", substring = true).assertExists()
+            compose.onNodeWithText("CARD_HISTORY_FAILED", substring = true).assertExists()
+            compose.onNodeWithText("Entendido").assertDoesNotExist()
+            compose.onNodeWithText("Consumo ficticio").assertDoesNotExist()
+            assertEquals(expectedReads, bank.paths.count { it.endsWith("getRecentTransactions") })
+            compose.waitForIdle()
+            assertEquals(expectedReads, bank.paths.count { it.endsWith("getRecentTransactions") })
+        }
+        fun retryAndRead(expectedReads: Int) {
+            compose.runOnIdle { bank.failCardHistory = false }
+            compose.onNodeWithTag("live-read-retry").performScrollTo().performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithText("Consumo ficticio").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("live-read-error").assertDoesNotExist()
+            assertEquals(expectedReads, bank.paths.count { it.endsWith("getRecentTransactions") })
+        }
+        assertReadFailure(1)
+        retryAndRead(2)
+        compose.runOnIdle { bank.failCardHistory = true }
+        compose.onNode(hasText("DOP") and hasClickAction()).performScrollTo().performClick()
+        assertReadFailure(3)
+        retryAndRead(4)
+        assertTrue(bank.cardBodies.isEmpty())
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.paths.any { it.endsWith("submitTransaction") })
+    }
+
     @Test fun selectedCreditCardUsesExactPayeeAndRequiresFundingSelection() {
         val bank = FakeBank(numericPaymentProduct = true); launch(bank)
         scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))

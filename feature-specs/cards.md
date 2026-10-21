@@ -20,7 +20,13 @@ currency and masked digits never establish identity. Linked cards appear on acco
 previews/details; unconfirmed relationships stay in a compact other-cards group.
 Card previews and additional-card actions have separate accessible 48 dp tap
 targets, returning to their actual entry screen. Keep currencies separate and
-credit-product debt labels accurate. History requires an explicit tap.
+credit-product debt labels accurate. History requires an explicit tap. Initial
+history entry and explicit currency changes use the same read/retry behavior:
+a failed read shows bank-provided message/code inline when available, otherwise
+localized read feedback, with explicit Retry,
+without a modal acknowledgment, empty-success result or automatic reread. Retry
+repeats the requested card/currency read only; no payment or administration write
+is implied. Session-required failures retain prominent session closure.
 
 Payments resolve the exact bank card destination and only uniquely matching eligible
 deposit funding choices. Similar digits and reward-point products cannot select a
@@ -61,6 +67,7 @@ or wallet enrollment is offered.
 - [Native card operations](../app/src/main/java/com/santacruz/modern/network/LiveCardOperations.kt)
 - [Native card operation screen](../app/src/main/java/com/santacruz/modern/ui/LiveCardOperationsScreen.kt)
 - [LiveCardsUi.kt](../app/src/main/java/com/santacruz/modern/ui/LiveCardsUi.kt)
+- [Parent card-history reads and retry](../app/src/main/java/com/santacruz/modern/ui/LiveBankScreen.kt)
 - [Shared card/account picker summaries](../app/src/main/java/com/santacruz/modern/ui/AccountPicker.kt)
 - [Card request evidence and limits](../research/API-CARDS.md)
 
@@ -155,6 +162,8 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 - Card-detail unknown-result reconciliation requires a fresh checked acknowledgment, retains the guard/source evidence on cancellation or storage failure and clears manual funding only after stored success: app/src/androidTest/java/com/santacruz/modern/TransferReconciliationScreenTest.kt:cardDetailReconciliationClearsManualFundingChoice
 
 - A selected card outside the filtered recipient choices retains a bounded visible identity while preflight preserves the exact bank destination without submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
+
+- Initial card-history and currency-change failures retain actual bank message/code inline; only explicit Retry loads history, without payment/admin writes: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting
 
 ## Test Generation Notes
 

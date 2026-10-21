@@ -673,6 +673,11 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         }
     }
 
+    fun loadCardHistory(account: Account) {
+        cardHistory = null; cardHistoryCurrency = account.currency
+        perform(message(R.string.msg_loading_card_movements), readRetry = { loadCardHistory(account) }) { bank -> cardHistory = bank.transactions(account) }
+    }
+
     fun openFaq() {
         if (biometricBusy) return
         faqOpen = true
@@ -950,6 +955,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             LiveTransferScreen(client = client, paymentMode = paymentMode, initialSourceAccount = selectedAccount, initialKind = transferKind, initialBeneficiary = transferBeneficiary,
                 onSessionExpired = { closeSession(exit = false, message = message(R.string.msg_your_banking_session_has_been_closed_log_in_again)) },
                 optionsCache = transferOptionsCache, accountProducts = products, balancesHidden = balancesHidden,
+                onUncertainResult = { invalidateUncertainHistory() },
                 onReviewHistory = { account ->
                     invalidateUncertainHistory()
                     transferOpen = false; transferBeneficiary = null
@@ -1130,8 +1136,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             creditProducts.forEach { product ->
                                 OutlinedButton(onClick = {
-                                    cardHistory = null; cardHistoryCurrency = product.account.currency
-                                    perform(message(R.string.msg_loading_card_movements)) { bank -> cardHistory = bank.transactions(product.account) }
+                                    loadCardHistory(product.account)
                                 }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp)) { LocalizedText(product.account.currency.name) }
                             }
                         }
@@ -1146,8 +1151,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                             val creditProducts = card.linkedProducts(products).filter { it.type == LiveProductType.CREDIT_CARD }
                             cardHistoryOpen = true; cardHistory = null; cardHistoryCurrency = null
                             creditProducts.singleOrNull()?.let { product ->
-                                cardHistoryCurrency = product.account.currency
-                                perform(message(R.string.msg_loading_card_movements)) { bank -> cardHistory = bank.transactions(product.account) }
+                                loadCardHistory(product.account)
                             }
                         }, onManage = { cardManagement = true },
                         onStatements = { statementsAccount = it.account }) }

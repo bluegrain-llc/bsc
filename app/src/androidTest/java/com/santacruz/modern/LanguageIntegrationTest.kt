@@ -73,9 +73,37 @@ class LanguageIntegrationTest {
                 }
             }
         }
-        compose.waitUntil(10_000) {
-            val roots = compose.onAllNodesWithTag(rootTag).fetchSemanticsNodes()
-            roots.size == 1 && roots.single().boundsInRoot.let { it.width > 0 && it.height > 0 }
+        var lastRoots = "not sampled"
+        try {
+            compose.waitUntil(10_000) {
+                val roots = compose.onAllNodesWithTag(rootTag).fetchSemanticsNodes()
+                lastRoots = roots.joinToString(prefix = "count=${roots.size}: ") { "id=${it.id} bounds=${it.boundsInRoot}" }
+                roots.size == 1 && roots.single().boundsInRoot.let { it.width > 0 && it.height > 0 }
+            }
+        } catch (failure: ComposeTimeoutException) {
+            // Capture the failed first frame itself; end-of-job logs may describe a later Activity.
+            val trees = runCatching {
+                val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
+                roots.fetchSemanticsNodes().indices.joinToString("\n") { roots[it].printToString() }
+            }.getOrElse { "Semantics unavailable: ${it.javaClass.simpleName}" }
+            val lifecycle = runCatching {
+                "activity=${activity.lifecycle.currentState}; finishing=${activity.isFinishing}; destroyed=${activity.isDestroyed}"
+            }.getOrElse { "Activity unavailable: ${it.javaClass.simpleName}" }
+            val diagnostic = buildString {
+                appendLine("fixture=$rootTag; last roots=$lastRoots")
+                appendLine(lifecycle)
+                appendLine("application locales=${AppCompatDelegate.getApplicationLocales().toLanguageTags()}; context initialized=${::displayContext.isInitialized}")
+                append(trees)
+            }
+            runCatching {
+                val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+                java.io.File(folder, "$rootTag-readiness.txt").writeText(diagnostic)
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bitmap ->
+                    java.io.File(folder, "$rootTag-readiness.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+            }
+            failure.addSuppressed(AssertionError(diagnostic))
+            throw failure
         }
         compose.waitForIdle()
     }

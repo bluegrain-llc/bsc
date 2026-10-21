@@ -27,7 +27,7 @@ class TransferReconciliationScreenTest {
     private enum class Entry { GENERAL, FIXED_ACCOUNT, CARD_DETAIL }
     private class RemovalFailure { var enabled = false }
 
-    /** Fail the marker-removal commit without changing stored data or other preferences. */
+    /** Strong partial-success fixture: apply removal first, then report failure; other writes stay healthy. */
     private class GuardContext(base: Context, private val failure: RemovalFailure) : ContextWrapper(base) {
         override fun getApplicationContext(): Context = this
         override fun getSharedPreferences(name: String, mode: Int): SharedPreferences {
@@ -43,7 +43,10 @@ class TransferReconciliationScreenTest {
                             editor.remove(key)
                             return this
                         }
-                        override fun commit(): Boolean = if (removingMarker && failure.enabled) false else editor.commit()
+                        override fun commit(): Boolean {
+                            val committed = editor.commit()
+                            return if (removingMarker && failure.enabled) false else committed
+                        }
                     }
                 }
             }

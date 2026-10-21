@@ -1025,6 +1025,7 @@ class LiveScreenTest {
         assertEquals(bank.reviewedAccount.toLong(), bank.transferQuotes.single()["accountFrom"]!!.jsonPrimitive.long)
         compose.onNodeWithTag("live-transfer-submit").performScrollTo().performClick()
         waitForText("Resultado por confirmar")
+        compose.onNodeWithText("Entendido").performClick()
         assertEquals(1, bank.transferSubmissions.size)
         assertEquals(bank.reviewedAccount.toLong(), bank.transferSubmissions.single()["transactionInfo"]!!.jsonObject["accountFrom"]!!.jsonPrimitive.long)
     }
@@ -1063,6 +1064,7 @@ class LiveScreenTest {
                 compose.onNodeWithText("Cuenta del simulador").performClick()
                 compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
                 waitForText("Resultado por confirmar")
+                compose.onNodeWithText("Entendido").performClick()
                 compose.onNodeWithTag("live-transfer-submit").assertDoesNotExist()
             }
             compose.onNodeWithText("Volver a mis cuentas y revisar").performScrollTo().performClick()
@@ -1182,6 +1184,52 @@ class LiveScreenTest {
             assertEquals(1, bank.transferSubmissions.size)
             assertEquals(1, bank.businessPosts.count { it.endsWith("submitTransaction") })
         } finally { retryHistory.complete(Unit); guard.acknowledgeReconciled() }
+    }
+
+    @Test fun acknowledgedUnknownTransferCannotReusePreOperationHistory() {
+        val guard = PersistentSubmissionGuard(InstrumentationRegistry.getInstrumentation().targetContext)
+        val freshHistory = CompletableDeferred<Unit>()
+        guard.acknowledgeReconciled()
+        try {
+            val bank = FakeBank(unknownPayer = UnknownPayer.AVAILABLE)
+            launch(bank); signIn(); waitForText("Cuenta del simulador")
+            scrollTo(hasTestTag("live-account-history-00876543"))
+            compose.onNodeWithTag("live-account-history-00876543").performClick()
+            waitForText("1 visible · 1 cargado")
+            compose.onNodeWithContentDescription("Volver").performClick()
+            compose.runOnIdle { bank.historyRead = freshHistory }
+            compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+            submitUnknownTransfer(bank, chooseSource = false)
+            assertTrue(guard.isOutstanding())
+            compose.onNodeWithTag("live-transfer-reconcile").performScrollTo().performClick()
+            compose.onNodeWithTag("live-reconciliation-checked").assertIsOff()
+            compose.onNodeWithTag("live-reconciliation-confirm").assertIsNotEnabled()
+            compose.onNodeWithTag("live-reconciliation-checked").performClick()
+            compose.onNodeWithTag("live-reconciliation-confirm").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("live-transfer-amount") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+            assertFalse(guard.isOutstanding())
+            assertEquals("", compose.onNodeWithTag("live-transfer-amount").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+            compose.onNodeWithText("Volver", substring = false).performScrollTo().performClick()
+            compose.onNodeWithText("Hay una operación cuyo resultado debes comprobar.", substring = true).assertDoesNotExist()
+            // A different account selection must not cache the old active snapshot again after acknowledgment.
+            compose.onNodeWithContentDescription("Volver").performClick()
+            scrollTo(hasText("Cuenta del simulador"))
+            compose.onNodeWithText("Cuenta del simulador").performClick()
+            compose.onNodeWithContentDescription("Volver").performClick()
+            scrollTo(hasTestTag("live-account-history-00876543"))
+            compose.onNodeWithTag("live-account-history-00876543").performClick()
+            compose.waitUntil(10_000) { bank.historyAccounts.size == 2 }
+            assertEquals(listOf("00876543", "00876543"), bank.historyAccounts)
+            compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
+            compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
+            assertFalse(guard.isOutstanding())
+            compose.runOnIdle { freshHistory.complete(Unit) }
+            waitForText("1 visible · 1 cargado")
+            assertFalse(guard.isOutstanding())
+            assertEquals(1, bank.transferQuotes.size)
+            assertEquals(1, bank.transferSubmissions.size)
+            assertEquals(1, bank.businessPosts.count { it.endsWith("submitTransaction") })
+        } finally { freshHistory.complete(Unit); guard.acknowledgeReconciled() }
     }
 
     @Test fun beneficiaryPreloadWaitsOnlyWhenPickerOpensAndSearchSelectsExactRecipient() {

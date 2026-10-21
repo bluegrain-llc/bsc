@@ -272,6 +272,7 @@ flowchart TD
 | <a id="accounts-logout"></a>accounts-logout | accounts-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Request logout](glossary.md#a-logout) | [Bank session](glossary.md#c-session) | always |
 | <a id="accounts-token-notice"></a>accounts-token-notice | accounts-root | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | [Token BSC notice](glossary.md#c-token-notice); Only on main home with no FAQ, pending challenge/device, selected account/card or session closure. | always |
 | <a id="accounts-token-help"></a>accounts-token-help | accounts-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); same home conditions as the [Token BSC notice](glossary.md#c-token-notice). Host supplies native management; enabled by the control, with any busy feedback modal intercepting underlying input. | always |
+| <a id="accounts-heading"></a>accounts-heading | accounts-root | [Accounts](glossary.md#p-accounts) | [Text](glossary.md#w-text) | — | Localized [Accounts](glossary.md#p-accounts) heading after any [token notice](glossary.md#c-token-notice)/[help](glossary.md#c-token-help), before passive [status feedback](glossary.md#c-feedback), [money uncertainty](glossary.md#c-marker) and the [account catalogue](glossary.md#c-account), including its explicit empty result. Visible on authenticated account-list home with no selected [account](glossary.md#c-account)/[card](glossary.md#s-cards) and no superseding [session closure](glossary.md#s-logout), connection setup failure or [FAQ](glossary.md#s-settings) surface. | always |
 | <a id="accounts-status"></a>accounts-status | accounts-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); passive card only when a result/status is present, preserving bank/local wording. A completed [owner reconciliation](glossary.md#c-reconcile) reports the recorded review without repeating the old operation or proving settlement. Retained through account selection and [Back](glossary.md#a-back); the host clears it when starting its next bank request or closing the [bank session](glossary.md#c-session). | always |
 | <a id="accounts-guard"></a>accounts-guard | accounts-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker); only while unresolved marker exists. | always |
 | <a id="accounts-list"></a>accounts-list | accounts-root | [Bank account](glossary.md#c-account) | [List](glossary.md#w-list) | — | [Bank account](glossary.md#c-account); empty result explicit; optional cards independent. | always |
@@ -300,20 +301,21 @@ flowchart TD
     n7["Bank session"]
     n8["Token BSC notice"]
     n9["Native token help"]
-    n10["Request feedback"]
-    n11["Money uncertainty marker"]
-    n12["Bank account"]
+    n10["Accounts"]
+    n11["Request feedback"]
+    n12["Money uncertainty marker"]
     n13["Bank account"]
-    n14["Account-linked cards"]
+    n14["Bank account"]
     n15["Account-linked cards"]
-    n16["Journey boundary"]
-    n17["Services"]
-    n18["Funding account"]
-    n19["Journey boundary"]
-    n20["Recipients"]
-    n21["Journey boundary"]
-    n22["Independent-app consent"]
-    n23["Request feedback"]
+    n16["Account-linked cards"]
+    n17["Journey boundary"]
+    n18["Services"]
+    n19["Funding account"]
+    n20["Journey boundary"]
+    n21["Recipients"]
+    n22["Journey boundary"]
+    n23["Independent-app consent"]
+    n24["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -326,17 +328,18 @@ flowchart TD
     n0 --> n10
     n0 --> n11
     n0 --> n12
-    n12 --> n13
+    n0 --> n13
     n13 --> n14
-    n13 --> n15
-    n0 --> n16
+    n14 --> n15
+    n14 --> n16
     n0 --> n17
-    n17 --> n18
-    n17 --> n19
-    n0 --> n20
-    n20 --> n21
-    n0 --> n22
+    n0 --> n18
+    n18 --> n19
+    n18 --> n20
+    n0 --> n21
+    n21 --> n22
     n0 --> n23
+    n0 --> n24
 ```
 
 | Node | Reference |
@@ -351,20 +354,21 @@ flowchart TD
 | n7 | [accounts-logout](#accounts-logout) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
 | n8 | [accounts-token-notice](#accounts-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
 | n9 | [accounts-token-help](#accounts-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
-| n10 | [accounts-status](#accounts-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
-| n11 | [accounts-guard](#accounts-guard) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
-| n12 | [accounts-list](#accounts-list) · [Bank account](glossary.md#c-account) · [List](glossary.md#w-list) |
-| n13 | [accounts-row](#accounts-row) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
-| n14 | [accounts-linked-cards](#accounts-linked-cards) · [Account-linked cards](glossary.md#c-linked-cards) · [List](glossary.md#w-list) |
-| n15 | [accounts-cards-more](#accounts-cards-more) · [Account-linked cards](glossary.md#c-linked-cards) · [Button](glossary.md#w-button) |
-| n16 | [accounts-other-cards](#accounts-other-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
-| n17 | [accounts-services](#accounts-services) · [Services](glossary.md#c-services) · [Named section](glossary.md#w-section) |
-| n18 | [accounts-transfer](#accounts-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
-| n19 | [accounts-payment](#accounts-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n20 | [accounts-recipients](#accounts-recipients) · [Recipients](glossary.md#c-recipients) · [Named section](glossary.md#w-section) |
-| n21 | [accounts-beneficiaries](#accounts-beneficiaries) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n22 | [accounts-independent](#accounts-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n23 | [accounts-feedback](#accounts-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n10 | [accounts-heading](#accounts-heading) · [Accounts](glossary.md#p-accounts) · [Text](glossary.md#w-text) |
+| n11 | [accounts-status](#accounts-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n12 | [accounts-guard](#accounts-guard) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n13 | [accounts-list](#accounts-list) · [Bank account](glossary.md#c-account) · [List](glossary.md#w-list) |
+| n14 | [accounts-row](#accounts-row) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n15 | [accounts-linked-cards](#accounts-linked-cards) · [Account-linked cards](glossary.md#c-linked-cards) · [List](glossary.md#w-list) |
+| n16 | [accounts-cards-more](#accounts-cards-more) · [Account-linked cards](glossary.md#c-linked-cards) · [Button](glossary.md#w-button) |
+| n17 | [accounts-other-cards](#accounts-other-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
+| n18 | [accounts-services](#accounts-services) · [Services](glossary.md#c-services) · [Named section](glossary.md#w-section) |
+| n19 | [accounts-transfer](#accounts-transfer) · [Funding account](glossary.md#c-source) · [Button](glossary.md#w-button) |
+| n20 | [accounts-payment](#accounts-payment) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n21 | [accounts-recipients](#accounts-recipients) · [Recipients](glossary.md#c-recipients) · [Named section](glossary.md#w-section) |
+| n22 | [accounts-beneficiaries](#accounts-beneficiaries) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n23 | [accounts-independent](#accounts-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n24 | [accounts-feedback](#accounts-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:accounts:end -->
 
 ## details

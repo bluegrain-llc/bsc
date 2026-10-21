@@ -18,7 +18,10 @@ class CardOperationsScreenTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private fun json(text: String) = BankProtocol.json.parseToJsonElement(text)
     private val writes = mutableListOf<JsonObject>()
-    @Before fun prepare() { compose.runOnUiThread { AppLanguage.set("es") } }
+    @Before fun prepare() {
+        compose.runOnUiThread { AppLanguage.set("es") }
+        compose.waitForIdle()
+    }
     private fun service(kind: CardOperation) = LiveCardOperations(kind, { _, path, body, _ ->
         when (path.substringAfterLast('/')) {
             kind.catalogue -> json("""{"CreditCards":[{"id":"fake-id","number":"4000000000001234","currency":"DOP","status":"Activo","applyFor":"TRAVEL"}]}""")

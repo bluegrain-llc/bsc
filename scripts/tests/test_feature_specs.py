@@ -211,6 +211,25 @@ class FeatureSpecsTest(unittest.TestCase):
         self.assertEqual(['example'], retained['ui_pilot']['unmigrated'])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
+    def test_overlong_legacy_path_retains_cli_errors_and_test_mappings(self):
+        link = 'x' * 300 + '.md'
+        self.replace('Contract.', f'Contract. [broken]({link})')
+        before = {p: p.read_bytes() for p in self.docs.rglob('*.md')}
+        script = self.root / 'scripts/check-feature-specs.py'
+        script.parent.mkdir()
+        script.write_bytes(Path(CHECKER.__file__).read_bytes())
+        report = self.root / 'reports/specs.json'
+        result = subprocess.run([sys.executable, str(script), '--write-diagrams', '--report', str(report)],
+                                capture_output=True, text=True)
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn('Traceback', result.stderr)
+        self.assertIn('invalid local link ' + link, result.stderr)
+        retained = json.loads(report.read_text())
+        self.assertTrue(any('invalid local link ' + link in error for error in retained['errors']))
+        self.assertEqual({'example': {'unit': [1, 1]}}, retained['test_mappings'])
+        self.assertEqual(['example'], retained['ui_pilot']['unmigrated'])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
 
 if __name__ == "__main__":
     unittest.main()

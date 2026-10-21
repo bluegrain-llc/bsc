@@ -7,6 +7,7 @@ import sys
 import argparse
 import json
 import subprocess
+import errno
 from urllib.parse import unquote, urlsplit
 
 
@@ -85,6 +86,21 @@ def local_link_target(file, parsed, link, fail):
     except ValueError as failure:
         fail(file, f"invalid local link {link}: {failure}")
         return None
+    except OSError as failure:
+        if failure.errno != errno.ENAMETOOLONG:
+            raise
+        fail(file, f"invalid local link {link}: {failure.strerror}")
+        return None
+
+
+def local_link_exists(file, target, link, fail):
+    try:
+        return target.exists()
+    except OSError as failure:
+        if failure.errno != errno.ENAMETOOLONG:
+            raise
+        fail(file, f"invalid local link {link}: {failure.strerror}")
+        return False
 
 
 def validate(root):
@@ -147,7 +163,7 @@ def validate(root):
             target = local_link_target(file, parsed, link, fail)
             if target is None:
                 continue
-            if not inside(root, target) or not target.exists():
+            if not inside(root, target) or not local_link_exists(file, target, link, fail):
                 fail(file, f"broken or outside-repository link {link}")
         if file == readme:
             continue
@@ -242,13 +258,81 @@ STATE_COLUMNS = ("State", "Meaning", "Layout")
 TRANSITION_COLUMNS = ("From", "Trigger", "Element", "Outcome", "To")
 
 
+def markdown_escaped(content, start):
+    # An odd run of backslashes escapes punctuation; even runs do not.
+    cursor = start
+    while cursor and content[cursor - 1] == "\\":
+        cursor -= 1
+    return (start - cursor) % 2 == 1
+
+
+def markdown_mask(match):
+    return re.sub(r"[^\n]", " ", match.group())
+
+
+def markdown_blocks(content):
+    # A block comment/fence can hide subsequent headings and whole tables.
+    return re.sub(r"^```[^\n]*\n.*?(?:^```[ \t]*$|\Z)|^ {0,3}<!--[\s\S]*?(?:-->|\Z)",
+                  markdown_mask, content, flags=re.M | re.S)
+
+
+def markdown_inline_source(content):
+    literal = re.compile(r"<!--[\s\S]*?-->|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", re.S)
+    parts, cursor = [], 0
+    while match := literal.search(content, cursor):
+        if markdown_escaped(content, match.start()):
+            end = match.start() + 1
+            parts.append(content[cursor:end])
+        else:
+            end = match.end()
+            parts.extend((content[cursor:match.start()], markdown_mask(match)))
+        cursor = end
+    return "".join(parts) + content[cursor:]
+
+
+def markdown_visible_source(content):
+    """Keep document block context, then parse literals within paragraphs/cells."""
+    blocks = markdown_blocks(content)
+    parts = re.split(r"(^\|[^\n]*$|\n[ \t]*\n)", blocks, flags=re.M)
+    return "".join("|".join(markdown_inline_source(cell) for cell in part.split("|"))
+                   if part.startswith("|") else markdown_inline_source(part) for part in parts)
+
+
+class MarkdownSource(str):
+    """Original text with its document-level visible mask retained on slices."""
+    def __new__(cls, content, visible=None):
+        result = super().__new__(cls, content)
+        if visible is None:
+            visible = content.visible if isinstance(content, cls) else markdown_visible_source(content)
+        result.visible = visible
+        return result
+
+    def slice(self, start, end):
+        return MarkdownSource(self[start:end], self.visible[start:end])
+
+    def without(self, pattern):
+        parts, masks, cursor = [], [], 0
+        for match in pattern.finditer(self):
+            parts.append(self[cursor:match.start()])
+            masks.append(self.visible[cursor:match.start()])
+            cursor = match.end()
+        return MarkdownSource("".join(parts) + self[cursor:], "".join(masks) + self.visible[cursor:])
+
+
+def markdown_references(content):
+    visible = MarkdownSource(content).visible
+    for match in REFERENCE.finditer(content):
+        start = match.start()
+        if visible[start] == "[" and not markdown_escaped(content, start):
+            yield match.groups()
+
+
 def markdown_anchors(content):
     """GitHub-style ordinary headings, including duplicate heading suffixes."""
     seen = {}
-    # Fences and inline code display literal anchor examples, not fragment targets.
-    content = re.sub(r"^```[^\n]*\n.*?^```\s*$", "", content, flags=re.M | re.S)
-    rendered = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", "", content, flags=re.S)
+    rendered = markdown_visible_source(content)
     anchors = list(ANCHOR.findall(rendered))
+    content = markdown_blocks(content)
     for heading in re.findall(r"^#{1,6} (.+)$", content, re.M):
         slug = re.sub(r"[^\w\s-]", "", heading.lower()).replace(" ", "-")
         count = seen.get(slug, 0)
@@ -257,26 +341,44 @@ def markdown_anchors(content):
     return anchors
 
 
-def table_rows(content, columns, fail):
+def table_rows(content, columns, fail, companion_columns=()):
     tables = []
-    lines = content.splitlines()
+    # Generated references are not maintained rows. A flow's other declared
+    # table owns its rows; every remaining pipe row must be diagnosed.
+    source = MarkdownSource(content).without(GENERATED)
+    lines = source.splitlines()
+    visible_lines = source.visible.splitlines()
     covered = set()
 
     def cells(line):
         return tuple(cell.strip() for cell in line.strip().removeprefix("|").removesuffix("|").split("|"))
 
-    def separator(line):
+    def source_cells(line, visible):
+        end = len(line.rstrip())
+        if line[:end].endswith("|"):
+            end -= 1
+        values, cursor = [], 1
+        for part in line[1:end].split("|"):
+            start = cursor + len(part) - len(part.lstrip())
+            stop = cursor + len(part.rstrip())
+            values.append(MarkdownSource(line[start:stop], visible[start:stop]))
+            cursor += len(part) + 1
+        return tuple(values)
+
+    def separator(line, width):
         values = cells(line)
         return (line.startswith("|") and line.rstrip().endswith("|") and
-                len(values) == len(columns) and all(re.fullmatch(r":?-+:?", value) for value in values))
+                len(values) == width and all(re.fullmatch(r":?-+:?", value) for value in values))
 
     for i, line in enumerate(lines):
         if not line.startswith("|"):
             continue
-        if cells(line) != columns:
+        header = cells(line)
+        if header not in (columns, *companion_columns):
             continue
-        if i + 1 >= len(lines) or not separator(lines[i + 1]):
-            fail("table needs a Markdown separator")
+        if i + 1 >= len(lines) or not separator(lines[i + 1], len(header)):
+            if header == columns:
+                fail("table needs a Markdown separator")
             continue
         covered.update((i, i + 1))
         rows = []
@@ -284,15 +386,16 @@ def table_rows(content, columns, fail):
             if not row.startswith("|"):
                 break
             covered.add(j)
-            values = cells(row)
-            if len(values) != len(columns) or any(not value for value in values):
-                fail(f"invalid {columns[0]} table row: {row}")
-            else:
-                rows.append(values)
-        tables.append(rows)
+            values = source_cells(row, visible_lines[j])
+            if header == columns:
+                if len(values) != len(columns) or any(not value for value in values):
+                    fail(f"invalid {columns[0]} table row: {row}")
+                else:
+                    rows.append(values)
+        if header == columns:
+            tables.append(rows)
     for i, line in enumerate(lines):
-        if (i not in covered and line.startswith("|") and len(cells(line)) == len(columns)
-                and cells(line) != columns and not separator(line)):
+        if i not in covered and line.startswith("|"):
             fail(f"orphan {columns[0]} row outside its maintained table: {line}")
     if len(tables) != 1 or not tables[0]:
         fail(f"needs exactly one nonempty {' / '.join(columns)} table")
@@ -334,7 +437,7 @@ def validate_ui(root, write_diagrams=False):
     def fail(file, message):
         errors.append(f"{file.relative_to(root)}: {message}")
     files = sorted(docs.rglob("*.md"))
-    texts = {p: p.read_text(encoding="utf-8") for p in files}
+    texts = {p: MarkdownSource(p.read_text(encoding="utf-8")) for p in files}
     anchors = {p: markdown_anchors(t) for p, t in texts.items()}
     for file, names in anchors.items():
         for name in sorted(set(names)):
@@ -342,7 +445,7 @@ def validate_ui(root, write_diagrams=False):
                 fail(file, f"duplicate ID {name}")
     # Check fragments as well as paths, including same-document links.
     for file, content in texts.items():
-        for _, link in REFERENCE.findall(GENERATED.sub("", content)):
+        for _, link in markdown_references(content.without(GENERATED)):
             parsed = parse_link(file, link, fail)
             if parsed is None:
                 continue
@@ -351,7 +454,7 @@ def validate_ui(root, write_diagrams=False):
             target = local_link_target(file, parsed, link, fail)
             if target is None:
                 continue
-            if not inside(root, target) or not target.exists():
+            if not inside(root, target) or not local_link_exists(file, target, link, fail):
                 fail(file, f"broken or outside-repository link {link}")
             elif parsed.fragment:
                 target_anchors = anchors.get(target)
@@ -375,7 +478,7 @@ def validate_ui(root, write_diagrams=False):
 
     def resolve(file, cell, required_local=True):
         refs = []
-        for label, link in REFERENCE.findall(cell):
+        for label, link in markdown_references(cell):
             parsed = parse_link(file, link, fail)
             if parsed is None:
                 continue
@@ -422,14 +525,14 @@ def validate_ui(root, write_diagrams=False):
         if file.name in {"README.md", "glossary.md"}:
             continue
         content = texts[file]
-        dependencies(file, GENERATED.sub("", content), "layout")
+        dependencies(file, content.without(GENERATED), "layout")
         headings = list(re.finditer(r"^## (" + ID + r")$", content, re.M))
         if not headings:
             fail(file, "layout document needs kebab-case level-two layout headings")
         for i, heading in enumerate(headings):
             key = heading.group(1)
-            body = content[heading.end():headings[i + 1].start() if i + 1 < len(headings) else len(content)]
-            dependencies(file, GENERATED.sub("", body), "layout")
+            body = content.slice(heading.end(), headings[i + 1].start() if i + 1 < len(headings) else len(content))
+            dependencies(file, body.without(GENERATED), "layout")
             rows = table_rows(body, LAYOUT_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"))
             layout_elements = {}
             for row in rows:
@@ -476,20 +579,24 @@ def validate_ui(root, write_diagrams=False):
         content = texts[file]
         flow_body = section(content, "User Flows", 2)
         # No layout references in Behavior, Entry Points or other legacy sections.
-        outside = re.sub(r"^## User Flows\n.*?(?=^## |\Z)", "", content, flags=re.M | re.S)
+        outside = content.without(re.compile(r"^## User Flows\n.*?(?=^## |\Z)", re.M | re.S))
         if any(target in {p for p, _ in layouts} for target, _, _ in resolve(file, outside, required_local=False)):
             fail(file, "prohibited dependency: only User Flows may reference layouts")
         if flow_body is None:
             continue
+        offset = content.index(flow_body, re.search(r"^## User Flows\n", content, re.M).end())
+        flow_body = content.slice(offset, offset + len(flow_body))
         modeled.append(file.stem)
         headings = list(re.finditer(r"^### (" + ID + r")$", flow_body, re.M))
         if not headings:
             fail(file, "User Flows needs kebab-case level-three flow headings")
         for i, heading in enumerate(headings):
             key = heading.group(1)
-            body = flow_body[heading.end():headings[i + 1].start() if i + 1 < len(headings) else len(flow_body)]
-            rows = table_rows(body, STATE_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"))
-            transitions = table_rows(body, TRANSITION_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"))
+            body = flow_body.slice(heading.end(), headings[i + 1].start() if i + 1 < len(headings) else len(flow_body))
+            rows = table_rows(body, STATE_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"),
+                              (TRANSITION_COLUMNS,))
+            transitions = table_rows(body, TRANSITION_COLUMNS, lambda msg: fail(file, f"{key}: {msg}"),
+                                     (STATE_COLUMNS,))
             local = {}
             for idcell, meaning, layout in rows:
                 sid = declared_id(idcell)

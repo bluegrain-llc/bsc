@@ -16,16 +16,24 @@ Enabled assistance uses Android’s one-message User Consent, without broad SMS
 permissions or inbox access. After message approval only an SMS-only login can
 continue automatically; security questions and non-login operations retain explicit
 verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens the live home even if a demo session was previously stored.
-The home contains a primary Log in action. Without saved access, tapping opens a
-secure, scrollable username/password/Remember login dialog without biometrics or a
+The normal configured home has a compact sage welcome above the primary Log in
+action, optional other-account action and lime Token BSC row. The three regions
+are measured to center the complete action group within the content viewport,
+reserving space for welcome and supporting digital-services/independent-app
+text. Content that exceeds the viewport scrolls at its natural text size. Token
+status and help share one compact button beside a separate disclosure; expanding
+retains the full notice and makes no bank request. Other screens retain their
+existing token presentation.
+Without saved access, tapping opens a secure, scrollable username/password/Remember login dialog without biometrics or a
 bank request. With saved access, the primary action names the bound username
 when its preview is available, otherwise uses a generic login label, and
 explicitly requests biometric unlock, then submits login once on approval. A
 separate other-account action opens blank manual entry with remembering off.
 Closing the dialog discards manual secrets; launch alone never prompts or logs in.
 The normal configured signed-out home presents a passive Banco Santa Cruz
-welcome after login actions and any status feedback, followed by the independent-app
-explanation. Its slogan and digital-services introduction follow the app language,
+welcome above the action group, with any status feedback and the independent-app
+explanation in the supporting region below. Its slogan and digital-services
+introduction follow the app language,
 wrap at large text sizes and never start requests or biometrics. The welcome is
 absent from missing-configuration, FAQ, pending challenge/setup and authenticated
 views; it adds no step to login.
@@ -136,7 +144,7 @@ eligibility failures remain local Unavailable status.
 | login-blocked | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-blocked](#login-blocked) |
 | login-entry | [Dismiss feedback](ui/glossary.md#a-ack-error) | [credentials-feedback](ui/layouts.md#credentials-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-entry](#login-entry) |
 | login-home | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Invoking context](ui/glossary.md#c-return-context); Main home only; open native management over retained signed-out home; no login or enrollment inferred. | [login-token](#login-token) |
-| login-blocked | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Connection configuration](ui/glossary.md#c-config); Main home notice/entry remains present without integration; native-token eligibility and unavailable configuration remain its boundary. | [login-token](#login-token) |
+| login-blocked | [Open another journey](ui/glossary.md#a-other) | [signed-out-blocked-token-help](ui/layouts.md#signed-out-blocked-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Connection configuration](ui/glossary.md#c-config); Main home notice/entry remains present without integration; native-token eligibility and unavailable configuration remain its boundary. | [login-token](#login-token) |
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only when opened from configured signed-out home; no trusted bank session established. | [login-home](#login-home) |
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); Only when opened from configuration-blocked home; installed integration remains unavailable. | [login-blocked](#login-blocked) |
 | login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure shows a transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
@@ -147,8 +155,8 @@ eligibility failures remain local Unavailable status.
 | login-blocked-faq | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); top-bar or system Back clears FAQ-open flag first; this interaction does not finish the Activity. | [login-blocked](#login-blocked) |
 | login-blocked-faq | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); closing local settings restores the blocked FAQ-request context, still without a successful FAQ read. | [login-settings](#login-settings) |
 | login-blocked-faq | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); browser continuation retains the FAQ-open flag and blocked native integration; failed launch shows transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment, retaining this same context. | [login-blocked-faq](#login-blocked-faq) |
-| login-home | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-token-expand](ui/layouts.md#signed-out-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); show or hide full notice without a bank request. | [login-home](#login-home) |
-| login-blocked | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-token-expand](ui/layouts.md#signed-out-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); preserve unavailable connection state. | [login-blocked](#login-blocked) |
+| login-home | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-token-expand](ui/layouts.md#signed-out-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); show or hide full notice without a bank request; remeasure the [home action group](ui/glossary.md#c-home-actions), reserving neighbouring [welcome](ui/glossary.md#c-welcome) content or allowing scrolling. | [login-home](#login-home) |
+| login-blocked | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-blocked-token-expand](ui/layouts.md#signed-out-blocked-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); preserve unavailable connection state. | [login-blocked](#login-blocked) |
 | login-home | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-home](#login-home) |
 | login-blocked | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-blocked](#login-blocked) |
 | login-blocked-faq | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-blocked-faq](#login-blocked-faq) |
@@ -372,7 +380,7 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 - Other-account login opens editable manual credentials without biometric unlock: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:useAnotherAccountOpensEditableManualLoginWithoutBiometrics
 
-- Signed-out welcome, independent-app explanation and primary login remain readable across all seven languages at normal and 150% text size without requests: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests
+- Measured signed-out action group, expanded token guidance, welcome and independent-app explanation remain readable and nonoverlapping across all seven languages at normal and 150% text size without requests: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests
 - Saved-login primary and other-account actions fit all seven languages at normal and large text; biometrics still require an explicit primary-action tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
 
 - Transfer preparation LOGIN_REQUIRED responses close the parent session through the session-expiry callback without quote or money requests: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests,loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending

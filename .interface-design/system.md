@@ -16,7 +16,8 @@ section headings, 16sp semibold subheadings and 14–16sp body text. Use 4dp spa
 
 ## Reusable patterns
 
-- Home leads with compact Token BSC status, accounts and their common actions.
+- Signed-out home uses three measured regions: compact sage welcome (16dp padding/corners, 20sp headline), centered login/other-account/token actions, and smaller digital-services/independent-app support. Natural heights and 24dp gaps constrain centering; overflow scrolls. Only primary login uses dark green fill; its token row is lime with a subtle green border and separate disclosure.
+- Authenticated home leads with compact Token BSC status, accounts and their common actions.
   Keep Transfer/Pay before a long account catalogue and a direct history action
   on each card. Secondary actions live in the accessible overflow/settings.
 - Display balances with explicit currency. Masked account digits identify a

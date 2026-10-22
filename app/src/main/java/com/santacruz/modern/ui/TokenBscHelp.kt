@@ -1,6 +1,7 @@
 package com.santacruz.modern.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -46,7 +47,7 @@ internal fun tokenNoticeStatus(authenticated: Boolean, owner: () -> TokenAccount
 
 /** Full guidance in Settings/help; compact home status retains the original notice on expansion. */
 @Composable
-fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNoticeStatus.GUIDANCE) {
+fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNoticeStatus.GUIDANCE, homeAction: Boolean = false) {
     if (!compact) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodyMedium)
@@ -57,33 +58,48 @@ fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNo
     var expanded by remember { mutableStateOf(false) }
     val expansionState = localized(message(if (expanded) R.string.ux_expanded else R.string.ux_collapsed))
     Surface(Modifier.fillMaxWidth().testTag("token-bsc-notice"), shape = RoundedCornerShape(16.dp),
-        color = if (status == TokenNoticeStatus.NEEDS_ATTENTION) Lime else MaterialTheme.colorScheme.surfaceContainerLow) {
+        border = if (homeAction) BorderStroke(1.dp, Teal.copy(alpha = 0.25f)) else null,
+        color = if (homeAction || status == TokenNoticeStatus.NEEDS_ATTENTION) Lime else MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                LocalizedText(message(when (status) {
-                    TokenNoticeStatus.GUIDANCE -> R.string.token_bsc_title
-                    TokenNoticeStatus.READY -> R.string.ux_token_ready
-                    TokenNoticeStatus.NEEDS_ATTENTION -> R.string.ux_token_attention
-                    TokenNoticeStatus.UNAVAILABLE -> R.string.ux_token_status_unavailable
-                }), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f).testTag("token-bsc-status"), color = Forest)
-                IconButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("token-bsc-notice-expand").semantics { stateDescription = expansionState }) {
+                if (homeAction) {
+                    TokenBscHelpButton(modifier = Modifier.weight(1f), status = status)
+                } else {
+                    LocalizedText(message(when (status) {
+                        TokenNoticeStatus.GUIDANCE -> R.string.token_bsc_title
+                        TokenNoticeStatus.READY -> R.string.ux_token_ready
+                        TokenNoticeStatus.NEEDS_ATTENTION -> R.string.ux_token_attention
+                        TokenNoticeStatus.UNAVAILABLE -> R.string.ux_token_status_unavailable
+                    }), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f).testTag("token-bsc-status"), color = Forest)
+                }
+                IconButton(onClick = { expanded = !expanded }, modifier = Modifier.then(if (homeAction) Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp) else Modifier).testTag("token-bsc-notice-expand").semantics { stateDescription = expansionState }) {
                     LocalizedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         message(R.string.token_bsc_notice))
                 }
             }
             if (expanded) LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodySmall)
-            TokenBscHelpButton()
+            if (!homeAction) TokenBscHelpButton()
         }
     }
 }
 
 @Composable
-fun TokenBscHelpButton(enabled: Boolean = true) {
+fun TokenBscHelpButton(enabled: Boolean = true, modifier: Modifier = Modifier, status: TokenNoticeStatus? = null) {
     var open by remember { mutableStateOf(false) }
     val openNative = LocalNativeTokenAction.current
     TextButton(onClick = { if (openNative != null) openNative() else { open = true } }, enabled = enabled,
-        modifier = Modifier.heightIn(min = 48.dp).testTag("token-bsc-help")) {
-        LocalizedText(message(R.string.token_bsc_help))
+        modifier = modifier.heightIn(min = 48.dp).testTag("token-bsc-help")) {
+        if (status != null) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LocalizedText(message(when (status) {
+                    TokenNoticeStatus.GUIDANCE -> R.string.token_bsc_title
+                    TokenNoticeStatus.READY -> R.string.ux_token_ready
+                    TokenNoticeStatus.NEEDS_ATTENTION -> R.string.ux_token_attention
+                    TokenNoticeStatus.UNAVAILABLE -> R.string.ux_token_status_unavailable
+                }), style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("token-bsc-status"), color = Forest)
+                LocalizedText(message(R.string.token_bsc_help), style = MaterialTheme.typography.bodySmall, color = Teal)
+            }
+        } else LocalizedText(message(R.string.token_bsc_help))
     }
     if (open) AlertDialog(
         onDismissRequest = { open = false },

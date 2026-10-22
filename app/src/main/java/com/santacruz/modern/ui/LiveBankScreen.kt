@@ -18,6 +18,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -1047,14 +1048,17 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         LaunchedEffect(focusCardPanel) {
             if (focusCardPanel) { listState.scrollToItem(1); focusCardPanel = false }
         }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(scaffoldPadding).imePadding()) {
+        val homeMinHeight = (maxHeight - 32.dp).coerceAtLeast(0.dp)
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(scaffoldPadding).imePadding()
+            modifier = Modifier.fillMaxSize()
                 .then(if (authenticated && !terminating && !faqOpen && selectedAccount == null && selectedCard == null) Modifier.testTag("live-accounts") else Modifier),
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            if (!terminating && !faqOpen && challenge == null && devicePending == null && selectedAccount == null && selectedCard == null) {
+            if (!terminating && !faqOpen && challenge == null && devicePending == null && selectedAccount == null && selectedCard == null &&
+                (authenticated || setup.isFailure || loginSetup != null)) {
                 item {
                     val tokenRevision = LocalNativeTokenRevision.current
                     var tokenStatus by remember(context, client, authenticated, tokenRevision) { mutableStateOf(TokenNoticeStatus.GUIDANCE) }
@@ -1437,32 +1441,31 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 if (info != null) item { LiveMessageCard(info!!) }
             } else {
                 item {
-                    val savedUsername = savedLogin.savedUsername()?.takeIf { it.isNotBlank() }
-                    Button(onClick = {
-                        error = null
-                        if (savedAccess) unlockSavedLogin() else loginOpen = true
-                    }, enabled = !busy && !biometricBusy,
-                        modifier = Modifier.fillMaxWidth().testTag("live-login-entry"), contentPadding = PaddingValues(20.dp)) {
-                        LocalizedText(if (savedAccess && savedUsername != null) message(R.string.ux_login_as, savedUsername)
-                            else message(R.string.msg_log_in), style = MaterialTheme.typography.titleMedium,
-                            modifier = if (savedAccess) Modifier.testTag("live-login-preview") else Modifier)
-                    }
-                    if (savedAccess) TextButton(onClick = {
-                        error = null; username = ""; password = ""; passwordVisible = false
-                        rememberAccess = false; loginOpen = true
-                    }, enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().testTag("live-use-another-account")) {
-                        LocalizedText(message(R.string.ux_use_another_account))
-                    }
-                }
-                if (info != null) item { LiveMessageCard(info!!) }
-                item { SignedOutWelcome() }
-                item {
-                    HorizontalDivider(color = Border)
-                    Spacer(Modifier.height(20.dp))
-                    LocalizedText(message(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may),
-                        style = MaterialTheme.typography.bodySmall, color = Muted)
+                    SignedOutHomeRegions(Modifier.heightIn(min = homeMinHeight), actions = {
+                        val savedUsername = savedLogin.savedUsername()?.takeIf { it.isNotBlank() }
+                        Button(onClick = {
+                            error = null
+                            if (savedAccess) unlockSavedLogin() else loginOpen = true
+                        }, enabled = !busy && !biometricBusy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-login-entry"), contentPadding = PaddingValues(20.dp)) {
+                            LocalizedText(if (savedAccess && savedUsername != null) message(R.string.ux_login_as, savedUsername)
+                                else message(R.string.msg_log_in), style = MaterialTheme.typography.titleMedium,
+                                modifier = if (savedAccess) Modifier.testTag("live-login-preview") else Modifier)
+                        }
+                        if (savedAccess) TextButton(onClick = {
+                            error = null; username = ""; password = ""; passwordVisible = false
+                            rememberAccess = false; loginOpen = true
+                        }, enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-use-another-account")) {
+                            LocalizedText(message(R.string.ux_use_another_account))
+                        }
+                        TokenBscNotice(compact = true, homeAction = true)
+                    }, supporting = {
+                        if (info != null) LiveMessageCard(info!!)
+                        SignedOutSupportingText()
+                    })
                 }
             }
+        }
         }
     }
     if (loginOpen && !authenticated && challenge == null && devicePending == null && loginSetup == null && !terminating && !faqOpen && client != null) {

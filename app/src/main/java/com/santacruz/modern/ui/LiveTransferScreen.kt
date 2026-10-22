@@ -402,7 +402,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                             val text = buildString {
                                 append(message(R.string.msg_bank_response_08f2f).resolve(context)).append(if (paymentMode) message(R.string.msg_payment_273f9).resolve(context) else message(R.string.msg_transfer_27713).resolve(context)).append(message(R.string.msg_reference_65d0b).resolve(context)).append(transactionId)
                                 current.bankCode?.let { append(message(R.string.msg_response_code).resolve(context)).append(it) }
-                                receiptFields(current.receipt).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
+                                receiptFields(current.receipt, displayLabels = false).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
                             }
                             shareText(context, message(R.string.msg_bank_receipt), text)
                         })
@@ -421,7 +421,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         OutlinedButton(onClick = {
                             val text = buildString {
                                 append(message(R.string.msg_result_pending_reconciliation_reference_received).resolve(context)).append(reference)
-                                receiptFields(acknowledged).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
+                                receiptFields(acknowledged, displayLabels = false).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
                             }
                             shareText(context, message(R.string.msg_bank_reference_to_be_confirmed), text)
                         }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_share_reference_received)) }
@@ -465,7 +465,8 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     val destinationContexts = if (paymentMode) listOfNotNull(options) else contexts.values.filter { destinationFilter == null || it.kind == destinationFilter }
                     val destinationOptions = destinationContexts.flatMap { bankContext -> bankContext.payees.filter { uniqueTransferParty(bankContext.payees, transferPartyKey(it)) != null }.map { party ->
                         val item = liveAccountOption(bankContext.kind.name + ":" + transferPartyKey(party), party, own = bankContext.kind == LiveTransferKind.OWN,
-                            products = accountProducts, hideBalance = balancesHidden, sameBank = bankContext.kind == LiveTransferKind.SAME_BANK, card = bankContext.kind == LiveTransferKind.CREDIT_CARD)
+                            products = accountProducts, hideBalance = balancesHidden, sameBank = bankContext.kind == LiveTransferKind.SAME_BANK,
+                            card = bankContext.kind == LiveTransferKind.CREDIT_CARD, service = bankContext.kind == LiveTransferKind.SERVICE)
                         val category = when (bankContext.kind) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> "" }
                         if (paymentMode) item else item.copy(
                             detail = if (bankContext.kind == LiveTransferKind.SAME_BANK) item.detail else joinedText(category, " · ", item.detail),
@@ -479,7 +480,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         val selectedDestinationId = if (payeeKey.isEmpty()) "" else kind.name + ":" + payeeKey
                         key("account-summaries") {
                             if (accountSourceLocked && source != null) DetailLine(message(R.string.msg_origin_account), partyDescription(source))
-                            if (payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), livePartySummary(payee, own = false, card = kind == LiveTransferKind.CREDIT_CARD))
+                            if (payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), livePartySummary(payee, own = false, card = kind == LiveTransferKind.CREDIT_CARD, service = kind == LiveTransferKind.SERVICE))
                         }
                         key("destination-picker") {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -715,18 +716,22 @@ private fun quotedDestination(quote: LivePaymentQuote): String {
         put("maskedNumber", masked)
         resolvedNumber?.let { put("payeeNumber", it) }
     }))
-    val safeMask = livePartyMask(display, own = false, card = quote.draft.kind == LiveTransferKind.CREDIT_CARD, fallbackDigits = 4)
-    return "${name?.let { recipientDisplayName(plainBankText(it).toString()) } ?: safeMask} · $safeMask · ${quote.destinationCurrency}"
+    val safeMask = livePartyMask(display, own = false, card = quote.draft.kind == LiveTransferKind.CREDIT_CARD,
+        fallbackDigits = 4, service = quote.draft.kind == LiveTransferKind.SERVICE)
+    val label = name?.let { bankDisplayLabel(plainBankText(it).toString(), quote.draft.payee.number,
+        resolvedNumber.orEmpty(), quote.draft.payee.raw.liveString("contractNumber").orEmpty()) }?.takeIf(String::isNotBlank)
+    return listOf(label ?: safeMask, safeMask, quote.destinationCurrency).distinct().joinToString(" · ")
 }
 
 /** Explicit whitelist prevents sharing tokens, opaque challenge data or arbitrary server fields. */
-private fun receiptFields(receipt: JsonObject): List<Pair<CharSequence, CharSequence>> {
+private fun receiptFields(receipt: JsonObject, displayLabels: Boolean = true): List<Pair<CharSequence, CharSequence>> {
     val fields = listOf("transactionDate" to message(R.string.msg_bank_date), "transactionTypeDescription" to message(R.string.msg_operation),
         "accountMaskedNumber" to message(R.string.msg_origin_account), "payeeMaskedNumber" to message(R.string.msg_destination_account), "payeeAlias" to message(R.string.msg_recipient),
         "currencyFrom" to message(R.string.msg_currency_of_origin), "amountFrom" to message(R.string.msg_original_amount), "currencyTo" to message(R.string.msg_target_currency), "amountTo" to message(R.string.msg_target_amount),
         "commissionAmount" to message(R.string.msg_commission), "electronicTaxAmount" to message(R.string.msg_electronic_tax), "statusDescription" to message(R.string.msg_bank_statement), "comment" to message(R.string.msg_concept))
     return fields.mapNotNull { (field, label) -> receipt.liveString(field)?.takeIf(String::isNotBlank)?.let { label to when (field) {
             "transactionDate" -> displayDate(it)
+            "payeeAlias" -> if (displayLabels) bankDisplayLabel(plainBankText(it).toString(), receipt.liveString("payeeNumber").orEmpty()) else plainBankText(it)
             "amountFrom", "amountTo", "commissionAmount", "electronicTaxAmount" -> runCatching {
                 decimalText(BigDecimal(it), receipt.liveString(if (field == "amountTo") "currencyTo" else "currencyFrom").orEmpty())
             }.getOrElse { _ -> plainBankText(it) }

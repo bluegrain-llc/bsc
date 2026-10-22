@@ -18,6 +18,9 @@
     "AccountPickerScreenTest#pendingPickerOpensOnlyAfterOptionsAndBusyModalAreReady",
     "AccountSourceScreenTest#accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers",
     "AccountSourceScreenTest#accountEntryKeepsSamePayerForCardAndServicePayments",
+    "AccountSourceScreenTest#serviceAndPayerIdentitiesFitAllLanguagesAndLargeTextWithoutRepeatingReads",
+    "AccountSourceScreenTest#paymentPayerShowsAvailableSummaryBalanceDespitePaddingAndCurrencyAlias",
+    "AccountSourceScreenTest#servicePickerSeparatesPackedHolderAndContractAndQuotesOriginalBankIdentity",
     "AccountSourceScreenTest#serviceEntryDoesNotWarnAboutAnAccountTheOwnerHasNotChosen",
     "AccountSourceScreenTest#fixedDopPayerWithTypeCodeAndNameSurvivesSwitchingToServices",
     "AccountSourceScreenTest#changingRegisteredServiceKeepsTheExplicitlyChosenPayer",
@@ -238,7 +241,8 @@
     "TransferReconciliationScreenTest#generalReconciliationResetsDraftOnlyAfterSuccessfulStoredAcknowledgment",
     "TransferReconciliationScreenTest#fixedAccountReconciliationKeepsOnlyConfiguredSource",
     "TransferReconciliationScreenTest#cardDetailReconciliationClearsManualFundingChoice",
-    "BeneficiaryReadErrorTest#initialOptionsFailureShowsActualBankErrorAndOnlyExplicitRetryRestoresForm"
+    "BeneficiaryReadErrorTest#initialOptionsFailureShowsActualBankErrorAndOnlyExplicitRetryRestoresForm",
+    "LanguageIntegrationTest#signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

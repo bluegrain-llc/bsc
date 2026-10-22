@@ -172,7 +172,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                     LocalizedText(message(R.string.msg_back))
                 }
                 LocalizedText(message(R.string.st_title), style = MaterialTheme.typography.headlineMedium)
-                LocalizedText(joinedText(account.name, " · •••• ", account.number.takeLast(4), " · ", account.currency.name))
+                LocalizedText(joinedText(accountDisplayName(account), " · •••• ", account.number.takeLast(4), " · ", account.currency.name))
                 saveOutcome?.let { LocalizedText(it, Modifier.testTag("statements-save-result"), style = MaterialTheme.typography.bodyMedium) }
                 val preview = document
                 val period = selected

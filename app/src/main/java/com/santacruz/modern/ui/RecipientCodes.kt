@@ -158,9 +158,9 @@ fun RecipientScanScreen(demoMode: Boolean, onBack: () -> Unit, onRecipient: (Sca
         } else {
             LocalizedText(message(R.string.msg_confirm_the_account_we_will_validate_it_in_beneficiaries), color = Muted)
             DetailLine(message(R.string.msg_destination_account), recipient.accountNumber)
-            if (recipient.holder.isNotBlank()) DetailLine(message(R.string.msg_name), recipient.holder)
+            if (recipient.holder.isNotBlank()) DetailLine(message(R.string.msg_name), bankDisplayLabel(recipient.holder, recipient.accountNumber))
             recipient.payment?.let { request ->
-                DetailLine(message(R.string.qr_service), request.service)
+                DetailLine(message(R.string.qr_service), bankDisplayLabel(request.service))
                 DetailLine(message(R.string.msg_amount), Money.format(request.amountMinor, recipient.currency))
                 LocalizedText(message(R.string.qr_payment_review), color = Muted)
             }

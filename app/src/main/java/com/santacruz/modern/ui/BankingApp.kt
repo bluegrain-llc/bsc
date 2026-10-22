@@ -285,7 +285,7 @@ fun AccountDetailScreen(state: BankState, accountId: String, hidden: Boolean, on
     val account = state.accounts.find { it.id == accountId }
     var fullNumber by rememberSaveable { mutableStateOf(false) }
     if (account == null) { Page(message(R.string.msg_account_not_available), onBack = onBack) { EmptyState(message(R.string.msg_account_not_available), message(R.string.msg_return_to_your_accounts)) }; return }
-    Page(demoText(account.name), message(R.string.msg_test_account_data), onBack) {
+    Page(accountDisplayName(account, demo = true), message(R.string.msg_test_account_data), onBack) {
         WalletCard(account, hidden, {}, Modifier.fillMaxWidth())
         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.padding(20.dp)) {
@@ -315,7 +315,7 @@ fun AccountHistoryScreen(state: BankState, accountId: String, hidden: Boolean, o
     var exportError by remember { mutableStateOf<CharSequence?>(null) }
     if (account == null) { Page(message(R.string.msg_account_not_available), onBack = onBack) { EmptyState(message(R.string.msg_account_not_available), message(R.string.msg_return_to_your_accounts)) }; return }
     val ledger = state.transactions.filter { it.accountId == account.id }.sortedByDescending { it.timestamp }
-    Page(message(R.string.msg_movements), message(R.string.msg_test_data, demoText(account.name)), onBack) {
+    Page(message(R.string.msg_movements), message(R.string.msg_test_data, accountDisplayName(account, demo = true)), onBack) {
         LocalizedText(message(R.string.msg_movements_of_this_account), style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("account-history"))
         OutlinedButton(onClick = {
             try {
@@ -347,7 +347,7 @@ fun TransactionScreen(state: BankState, id: String, onBack: () -> Unit, onReceip
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.padding(20.dp)) {
                 DetailLine(message(R.string.msg_motion), demoText(tx.title))
-                DetailLine(message(R.string.msg_account), joinedText(demoText(account.name), " · •••• ${account.number.takeLast(4)}"))
+                DetailLine(message(R.string.msg_account), joinedText(accountDisplayName(account, demo = true), " · •••• ${account.number.takeLast(4)}"))
                 DetailLine(message(R.string.msg_date), dateText(tx.timestamp, true))
                 DetailLine(message(R.string.msg_detail), demoText(tx.detail))
                 DetailLine(message(R.string.msg_reference), tx.reference)

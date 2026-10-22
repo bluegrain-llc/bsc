@@ -78,10 +78,17 @@ filter is set it retains the selected transfer context's default. This changes
 only the add-form category, never the selected transfer identity, and does not
 validate, quote or write. Canceling retains the draft and filter.
 
-Origin/destination pickers support tapping or typing across names, aliases,
+Origin/destination pickers allow selected labels and search input to wrap to two
+lines rather than horizontally clipping account digits at enlarged text sizes.
+They support tapping or typing across names, aliases,
 account digits, currency and bank with case/accent-insensitive all-term matching.
-Own choices show short type, masked digits, currency and available money respecting
-privacy. Recipients show holder, bank when supplied, masked digits and currency. A bank
+Own choices show short type, masked digits, currency and bank-reported available
+money in both result rows and the selected field, respecting privacy. When the
+payer context omits available balance, use only a unique complete account-number
+and currency match from the loaded summary. Equivalent leading zeros and known
+DOP/USD aliases match; suffix-only, masked, conflicting-currency and ambiguous
+matches never supply another account's money. Current balance is not relabeled
+as available funds and missing/malformed amounts never become zero. Recipients show holder, bank when supplied, masked digits and currency. A bank
 `payeeNumber` is the destination used for matching/search even when `number` is
 a registration ID. Retain both fields in the raw context and reviewed request;
 never replace the registration ID with the destination number. Preserve the
@@ -90,7 +97,7 @@ Plain or overlong bank mask fields are remasked; card suffixes remain capped at
 four digits and deposit suffixes at six without modifying raw identities, and avoid duplicating an identical category
 and bank label. Passive locked-source summaries and a selected destination shown
 outside filtered picker results use the same bounded raw-mask rules. Preserve
-explicit bank names/aliases; missing labels use the bounded mask rather than an
+explicit bank name/alias words while presenting packed labels as separate parts; missing labels use the bounded mask rather than an
 unvalidated bank mask. Passive summaries keep their existing four-digit fallback
 when no mask is supplied; picker account defaults retain six. Card summaries
 remain capped at four in both surfaces. This display masking never changes
@@ -98,8 +105,14 @@ raw account, destination or registration fields used by preflight. The reviewed
 destination uses the same bounds even for a server-quoted mask containing a
 plain PAN or excessive digits. Keep bank name/alias precedence, use a bounded
 mask for an unnamed recipient and leave the raw quote and request unchanged.
-Identical slash-separated recipient names are displayed once, retaining distinct
-names and the original bank record. A small add-beneficiary icon beside the live
+Slash separators are removed from account, recipient and service display labels.
+Repeated name parts appear once; distinct words remain readable with separators.
+Complete known account/contract identifiers leave the name and stay in their
+own masked detail. A registered service shows its real contract number (when
+provided) separately from its holder/name and optional provider; registration
+IDs are not substituted for contract numbers. Picker, passive and quoted service
+summaries use a consistent six-digit contract suffix. Raw bank records, search
+identifiers, payment requests and explicitly shared receipt data remain intact. A small add-beneficiary icon beside the live
 transfer destination opens the new-beneficiary form. Returning refreshes bank
 choices and retains payer, entered transfer amount and memo without submitting funds.
 Only choosing explicit Continue after fully successful registration requests the
@@ -577,7 +590,7 @@ Verify bank choice labels, search and missing-balance handling.
 #### Test cases
 
 - Own/recipient summaries preserve masked identity/currency and accent-insensitive search: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:ownAccountShowsShortTypeMaskedDigitsCurrencyAndAvailableMoney,beneficiaryUsesNameBankCurrencyAndMaskedNumberWithAccentInsensitiveSearch,missingOrMalformedBalanceNeverInventsMoney
-- Repeated recipient display names collapse without changing bank records or distinct names: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:repeatedRecipientNameIsCollapsedOnlyForDisplay
+- Repeated display names collapse and distinct slash-delimited words receive readable separators without changing raw bank records: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:repeatedRecipientNameIsCollapsedOnlyForDisplay
 - Recipient display/search distinguishes the destination from its registration ID while preserving the supplied bank mask: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:recipientDisplayAndSearchUseActualAccountInsteadOfRegistrationId,bankMaskIsRetainedForNonnumericPaymentIdentifiers
 
 - Full account/currency matching never uses a suffix, ambiguous payer or reward funding: app/src/test/java/com/santacruz/modern/ui/AccountSourceTest.kt:matchesFullAccountAndCurrencyInsteadOfFirstPayerOrSuffix,bankFormattingDoesNotRequireReselectingTheAccount,missingAmbiguousOrRewardFundingNeverSelectsAnotherAccount
@@ -592,6 +605,8 @@ Verify bank choice labels, search and missing-balance handling.
 
 - Passive source/recipient summaries bound raw masks and unnamed fallback labels while preserving explicit bank labels; card context/type is capped at four digits: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:passiveSummariesBoundBankMasksAndFallbackLabelsWhilePreservingKnownNames,passiveCardRecipientSummaryCapsExplicitAndBankReportedCardsToFourDigits
 
+- Packed labels separate known full identifiers, real service contracts and provider names without changing raw records; available funds use normalized complete numbers/currencies and reject ambiguous or suffix-only fallback: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:packedBankLabelsSeparateNamesAndKnownIdentifiersWithoutChangingRawRecords,servicePresentsHolderProviderAndActualContractInsteadOfRegistrationId,availableBalanceUsesNormalizedFullAccountAndCurrencyWithoutSuffixOrAmbiguousFallback
+
 ### android-instrumentation (Compose flows and Android platform integration)
 
 #### Description
@@ -600,6 +615,7 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 
 #### Test cases
 
+- Real service/payment forms show balances despite zero-padding and currency aliases, separate packed holder/contract text while quoting original bank IDs, and keep presentation stable across seven languages and 150% text without extra reads: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:paymentPayerShowsAvailableSummaryBalanceDespitePaddingAndCurrencyAlias,servicePickerSeparatesPackedHolderAndContractAndQuotesOriginalBankIdentity,serviceAndPayerIdentitiesFitAllLanguagesAndLargeTextWithoutRepeatingReads
 - Service-payment entry has no unchosen-source warning, retains fixed DOP funding with bank type codes and retains explicit funding across service changes; genuinely unavailable selected funding still blocks without substitution or submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:serviceEntryDoesNotWarnAboutAnAccountTheOwnerHasNotChosen,fixedDopPayerWithTypeCodeAndNameSurvivesSwitchingToServices,changingRegisteredServiceKeepsTheExplicitlyChosenPayer,explicitlyChosenPayerMissingFromServicesStillWarnsWithoutSubstitution
 - Account-scoped form entry hides the payer picker, preserves it across transfer/payment kinds and blocks unavailable funding: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers,accountEntryKeepsSamePayerForCardAndServicePayments,unavailableAccountBlocksQuoteAndNeverFallsBackToOtherPayer,generalEntryStillOffersSourceSelection
 - Adding a beneficiary opens its form, returns with the transfer amount intact and never submits money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney

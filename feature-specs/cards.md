@@ -8,6 +8,8 @@ unavailable-services explanation for unimplemented administration.
 
 ## Behavior
 
+Linked-account names and statement actions use the same readable account-label formatting as account lists and payment selectors. Card funding choices show known available funds through unique full account-number/currency matching, including equivalent leading zeros and currency aliases; privacy, card-number bounds and exact bank-owned funding identity remain unchanged.
+
 Optional catalogue/detail reads run independently in the background.
 Their delays/failures show no loading modal, error, retry banner, placeholder or
 empty card panel. Accounts remain usable. Only successful catalogue records with

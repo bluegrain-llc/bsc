@@ -140,7 +140,7 @@ fun WalletCard(account: Account, hidden: Boolean, onClick: () -> Unit, modifier:
             val textColor = if (isDollar) Forest else Color.White
             Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    LocalizedText(demoText(account.name), color = textColor, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    LocalizedText(accountDisplayName(account, demo = true), color = textColor, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     LocalizedText(account.currency.name, color = textColor.copy(alpha = .75f), style = MaterialTheme.typography.labelMedium)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {

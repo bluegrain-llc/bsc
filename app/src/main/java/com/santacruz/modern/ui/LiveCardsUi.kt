@@ -90,7 +90,7 @@ fun LiveCardDetails(card: LiveCard, products: List<LiveAccountProduct>, hidden: 
         val linked = card.linkedProducts(products)
         LocalizedText(message(R.string.msg_linked_account), style = MaterialTheme.typography.labelLarge, color = Muted)
         if (linked.isEmpty()) LocalizedText(message(R.string.msg_the_bank_did_not_confirm_a_linked_account))
-        linked.forEach { LocalizedText("${it.account.name} · •••• ${it.account.number.takeLast(4)} · ${it.account.currency}") }
+        linked.forEach { LocalizedText(joinedText(accountDisplayName(it.account), " · •••• ${it.account.number.takeLast(4)} · ${it.account.currency}")) }
         if (card.type == LiveCardType.CREDIT) card.balances.filter { it.debtMinor != null || it.availableMinor != null || it.minimumMinor != null || it.dueDate != null }.forEach { balance ->
             Surface(shape = RoundedCornerShape(20.dp), color = Color.White) {
                 Column(Modifier.fillMaxWidth().padding(18.dp)) {
@@ -111,7 +111,7 @@ fun LiveCardDetails(card: LiveCard, products: List<LiveAccountProduct>, hidden: 
         if (onStatements != null && statementProducts.isNotEmpty()) {
             statementProducts.forEachIndexed { index, product ->
                 OutlinedButton(onClick = { onStatements(product) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-card-statements-$index")) {
-                    LocalizedText(message(R.string.st_for_account, product.account.name, product.account.currency.name))
+                    LocalizedText(message(R.string.st_for_account, accountDisplayName(product.account), product.account.currency.name))
                 }
             }
         } else CardOfficialAction(message(R.string.msg_account_statements), message(R.string.msg_the_statuses_of_this_card_are_consulted_in_bsc))

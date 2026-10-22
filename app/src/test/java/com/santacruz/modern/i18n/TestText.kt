@@ -7,12 +7,13 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /** Read the same Spanish catalog as Android without making pure domain tests use Android. */
 private val spanishStrings by lazy {
-    val source = File("src/main/res/values/strings.xml")
-    val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(source).getElementsByTagName("string")
-    (0 until nodes.length).associate { index ->
-        val node = nodes.item(index)
-        node.attributes.getNamedItem("name").nodeValue to node.textContent.replace("\\'", "'").replace("\\\"", "\"").replace("\\n", "\n")
-    }
+    File("src/main/res/values").listFiles().orEmpty().filter { it.extension == "xml" }.sortedBy { it.name }.flatMap { source ->
+        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(source).getElementsByTagName("string")
+        (0 until nodes.length).map { index ->
+            val node = nodes.item(index)
+            node.attributes.getNamedItem("name").nodeValue to node.textContent.replace("\\'", "'").replace("\\\"", "\"").replace("\\n", "\n")
+        }
+    }.toMap()
 }
 fun CharSequence.spanish(): String = when (this) {
     is ResourceText -> {

@@ -267,7 +267,7 @@
     <string name="msg_the_local_session_was_closed_the_bank_returned_an">La session locale est fermée. La banque a renvoyé une réponse non reconnue.</string>
     <!-- Context: Live sign-out cleared the local session but the bounded bank token-revocation request returned a non-success HTTP status. Display: Outcome notice distinguishes local logout from unconfirmed logout at the bank; never claim the remote session was revoked. Source: network/MobileBankClient.kt:641. Args: none. -->
     <string name="msg_the_local_session_was_closed_we_could_not_confirm">La session locale est fermée. La déconnexion auprès de la banque n’a pas pu être confirmée.</string>
-    <!-- Context: Searchable account/recipient picker; Demo transaction history with search and filters; Demo transaction detail and sharing; Live login, accounts and history. Display: Short account/product type or fallback name in account/recipient selectors and details. Keep it concise; it is a noun, not an action. Source: ui/AccountPicker.kt:129, ui/AccountPicker.kt:187, ui/BankingApp.kt:264, ui/BankingApp.kt:350, ui/LiveBankScreen.kt:1624. -->
+    <!-- Context: Account lists, details and searchable account selectors in live/demo flows. Display: Short account/product noun and fallback title when a packed bank label contains only known identifiers or supplies no name; account numbers and balances are separate. Source: ui/AccountPicker.kt:127, ui/AccountPicker.kt:208, ui/LiveBankScreen.kt:1624, ui/BankingApp.kt:264. Args: none. -->
     <string name="msg_account">Compte</string>
     <!-- Context: Live login, bank challenges, device registration and account reads. Display: App-generated state, validation or result text surfaced by the calling screen. Keep pending, failed and confirmed outcomes distinct; do not translate bank-supplied values. Source: network/MobileBankClient.kt:493. -->
     <string name="msg_confirm_access_from_your_registered_device">Confirmez l\'accès depuis votre appareil enregistré.</string>
@@ -1103,7 +1103,7 @@
     <string name="msg_open_a_selector_to_review_accounts_and_destinations_again">Ouvrez un sélecteur pour revoir à nouveau les comptes et les destinations.</string>
     <!-- Context: Live transfer and payment flow; Completed demo operation receipt. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:481, ui/LiveTransferScreen.kt:485, ui/Operations.kt:219. -->
     <string name="msg_destination">Vers</string>
-    <!-- Context: Live transfer and payment flow; Demo service/card payment entry. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/LiveTransferScreen.kt:485, ui/Operations.kt:135. -->
+    <!-- Context: Live/demo card and service payment form. Display: Registered-service picker label and fallback name for a bank service with no readable holder/alias; the actual contract identifier is on a separate secondary row. Source: ui/AccountPicker.kt:208, ui/LiveTransferScreen.kt:487, ui/Operations.kt:137. Args: none. -->
     <string name="msg_registered_service">Service enregistré</string>
     <!-- Context: Live transfer and payment flow; Demo service/card payment entry. Display: Payment-category chip selecting service bills, the user’s credit cards, or a preselected card. Source: ui/LiveTransferScreen.kt:453, ui/Operations.kt:127. -->
     <string name="msg_services">Services</string>
@@ -1675,7 +1675,7 @@
     <string name="msg_other_cards_a00af">Autres cartes</string>
     <!-- Context: Live card previews, details and usage controls. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/LiveCardsUi.kt:46. -->
     <string name="msg_cards_in_this_account">Cartes liées à ce compte</string>
-    <!-- Context: Searchable account/recipient picker. Display: Secondary account-picker row showing formatted available funds; hidden-balance mode uses a separate masked value. Source: ui/AccountPicker.kt:170. Args: %1$s = formatted available amount/currency. -->
+    <!-- Context: Own-account choices in live/demo transfer, payment and history pickers. Display: Secondary result row and selected-field supporting text showing bank-reported available funds; equivalent full account numbers/currency aliases may obtain the amount from one loaded summary, never a suffix or ambiguous row. Privacy uses a separate mask and unknown amounts are not invented. Source: ui/AccountPicker.kt:183. Args: %1$s = formatted available amount and currency. -->
     <string name="msg_available_6649b">%1$s disponibles</string>
     <!-- Context: Searchable account/recipient picker. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/AccountPicker.kt:84. -->
     <string name="msg_select_or_search">Sélectionner ou rechercher</string>

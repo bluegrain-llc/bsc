@@ -30,7 +30,8 @@ class AccountSourceScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private enum class QuoteCosts { ZERO, FEES, MISSING }
     private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false, val quoteCosts: QuoteCosts = QuoteCosts.ZERO,
-        val codedPayerType: Boolean = false, val secondService: Boolean = false, val servicePayerNumber: String? = null) : BankTransport {
+        val codedPayerType: Boolean = false, val secondService: Boolean = false, val servicePayerNumber: String? = null,
+        val packedServiceLabel: Boolean = false) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         var remainingFailures = if (failingContext != null) 1 else 0
@@ -52,10 +53,11 @@ class AccountSourceScreenTest {
                         else if (enrichSameBankPayer && route == "getAccountsThirdPartyPayees") ",\"typeShortName\":\"SAVINGS\""
                         else if (conflictOtherBankPayer && route == "getInterbankingPayees") ",\"typeShortName\":\"CHECKING\"" else ""
                     val priorPayer = if (ambiguousEnrichedPayer && route == "getAccountsThirdPartyPayees") ",{\"number\":\"$chosen\",\"currency\":\"$chosenCurrency\",\"alias\":\"Chosen bank account\"}" else ""
-                    val contract = if (route == "getContractServices") ",\"contractNumber\":\"fictional-service-contract\"" else ""
+                    val contract = if (route == "getContractServices") ",\"contractNumber\":\"${if (packedServiceLabel) "7654321" else "fictional-service-contract"}\"" else ""
+                    val destinationName = if (packedServiceLabel && route == "getContractServices") "ALEX RIVERA/7654321" else "Fictional destination"
                     val otherPayer = if (singlePayer) "" else """{"number":"999999","currency":"DOP","alias":"Other account"},"""
                     val extraService = if (secondService && route == "getContractServices") """,{"number":"200003","currency":"DOP","alias":"Second fictional service","payeeType":"SERVICE","companyId":18,"contractNumber":"second-fictional-contract"}""" else ""
-                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType$sourceMask}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract$recipientMask}$extraService]}"""
+                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType$sourceMask}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"$destinationName","payeeType":"$payeeType","companyId":17$contract$recipientMask}$extraService]}"""
                 }
                 route == "getCreditCardBalance" -> paymentBalances?.let { JsonObject(it + ("currency" to JsonPrimitive("DOP"))).toString() }
                     ?: """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
@@ -89,7 +91,7 @@ class AccountSourceScreenTest {
         }
     }
     private fun launch(bank: Bank, payment: Boolean = false, scoped: Boolean = true, language: State<String>? = null, textScale: State<Float>? = null,
-        loggedIn: Boolean = true, onSessionExpired: (() -> Unit)? = null): MobileBankClient {
+        loggedIn: Boolean = true, onSessionExpired: (() -> Unit)? = null, accountProducts: List<LiveAccountProduct> = emptyList()): MobileBankClient {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
         if (loggedIn) runBlocking { client.login("fake-user", "fake-password") }
@@ -106,7 +108,7 @@ class AccountSourceScreenTest {
                 LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 SantaCruzTheme { LiveTransferScreen(client, {}, {}, paymentMode = payment,
                     initialSourceAccount = if (scoped) Account("selected", "Chosen summary account", "000123456", Currency.DOP, 1000000) else null,
-                    onSessionExpired = onSessionExpired) }
+                    onSessionExpired = onSessionExpired, accountProducts = accountProducts) }
             }
         }
         return client
@@ -217,6 +219,82 @@ class AccountSourceScreenTest {
             androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
         assertTrue(bank.quotes.isEmpty())
         assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun paymentPayerShowsAvailableSummaryBalanceDespitePaddingAndCurrencyAlias() {
+        val bank = Bank()
+        val product = LiveAccountProduct(Account("selected", "Savings/000123456", "000123456", Currency.DOP, 123456),
+            buildJsonObject { put("accountType", "SAVINGS"); put("availableBalance", "1234.56") })
+        launch(bank, payment = true, scoped = false, accountProducts = listOf(product))
+        waitFor("live-payment-amount")
+        pickerInput("live-payment-source").performScrollTo().performClick()
+        compose.onNodeWithText("RD$ 1,234.56 disponibles").assertIsDisplayed()
+        compose.onNode(hasText("Ahorros · •••• 123456", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithText("RD$ 1,234.56 disponibles").assertExists()
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun servicePickerSeparatesPackedHolderAndContractAndQuotesOriginalBankIdentity() {
+        val bank = Bank(packedServiceLabel = true)
+        launch(bank, payment = true)
+        waitFor("live-payment-amount")
+        compose.onNodeWithText("Servicios").performScrollTo().performClick()
+        pickerInput("live-payment-destination").performScrollTo().performClick()
+        compose.onNodeWithText("ALEX RIVERA/7654321").assertDoesNotExist()
+        compose.onNodeWithText("Número de contrato: •••• 654321 · RD$").assertIsDisplayed()
+        compose.onNode(hasText("ALEX RIVERA") and hasClickAction()).performClick()
+        waitFor("live-balance-currentBalance")
+        pickerInput("live-payment-destination").assertTextContains("ALEX RIVERA")
+        compose.onNodeWithTag("live-balance-currentBalance").performScrollTo().performClick()
+        compose.onNodeWithTag("live-payment-next").performScrollTo().performClick()
+        waitFor("live-payment-submit")
+        compose.onNodeWithText("ALEX RIVERA · •••• 654321 · DOP").assertExists()
+        assertEquals("200002", bank.quotes.single()["payeeID"]!!.jsonPrimitive.content)
+        assertEquals("7654321", bank.quotes.single()["contractNumber"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun serviceAndPayerIdentitiesFitAllLanguagesAndLargeTextWithoutRepeatingReads() {
+        val language = mutableStateOf("es")
+        val scale = mutableStateOf(1f)
+        val bank = Bank(packedServiceLabel = true)
+        val product = LiveAccountProduct(Account("selected", "Owner/000123456", "000123456", Currency.DOP, 123456),
+            buildJsonObject { put("accountType", "SAVINGS"); put("availableBalance", "1234.56") })
+        launch(bank, payment = true, scoped = false, language = language, textScale = scale, accountProducts = listOf(product))
+        waitFor("live-payment-amount")
+        compose.onNodeWithText("Servicios").performScrollTo().performClick()
+        pickerInput("live-payment-source").performScrollTo().performClick()
+        compose.onNode(hasText("Ahorros · •••• 123456", substring = true) and hasClickAction()).performClick()
+        pickerInput("live-payment-destination").performScrollTo().performClick()
+        compose.onNode(hasText("ALEX RIVERA") and hasClickAction()).performClick()
+        waitFor("live-balance-currentBalance")
+        val reads = bank.routes.toList()
+        val folder = java.io.File(compose.activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in listOf("es", "en", "de", "fr", "ru", "uk", "pt")) {
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { language.value = tag; scale.value = size }
+                pickerInput("live-payment-source").performScrollTo().assertIsDisplayed()
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                pickerInput("live-payment-source").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                assertTrue(layouts.isNotEmpty())
+                val width = pickerInput("live-payment-source").fetchSemanticsNode().boundsInRoot.width
+                layouts.forEach { layout ->
+                    assertFalse("$tag/$size clips the selected account", layout.hasVisualOverflow)
+                    assertTrue("$tag/$size overflows the account field", layout.size.width <= width)
+                }
+                pickerInput("live-payment-destination").assertTextContains("ALEX RIVERA").assertIsDisplayed()
+                compose.onNodeWithText("ALEX RIVERA/7654321").assertDoesNotExist()
+                compose.onNodeWithText("654321", substring = true).assertExists()
+                compose.onRoot().captureToImage().asAndroidBitmap().let { image ->
+                    java.io.File(folder, "$tag-service-identities-$size.png").outputStream().use {
+                        image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                }
+                assertEquals(reads, bank.routes)
+                assertTrue(bank.quotes.isEmpty())
+            }
+        }
     }
     private fun verifyBalanceChoices(service: Boolean) {
         val amounts = linkedMapOf("minPayment" to "12.34", "currentBalance" to "150.00", "duePayment" to "98.76", "balanceAtCutoff" to "88.50")

@@ -65,7 +65,7 @@ fun TransferScreen(vm: AppViewModel, state: BankState, onBeneficiaries: () -> Un
     val options = when (type) {
         "own" -> state.accounts.filter { it.id != source.id && it.currency == source.currency }.map { ownAccountOption(it.id, it, vm.balanceHidden) }
         else -> state.beneficiaries.filter { it.currency == source.currency && it.kind == if (type == "same") BeneficiaryKind.SAME_BANK else BeneficiaryKind.OTHER_BANK }
-            .map { AccountPickerOption(it.id, it.name, "${it.bank} · •••• ${it.accountNumber.takeLast(6)} · ${if (it.currency == Currency.DOP) "RD$" else "USD"}", "${it.name} ${it.bank} ${it.accountNumber} ${it.currency.name}") }
+            .map { AccountPickerOption(it.id, bankDisplayLabel(it.name, it.accountNumber), "${bankDisplayLabel(it.bank)} · •••• ${it.accountNumber.takeLast(6)} · ${if (it.currency == Currency.DOP) "RD$" else "USD"}", "${it.name} ${it.bank} ${it.accountNumber} ${it.currency.name}") }
     }
     LaunchedEffect(source.id, type) { if (options.none { it.id == destinationId }) destinationId = options.firstOrNull()?.id ?: "" }
     Page(message(R.string.msg_transfer), message(R.string.msg_a_destiny_an_amount_everything_clear)) {
@@ -112,12 +112,14 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
     }
     val bills = state.bills.filter { it.currency == source.currency && !it.paid }
     val cards = state.cards.filter { it.currency == source.currency && it.outstandingMinor > 0 }
-    val options = if (type == "services") bills.map { it.id to joinedText(demoText(it.name), " · ${it.contract}") } else cards.map { it.id to joinedText(demoText(it.name), " · •••• ${it.number.takeLast(4)}") }
+    val options = if (type == "services") bills.map { AccountPickerOption(it.id, demoText(bankDisplayLabel(it.name, it.contract)),
+        joinedText(message(R.string.ux_service_contract_number), ": •••• ${it.contract.takeLast(6)} · ${it.currency.name}"), "${it.name} ${it.contract} ${it.currency.name}") }
+        else cards.map { AccountPickerOption(it.id, demoText(bankDisplayLabel(it.name, it.number)), "•••• ${it.number.takeLast(4)} · ${it.currency.name}", "${it.name} ${it.number} ${it.currency.name}") }
     val bill = bills.find { it.id == selectedId }
     val card = cards.find { it.id == selectedId }
     LaunchedEffect(source.id, type, options) {
-        if (options.none { it.first == selectedId }) {
-            selectedId = options.firstOrNull()?.first ?: ""
+        if (options.none { it.id == selectedId }) {
+            selectedId = options.firstOrNull()?.id ?: ""
             val initial = if (type == "services") bills.firstOrNull()?.amountMinor else cards.firstOrNull()?.minimumMinor
             amount = initial?.let { BigDecimal.valueOf(it, 2).toPlainString() } ?: ""
         }
@@ -133,7 +135,7 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
             EmptyState(message(R.string.msg_everything_up_to_date_on, source.currency), message(R.string.msg_there_are_no_outstanding_in_this_coin, if (type == "services") message(R.string.msg_services_5cbd4) else message(R.string.msg_cards)))
         } else {
             AccountPicker(if (type == "services") message(R.string.msg_registered_service) else message(R.string.msg_card), selectedId,
-                options.map { (id, name) -> AccountPickerOption(id, name, source.currency.name, name) }, { id ->
+                options, { id ->
                 selectedId = id
                 val initial = if (type == "services") bills.find { it.id == id }?.amountMinor else cards.find { it.id == id }?.minimumMinor
                 amount = initial?.let { BigDecimal.valueOf(it, 2).toPlainString() } ?: ""
@@ -166,7 +168,7 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
         }
         if (state.bills.any { it.paid } && type == "services") {
             SectionTitle(message(R.string.msg_paid_services))
-            state.bills.filter { it.paid }.forEach { LocalizedText(message(R.string.msg_paid_on_trial, it.name), color = Teal, style = MaterialTheme.typography.bodyMedium) }
+            state.bills.filter { it.paid }.forEach { LocalizedText(message(R.string.msg_paid_on_trial, bankDisplayLabel(it.name, it.contract)), color = Teal, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }
@@ -182,8 +184,8 @@ fun ReviewScreen(vm: AppViewModel, state: BankState) {
         LocalizedText(Money.format(pending.amountMinor, source.currency), style = MaterialTheme.typography.headlineLarge)
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                DetailLine(message(R.string.msg_from), joinedText(demoText(source.name), " · •••• ${source.number.takeLast(4)}"))
-                DetailLine(message(R.string.msg_towards), pending.destination)
+                DetailLine(message(R.string.msg_from), joinedText(accountDisplayName(source, demo = true), " · •••• ${source.number.takeLast(4)}"))
+                DetailLine(message(R.string.msg_towards), bankDisplayLabel(pending.destination))
                 if (pending.note.isNotEmpty()) DetailLine(message(R.string.msg_concept), pending.note)
                 HorizontalDivider(color = Border, modifier = Modifier.padding(vertical = 10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { LocalizedText(message(R.string.msg_testing_commission), color = Muted); LocalizedText(Money.format(0, source.currency)) }
@@ -215,8 +217,8 @@ fun ReceiptScreen(receipt: Receipt, state: BankState, onFinish: () -> Unit) {
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.padding(20.dp)) {
                 DetailLine(message(R.string.msg_operation), demoText(receipt.title))
-                DetailLine(message(R.string.msg_from), source?.let { joinedText(demoText(it.name), " · •••• ${it.number.takeLast(4)}") } ?: receipt.sourceAccountId)
-                DetailLine(message(R.string.msg_destination), receipt.destination)
+                DetailLine(message(R.string.msg_from), source?.let { joinedText(accountDisplayName(it, demo = true), " · •••• ${it.number.takeLast(4)}") } ?: receipt.sourceAccountId)
+                DetailLine(message(R.string.msg_destination), bankDisplayLabel(receipt.destination))
                 DetailLine(message(R.string.msg_date), dateText(receipt.timestamp, true))
                 DetailLine(message(R.string.msg_test_reference), receipt.reference)
                 if (receipt.note.isNotBlank()) DetailLine(message(R.string.msg_concept), receipt.note)

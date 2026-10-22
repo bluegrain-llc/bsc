@@ -276,12 +276,12 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                         Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                             Column(Modifier.fillMaxWidth().padding(20.dp)) {
                                 DetailLine(message(R.string.msg_destination_account), draft.contractNumber)
-                                if (draft.alias.isNotBlank()) DetailLine(message(R.string.msg_aliases), draft.alias)
+                                if (draft.alias.isNotBlank()) DetailLine(message(R.string.msg_aliases), bankDisplayLabel(draft.alias, draft.contractNumber))
                                 if (draft.kind == LiveBeneficiaryKind.OTHER_BANK) {
                                     draft.bank?.let { DetailLine(message(R.string.msg_bank), lookupLabel(it)) }
                                     draft.accountType?.let { DetailLine(message(R.string.msg_account_type), lookupLabel(it)) }
                                     DetailLine(message(R.string.msg_identification), "${draft.identificationType} · ${draft.identificationNumber}")
-                                    if (draft.customerName.isNotBlank()) DetailLine(message(R.string.msg_name_entered), draft.customerName)
+                                    if (draft.customerName.isNotBlank()) DetailLine(message(R.string.msg_name_entered), bankDisplayLabel(draft.customerName, draft.contractNumber))
                                 }
                                 if (draft.currencies.isNotEmpty()) DetailLine(message(R.string.msg_selected_currencies), joinText(draft.currencies.map(::lookupLabel), " · "))
                                 if (draft.comment.isNotBlank()) DetailLine(message(R.string.msg_comment), draft.comment)
@@ -520,15 +520,19 @@ private fun CurrencyChoices(currencies: List<JsonObject>, selected: Set<Int>, en
 
 @Composable
 private fun BeneficiaryRow(beneficiary: LiveBankBeneficiary, onDelete: (() -> Unit)?, deleteTag: String = "live-beneficiaries-delete-entry") {
+    val identifiers = listOfNotNull(beneficiary.number, beneficiary.raw.beneficiaryText("payeeNumber"),
+        beneficiary.raw.beneficiaryText("contractNumber"), beneficiary.raw.beneficiaryText("accountNumber")).toTypedArray()
+    val name = bankDisplayLabel(beneficiary.name, *identifiers)
+    val title = bankDisplayLabel(beneficiary.alias, *identifiers).ifBlank { name }.ifBlank { beneficiary.maskedNumber }
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                LocalizedText(beneficiary.alias.takeIf(String::isNotBlank) ?: beneficiary.name.takeIf(String::isNotBlank) ?: beneficiary.maskedNumber, style = MaterialTheme.typography.titleMedium)
-                if (beneficiary.name.isNotBlank() && beneficiary.name != beneficiary.alias) LocalizedText(beneficiary.name, style = MaterialTheme.typography.bodyMedium)
-                if (beneficiary.bankName.isNotBlank()) LocalizedText(beneficiary.bankName, color = Muted, style = MaterialTheme.typography.bodySmall)
+                LocalizedText(title, style = MaterialTheme.typography.titleMedium)
+                if (name.isNotBlank() && name != title) LocalizedText(name, style = MaterialTheme.typography.bodyMedium)
+                if (beneficiary.bankName.isNotBlank()) LocalizedText(bankDisplayLabel(beneficiary.bankName), color = Muted, style = MaterialTheme.typography.bodySmall)
                 LocalizedText("${beneficiary.maskedNumber}${beneficiary.currency.takeIf(String::isNotBlank)?.let { " · $it" } ?: ""}", color = Muted, style = MaterialTheme.typography.bodySmall)
             }
-            if (onDelete != null) IconButton(onClick = onDelete, modifier = Modifier.testTag(deleteTag)) { LocalizedIcon(Icons.Default.DeleteOutline, message(R.string.msg_delete_83a8a, beneficiary.alias.ifBlank { beneficiary.name }), tint = Muted) }
+            if (onDelete != null) IconButton(onClick = onDelete, modifier = Modifier.testTag(deleteTag)) { LocalizedIcon(Icons.Default.DeleteOutline, message(R.string.msg_delete_83a8a, title), tint = Muted) }
         }
     }
 }
@@ -559,11 +563,14 @@ private fun BeneficiaryContract(contract: LiveBeneficiaryResult.Contract, busy: 
 
 private class BeneficiaryUiLifetime { var active = true }
 private fun JsonObject.beneficiaryText(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
-private fun lookupLabel(row: JsonObject): CharSequence = listOf("label", "name", "typeName", "description", "shortName", "value", "bankID", "ID").firstNotNullOfOrNull { row.beneficiaryText(it)?.takeIf(String::isNotBlank) }?.let(::plainBankText) ?: message(R.string.msg_data_without_label)
+private fun lookupLabel(row: JsonObject): CharSequence = listOf("label", "name", "typeName", "description", "shortName", "value", "bankID", "ID").firstNotNullOfOrNull { row.beneficiaryText(it)?.takeIf(String::isNotBlank) }?.let { bankDisplayLabel(plainBankText(it).toString()) } ?: message(R.string.msg_data_without_label)
 private fun validatedRecipientDetails(raw: JsonObject): List<Pair<CharSequence, CharSequence>> {
     val info = (raw["PayeesInfo"] as? JsonObject) ?: raw
     val fields = listOf("customerName" to message(R.string.msg_name_verified), "FullName" to message(R.string.msg_name_verified), "name" to message(R.string.msg_name), "typeName" to message(R.string.msg_account_type), "type" to message(R.string.msg_type_code), "currency" to message(R.string.msg_verified_currency), "contractNumber" to message(R.string.msg_verified_account))
-    return fields.mapNotNull { (key, label) -> info.entries.firstOrNull { it.key.equals(key, true) }?.value?.let { it as? JsonPrimitive }?.contentOrNull?.takeIf(String::isNotBlank)?.let { label to plainBankText(it) } }
+    return fields.mapNotNull { (key, label) -> info.entries.firstOrNull { it.key.equals(key, true) }?.value?.let { it as? JsonPrimitive }?.contentOrNull?.takeIf(String::isNotBlank)?.let {
+        val text = plainBankText(it)
+        label to if (key in setOf("customerName", "FullName", "name", "typeName")) bankDisplayLabel(text.toString(), info.beneficiaryText("contractNumber").orEmpty()) else text
+    } }
 }
 private fun beneficiaryAcknowledgment(raw: JsonElement): List<Pair<CharSequence, CharSequence>> {
     val objects = when (raw) { is JsonObject -> listOf(raw); is JsonArray -> raw.mapNotNull { it as? JsonObject }; else -> emptyList() }

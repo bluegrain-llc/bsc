@@ -19,8 +19,9 @@ class AccountPickerTest {
             assertEquals("Dino chiti", liveAccountOption("2", party, own = false).title.spanish())
             assertEquals(name, party.raw["customerName"]!!.toString().trim('"'))
         }
-        listOf("Dino chiti/Another holder", "AC/DC", "Dino chiti/", "/Dino chiti", "Dino chiti").forEach { name ->
-            assertEquals(name, recipientDisplayName(name))
+        listOf("Dino chiti/Another holder" to "Dino chiti · Another holder", "AC/DC" to "AC · DC",
+            "Dino chiti/" to "Dino chiti", "/Dino chiti" to "Dino chiti", "Dino chiti" to "Dino chiti").forEach { (name, expected) ->
+            assertEquals(expected, bankDisplayLabel(name))
         }
     }
 
@@ -160,14 +161,14 @@ class AccountPickerTest {
         })
         for (mask in listOf("001234567890", "****001234567890")) {
             val unnamed = source(mask)
-            assertEquals("•••• 567890 · •••• 567890 · DOP", livePartySummary(unnamed))
+            assertEquals("•••• 567890 · DOP", livePartySummary(unnamed))
             assertFalse(livePartySummary(unnamed).contains("001234567890"))
             assertEquals(mask, unnamed.raw["maskedNumber"]!!.toString().trim('"'))
             for (label in listOf("alias", "name")) {
-                assertEquals("Banco: nombre / original · •••• 567890 · DOP", livePartySummary(source(mask, label)))
+                assertEquals("Banco: nombre · original · •••• 567890 · DOP", livePartySummary(source(mask, label)))
             }
         }
-        assertEquals("Banco: nombre / original · •••• 7890 · DOP", livePartySummary(source(labelKey = "alias")))
+        assertEquals("Banco: nombre · original · •••• 7890 · DOP", livePartySummary(source(labelKey = "alias")))
     }
 
     @Test fun passiveCardRecipientSummaryCapsExplicitAndBankReportedCardsToFourDigits() {
@@ -175,14 +176,61 @@ class AccountPickerTest {
             put("number", "700707"); put("payeeNumber", "5555444433332222"); put("currency", "USD")
             put("maskedNumber", "****33332222"); type?.let { put("payeeType", it) }
         })
-        assertEquals("•••• 2222 · •••• 2222 · USD", livePartySummary(recipient(), own = false, card = true))
-        assertEquals("•••• 2222 · •••• 2222 · USD", livePartySummary(recipient("CREDIT_CARD"), own = false))
+        assertEquals("•••• 2222 · USD", livePartySummary(recipient(), own = false, card = true))
+        assertEquals("•••• 2222 · USD", livePartySummary(recipient("CREDIT_CARD"), own = false))
         val named = LiveParty(buildJsonObject {
             recipient("CREDIT_CARD").raw.forEach { (key, value) -> put(key, value) }
             put("alias", "Tarjeta: nombre original")
         })
         assertEquals("Tarjeta: nombre original · •••• 2222 · USD", livePartySummary(named, own = false))
         assertEquals("5555444433332222", named.raw["payeeNumber"]!!.toString().trim('"'))
+    }
+
+    @Test fun packedBankLabelsSeparateNamesAndKnownIdentifiersWithoutChangingRawRecords() {
+        val party = LiveParty(buildJsonObject {
+            put("number", "700707"); put("payeeNumber", "007654321"); put("currency", "DOP")
+            put("customerName", "ALEX RIVERA / ALEX RIVERA / 7654321")
+        })
+        val raw = party.raw.toString()
+        val option = liveAccountOption("recipient", party, own = false)
+        assertEquals("ALEX RIVERA", option.title.spanish())
+        assertEquals("•••• 654321 · RD$", option.detail.spanish())
+        assertEquals(listOf(option), filterAccountOptions(listOf(option), "ALEX/7654321"))
+        assertEquals(raw, party.raw.toString())
+        assertEquals("ALEX RIVERA · 9997654321", bankDisplayLabel("ALEX RIVERA/9997654321", "7654321"))
+    }
+
+    @Test fun servicePresentsHolderProviderAndActualContractInsteadOfRegistrationId() {
+        val party = LiveParty(buildJsonObject {
+            put("number", "700707"); put("currency", "RD$"); put("contractNumber", "7654321")
+            put("alias", "ALEX RIVERA/7654321"); put("companyName", "Utilities/Caribbean")
+            put("maskedNumber", "****0707")
+        })
+        val raw = party.raw.toString()
+        val option = liveAccountOption("service", party, own = false, service = true)
+        assertEquals("ALEX RIVERA", option.title.spanish())
+        assertEquals("Utilities · Caribbean · Número de contrato: •••• 654321 · RD$", option.detail.spanish())
+        assertFalse(option.detail.spanish().contains("0707"))
+        assertEquals("ALEX RIVERA · •••• 654321 · RD$", livePartySummary(party, own = false, service = true))
+        assertEquals(listOf(option), filterAccountOptions(listOf(option), "caribbean 7654321"))
+        assertTrue(filterAccountOptions(listOf(option), "700707").isEmpty())
+        assertEquals(raw, party.raw.toString())
+    }
+
+    @Test fun availableBalanceUsesNormalizedFullAccountAndCurrencyWithoutSuffixOrAmbiguousFallback() {
+        val product = LiveAccountProduct(Account("account", "Owner/001234567890", "001234567890", Currency.DOP, 45678),
+            buildJsonObject { put("accountType", "SAVINGS"); put("availableBalance", "456.78") })
+        for (currency in listOf("DOP", "RD$", " pesos ")) {
+            val party = LiveParty(buildJsonObject { put("number", "1234567890"); put("currency", currency) })
+            val option = liveAccountOption("payer", party, own = true, products = listOf(product))
+            assertTrue(option.detail.spanish(), option.detail.spanish().contains("456.78"))
+            assertFalse(liveAccountOption("payer", party, own = true, products = listOf(product), hideBalance = true).detail.spanish().contains("456.78"))
+            assertFalse(liveAccountOption("payer", party, own = true, products = listOf(product, product)).detail.spanish().contains("456.78"))
+            val different = product.copy(account = product.account.copy(number = "991234567890"))
+            assertFalse(liveAccountOption("payer", party, own = true, products = listOf(different)).detail.spanish().contains("456.78"))
+        }
+        val rawBalance = LiveParty(buildJsonObject { put("number", "1234567890"); put("currency", "US$"); put("availableBalance", "98.76") })
+        assertTrue(liveAccountOption("payer", rawBalance, own = true).detail.spanish().contains("USD 98.76"))
     }
 
 }

@@ -19,9 +19,14 @@ container. Code 37 is consumed; a future candidate needs a higher committed
 version even though this local update has no promoted version tag.
 The subsequent local owner update **1.12.10 (39)** is registered as
 `owner-build-39`, with exact source and signed original retained. Code 39 is
-consumed; the next committed candidate is **1.12.11 (40)**. Its local upgrade
-scope covers the previously installed owner build 37 on API 35 in both token
-states; this does not claim the full GitHub release matrix.
+consumed. That update’s local upgrade scope covers the previously installed
+owner build 37 on API 35 in both token states; this does not claim the full GitHub release matrix.
+The centered-home local owner update **1.12.11 (40)** is registered as
+`owner-build-40`, with exact merged source and signed original retained. The
+exact APK replaced owner build 39 on fresh offline API 35 emulators in both
+pending and active token states, preserving saved access, token state and UID.
+This records local verification only. Code 40 is consumed; the next committed
+candidate is **1.12.12 (41)**.
 
 ## Source reconciliation
 
@@ -310,7 +315,7 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.11 (40), above local code 39.
+version; the current forward candidate is 1.12.12 (41), above local code 40.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.

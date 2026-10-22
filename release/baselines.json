@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "com.santacruz.modern",
   "certificateSha256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
-  "ownerBuildFloor": 39,
+  "ownerBuildFloor": 40,
   "baselines": [
     {
       "id": "owner-build-32",
@@ -105,13 +105,28 @@
       "sha256": "5a399f2a9ff376c032a20d9397e5158655750f6ced65c82ffa2fe20f22fb2f79",
       "releaseTag": "upgrade-baselines",
       "asset": "owner-build-39.apk",
-      "role": "previous-owner-build",
+      "role": "retained-owner-build",
       "source": {
         "kind": "commit",
         "sha": "2f0b9e8441d54f0f1a0ee011e78b0050c9b990b7",
         "description": "Owner-authorized local signed live build with retained identity/configuration; exact APK tested from 1.12.8 owner-build-37 on offline API 35 pending/active token states. No GitHub candidate or promotion evidence is claimed."
       },
       "fixtureSource": "2f0b9e8441d54f0f1a0ee011e78b0050c9b990b7"
+    },
+    {
+      "id": "owner-build-40",
+      "versionName": "1.12.11",
+      "versionCode": 40,
+      "sha256": "38da7b7abf3fe74602638e4bc76007c1953b7dfb490bc143b9a738d86fbaa87f",
+      "releaseTag": "upgrade-baselines",
+      "asset": "owner-build-40.apk",
+      "role": "previous-owner-build",
+      "source": {
+        "kind": "commit",
+        "sha": "c27fd8acc7054ca0ff1234080ffcb07ad2386182",
+        "description": "Owner-authorized local signed live build with retained identity/configuration; exact APK tested from owner-build-39 on offline API 35 pending/active token states. No GitHub candidate or promotion evidence is claimed."
+      },
+      "fixtureSource": "c27fd8acc7054ca0ff1234080ffcb07ad2386182"
     }
   ],
   "persistenceBoundaries": [

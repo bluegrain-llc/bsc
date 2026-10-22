@@ -376,12 +376,39 @@ class LiveScreenTest {
         val bank = FakeBank(token = true)
         launch(bank); signIn()
         compose.waitUntil(10000) { compose.onAllNodesWithTag("live-challenge-answer").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("live-challenge-answer").performTextInput("654321")
-        fillSystemCode()
-        compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
-        waitForText("Cuenta del simulador")
-        assertEquals("654321", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
+        try {
+            compose.onNodeWithTag("live-challenge-answer").performTextInput("654321")
+            fillSystemCode()
+            // Password semantics expose only the masked length; the posted answer is checked below.
+            compose.onNodeWithTag("live-challenge-answer").assert(SemanticsMatcher.expectValue(
+                SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("••••••")))
+            compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
+            compose.onNodeWithTag("live-challenge-submit").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+            waitForText("Cuenta del simulador")
+            assertEquals("654321", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
+        } catch (failure: Throwable) {
+            // Only fictional fixture data; retain the failed state before Activity teardown.
+            runCatching {
+                val diagnostics = buildString {
+                    appendLine("Bank paths: ${bank.paths.toList()}")
+                    appendLine("Answered challenge: ${bank.answeredChallenge}")
+                    val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
+                    runCatching { roots.fetchSemanticsNodes().size }.onSuccess { count ->
+                        appendLine("Compose roots: $count")
+                        repeat(count) { index ->
+                            appendLine("Root $index:")
+                            appendLine(runCatching { roots[index].printToString() }.getOrElse { "Tree capture failed: $it" })
+                        }
+                    }.onFailure { appendLine("Roots unavailable: $it") }
+                }
+                android.util.Log.e("LoginFixtureDiagnostics", diagnostics)
+                val directory = java.io.File(compose.activity.getExternalFilesDir(null), "login-diagnostics").apply { mkdirs() }
+                java.io.File(directory, "manual-fallback.txt").writeText(diagnostics)
+            }.onFailure { diagnosticFailure ->
+                runCatching { android.util.Log.e("LoginFixtureDiagnostics", "Failure diagnostics unavailable", diagnosticFailure) }
+            }
+            throw failure
+        }
     }
     private class FakeSavedLogin(var saved: Boolean, private val biometricsAvailable: Boolean = true) : SavedLogin {
         var username: String? = if (saved) "fake-user" else null

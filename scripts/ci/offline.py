@@ -61,22 +61,36 @@ for apk in apks:
 result_code = 0
 import time
 deadline = time.monotonic() + 2400
-with (a.output / 'instrumentation.txt').open('w') as log:
-    for batch in batches(selected, api):
-        print(f"Running {batch[0].split('#')[0]}: {len(batch)} selected tests", flush=True)
-        args = [adb, '-s', a.serial, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
-            ','.join('com.santacruz.modern.' + test for test in batch), '-e', 'pageSize16k', str(a.page_size_16k).lower(),
-            'com.santacruz.modern.test/androidx.test.runner.AndroidJUnitRunner']
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            result_code = 1
-            break
+with (a.output / 'instrumentation.txt').open('w') as log, (a.output / 'logcat-continuous.txt').open('w') as device_log:
+    # The emulator/configuration guards above limit this stream to fictional fixtures.
+    logger = subprocess.Popen([str(adb), '-s', a.serial, 'logcat', '-v', 'threadtime'],
+        stdout=device_log, stderr=subprocess.STDOUT)
+    try:
+        for batch in batches(selected, api):
+            print(f"Running {batch[0].split('#')[0]}: {len(batch)} selected tests", flush=True)
+            args = [adb, '-s', a.serial, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
+                ','.join('com.santacruz.modern.' + test for test in batch), '-e', 'pageSize16k', str(a.page_size_16k).lower(),
+                'com.santacruz.modern.test/androidx.test.runner.AndroidJUnitRunner']
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                result_code = 1
+                break
+            try:
+                result = subprocess.run(list(map(str, args)), stdout=log, stderr=subprocess.STDOUT, timeout=min(900, remaining))
+                result_code = result_code or result.returncode
+            except subprocess.TimeoutExpired:
+                result_code = 1
+                break
+    finally:
         try:
-            result = subprocess.run(list(map(str, args)), stdout=log, stderr=subprocess.STDOUT, timeout=min(900, remaining))
-            result_code = result_code or result.returncode
-        except subprocess.TimeoutExpired:
-            result_code = 1
-            break
+            logger.terminate()
+            try:
+                logger.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                logger.kill()
+                logger.wait(timeout=5)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            device_log.write(f'Logcat cleanup failed: {error}\n')
 cases = results((a.output / 'instrumentation.txt').read_text())
 junit(cases, a.output / 'junit.xml')
 counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'failed', 'skipped']}
@@ -88,8 +102,8 @@ disabled = run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d']).s
 report['disabledGuestLaunchers'] = [name for name in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher'] if 'package:' + name in disabled]
 report['uiBootstrap'] = __import__('json').loads(os.environ.get('BSC_GUEST_UI_BOOTSTRAP', '{"status":"not-requested"}'))
 write(a.output / 'offline.json', report)
-# These locations contain only screenshots taken by fictional fixtures.
-for folder in ['language-qa', 'revision-language-qa', 'publishing-qa', 'publishing-assets']:
+# These locations contain only screenshots and diagnostics from fictional fixtures.
+for folder in ['language-qa', 'revision-language-qa', 'publishing-qa', 'publishing-assets', 'login-diagnostics']:
     subprocess.run([str(adb), '-s', a.serial, 'pull', '/sdcard/Android/data/com.santacruz.modern/files/' + folder, str(a.output / folder)], capture_output=True)
 print(counts, flush=True)
 if result_code or counts['failed'] or counts['skipped'] or sorted(actual) != sorted(selected):

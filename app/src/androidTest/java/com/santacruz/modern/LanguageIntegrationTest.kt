@@ -854,7 +854,7 @@ class LanguageIntegrationTest {
         var signedOut by mutableStateOf(false)
         var proofChecks = 0
         var contractReads = 0
-        content { key(screen) { NativeTokenScreen(if (signedOut) null else client, {}, store, onSignIn = {}) } }
+        content { key(screen) { if (screen > 0) NativeTokenScreen(if (signedOut) null else client, {}, store, onSignIn = {}) } }
         val fontScale = displayContext.resources.configuration.fontScale
         for (tag in AppLanguage.supported.keys) {
             language(tag)

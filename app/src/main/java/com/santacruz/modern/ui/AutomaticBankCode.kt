@@ -79,20 +79,21 @@ fun rememberAutomaticBankCode(
         }
     }
     LaunchedEffect(scopeKey, state.scope, mediaLoaded, media, preferred, enabled, foreground, state.selected, state.requested, mediaFailed) {
-        if (scopeKey == null || state.scope != scopeKey || !enabled || !foreground || !mediaLoaded || mediaFailed) return@LaunchedEffect
+        if (scopeKey == null || state.scope != scopeKey || !enabled || !foreground) return@LaunchedEffect
+        // The direct challenge itself establishes SMS delivery. An optional alternatives read
+        // must not prevent assistance for the message that the bank has already sent.
+        if (state.selected == null && directSms) {
+            state.selected = BankTokenMedium("SMS", "SMS"); state.requested = true
+        }
+        if (!mediaLoaded || mediaFailed) return@LaunchedEffect
         if (state.selected == null) {
             if (!automaticDelivery) state.requested = true
-            // A direct SMS challenge already caused delivery, even when alternatives are offered.
-            if (directSms) {
-                state.selected = BankTokenMedium("SMS", "SMS"); state.requested = true
-            } else {
-                state.selected = if (purpose != VerificationPurpose.EXPLICIT)
-                    media.singleOrNull { it.supported && it.shortName == "SMS" }
-                        ?: media.singleOrNull { it.supported && it.shortName == preferred }
-                        ?: media.singleOrNull { it.supported && it.shortName == "TOKEN" }
-                else media.singleOrNull { it.supported && it.shortName == "TOKEN" }
+            state.selected = if (purpose != VerificationPurpose.EXPLICIT)
+                media.singleOrNull { it.supported && it.shortName == "SMS" }
                     ?: media.singleOrNull { it.supported && it.shortName == preferred }
-            }
+                    ?: media.singleOrNull { it.supported && it.shortName == "TOKEN" }
+            else media.singleOrNull { it.supported && it.shortName == "TOKEN" }
+                ?: media.singleOrNull { it.supported && it.shortName == preferred }
         }
         val chosen = state.selected ?: return@LaunchedEffect
         if (state.requested || chosen.shortName == "TOKEN" || chosen !in media) return@LaunchedEffect

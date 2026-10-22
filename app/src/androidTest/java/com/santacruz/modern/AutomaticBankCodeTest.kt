@@ -83,6 +83,14 @@ class AutomaticBankCodeTest {
         } }
         compose.waitForIdle()
     }
+    @Test fun directSmsAssistanceDoesNotDependOnTheOptionalAlternativesRead() {
+        var state: BankCodeVerification? = null
+        compose.setContent { SantaCruzTheme {
+            state = rememberAutomaticBankCode("direct", true, emptyList(), false, directSms = true, mediaFailed = true,
+                purpose = VerificationPurpose.LOGIN, onSend = { _, _ -> fail("Already delivered") })
+        } }
+        compose.runOnIdle { assertEquals("SMS", state!!.selected?.shortName); assertTrue(state!!.manualEntry) }
+    }
     @Test fun resendAdvancesAttemptAndIgnoresOldCompletionWithoutReplacingChallenge() {
         val callbacks = mutableListOf<(Boolean) -> Unit>()
         var state: BankCodeVerification? = null

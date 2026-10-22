@@ -263,7 +263,8 @@
     "NativeTokenScreenTest#earlyActivationSmsWaitsForItsFieldAndResendInvalidatesAnOpenPrompt",
     "NativeTokenScreenTest#identityPageOpensOnceAndReturnChecksBeforePollingInterval",
     "NativeTokenScreenTest#failedAutomaticIdentityLaunchKeepsExplicitRetryWithoutReenrollment",
-    "LanguageIntegrationTest#tokenOnboardingContractAndSmsFallbackFitAllLanguagesAndTextSizes"
+    "LanguageIntegrationTest#tokenOnboardingContractAndSmsFallbackFitAllLanguagesAndTextSizes",
+    "AutomaticBankCodeTest#directSmsAssistanceDoesNotDependOnTheOptionalAlternativesRead"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

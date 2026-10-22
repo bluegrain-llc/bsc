@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.santacruz.modern.network.BankTokenMedium
+import com.santacruz.modern.network.VerificationPurpose
 import com.santacruz.modern.ui.*
 import org.junit.Assert.*
 import org.junit.Rule

@@ -146,6 +146,23 @@ class NativeTokenScreenTest {
         assertTrue(closed); assertNull(store.value)
         assertFalse(bank.paths.contains("TOTPEnroll"))
     }
+    @Test fun expiredSessionAtEntryClosesPrivateFlowWithoutLoopingSignInOrChangingRecoveryState() {
+        var now = 0L
+        val bank = Bank()
+        val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
+            DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank, monotonicMillis = { now })
+        runBlocking { client.login("fake-user", "fake-password") }
+        now = 1_000_000L
+        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.CONFIRMING) }
+        val record = store.value
+        var signIns = 0
+        var closures = 0
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, store,
+            onSignIn = { signIns++ }, onSessionFailure = { closures++ }) } }
+        compose.waitUntil(5000) { closures == 1 }
+        compose.runOnIdle { assertEquals(0, signIns); assertSame(record, store.value) }
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+    }
     @Test fun bankStoppedProofShowsReasonAndExplicitRecheckCanActivate() {
         val bank = Bank().apply { proofResponse = """{"Code":"501","KeepChecking":false,"Message":"&lt;p&gt;Verificación ficticia pendiente&lt;/p&gt;"}""" }
         val store = Store(); begin(bank, store)

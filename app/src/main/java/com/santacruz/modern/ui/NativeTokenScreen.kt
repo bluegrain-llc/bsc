@@ -139,7 +139,11 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
         finally { code = null; offlineUnlocked = false }
     }
     LaunchedEffect(service) {
-        if (signInRequired && !offlineAvailable) onSignIn?.invoke()
+        val failure = setup.exceptionOrNull() as? BankApiException
+        if (failure?.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED")) {
+            smsConsent?.close()
+            onSessionFailure?.invoke(failure!!.displayMessage)
+        } else if (signInRequired && !offlineAvailable) onSignIn?.invoke()
     }
     LaunchedEffect(status, foreground) {
         if (status == TokenState.Empty && !contractAttempted && foreground) {

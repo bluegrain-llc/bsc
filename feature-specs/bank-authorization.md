@@ -45,6 +45,8 @@ contract translation never accepts or repeats a bank action. Unsupported steps
 offer an official-channel continuation with visible browser failures.
 
 
+Verification purpose follows the originating request: ordinary login and Token BSC activation permit eligible SMS continuation; device registration, password/security setup and other administrative changes retain explicit verification even when presented inside the login host.
+
 Logical challenge identity is stable across delivery-ID updates. Each explicit resend or switch advances a separate delivery generation; replacement challenges, cancellation, hidden/closed flows and expired sessions invalidate older callbacks. Consent approval cannot overwrite typed input or produce duplicate submission. Rejection stops automatic continuation and delivery until an explicit new attempt; uncertain enrollment remains recovery-only. Disabled assistance has an inline enable action. Denial, timeout, unavailable Play services and ambiguous messages retain editable manual entry. No inbox, broad SMS, notification or production accessibility access is used.
 
 ## User Flows

@@ -108,6 +108,7 @@ import com.santacruz.modern.network.BankApiException
 import com.santacruz.modern.network.BankFaq
 import com.santacruz.modern.network.BankProtocol
 import com.santacruz.modern.network.BankTokenMedium
+import com.santacruz.modern.network.VerificationPurpose
 import com.santacruz.modern.network.ClientSigningConfiguration
 import com.santacruz.modern.network.DeviceIdentity
 import com.santacruz.modern.network.LoginResult
@@ -800,7 +801,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         enabled = verificationVisible && !busy && !terminating && !settingsOpen && !faqOpen, media = tokenMedia, mediaLoaded = mediaLoaded,
         directSms = smsChallenge?.type == "SMS",
         receivedSinceMillis = smsChallenge?.receivedSinceMillis, mediaFailed = mediaError != null,
-        purpose = VerificationPurpose.LOGIN,
+        purpose = smsChallenge?.verificationPurpose ?: VerificationPurpose.EXPLICIT,
         automaticDelivery = smsChallenge?.automaticContinuation != false,
         onSend = { medium, complete -> perform(message(R.string.msg_requesting_the_code_from_the_bank)) { bank ->
             try {

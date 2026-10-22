@@ -171,6 +171,8 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 - Contract/storage agreement and inline SMS fallbacks fit all seven languages at normal and 150% text size without repeating bank requests: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:tokenOnboardingContractAndSmsFallbackFitAllLanguagesAndTextSizes
 - Identity page opens once, return checks immediately, and failed automatic browser launch retains retry: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:identityPageOpensOnceAndReturnChecksBeforePollingInterval,failedAutomaticIdentityLaunchKeepsExplicitRetryWithoutReenrollment
 
+- Expired session at native entry closes private flow without a sign-in loop or recovery-state mutation: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:expiredSessionAtEntryClosesPrivateFlowWithoutLoopingSignInOrChangingRecoveryState
+
 ## Test Generation Notes
 
 Inject time and synthetic seeds. Cover restart between each durable phase and bank

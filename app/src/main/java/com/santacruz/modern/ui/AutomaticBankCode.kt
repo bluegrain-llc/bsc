@@ -14,9 +14,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.santacruz.modern.network.BankTokenMedium
+import com.santacruz.modern.network.VerificationPurpose
 import kotlinx.coroutines.launch
-
-enum class VerificationPurpose { LOGIN, TOKEN_ACTIVATION, EXPLICIT }
 
 /** Logical challenge plus delivery generation; delivery IDs never replace the logical identity. */
 internal data class VerificationAttempt(val challenge: String?, val generation: Int)

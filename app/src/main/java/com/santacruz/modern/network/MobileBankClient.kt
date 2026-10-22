@@ -39,6 +39,9 @@ data class DeviceIdentity(
     val applicationVersion: String = "2.0.11",
 )
 
+/** Submission policy follows the originating request, not the displayed challenge mechanism. */
+enum class VerificationPurpose { LOGIN, TOKEN_ACTIVATION, EXPLICIT }
+
 sealed interface LoginResult {
     data class SetupRequired(val password: Boolean) : LoginResult
     data class Authenticated(val metadata: JsonObject) : LoginResult {
@@ -55,6 +58,7 @@ sealed interface LoginResult {
         val verificationKey: String = java.util.UUID.randomUUID().toString(),
         val receivedSinceMillis: Long = System.currentTimeMillis(),
         val automaticContinuation: Boolean = true,
+        val verificationPurpose: VerificationPurpose = VerificationPurpose.LOGIN,
     ) : LoginResult {
         override fun toString() = "Challenge($code, $type, [redacted])"
     }
@@ -747,7 +751,8 @@ class MobileBankClient(
             return LoginResult.Challenge(code!!,
                 joinText(listOfNotNull(message, prompt).distinct(), "\n"), code == "SEC-0003",
                 type, prompt, tokenPrompt, metadata, receivedSinceMillis = pending.startedAtMillis,
-                automaticContinuation = (pending.body["challenge"] as? JsonObject)?.containsKey("__answerChallengeId") != true)
+                automaticContinuation = (pending.body["challenge"] as? JsonObject)?.containsKey("__answerChallengeId") != true,
+                verificationPurpose = if (pending.kind == PendingKind.LOGIN) VerificationPurpose.LOGIN else VerificationPurpose.EXPLICIT)
         }
         if (code == "9934") {
             val description = (data?.get("pendingDeviceInfo") as? JsonObject)?.text("timeLeftPendingDeviceHoursLabel")

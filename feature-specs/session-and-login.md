@@ -23,6 +23,12 @@ when its preview is available, otherwise uses a generic login label, and
 explicitly requests biometric unlock, then submits login once on approval. A
 separate other-account action opens blank manual entry with remembering off.
 Closing the dialog discards manual secrets; launch alone never prompts or logs in.
+The normal configured signed-out home presents a passive Banco Santa Cruz
+welcome after login actions and any status feedback, followed by the independent-app
+explanation. Its slogan and digital-services introduction follow the app language,
+wrap at large text sizes and never start requests or biometrics. The welcome is
+absent from missing-configuration, FAQ, pending challenge/setup and authenticated
+views; it adds no step to login.
 
 Manual login uses the actual bank transport. With no saved access and strong
 biometrics available, remembering username/password defaults on; it can be
@@ -366,6 +372,7 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 - Other-account login opens editable manual credentials without biometric unlock: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:useAnotherAccountOpensEditableManualLoginWithoutBiometrics
 
+- Signed-out welcome, independent-app explanation and primary login remain readable across all seven languages at normal and 150% text size without requests: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests
 - Saved-login primary and other-account actions fit all seven languages at normal and large text; biometrics still require an explicit primary-action tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
 
 - Transfer preparation LOGIN_REQUIRED responses close the parent session through the session-expiry callback without quote or money requests: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests,loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending

@@ -1455,6 +1455,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     }
                 }
                 if (info != null) item { LiveMessageCard(info!!) }
+                item { SignedOutWelcome() }
                 item {
                     HorizontalDivider(color = Border)
                     Spacer(Modifier.height(20.dp))

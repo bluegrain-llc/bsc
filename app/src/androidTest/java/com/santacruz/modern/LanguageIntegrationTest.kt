@@ -526,6 +526,47 @@ class LanguageIntegrationTest {
             assertEquals(requests, bank.requests.toList())
         }
     }
+    @Test fun signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests() {
+        val bank = FakeBank()
+        val client = bank.client()
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                LiveBankScreen({}, { client }, { noSavedLogin })
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        fun capture(tag: String, size: Float, stage: String) {
+            val image = compose.onRoot().captureToImage().asAndroidBitmap()
+            java.io.File(folder, "$tag-welcome-$size-$stage.png").outputStream().use {
+                image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                capture(tag, size, "login")
+                val headline = displayContext.getString(R.string.ux_welcome_headline)
+                assertFalse("Intentional breaks must compile as newlines", headline.contains("\\n"))
+                compose.onNodeWithTag("live-welcome-headline").performScrollTo().assertIsDisplayed().assertTextEquals(headline)
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                compose.onNodeWithTag("live-welcome-headline").performSemanticsAction(
+                    androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult
+                ) { it(layouts) }
+                assertTrue("Headline must render without truncation: $tag/$size", layouts.isNotEmpty() && layouts.none { it.hasVisualOverflow })
+                capture(tag, size, "headline")
+                compose.onNodeWithText(displayContext.getString(R.string.ux_welcome_digital_body)).performScrollTo().assertIsDisplayed()
+                compose.onNodeWithText(displayContext.getString(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may)).performScrollTo().assertIsDisplayed()
+                capture(tag, size, "footer")
+                compose.onNodeWithTag("live-password").assertDoesNotExist()
+                assertTrue("Rendering welcome content must never call the bank", bank.requests.isEmpty())
+            }
+        }
+    }
+
     @Test fun savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap() {
         val bank = FakeBank()
         val client = bank.client()

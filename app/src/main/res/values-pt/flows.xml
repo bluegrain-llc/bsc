@@ -34,4 +34,14 @@
     <string name="ux_payment_destinations">Cartões e serviços</string>
     <!-- Context: Live and demo registered-service picker. Display: Secondary row label for the actual bank-provided service contract identifier, with its masked number and currency separate from the service or holder name; never a registration ID or legal-terms contract. Source: ui/AccountPicker.kt:221, ui/Operations.kt:116. Args: none. -->
     <string name="ux_service_contract_number">Número do contrato</string>
+    <!-- Context: Passive signed-out welcome card below explicit login actions. Display: Bank name as an institutional label; keep Banco Santa Cruz unchanged. The independent-client notice remains on this page. Source: ui/SignedOutWelcome.kt:27. Args: none. -->
+    <string name="ux_welcome_bank">Banco Santa Cruz</string>
+    <!-- Context: Passive signed-out welcome card below explicit login actions. Display: Promotional heading about banking evolving with everyday life; preserve intentional paragraph break and allow wrapping, including large text. This is app copy, not a claim of official client status or technological ranking. Source: ui/SignedOutWelcome.kt:28. Args: none. -->
+    <string name="ux_welcome_headline">Sua vida avança.\nSeu banco também.</string>
+    <!-- Context: Passive signed-out welcome card. Display: Supporting bank slogan; Spanish follows the public Banco Santa Cruz homepage wording and other locales are app translations, not claimed official localized slogans. No product, availability or performance guarantee is implied. Source: ui/SignedOutWelcome.kt:31. Args: none. -->
+    <string name="ux_welcome_tagline">Soluções financeiras sob medida para você.</string>
+    <!-- Context: Passive signed-out digital-services introduction. Display: Short section heading expressing innovation for everyday banking; no technical leadership, unsupported feature or security guarantee. Source: ui/SignedOutWelcome.kt:38. Args: none. -->
+    <string name="ux_welcome_digital_title">Inovação que aproxima</string>
+    <!-- Context: Passive signed-out digital-services introduction. Display: Supporting copy about BSC digital channels and services, consistent with its public channel descriptions; does not promise universal availability or endorse this independent app as the bank’s official client. Source: ui/SignedOutWelcome.kt:40. Args: none. -->
+    <string name="ux_welcome_digital_body">Os canais e serviços digitais do BSC aproximam o banco de você.</string>
 </resources>

@@ -17,6 +17,11 @@ The explicitly requested local owner update **1.12.8 (37)** is also registered
 as `owner-build-37`, with its exact signed APK retained in the private baseline
 container. Code 37 is consumed; a future candidate needs a higher committed
 version even though this local update has no promoted version tag.
+The subsequent local owner update **1.12.10 (39)** is registered as
+`owner-build-39`, with exact source and signed original retained. Code 39 is
+consumed; the next committed candidate is **1.12.11 (40)**. Its local upgrade
+scope covers the previously installed owner build 37 on API 35 in both token
+states; this does not claim the full GitHub release matrix.
 
 ## Source reconciliation
 
@@ -305,9 +310,10 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; this PR prepares 1.12.9 (38) rather than reusing local code 37. Keep all older
-compatibility/persistence boundaries. Local verification establishes only its
-recorded upgrade scope, not authenticated banking compatibility or settlement.
+version; the current forward candidate is 1.12.11 (40), above local code 39.
+Keep all older compatibility/persistence boundaries. Local verification
+establishes only its recorded upgrade scope, not authenticated banking
+compatibility or settlement.
 
 ## Baseline maintenance and recovery
 

@@ -13,6 +13,10 @@ The current registry also requires the promoted **1.12.7 (36)** APK as the
 previous shipped release. Retain owner build 32, shipped 1.12.2, shipped
 1.12.5 and shipped 1.12.6 as older compatibility/persistence boundaries when
 preparing the next forward update.
+The explicitly requested local owner update **1.12.8 (37)** is also registered
+as `owner-build-37`, with its exact signed APK retained in the private baseline
+container. Code 37 is consumed; a future candidate needs a higher committed
+version even though this local update has no promoted version tag.
 
 ## Source reconciliation
 
@@ -242,8 +246,9 @@ This implementation does not publish a public website release or upload to Play.
 
 ## Owner installation
 
-Every owner update requires successful emulator upgrade evidence and the promoted
-APK/manifest, downloaded together from the private release. Use the manifest hash
+Promoted-release owner updates require successful emulator upgrade evidence and
+the promoted APK/manifest, downloaded together from the private release. An
+explicit owner request to build locally uses the separate procedure below. Use the manifest hash
 approved during promotion, independently of the downloaded files:
 
 ```sh
@@ -273,6 +278,36 @@ Sessions, pending reads and unsent in-memory drafts keep their existing
 process-lifetime behavior. A changed terms version may require new consent while
 retaining the previous acceptance record. Biometric enrollment changes can
 invalidate biometric keys independently of an app update.
+
+## Explicitly requested local owner updates
+
+An explicit owner instruction to build and install locally can replace the CI
+and promotion path for that installation. It does not waive package, signing,
+configuration, forward-version, emulator-upgrade or data-preservation checks.
+Use the retained private distribution key and configured live variant from a
+committed source revision; keep inputs, configured outputs and logs outside Git.
+Disable Gradle build/configuration caches for the configured build.
+
+Test the exact signed APK against the installed version's registered original
+on fresh network-blocked emulators for pending and active token states. Retain
+actual report hashes and their tested Android API levels; do not claim the full
+CI matrix when only a local subset ran. Compile/sign only the guarded upgrade
+instrumentation with the distribution key and verify its restricted contents.
+
+A local update manifest uses the updater's identity/hash fields, records
+`verificationMode: owner-authorized-local` and the actual local upgrade reports,
+and sets GitHub `workflowRunIds` values to null. It must not claim successful CI,
+a private candidate or promotion. Pin that local manifest hash in the retained
+build receipt, then use `scripts/update-app.py` with the explicit phone serial,
+manifest/hash and private archive directory. The same configuration, certificate,
+version, exact installed bytes and unchanged-UID checks still apply.
+
+After installation, register the exact original APK/hash/source and advance the
+owner build floor in a PR. Import its original bytes into the private baseline
+container without rebuilding. A later CI release must advance the committed
+version; this PR prepares 1.12.9 (38) rather than reusing local code 37. Keep all older
+compatibility/persistence boundaries. Local verification establishes only its
+recorded upgrade scope, not authenticated banking compatibility or settlement.
 
 ## Baseline maintenance and recovery
 

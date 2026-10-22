@@ -70,12 +70,15 @@ for deployment; a website-only update preserves existing APK releases and tags.
 
 ## Build and run
 
-The current release source is **1.12.8 (37)** in `release/version.json`.
+The next private release source is **1.12.9 (38)** in `release/version.json`.
 [Private release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
 promotion. Prepare versions and release notes through a PR. Owner installation
-consumes the verified archived APK and pinned manifest through `update-app.py`;
-it never builds or assigns a version from a phone.
+uses `update-app.py` with a pinned manifest and preserves existing data. The
+default path consumes the promoted archived APK. An explicit local-build request
+uses the separately documented signed-build/emulator-proof procedure; it never
+assigns a version from a phone. Owner build 1.12.8 (37) used that local path, so a
+next private candidate advances beyond its registered code.
 
 The reconciled 1.12.x behavior includes optional one-message SMS consent, explicit
 verification for operations, read-only card presentation and the current

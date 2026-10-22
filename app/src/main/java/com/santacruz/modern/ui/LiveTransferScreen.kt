@@ -66,6 +66,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     var sourceKey by remember { mutableStateOf("") }
     var retainedSource by remember { mutableStateOf<LiveParty?>(null) }
     var retainedPayerIdentity by remember { mutableStateOf<TransferPayerIdentity?>(null) }
+    var sourceExplicitlySelected by remember { mutableStateOf(false) }
     var payeeKey by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var amountError by remember { mutableStateOf<CharSequence?>(null) }
@@ -473,7 +474,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     key(if (paymentMode) kind else null) {
                         if (!accountSourceLocked) AccountPicker(message(R.string.msg_origin_account), sourceKey, options?.let(::eligibleTransferPayers).orEmpty().map { party ->
                             liveAccountOption(transferPartyKey(party), party, own = true, products = accountProducts, hideBalance = balancesHidden)
-                        }, { if (!busy) { sourceKey = it; retainedSource = options?.accounts?.let { parties -> uniqueTransferParty(parties, it) }; retainedPayerIdentity = retainedSource?.let(TransferPayerIdentity::from); error = null; selectionError = null } }, Modifier.testTag("$tagPrefix-source"),
+                        }, { if (!busy) { sourceKey = it; retainedSource = options?.accounts?.let { parties -> uniqueTransferParty(parties, it) }; retainedPayerIdentity = retainedSource?.let(TransferPayerIdentity::from); sourceExplicitlySelected = retainedSource != null; error = null; selectionError = null } }, Modifier.testTag("$tagPrefix-source"),
                             ready = options != null, onLoad = ::openPicker, enabled = !busy)
                         val selectedDestinationId = if (payeeKey.isEmpty()) "" else kind.name + ":" + payeeKey
                         key("account-summaries") {
@@ -490,7 +491,8 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                             val selectedKind = LiveTransferKind.valueOf(selected.substringBefore(':'))
                                             val selectedKey = selected.substringAfter(':')
                                             contexts[selectedKind]?.let { bankContext ->
-                                                kind = selectedKind; payeeKey = selectedKey; applyContext(bankContext)
+                                                if (kind != selectedKind || options !== bankContext) applyContext(bankContext)
+                                                kind = selectedKind; payeeKey = selectedKey
                                             }
                                         }
                                         error = null; selectionError = null; selectedBalance = null; balanceError = null
@@ -515,7 +517,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         TextButton(onClick = { restoreDraft() }, enabled = !busy, modifier = Modifier.testTag("$tagPrefix-retry-destinations")) { LocalizedText(message(R.string.ux_retry_destinations)) }
                     }
                     if (options != null) {
-                        if ((accountSourceLocked || retainedSource != null) && source == null) ErrorBanner(message(R.string.msg_selected_source_unavailable))
+                        if ((accountSourceLocked || sourceExplicitlySelected) && source == null) ErrorBanner(message(R.string.msg_selected_source_unavailable))
                         val destinationReadFailed = contextFailures.keys.any { paymentMode || destinationFilter == null || it == destinationFilter }
                         if (options!!.accounts.isEmpty() || (destinationOptions.isEmpty() && !destinationReadFailed)) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
                         if (paymentMode && payee != null) {
@@ -571,6 +573,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         service.acknowledgeReconciled()
                         result = service.snapshot()
                         options = null; sourceKey = ""; retainedSource = null; retainedPayerIdentity = null; reviewedSource = null
+                        sourceExplicitlySelected = false
                         payeeKey = ""; amount = ""; note = ""; selectedBalance = null; error = null
                         confirmingReconciliation = false
                         request(message(R.string.msg_loading_accounts_and_recipients)) { loadOptions() }

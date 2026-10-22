@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "com.santacruz.modern",
   "certificateSha256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
-  "ownerBuildFloor": 35,
+  "ownerBuildFloor": 37,
   "baselines": [
     {
       "id": "owner-build-32",
@@ -11,7 +11,7 @@
       "sha256": "2fc70370083c1ffdc067df1c70a8cf3b34f9154f4aff4d4ddc21c86ed848a47e",
       "releaseTag": "upgrade-baselines",
       "asset": "owner-build-32.apk",
-      "role": "previous-owner-build",
+      "role": "retained-owner-build",
       "source": {
         "kind": "uncommitted",
         "description": "Retained configured owner APK; no reproducible source revision is claimed."
@@ -58,7 +58,7 @@
       "sha256": "0ada8604da50f6357edfc495439d1b31fc4ca46eb33697f6fdc52621da86e5ad",
       "releaseTag": "v1.12.6",
       "asset": "santa-cruz-modern-1.12.6-35-live.apk",
-      "role": "previous-shipped-release",
+      "role": "retained-shipped-release",
       "source": {
         "kind": "commit",
         "sha": "d1581c78506863cb8736547c778b5944dfacd7f0",
@@ -66,6 +66,37 @@
         "description": "Exact promoted private preview verified against its release manifest and original signed APK; not rebuilt."
       },
       "fixtureSource": "d1581c78506863cb8736547c778b5944dfacd7f0"
+    },
+    {
+      "id": "shipped-1.12.7",
+      "versionName": "1.12.7",
+      "versionCode": 36,
+      "sha256": "9efc74a7640b01f7e568e7ed4f98af3c9b911d264a467bc0ab772c0f471206f6",
+      "releaseTag": "v1.12.7",
+      "asset": "santa-cruz-modern-1.12.7-36-live.apk",
+      "role": "previous-shipped-release",
+      "source": {
+        "kind": "commit",
+        "sha": "ee80d72270e453730d7f4298e03bb6ddcf3c115f",
+        "originalRelease": "https://github.com/dk-bluegrain/bsc/releases/tag/v1.12.7",
+        "description": "Exact promoted private preview verified against its sealed manifest and original signed APK; not rebuilt."
+      },
+      "fixtureSource": "ee80d72270e453730d7f4298e03bb6ddcf3c115f"
+    },
+    {
+      "id": "owner-build-37",
+      "versionName": "1.12.8",
+      "versionCode": 37,
+      "sha256": "cc2a3005ae55ba17cadd80be94ad9f471bca6ba6e08aeeb4b384dee40644ad54",
+      "releaseTag": "upgrade-baselines",
+      "asset": "owner-build-37.apk",
+      "role": "previous-owner-build",
+      "source": {
+        "kind": "commit",
+        "sha": "cc7cf34f9b1485c5fd853b89bb0f72a6b379aca3",
+        "description": "Owner-authorized local signed live build with retained identity/configuration; exact APK tested from1.12.7 on offline API35 pending/active token states. No GitHub candidate or promotion evidence is claimed."
+      },
+      "fixtureSource": "cc7cf34f9b1485c5fd853b89bb0f72a6b379aca3"
     }
   ],
   "persistenceBoundaries": [

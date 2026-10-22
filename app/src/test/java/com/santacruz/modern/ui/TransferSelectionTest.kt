@@ -130,4 +130,24 @@ class TransferSelectionTest {
         assertSame(conflict, TransferPayerIdentity.from(conflict).resolve(listOf(conflict)))
     }
 
+    @Test fun payerTypeCodeAndDescriptiveNameDoNotConflictWithTheSameBankRecord() {
+        val payer = LiveParty(JsonObject(party("00123456").raw + mapOf(
+            "accountType" to JsonPrimitive("1"), "typeShortName" to JsonPrimitive("SAVINGS"))))
+        assertSame(payer, TransferPayerIdentity.from(payer).resolve(listOf(payer)))
+        val fresh = LiveParty(JsonObject(payer.raw + ("availableBalance" to JsonPrimitive(99))))
+        assertSame(fresh, remapTransferPayer(payer, listOf(fresh)))
+        assertNull(remapTransferPayer(payer, listOf(fresh, fresh)))
+    }
+
+    @Test fun unfamiliarPayerTypeCodesRemainFieldSpecificAndSurviveMissingMetadata() {
+        val payer = LiveParty(JsonObject(party("123456").raw + mapOf(
+            "accountType" to JsonPrimitive("1"), "typeShortName" to JsonPrimitive("SAVINGS"))))
+        val missing = party("00123456")
+        val retained = checkNotNull(TransferPayerIdentity.from(missing).enrichedBy(payer))
+            .enrichedBy(missing)!!
+        assertSame(payer, retained.resolve(listOf(payer)))
+        assertNull(retained.resolve(listOf(LiveParty(JsonObject(payer.raw + ("accountType" to JsonPrimitive("2")))))))
+        assertNull(retained.resolve(listOf(LiveParty(JsonObject(payer.raw + ("typeShortName" to JsonPrimitive("CHECKING")))))))
+    }
+
 }

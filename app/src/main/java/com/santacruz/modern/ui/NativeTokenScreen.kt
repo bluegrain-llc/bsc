@@ -49,7 +49,8 @@ internal val LocalNativeTokenClock = staticCompositionLocalOf { NativeTokenClock
 @Composable
 fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     store: TokenStore = rememberTokenStore(),
-    unlock: ((onSuccess: () -> Unit, onError: () -> Unit) -> (() -> Unit))? = null) {
+    unlock: ((onSuccess: () -> Unit, onError: () -> Unit) -> (() -> Unit))? = null,
+    onSignIn: (() -> Unit)? = null) {
     val context = LocalContext.current
     val clock = LocalNativeTokenClock.current
     val scope = rememberCoroutineScope()
@@ -78,9 +79,11 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     var code by remember { mutableStateOf<String?>(null) }
     var remaining by remember { mutableStateOf(0) }
     var polling by remember { mutableStateOf(true) }
+    var pollingRevision by remember { mutableStateOf(0) }
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, _ ->
             foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            if (foreground) polling = true
             if (!foreground) { clearTokenClipboard(context); code = null; offlineUnlocked = false; cancelUnlock?.invoke(); cancelUnlock = null; unlockPending = false }
         }
         lifecycle.addObserver(observer)
@@ -122,15 +125,16 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
         finally { code = null; offlineUnlocked = false }
     }
     // Poll only while this screen is visible, and stop after two minutes or any failed request.
-    LaunchedEffect(foreground, polling, status is TokenState.Proof) {
+    LaunchedEffect(foreground, polling, pollingRevision, status is TokenState.Proof) {
         if (!foreground || !polling || status !is TokenState.Proof) return@LaunchedEffect
         repeat(12) {
             delay(10_000)
-            if ((status as? TokenState.Proof)?.keepChecking != true || !foreground) return@LaunchedEffect
+            if ((status as? TokenState.Proof)?.keepChecking != true || !foreground) { polling = false; return@LaunchedEffect }
             if (!busy) request { service!!.checkProof() }
         }
+        polling = false
     }
-    BackHandler(enabled = !busy) { onBack() }
+    BackHandler(enabled = !busy) { if (readingContract) readingContract = false else onBack() }
     BankFeedbackHost(busy || unlockPending, message(R.string.nt_loading), error, revision) {
         Surface(color = Ivory, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -143,6 +147,8 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                     if (status != TokenState.Active && !offlineUnlocked) LocalizedText(message(R.string.nt_intro))
                     if (service == null) {
                         if (!offlineUnlocked) LocalizedText(message(R.string.nt_signin))
+                        if (!offlineUnlocked && onSignIn != null) LargeButton(message(R.string.nt_signin_action), onSignIn,
+                            Modifier.testTag("native-token-signin"), enabled = !unlockPending)
                         if (code == null && offlineAvailable) LargeButton(message(R.string.nt_unlock), {
                             unlockPending = true; revision++; error = null
                             val success = { if (foreground) offlineUnlocked = true; unlockPending = false; Unit }
@@ -171,11 +177,14 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                         }
                         is TokenState.Proof -> {
                             LocalizedText(message(R.string.nt_proof), Modifier.testTag("native-token-proof"))
+                            current.description?.let { LocalizedText(plainBankText(it), Modifier.testTag("native-token-proof-message")) }
+                            if (!polling || !current.keepChecking) LocalizedText(message(R.string.nt_proof_paused), Modifier.testTag("native-token-proof-paused"))
+                            if (!current.canOpen) LocalizedText(message(R.string.nt_proof_link_unavailable), Modifier.testTag("native-token-proof-link-unavailable"))
                             if (current.canOpen) LargeButton(message(R.string.nt_open_proof), {
                                 try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(service!!.verificationUrl()))) }
                                 catch (_: Exception) { error = message(R.string.nt_request_failed); revision++ }
                             }, Modifier.testTag("native-token-open-proof"), enabled = !busy)
-                            LargeButton(message(R.string.nt_check_proof), { request { status = service!!.checkProof() } },
+                            LargeButton(message(R.string.nt_check_proof), { polling = true; pollingRevision++; request { status = service!!.checkProof() } },
                                 Modifier.testTag("native-token-check-proof"), enabled = !busy)
                         }
                         TokenState.Ready -> LargeButton(message(R.string.nt_confirm), { request { status = service!!.confirm() } }, enabled = !busy)

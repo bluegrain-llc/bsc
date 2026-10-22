@@ -789,9 +789,11 @@ class LanguageIntegrationTest {
         val requests = mutableListOf<String>()
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), BankTransport { request ->
             requests += request.url
-            BankHttpResponse(200, if (request.url.contains("initAnonymous"))
-                """{"Code":"0000","Data":{"Token":"fake-public"}}""" else
-                """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}""")
+            BankHttpResponse(200, when {
+                request.url.endsWith("checkLiveProofStatus") -> """{"Code":"501","KeepChecking":false,"Message":"Verificación ficticia pendiente"}"""
+                request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
+                else -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""
+            })
         })
         runBlocking { client.login("fake-user", "fake-password") }
         val owner = TokenAccount("fake-user", "fake-customer", "fake-device")
@@ -803,23 +805,32 @@ class LanguageIntegrationTest {
             override fun clear() { value = null }
         }
         var screen by mutableStateOf(0)
-        content { key(screen) { NativeTokenScreen(client, {}, store) } }
+        var signedOut by mutableStateOf(false)
+        var proofChecks = 0
+        content { key(screen) { NativeTokenScreen(if (signedOut) null else client, {}, store, onSignIn = {}) } }
         val fontScale = displayContext.resources.configuration.fontScale
         for (tag in AppLanguage.supported.keys) {
             language(tag)
-            for ((index, phase) in listOf(null, TokenPhase.PROOF, TokenPhase.ACTIVE, TokenPhase.CONFIRMING).withIndex()) {
+            for ((index, phase) in listOf(null, TokenPhase.PROOF, TokenPhase.ACTIVE, TokenPhase.CONFIRMING, null, TokenPhase.PROOF).withIndex()) {
                 compose.runOnUiThread {
                     store.value = phase?.let { TokenRecord(owner, it, parameters, kotlinx.serialization.json.JsonPrimitive("fake-id")) }
+                    signedOut = index == 4
                     screen++
                 }
-                val target = when (index) { 0 -> "native-token-enroll"; 1 -> "native-token-check-proof"; 2 -> "native-token-copy"; else -> "native-token-unknown" }
+                if (index == 5) {
+                    compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+                    proofChecks++
+                    compose.waitUntil(5_000) { compose.onAllNodesWithTag("native-token-proof-paused").fetchSemanticsNodes().isNotEmpty() }
+                    compose.onNodeWithTag("native-token-proof-message").assertTextEquals("Verificación ficticia pendiente")
+                }
+                val target = when (index) { 0 -> "native-token-enroll"; 1 -> "native-token-check-proof"; 2 -> "native-token-copy"; 3 -> "native-token-unknown"; 4 -> "native-token-signin"; else -> "native-token-check-proof" }
                 compose.waitUntil(5_000) { compose.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed()
                 if (index == 0) compose.onNodeWithTag(target).assertIsNotEnabled()
                 val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
                 java.io.File(folder, "$tag-native-token-$index-$fontScale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-                assertEquals(2, requests.size)
+                assertEquals(2 + proofChecks, requests.size)
             }
         }
     }

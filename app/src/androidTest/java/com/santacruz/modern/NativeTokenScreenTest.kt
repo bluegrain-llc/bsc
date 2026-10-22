@@ -42,17 +42,26 @@ class NativeTokenScreenTest {
     internal class Bank(val failConfirm: Boolean = false, val rejectEnroll: Boolean = false, val challengeEnroll: Boolean = false) : BankTransport {
         val paths = mutableListOf<String>()
         var approved = false
+        var proofResponse: String? = null
+        var proofFailure = false
+        var completeChallenge = false
+        val bodies = mutableListOf<JsonObject>()
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path.substringAfterLast('/'); paths += path
+            request.body?.let { bodies += BankProtocol.json.parseToJsonElement(it).jsonObject }
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
                 request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""
                 path == "getTemplateContractFilled" -> """{"Contract":"&amp;lt;style&amp;gt;p { padding-inline-start: 8px; }&amp;lt;/style&amp;gt;&amp;lt;p&amp;gt;Contrato bancario ficticio sin traducir&amp;lt;/p&amp;gt;"}"""
-                path == "GetCustomerAllowedMedias" -> """{"Medias":[{"ShortName":"SMS","Label":"&lt;b&gt;SMS ficticio&lt;/b&gt;"}]}"""
-                path == "TOTPEnroll" && challengeEnroll -> """{"Code":"SEC-0001","Message":"<style>p { padding-inline-start: 8px; }</style><p>Verifica tu identidad</p>","Data":{"__type":"SMS","__challengeId":"fake-code","__challengeContent":"&amp;lt;b&amp;gt;Código enviado al teléfono ficticio&amp;lt;/b&amp;gt;"}}"""
+                path == "GetCustomerAllowedMedias" -> """{"Medias":[{"ShortName":"SMS","Label":"&lt;b&gt;SMS ficticio&lt;/b&gt;","ContactInfos":[]}]}"""
+                path == "askToken" -> """{"__challengeId":"fake-delivered"}"""
+                path == "TOTPEnroll" && challengeEnroll && !(completeChallenge && request.body?.contains("challenge") == true) -> """{"Code":"SEC-0001","Message":"<style>p { padding-inline-start: 8px; }</style><p>Verifica tu identidad</p>","Data":{"__type":"SMS","__challengeId":"fake-code","__challengeContent":"&amp;lt;b&amp;gt;Código enviado al teléfono ficticio&amp;lt;/b&amp;gt;"}}"""
                 path == "TOTPEnroll" && rejectEnroll -> """{"Code":"BANK_REJECTED","Message":"&lt;p&gt;Mensaje del banco sin traducir&lt;/p&gt;"}"""
                 path == "TOTPEnroll" -> """{"secretB32":"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ","totpId":"fake-id","requiresLiveProof":true,"liveProofLink":"https://verify.bank.example/fake"}"""
-                path == "checkLiveProofStatus" -> if (approved) """{"Code":"200"}""" else """{"Code":"204","KeepChecking":false}"""
+                path == "checkLiveProofStatus" -> {
+                    if (proofFailure) throw java.io.IOException("Fake proof timeout")
+                    proofResponse ?: if (approved) """{"Code":"200"}""" else """{"Code":"204","KeepChecking":false}"""
+                }
                 path == "TOTPEnrollmentConfirm" -> { if (failConfirm) throw java.io.IOException("Fake timeout"); """{"Code":"0000","Data":{}}""" }
                 path == "TOTPDisable" -> """{"Code":"0000","Data":{}}"""
                 else -> error("Unexpected fake route $path")
@@ -95,6 +104,68 @@ class NativeTokenScreenTest {
         compose.onNodeWithTag("native-token-disable-confirm").performClick()
         waitFor("native-token-enroll"); assertNull(store.value)
         assertEquals(1, bank.paths.count { it == "TOTPDisable" })
+    }
+    @Test fun systemBackFromContractReturnsToConsentWithoutClosingManagement() {
+        val bank = Bank(); val store = Store(); var closed = false
+        val client = bank.client()
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, { closed = true }, store) } }
+        compose.onNodeWithTag("native-token-read-contract").performScrollTo().performClick()
+        waitFor("native-token-contract-text")
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("native-token-consent").assertIsEnabled()
+        compose.onNodeWithTag("native-token-enroll").assertIsNotEnabled()
+        assertFalse(closed)
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+    }
+    @Test fun bankStoppedProofShowsReasonAndExplicitRecheckCanActivate() {
+        val bank = Bank().apply { proofResponse = """{"Code":"501","KeepChecking":false,"Message":"&lt;p&gt;Verificación ficticia pendiente&lt;/p&gt;"}""" }
+        val store = Store(); begin(bank, store)
+        compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+        waitFor("native-token-proof-message")
+        compose.onNodeWithTag("native-token-proof-message").assertTextEquals("Verificación ficticia pendiente")
+        compose.onNodeWithTag("native-token-proof-paused").assertExists()
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        bank.proofResponse = null; bank.approved = true
+        compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+        waitFor("native-token-code")
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
+    }
+    @Test fun explicitProofRetryRestartsPollingAfterReadFailure() {
+        val bank = Bank().apply { proofFailure = true }; val store = Store(); begin(bank, store)
+        compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+        waitFor("native-token-proof-paused")
+        compose.onNodeWithText("Entendido").performClick()
+        bank.proofFailure = false; bank.proofResponse = """{"Code":"204","KeepChecking":true}"""
+        compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+        compose.waitForIdle()
+        bank.proofResponse = null; bank.approved = true
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("native-token-code").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
+    }
+    @Test fun enrollmentChallengeDeliveryThenBrowserReturnConfirmsOnlyAfterBankApproval() {
+        val bank = Bank(challengeEnroll = true).apply { completeChallenge = true }; val store = Store()
+        begin(bank, store, "native-token-answer")
+        compose.onNodeWithText("Método de verificación").performScrollTo().performClick()
+        compose.waitUntil(8000) { compose.onAllNodesWithText("SMS ficticio").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("SMS ficticio").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertEquals(1, bank.paths.count { it == "askToken" })
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        compose.onNodeWithTag("native-token-answer").performScrollTo().performTextInput("042719")
+        compose.onNodeWithTag("native-token-answer-submit").performScrollTo().performClick()
+        waitFor("native-token-proof")
+        val replay = bank.bodies.single { it.containsKey("challenge") }
+        assertEquals("fake-delivered", replay["challenge"]!!.jsonObject["__challengeId"]!!.jsonPrimitive.content)
+        assertEquals("042719", replay["challenge"]!!.jsonObject["__answerChallengeId"]!!.jsonPrimitive.content)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        bank.approved = true
+        assertFalse(bank.paths.contains("TOTPEnrollmentConfirm"))
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("native-token-code").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(2, bank.paths.count { it == "TOTPEnroll" })
+        assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
     }
     @Test fun uncertainConfirmationShowsRecoveryAndNeverDisplaysAnActiveCode() {
         val bank = Bank(true); val store = Store(); begin(bank, store)

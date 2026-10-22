@@ -144,13 +144,21 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
     val sharedFactory: (Context) -> MobileBankClient = remember(setup) { { setup.getOrThrow() } }
     var tokenOpen by remember { mutableStateOf(false) }
     var tokenRevision by remember { mutableStateOf(0) }
+    var tokenLoginRequest by remember { mutableStateOf(0) }
+    var returnToToken by remember { mutableStateOf(false) }
     SmsConsentProvider {
     androidx.compose.runtime.CompositionLocalProvider(LocalNativeTokenAction provides { tokenOpen = true }, LocalNativeTokenRevision provides tokenRevision) {
-        LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory)
+        LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory, tokenLoginRequest) { success ->
+            if (returnToToken && success) tokenOpen = true
+            if (!success && tokenOpen) { tokenOpen = false; tokenRevision++ }
+            returnToToken = false
+        }
         if (tokenOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { tokenOpen = false; tokenRevision++ },
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false,
                 dismissOnClickOutside = false, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
-            NativeTokenScreen(setup.getOrNull(), onBack = { tokenOpen = false; tokenRevision++ })
+            NativeTokenScreen(setup.getOrNull(), onBack = { tokenOpen = false; tokenRevision++ }, onSignIn = {
+                tokenOpen = false; tokenRevision++; returnToToken = true; tokenLoginRequest++
+            })
         }
     }
     }
@@ -160,7 +168,8 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
 @Composable
 private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
-    scannerFactory: ((Context) -> RecipientScanner)? = null) {
+    scannerFactory: ((Context) -> RecipientScanner)? = null,
+    tokenLoginRequest: Int = 0, onTokenLoginFinished: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val smsConsent = LocalSmsConsent.current
     val focus = LocalFocusManager.current
@@ -272,6 +281,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 
     fun clearPrivateState() {
+        onTokenLoginFinished(false)
         transferOptionsCache?.clear()
         readError = null; retryRead = null
         settingsOpen = false
@@ -527,6 +537,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 challenge = null
                 tokenMedia = emptyList()
                 devicePending = null
+                onTokenLoginFinished(true)
                 loadAccounts(bank)
             }
             is LoginResult.Challenge -> {
@@ -588,6 +599,16 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             loginOpen = true
             error = message
         })
+    }
+
+    LaunchedEffect(tokenLoginRequest) {
+        if (tokenLoginRequest == 0) return@LaunchedEffect
+        settingsOpen = false; faqOpen = false; moreActionsOpen = false
+        if (authenticated) onTokenLoginFinished(true)
+        else if (challenge == null && devicePending == null && loginSetup == null && !busy && !terminating) {
+            error = null
+            if (savedAccess) unlockSavedLogin() else loginOpen = true
+        }
     }
 
     fun logIn() {
@@ -1474,6 +1495,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 focus.clearFocus()
                 restoreSavedLoginForm()
                 loginOpen = false
+                onTokenLoginFinished(false)
             }
         }
         val loginDensity = LocalDensity.current

@@ -24,6 +24,10 @@ text. Content that exceeds the viewport scrolls at its natural text size. Token
 status and help share one compact button beside a separate disclosure; expanding
 retains the full notice and makes no bank request. Other screens retain their
 existing token presentation.
+Signed-out Token BSC management offers an explicit sign-in action, using the
+same manual/saved-access entry or retaining a pending bank challenge. Trusted
+authentication returns to token management; cancelling manual entry cancels
+that return. Opening Token BSC alone never prompts or submits login.
 Without saved access, tapping opens a secure, scrollable username/password/Remember login dialog without biometrics or a
 bank request. With saved access, the primary action names the bound username
 when its preview is available, otherwise uses a generic login label, and
@@ -146,6 +150,9 @@ eligibility failures remain local Unavailable status.
 | login-home | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Invoking context](ui/glossary.md#c-return-context); Main home only; open native management over retained signed-out home; no login or enrollment inferred. | [login-token](#login-token) |
 | login-blocked | [Open another journey](ui/glossary.md#a-other) | [signed-out-blocked-token-help](ui/layouts.md#signed-out-blocked-token-help) | [Native token help](ui/glossary.md#c-token-help) · [Connection configuration](ui/glossary.md#c-config); Main home notice/entry remains present without integration; native-token eligibility and unavailable configuration remain its boundary. | [login-token](#login-token) |
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only when opened from configured signed-out home; no trusted bank session established. | [login-home](#login-home) |
+| login-token | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Credentials](ui/glossary.md#c-credentials); Configured client without saved access: open existing manual login and remember the explicit return to [native token management](ui/glossary.md#c-token-help). | [login-entry](#login-entry) |
+| login-token | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Saved access](ui/glossary.md#c-saved); Configured client with saved access: request explicit biometric approval for login and remember the return to [native token management](ui/glossary.md#c-token-help). | [login-biometric](#login-biometric) |
+| login-token | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Connection configuration](ui/glossary.md#c-config); Missing integration: retain blocked home, without login, biometrics or enrollment. | [login-blocked](#login-blocked) |
 | login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); Only when opened from configuration-blocked home; installed integration remains unavailable. | [login-blocked](#login-blocked) |
 | login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure shows a transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
 | login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
@@ -228,6 +235,9 @@ flowchart TD
     n3 -->|"Open another journey"| n9
     n4 -->|"Open another journey"| n9
     n9 -->|"Native token closed"| n3
+    n9 -->|"Token sign-in handoff"| n7
+    n9 -->|"Token sign-in handoff"| n8
+    n9 -->|"Token sign-in handoff"| n4
     n9 -->|"Native token closed"| n4
     n4 -->|"Open official channel"| n4
     n3 -->|"Back"| n6

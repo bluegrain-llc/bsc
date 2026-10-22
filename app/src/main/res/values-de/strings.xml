@@ -1775,7 +1775,7 @@
     <string name="nt_proof">Schließen Sie die Identitätsprüfung auf der Seite der Bank ab und kehren Sie hierher zurück. Nur die Antwort der Bank bestätigt die Prüfung. Sie können den Status ohne erneute Aktivierung abfragen.</string>
     <!-- Context: Pending token identity verification. Display: action opening the bank-provided HTTPS verification page. Source: ui/NativeTokenScreen.kt:174. Args: none. -->
     <string name="nt_open_proof">Identität prüfen</string>
-    <!-- Context: Pending token identity verification. Display: read status action; bank approval proceeds to enrollment confirmation. Source: ui/NativeTokenScreen.kt:178. Args: none. -->
+    <!-- Context: Pending token identity verification. Display: Explicit status-check action; a successful pending response can restart bounded foreground polling, and bank approval proceeds to enrollment confirmation. Never repeats enrollment. Source: ui/NativeTokenScreen.kt:187. Args: none. -->
     <string name="nt_check_proof">Prüfstatus abfragen</string>
     <!-- Context: Token enrollment ready for confirmation. Display: button sending a fresh token to confirm enrollment. Source: ui/NativeTokenScreen.kt:181. Args: none. -->
     <string name="nt_confirm">Aktivierung bestätigen</string>
@@ -1971,4 +1971,10 @@
     <string name="msg_bank_configuration_missing">Dieser Version fehlt die Einrichtung der Bankverbindung. Installieren Sie eine dafür konfigurierte Version, um sich anzumelden.</string>
     <!-- Context: Signed-out live home and manual credential dialog. Display: Entry opens editable manual credentials when no access is saved, or requests biometric unlock when saved access has no usable username preview; also the manual-dialog heading. No startup login is implied. Source: ui/LiveBankScreen.kt:1447, ui/LiveBankScreen.kt:1490. Args: none. -->
     <string name="msg_log_in">Anmelden</string>
+    <!-- Context: Signed-out Token BSC management. Display: Explicit button opening existing manual or biometric login, or returning to a pending bank login challenge; successful trusted login reopens token management without enrolling. Source: ui/NativeTokenScreen.kt:150. Args: none. -->
+    <string name="nt_signin_action">Zum Aktivieren oder Verwalten anmelden</string>
+    <!-- Context: Pending Token BSC identity proof after a bank stop instruction, check failure or the two-minute polling limit. Display: Explains paused automatic checks and the explicit status retry without claiming activation, rejection or unlinking. Source: ui/NativeTokenScreen.kt:181. Args: none. -->
+    <string name="nt_proof_paused">Automatische Abfragen sind pausiert. Tippen Sie auf Prüfstatus abfragen, um den Status erneut abzufragen. Die Aktivierung ist noch nicht bestätigt.</string>
+    <!-- Context: Resumed Token BSC proof without its temporary browser link. Display: Explains continuing an existing bank browser page or contacting the bank before repeating activation; no new enrollment is sent. Source: ui/NativeTokenScreen.kt:182. Args: none. -->
+    <string name="nt_proof_link_unavailable">Der Verifizierungslink ist hier nicht mehr verfügbar. Wenn die Bankseite noch in Ihrem Browser geöffnet ist, fahren Sie dort fort und prüfen Sie anschließend den Status erneut. Wenn Sie nicht fortfahren können, wenden Sie sich an die Bank, bevor Sie die Aktivierung wiederholen.</string>
 </resources>

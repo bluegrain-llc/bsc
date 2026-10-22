@@ -161,7 +161,8 @@ class MobileBankClient(
         return { method, path, body, parameters ->
             operation { current ->
                 if (current != expected) throw tokenError("TOKEN_SESSION_CHANGED")
-                val raw = request(current, method, path, body, parameters, requirePrivateSession(current))
+                // Token management owns its durable mutation and one-answer replay budget.
+                val raw = request(current, method, path, body, parameters, requirePrivateSession(current), allowLocalToken = false)
                 val code = (raw as? JsonObject)?.text("Code")
                 val proofStatus = path == PROOF_PATH && code in setOf("200", "500", "501", "502", "204")
                 if (!proofStatus && code !in CHALLENGES) validated(raw)

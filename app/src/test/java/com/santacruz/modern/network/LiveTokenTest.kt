@@ -68,6 +68,61 @@ class LiveTokenTest {
         assertEquals(1, api.paths.count { it.endsWith("TOTPEnroll") })
         assertEquals(1, api.paths.count { it.endsWith("TOTPEnrollmentConfirm") })
     }
+    @Test fun stoppedProofRetainsBankMessageAndExplicitCheckCanStillConfirm() = runTest {
+        val api = Api().apply {
+            enroll = obj("""{"secretB32":"$seed","totpId":42,"requiresLiveProof":true,"liveProofLink":"https://verify.bank.example/"}""")
+            proof = obj("""{"Code":"0000","Data":{"Code":"501","KeepChecking":false,"Message":"Verificación ficticia pendiente"}}""")
+        }
+        val service = api.service(); service.contract(); service.enroll(true)
+        val stopped = service.checkProof() as TokenState.Proof
+        assertFalse(stopped.keepChecking)
+        assertEquals("Verificación ficticia pendiente", stopped.description)
+        assertEquals(TokenPhase.PROOF, api.store.value!!.phase)
+        assertFalse(api.paths.any { it.endsWith("TOTPEnrollmentConfirm") })
+        api.proof = obj("""{"Code":"200"}""")
+        assertEquals(TokenState.Active, service.checkProof())
+        assertEquals(1, api.paths.count { it.endsWith("TOTPEnroll") })
+        assertEquals(1, api.paths.count { it.endsWith("TOTPEnrollmentConfirm") })
+        service.disable()
+        val next = service.enroll(true) as TokenState.Proof
+        assertNull(next.description)
+        assertTrue(next.keepChecking)
+    }
+    @Test fun bankClientAndTokenManagementShareASingleAutomaticUnlinkAnswer() = runTest {
+        val store = MemoryTokenStore().apply { write(TokenRecord(owner, TokenPhase.ACTIVE, TotpParameters(seed))) }
+        val bodies = mutableListOf<JsonObject>()
+        var generatedByClient = 0
+        val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity(owner.deviceId, "Pixel", "Google", "Android"), BankTransport { request ->
+            val response = when {
+                request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
+                request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"${owner.customerId}","IsPersonalUser":true}}"""
+                request.url.endsWith("TOTPDisable") -> {
+                    bodies += obj(request.body!!)
+                    """{"Code":"SEC-0002","Data":{"__type":"SII-TOTP","__challengeId":"fake-renewed","opaque":"preserve"}}"""
+                }
+                else -> error("Unexpected fake request")
+            }
+            BankHttpResponse(200, response)
+        }, tokenCode = { _, _, _ -> generatedByClient++; "042719" })
+        client.login(owner.username, "fake-password")
+        val service = LiveTokenService(client, store)
+        assertTrue(service.disable() is TokenState.Challenge)
+        assertEquals(2, bodies.size)
+        assertEquals(0, generatedByClient)
+        assertFalse(bodies.first().containsKey("challenge"))
+        assertEquals("preserve", bodies.last()["challenge"]!!.jsonObject.tokenText("opaque"))
+        assertEquals(TokenPhase.CHALLENGE, store.value!!.phase)
+    }
+    @Test fun unlinkChallengeForAnotherCustomerCannotUseLocalCode() = runTest {
+        for (identity in listOf("\"customerId\":\"another-customer\"", "\"IsPersonalUser\":false")) {
+            val api = Api(); val service = api.service(); service.contract(); service.enroll(true)
+            api.confirmation = obj("""{"Code":"SEC-0002","Data":{"__type":"SII-TOTP","__challengeId":"fake-id",$identity}}""")
+            assertTrue(service.disable() is TokenState.Challenge)
+            assertFalse(service.canAnswerWithLocalToken())
+            fails { service.answerWithLocalToken() }
+            assertEquals(1, api.paths.count { it.endsWith("TOTPDisable") })
+        }
+    }
     @Test fun unknownConfirmationRetainsSeedAndBlocksAllAutomaticRetries() = runTest {
         val api = Api().apply { fail = "TOTPEnrollmentConfirm" }; val service = api.service(); service.contract()
         fails { service.enroll(true) }

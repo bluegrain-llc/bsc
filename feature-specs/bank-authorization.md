@@ -62,6 +62,10 @@ offer an official-channel continuation with visible browser failures.
 
 | From | Trigger | Element | Outcome | To |
 | --- | --- | --- | --- | --- |
+| auth-login-token-help | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Bank challenge](ui/glossary.md#c-challenge); Existing single-answer challenge: reveal it without restarting login; retain the explicit return to [token management](ui/glossary.md#c-token-help) after trusted authentication. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-token-help | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Bank challenge](ui/glossary.md#c-challenge); Existing combined challenge: reveal it without restarting login; retain the explicit return to [token management](ui/glossary.md#c-token-help) after trusted authentication. | [auth-login-combined](#auth-login-combined) |
+| auth-login-token-help | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Existing single-answer challenge and current bank session: restore it without replay. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-token-help | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Existing combined challenge and current bank session: restore it without replay. | [auth-login-combined](#auth-login-combined) |
 | auth-login-challenge | [Edit value](ui/glossary.md#a-edit) | [login-challenge-answer](ui/layouts.md#login-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-login-challenge](#auth-login-challenge) |
 | auth-login-challenge | [Verify with bank](ui/glossary.md#a-verify) | [login-challenge-verify](ui/layouts.md#login-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank session](ui/glossary.md#c-session); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [accounts](accounts-and-history.md#accounts) |
 | auth-login-challenge | [Back](ui/glossary.md#a-back) | [login-challenge-back](ui/layouts.md#login-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) | [login-home](session-and-login.md#login-home) |
@@ -162,6 +166,10 @@ flowchart TD
     x1["Signed out"]
     x2["Session closure pending"]
     x3["Settings and public FAQ"]
+    n6 -->|"Token sign-in handoff"| n0
+    n6 -->|"Token sign-in handoff"| n4
+    n6 -->|"Native token closed"| n0
+    n6 -->|"Native token closed"| n4
     n0 -->|"Edit value"| n0
     n0 -->|"Verify with bank"| x0
     n0 -->|"Back"| x1

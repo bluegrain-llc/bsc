@@ -74,6 +74,7 @@ class LiveScreenTest {
         var beneficiaryDeleted = false
         var beneficiaryWrites = 0
         var accountBalance = "1500.25"
+        var customerId: String? = null
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
             paths += path
@@ -103,7 +104,7 @@ class LiveScreenTest {
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"SMS","__challengeId":"fake-token","__challengeContent":"Código de verificación","ShowTokenMediaOption":false}}""")
                 path.endsWith("/auth/api/auth/init/") && question && request.body?.contains("challenge") != true ->
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"QUESTIONS","__challengeId":"fake-question","__challengeIdExt":"fake-ext","__challengeContent":"<p>¿Cuál es tu color?</p>"}}""")
-                path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":${trusted || registered},"SessionTimeout":30}}""")
+                path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":${trusted || registered},"SessionTimeout":30,"customerId":${customerId?.let(::JsonPrimitive) ?: JsonNull}}}""")
                 path.endsWith("device/enrollment") && enrollmentCompletes -> { registered = true; ok("""{"availableOnline":true}""") }
                 path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, """{"Code":"W9914","Message":"Servicio no disponible"}""")
                 path.endsWith("summary/summary/accounts") && unknownPayer != null -> {
@@ -169,6 +170,73 @@ class LiveScreenTest {
     }
     private fun waitForText(text: String) = compose.waitUntil(10_000) {
         compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
+    @Test fun signedOutTokenEntryOffersLoginAndReturnsToActivationAfterTrustedLogin() {
+        val bank = FakeBank().apply { customerId = "fake-customer" }
+        launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
+        compose.onNodeWithTag("live-username").performTextInput("fake-user")
+        compose.onNodeWithTag("live-password").performTextInput("fake-password")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("native-token-read-contract").assertIsEnabled()
+        compose.onNodeWithTag("native-token-enroll").assertIsNotEnabled()
+        assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+    }
+    @Test fun cancellingTokenLoginDoesNotReopenManagementOnALaterLogin() {
+        val bank = FakeBank().apply { customerId = "fake-customer" }
+        launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
+        compose.onNodeWithTag("live-login-close").performClick()
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+        compose.onNodeWithTag("live-username").performTextInput("fake-user")
+        compose.onNodeWithTag("live-password").performTextInput("fake-password")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-signin").assertDoesNotExist()
+        assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
+    }
+    @Test fun tokenSavedLoginWaitsForBiometricsBeforeReturningToActivation() {
+        val bank = FakeBank().apply { customerId = "fake-customer" }
+        val saved = FakeSavedLogin(saved = true)
+        launch(bank, saved, openLogin = false)
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(1, saved.unlockRequests)
+            assertTrue(bank.paths.isEmpty())
+            saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password"))
+        }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
+    }
+    @Test fun tokenLoginPreservesPendingBankChallengeUntilItIsVerified() {
+        val bank = FakeBank(token = true).apply { customerId = "fake-customer" }
+        launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
+        compose.onNodeWithTag("live-username").performTextInput("fake-user")
+        compose.onNodeWithTag("live-password").performTextInput("fake-password")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-challenge-answer").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        compose.onNodeWithTag("live-challenge-answer").performScrollTo().performTextInput("042719")
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
     }
     private fun scrollTo(matcher: SemanticsMatcher) {
         if (compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()) compose.onNode(matcher).performScrollTo()

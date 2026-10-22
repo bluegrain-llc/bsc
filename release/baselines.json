@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "com.santacruz.modern",
   "certificateSha256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
-  "ownerBuildFloor": 34,
+  "ownerBuildFloor": 35,
   "baselines": [
     {
       "id": "owner-build-32",
@@ -42,7 +42,7 @@
       "sha256": "132ae47f95bbc62fa9d4a43d541f622e3320dd686ad00f28b95e39a8566c43bf",
       "releaseTag": "v1.12.5",
       "asset": "santa-cruz-modern-1.12.5-34-live.apk",
-      "role": "previous-shipped-release",
+      "role": "retained-shipped-release",
       "source": {
         "kind": "commit",
         "sha": "7c0ac571d518d0fbb8fd12dea17d1cd5991855c7",
@@ -50,6 +50,22 @@
         "description": "Exact promoted private preview installed on the owner device through the guarded updater; original signed bytes, not rebuilt."
       },
       "fixtureSource": "7c0ac571d518d0fbb8fd12dea17d1cd5991855c7"
+    },
+    {
+      "id": "shipped-1.12.6",
+      "versionName": "1.12.6",
+      "versionCode": 35,
+      "sha256": "0ada8604da50f6357edfc495439d1b31fc4ca46eb33697f6fdc52621da86e5ad",
+      "releaseTag": "v1.12.6",
+      "asset": "santa-cruz-modern-1.12.6-35-live.apk",
+      "role": "previous-shipped-release",
+      "source": {
+        "kind": "commit",
+        "sha": "d1581c78506863cb8736547c778b5944dfacd7f0",
+        "originalRelease": "https://github.com/dk-bluegrain/bsc/releases/tag/v1.12.6",
+        "description": "Exact promoted private preview verified against its release manifest and original signed APK; not rebuilt."
+      },
+      "fixtureSource": "d1581c78506863cb8736547c778b5944dfacd7f0"
     }
   ],
   "persistenceBoundaries": [

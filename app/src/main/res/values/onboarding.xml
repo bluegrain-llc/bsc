@@ -32,4 +32,32 @@
     <string name="sms_assistance_manual">Introducir códigos manualmente</string>
     <!-- Context: First banking launch SMS assistance choice. Display: Subtitle explaining Android asks for access to one verification message. Source: ui/SmsSettings.kt:69. Args: none. -->
     <string name="sms_first_access">Permite compartir un SMS de verificación cuando Android te lo pida.</string>
+    <!-- Context: Native Token BSC bank contract. Display: Action explicitly agrees to bank terms and encrypted storage and starts activation after reaching the end. Source: ui/TokenContractContent.kt:34. Args: none. -->
+    <string name="nt_agree_activate">Aceptar y activar</string>
+    <!-- Context: Native Token BSC bank contract. Display: Decline action leaves setup without enrollment. Source: ui/TokenContractContent.kt:36. Args: none. -->
+    <string name="nt_disagree">No aceptar</string>
+    <!-- Context: Current bank code verification with an eligible delivered channel. Display: Explicitly request a new code and invalidate the previous delivery attempt. Source: ui/AutomaticBankCode.kt:149. Args: none. -->
+    <string name="sms_resend">Reenviar código</string>
+    <!-- Context: Native Token BSC enrollment after the bank confirms activation. Display: Success heading, distinct from incomplete setup. Source: ui/NativeTokenScreen.kt:199. Args: none. -->
+    <string name="nt_activation_complete">Token BSC activado</string>
+    <!-- Context: Bank-confirmed token activation completion. Display: Internal automatic use and Settings revocation explanation; no manual code viewing. Source: ui/NativeTokenScreen.kt:168. Args: none. -->
+    <string name="nt_automatic">Este token está listo para usarse automáticamente cuando lo solicite el banco. Puedes revocarlo en Ajustes.</string>
+    <!-- Context: Token setup entry and Settings with absent or pending enrollment. Display: Explicitly states activation is incomplete; never used for an uncertain or confirmed active token. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_not_active">Token BSC aún no está activo.</string>
+    <!-- Context: Token setup/Settings with durable unfinished mutation or unreadable state. Display: Needs-checking status without claiming bank activation or revocation. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_state_uncertain">Es necesario comprobar el estado de Token BSC.</string>
+    <!-- Context: Token setup entry with pending bank proof/confirmation. Display: Action to continue existing enrollment, never start a duplicate. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_finish_setup">Completar configuración de Token BSC</string>
+    <!-- Context: Token setup entry with uncertain/unavailable status. Display: Action opens recovery/status review without automatic resubmission. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_review_state">Revisar estado de Token BSC</string>
+    <!-- Context: Settings revocation with an active local token and no trusted bank session. Display: Sign-in action; revocation still needs explicit bank confirmation. Source: ui/NativeTokenScreen.kt:170. Args: none. -->
+    <string name="nt_signin_revoke">Iniciar sesión para revocar</string>
+    <!-- Context: Bank-confirmed token activation completion. Display: Done action returns to normal banking where token setup prompts are hidden. Source: ui/NativeTokenScreen.kt:178. Args: none. -->
+    <string name="nt_done">Listo</string>
+    <!-- Context: Settings revocation after a successful bank response. Display: Bank-confirmed revoked status followed by Done; local deletion alone never shows it. Source: ui/NativeTokenScreen.kt:176. Args: none. -->
+    <string name="nt_revoked">Token BSC revocado</string>
+    <!-- Context: Eligible current SMS-only login or token activation with automatic continuation allowed. Display: Concise current-step Android per-message consent guidance, with manual fallback and no token-setup advertising. Source: ui/AutomaticBankCode.kt:139. Args: none. -->
+    <string name="sms_step_auto">Con la ayuda SMS, aprueba la solicitud de Android para usar un mensaje y continuar automáticamente. También puedes escribir el código.</string>
+    <!-- Context: Current bank SMS verification requiring explicit Verify, including combined questions and administrative/financial changes. Display: Concise current-step Android per-message consent guidance, with manual fallback and no token-setup advertising. Source: ui/AutomaticBankCode.kt:139. Args: none. -->
+    <string name="sms_step_manual">Con la ayuda SMS, Android puede rellenar el código tras aprobar un mensaje. Revísalo y verifica. La entrada manual sigue disponible.</string>
 </resources>

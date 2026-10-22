@@ -16,8 +16,10 @@ sealed interface TokenState {
     data object Ready : TokenState
     data object Unknown : TokenState
     data object DifferentOwner : TokenState
-    class Proof(val canOpen: Boolean, val keepChecking: Boolean = true) : TokenState
-    class Challenge(val data: JsonObject, val description: CharSequence, val contract: Boolean = false) : TokenState {
+    class Proof(val canOpen: Boolean, val keepChecking: Boolean = true, val description: String? = null) : TokenState
+    class Challenge(val data: JsonObject, val description: CharSequence, val contract: Boolean = false,
+        val verificationKey: String = java.util.UUID.randomUUID().toString(),
+        val activation: Boolean = false, val automaticContinuation: Boolean = true) : TokenState {
         val type get() = data.tokenText("__type")
         val combined get() = type == "CHALLENGE-QUESTIONS-PLUS-TOKEN"
         val supported get() = !contract && type in SUPPORTED_CHALLENGES
@@ -44,6 +46,7 @@ class LiveTokenService internal constructor(
     private var challenge: TokenState.Challenge? = null
     private var challengeContract: String? = null
     private var proofMayContinue = true
+    private var proofDescription: String? = null
     private enum class Action { ENROLL, CONFIRM, DISABLE }
     private class Pending(val action: Action, val path: String, val body: JsonObject, val recordId: String) {
         override fun toString() = "PendingTokenRequest([redacted])"
@@ -67,8 +70,8 @@ class LiveTokenService internal constructor(
             challenge = null; pending = null
         }
         return when (value.phase) {
-            TokenPhase.ACTIVE -> TokenState.Active
-            TokenPhase.PROOF -> TokenState.Proof(proofUrl != null && proofRecordId == value.localId, proofMayContinue)
+            TokenPhase.ACTIVE -> if (value.parameters != null) TokenState.Active else TokenState.Unknown
+            TokenPhase.PROOF -> TokenState.Proof(proofUrl != null && proofRecordId == value.localId, proofMayContinue, proofDescription)
             TokenPhase.READY -> TokenState.Ready
             else -> TokenState.Unknown
         }
@@ -115,6 +118,7 @@ class LiveTokenService internal constructor(
             "200" -> { replace(value, value.withPhase(TokenPhase.READY)); proofUrl = null; confirmLocked() }
             "500", "501", "502", "204" -> {
                 proofMayContinue = (data["KeepChecking"] as? JsonPrimitive)?.booleanOrNull == true
+                proofDescription = data.tokenText("Message")?.takeIf { it.isNotBlank() }
                 snapshot()
             }
             else -> { proofMayContinue = false; throw tokenError("TOKEN_PROOF_UNRECOGNIZED") }
@@ -163,7 +167,10 @@ class LiveTokenService internal constructor(
         tokenData(callBank("POST", API + "digitalWallet/RecordSignedContract", JsonObject(emptyMap()), emptyList()))
         execute(Pending(original.action, original.path, JsonObject(original.body + ("challenge" to required.data)), original.recordId))
     }
-    fun canAnswerWithLocalToken() = pending?.action == Action.DISABLE && challenge?.type == "SII-TOTP"
+    private fun matchesLocalToken(data: JsonObject) = data.tokenText("__type") == "SII-TOTP" &&
+        data.tokenText("customerId").let { it == null || it == account.customerId } &&
+        (data["IsPersonalUser"] as? JsonPrimitive)?.booleanOrNull != false
+    fun canAnswerWithLocalToken() = pending?.action == Action.DISABLE && challenge?.data?.let(::matchesLocalToken) == true
     suspend fun answerWithLocalToken(): TokenState = mutex.withLock {
         ensureSession()
         if (!canAnswerWithLocalToken()) throw tokenError("TOKEN_NO_CHALLENGE")
@@ -218,7 +225,8 @@ class LiveTokenService internal constructor(
             val updated = required.data.toMutableMap(); updated["__challengeId"] = id
             updated.remove("__challengeIdExt")
             data["__challengeIdExt"]?.let { require(it is JsonPrimitive); updated["__challengeIdExt"] = it }
-            challenge = TokenState.Challenge(JsonObject(updated), required.description)
+            challenge = TokenState.Challenge(JsonObject(updated), required.description,
+                verificationKey = required.verificationKey, activation = required.activation, automaticContinuation = required.automaticContinuation)
             snapshot()
     }
     private fun motive() = if (pending?.action == Action.DISABLE) "tokenDesactivation" else "tokenActivation"
@@ -229,7 +237,7 @@ class LiveTokenService internal constructor(
         val existing = runCatching { store.read() }.getOrNull()
         if (existing != null && !account.matches(existing.account)) throw tokenError("TOKEN_OWNER_MISMATCH")
         replace(existing, null)
-        pending = null; challenge = null; proofUrl = null; TokenState.Empty
+        pending = null; challenge = null; proofUrl = null; proofDescription = null; TokenState.Empty
     }
     private fun replace(expected: TokenRecord?, replacement: TokenRecord?) {
         ensureSession()
@@ -257,14 +265,15 @@ class LiveTokenService internal constructor(
         if (envelope.tokenText("Code") in setOf("SEC-0001", "SEC-0002", "SEC-0003")) {
             val data = envelope["Data"] as? JsonObject ?: throw tokenError("TOKEN_INVALID_RESPONSE")
             if (data.isEmpty()) throw tokenError("TOKEN_INVALID_RESPONSE")
-            if (envelope.tokenText("Code") != "SEC-0003" && call.action == Action.DISABLE && data.tokenText("__type") == "SII-TOTP" &&
+            if (envelope.tokenText("Code") != "SEC-0003" && call.action == Action.DISABLE && matchesLocalToken(data) &&
                 (call.body["challenge"] as? JsonObject)?.tokenText("__type") != "SII-TOTP") {
                 val code = ownedRecord().parameters?.code(nowSeconds()) ?: throw tokenError("TOKEN_DATA_MISSING")
                 val filled = JsonObject(data + mapOf("__answerChallengeId" to JsonPrimitive(code), "__answerChallengeIdExt" to JsonPrimitive(code)))
                 return execute(Pending(call.action, call.path, JsonObject(call.body + ("challenge" to filled)), call.recordId))
             }
-            val next = if (envelope.tokenText("Code") == "SEC-0003") TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_bank_contract), contract = true)
-                else TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_complete_the_bank_validation))
+            val next = if (envelope.tokenText("Code") == "SEC-0003") TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_bank_contract), contract = true, activation = call.action != Action.DISABLE)
+                else TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_complete_the_bank_validation), activation = call.action != Action.DISABLE,
+                    automaticContinuation = (call.body["challenge"] as? JsonObject)?.containsKey("__answerChallengeId") != true)
             replace(expected, expected.withPhase(TokenPhase.CHALLENGE)); pending = call; challenge = next
             return next
         }
@@ -282,6 +291,7 @@ class LiveTokenService internal constructor(
                     proofRecordId = next.localId
                     proofUrl = data.tokenText("liveProofLink")?.takeIf(::validProofUrl)
                     proofMayContinue = true
+                    proofDescription = null
                     if (proofUrl == null) throw tokenError("TOKEN_LINK_INVALID")
                 } else return confirmLocked()
             }

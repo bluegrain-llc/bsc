@@ -143,3 +143,77 @@ The owner explicitly requested ignoring the certificate error. The implementatio
 The first Android probe revealed that Conscrypt described the expired leaf as a generic missing-anchor error. A bounded fallback now rebuilds that path against actual platform roots, and the final opt-in Android public-endpoint probe passed. It issued only an unsigned GET to the public server root: no customer credentials, signing headers, anonymous/authenticated sessions, SMS requests, owner inbox reads or financial instructions. Global hostname-verifier/socket-factory defaults remained unchanged. Personal login still requires owner verification. Evidence: `artifacts/test-results/tls-grace-1.6.2/`.
 
 Installed 1.6.2 (19) through `adb install -r`, confirmed version and unchanged first-install timestamp, and retained 1.6.1. No owner app launch/login attempt was made. APK SHA-256: `64b140cf7dd667c6d9259fd5e866a68ac230638cfd26b69447b1bde28de25a4c`. Installation evidence: `artifacts/tls-grace-1.6.2.json`.
+
+## 22 October 2026 — streamlined Token BSC onboarding, owner build 42
+
+Delivered **1.12.13 (42)** through the owner-authorized local-update path.
+Application source: `cc60c1b039d4bbaa5cb4b880b6abb145c5f42df7`.
+Exact signed APK SHA-256:
+`2d28d02a9547e41135ec56a5809c0200795052511ee18095e869f4f008e5f69a`.
+The original is registered as `owner-build-42`; the next committed candidate
+is **1.12.14 (43)**.
+
+The configured non-debuggable live build passed packaging, manifest restrictions,
+16 KB native alignment, retained signing/integration checks and full live lint.
+Only guarded upgrade instrumentation was distribution-signed. The exact installed
+owner-build-41 original was replaced by those exact candidate bytes on two fresh,
+network-blocked API 35 emulators: pending PROOF and ACTIVE token states. Both passed
+saved-access ciphertext/key binding, seed/owner/device/phase, locale, settings,
+terms, independent uncertainty-marker and UID preservation plus seven negative
+update checks. The phone updater pinned the local manifest, used replacement
+installation, and verified exact APK/signing/configuration, unchanged UID and
+English locale. No bank action or biometric approval was automated. Versioned
+terms renewal remains an owner action; saved-access/token availability behind
+that notice is established by the upgrade fixtures, not by unlocking owner data.
+
+Validation: **331 JVM tests**, **142 Python tooling tests**, and **135 distinct
+successful Android cases** across retained API 35 runs, with no selected skips.
+`artifacts/ci/token-onboarding-summary.json` reconciles later passing cases
+against earlier fixture failures; original reports remain retained. The expiry
+fixture was corrected to exceed the actual 30-minute default session timeout.
+The separate Google APIs emulator exercised Android's actual one-message prompt
+with synthetic SMS and fake banking: approval continued activation once, while
+denial retained usable manual verification. This harness is external to the
+ordinary offline inventory.
+
+The contract and SMS fallback screenshots cover all seven languages at normal
+and 150% text size; agreement/decline, scrolling and fallback controls remain
+reachable. Updated terms/privacy text, translation contexts, linked glossary,
+layouts/flows and generated diagrams pass their checkers. The semantic audit
+keeps native-token setup as an explicit pilot boundary and preserves explicit
+financial, unlink, device-registration and security-setup verification. Visual
+inspection is not independent linguistic or legal certification.
+
+Private build, manifest, upgrade and installation receipts are retained under
+`~/.local/share/bsc-owner-updates/local-1.12.13-42-delivery`. This establishes
+the recorded local API 35 upgrade scope, not the full CI/API 26/36 matrix or
+owner-account bank acceptance. Authenticated banking remains owner-validated.
+
+## 22 October 2026 — active-token presentation revision for 1.12.14
+
+Confirmed local activation now hides app-owned token setup/help on signed-out
+and authenticated home and normal verification screens. Settings retains only
+active status and Revoke. Generated codes are internal; manual/offline viewing
+and copying are retired. Activated and bank-confirmed Revoked completions have
+separate headings and Done. Pending and uncertain states never claim success.
+Management restores Settings after a required sign-in, and cancellation preserves
+the token. Terms acceptance advances to 2026-10-22.2.
+
+Local checks passed: **334 JVM tests**, **142 Python tooling tests**, debug build
+and lint, translation/context validation, and linked UI contract validation.
+The retained API 35 fake-bank runs contain **144 distinct successful Android
+cases**, including the final dialog-Back return regression and the actual Play
+services SMS approval/denial check. Selected skips are zero. Reports are in
+`artifacts/ci/token-presentation-flows`,
+`artifacts/ci/token-presentation-languages`,
+`artifacts/ci/token-presentation-final-return`, and
+`artifacts/ci/token-presentation-real-sms`. Earlier failed fixture output is
+retained separately; the final return test uses the dialog's Back control rather
+than the parent Activity dispatcher.
+
+Visual inspection covers all seven languages at normal and 150% text size:
+quiet active homes, active Settings, pending/recovery/unavailable Settings, and
+distinct activation/revocation completions. This is fixture and presentation
+evidence; it does not establish owner-account bank acceptance. The requested
+merged-source signed build/install follows green PR CI and its own exact signed
+upgrade checks; it is not claimed by these UI results.

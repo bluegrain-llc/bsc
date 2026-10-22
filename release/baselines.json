@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "com.santacruz.modern",
   "certificateSha256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
-  "ownerBuildFloor": 40,
+  "ownerBuildFloor": 42,
   "baselines": [
     {
       "id": "owner-build-32",
@@ -120,13 +120,43 @@
       "sha256": "38da7b7abf3fe74602638e4bc76007c1953b7dfb490bc143b9a738d86fbaa87f",
       "releaseTag": "upgrade-baselines",
       "asset": "owner-build-40.apk",
-      "role": "previous-owner-build",
+      "role": "retained-owner-build",
       "source": {
         "kind": "commit",
         "sha": "c27fd8acc7054ca0ff1234080ffcb07ad2386182",
         "description": "Owner-authorized local signed live build with retained identity/configuration; exact APK tested from owner-build-39 on offline API 35 pending/active token states. No GitHub candidate or promotion evidence is claimed."
       },
       "fixtureSource": "c27fd8acc7054ca0ff1234080ffcb07ad2386182"
+    },
+    {
+      "id": "owner-build-41",
+      "versionName": "1.12.12",
+      "versionCode": 41,
+      "sha256": "9272986af02ad5eb422f6842da97d5e40c6a9918011f5d7f1eaf9f47db833900",
+      "releaseTag": "upgrade-baselines",
+      "asset": "owner-build-41.apk",
+      "role": "retained-owner-build",
+      "source": {
+        "kind": "commit",
+        "sha": "cb019bec81fec39c5a5652a1307864ea9d80e202",
+        "description": "Owner-authorized local signed Token BSC activation fix with retained identity/configuration; exact APK tested from owner-build-40 on offline API 35 pending/active token states. No GitHub candidate or promotion evidence is claimed."
+      },
+      "fixtureSource": "cb019bec81fec39c5a5652a1307864ea9d80e202"
+    },
+    {
+      "id": "owner-build-42",
+      "versionName": "1.12.13",
+      "versionCode": 42,
+      "sha256": "2d28d02a9547e41135ec56a5809c0200795052511ee18095e869f4f008e5f69a",
+      "releaseTag": "upgrade-baselines",
+      "asset": "owner-build-42.apk",
+      "role": "previous-owner-build",
+      "source": {
+        "kind": "commit",
+        "sha": "cc60c1b039d4bbaa5cb4b880b6abb145c5f42df7",
+        "description": "Owner-authorized local signed Token BSC onboarding/SMS continuation build with retained identity/configuration; exact APK tested from owner-build-41 on fresh offline API 35 emulators with pending/active token states. No GitHub candidate or promotion evidence is claimed."
+      },
+      "fixtureSource": "cc60c1b039d4bbaa5cb4b880b6abb145c5f42df7"
     }
   ],
   "persistenceBoundaries": [

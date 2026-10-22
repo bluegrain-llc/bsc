@@ -39,6 +39,9 @@ data class DeviceIdentity(
     val applicationVersion: String = "2.0.11",
 )
 
+/** Submission policy follows the originating request, not the displayed challenge mechanism. */
+enum class VerificationPurpose { LOGIN, TOKEN_ACTIVATION, EXPLICIT }
+
 sealed interface LoginResult {
     data class SetupRequired(val password: Boolean) : LoginResult
     data class Authenticated(val metadata: JsonObject) : LoginResult {
@@ -54,6 +57,8 @@ sealed interface LoginResult {
         val metadata: BankChallengeMetadata? = null,
         val verificationKey: String = java.util.UUID.randomUUID().toString(),
         val receivedSinceMillis: Long = System.currentTimeMillis(),
+        val automaticContinuation: Boolean = true,
+        val verificationPurpose: VerificationPurpose = VerificationPurpose.LOGIN,
     ) : LoginResult {
         override fun toString() = "Challenge($code, $type, [redacted])"
     }
@@ -147,6 +152,9 @@ class MobileBankClient(
         }
     }
 
+    /** Presentation hint only; tokenAccount and bank requests enforce eligibility and expiry. */
+    internal fun hasTrustedSession(): Boolean = synchronized(stateLock) { privateToken != null && trustedDevice }
+
     /** These identities are available only after bank authentication and device approval. */
     fun tokenAccount(): TokenAccount = synchronized(stateLock) {
         checkPendingSession()
@@ -161,7 +169,8 @@ class MobileBankClient(
         return { method, path, body, parameters ->
             operation { current ->
                 if (current != expected) throw tokenError("TOKEN_SESSION_CHANGED")
-                val raw = request(current, method, path, body, parameters, requirePrivateSession(current))
+                // Token management owns its durable mutation and one-answer replay budget.
+                val raw = request(current, method, path, body, parameters, requirePrivateSession(current), allowLocalToken = false)
                 val code = (raw as? JsonObject)?.text("Code")
                 val proofStatus = path == PROOF_PATH && code in setOf("200", "500", "501", "502", "204")
                 if (!proofStatus && code !in CHALLENGES) validated(raw)
@@ -744,7 +753,9 @@ class MobileBankClient(
                 it == COMBINED_CHALLENGE, it == COMBINED_CHALLENGE || it in SINGLE_ANSWER_CHALLENGES) }
             return LoginResult.Challenge(code!!,
                 joinText(listOfNotNull(message, prompt).distinct(), "\n"), code == "SEC-0003",
-                type, prompt, tokenPrompt, metadata, receivedSinceMillis = pending.startedAtMillis)
+                type, prompt, tokenPrompt, metadata, receivedSinceMillis = pending.startedAtMillis,
+                automaticContinuation = (pending.body["challenge"] as? JsonObject)?.containsKey("__answerChallengeId") != true,
+                verificationPurpose = if (pending.kind == PendingKind.LOGIN) VerificationPurpose.LOGIN else VerificationPurpose.EXPLICIT)
         }
         if (code == "9934") {
             val description = (data?.get("pendingDeviceInfo") as? JsonObject)?.text("timeLeftPendingDeviceHoursLabel")

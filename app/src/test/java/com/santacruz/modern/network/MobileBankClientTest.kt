@@ -251,7 +251,7 @@ class MobileBankClientTest {
             response("""{"availableOnline":true}"""), response("{}"))
         val client = client(transport)
         client.login("test-user", "test-password")
-        assertTrue(client.enrollDevice() is LoginResult.Challenge)
+        assertEquals(VerificationPurpose.EXPLICIT, (client.enrollDevice() as LoginResult.Challenge).verificationPurpose)
         val pending = client.answerChallenge("123456") as LoginResult.DevicePending
         assertTrue(pending.restartLogin)
         assertFalse(pending.enrollmentAvailable)
@@ -880,7 +880,7 @@ class MobileBankClientTest {
             response("""{"Code":"0000","Data":{"Token":"pending-fake-token","mustChangePassword":true}}"""),
             response("""{"Code":"SEC-0001","Data":{"__type":"SMS","__challengeId":"fake-setup"}}"""), response("{}", 500))
         val client = client(transport); client.login("test-user", "test-password")
-        assertTrue(client.changeRequiredPassword("test-password", "new-password") is LoginResult.Challenge)
+        assertEquals(VerificationPurpose.EXPLICIT, (client.changeRequiredPassword("test-password", "new-password") as LoginResult.Challenge).verificationPurpose)
         assertTrue(client.supportedMedia().isEmpty())
         assertEquals(3, transport.requests.size)
         try { client.answerChallenge("123456"); fail("Uncertain setup claimed success") }

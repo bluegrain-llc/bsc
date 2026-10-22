@@ -108,6 +108,7 @@ import com.santacruz.modern.network.BankApiException
 import com.santacruz.modern.network.BankFaq
 import com.santacruz.modern.network.BankProtocol
 import com.santacruz.modern.network.BankTokenMedium
+import com.santacruz.modern.network.VerificationPurpose
 import com.santacruz.modern.network.ClientSigningConfiguration
 import com.santacruz.modern.network.DeviceIdentity
 import com.santacruz.modern.network.LoginResult
@@ -138,19 +139,56 @@ import kotlinx.serialization.json.jsonPrimitive
 @Composable
 fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
-    scannerFactory: ((Context) -> RecipientScanner)? = null) {
+    scannerFactory: ((Context) -> RecipientScanner)? = null,
+    tokenStoreFactory: (Context) -> com.santacruz.modern.security.TokenStore = { com.santacruz.modern.security.EncryptedTokenStore(it) }) {
     val context = LocalContext.current
     val setup = remember(context.applicationContext, clientFactory) { runCatching { clientFactory(context.applicationContext) } }
     val sharedFactory: (Context) -> MobileBankClient = remember(setup) { { setup.getOrThrow() } }
     var tokenOpen by remember { mutableStateOf(false) }
     var tokenRevision by remember { mutableStateOf(0) }
+    var tokenLoginRequest by remember { mutableStateOf(0) }
+    var returnToToken by remember { mutableStateOf(false) }
+    var tokenSessionFailure by remember { mutableStateOf<CharSequence?>(null) }
+    var tokenManagement by remember { mutableStateOf(false) }
+    var tokenSettingsReturnRequest by remember { mutableStateOf(0) }
+    fun closeToken() {
+        tokenOpen = false; tokenRevision++
+        if (tokenManagement) tokenSettingsReturnRequest++
+    }
+    val tokenStore = remember(context.applicationContext, tokenStoreFactory) { tokenStoreFactory(context.applicationContext) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var tokenResumeRevision by remember { mutableStateOf(0) }
+    var localTokenPresence by remember(tokenStore, tokenRevision, tokenResumeRevision) { mutableStateOf(TokenPresence.CHECKING) }
+    LaunchedEffect(tokenStore, tokenRevision, tokenResumeRevision) {
+        localTokenPresence = kotlinx.coroutines.withContext(Dispatchers.IO) { tokenPresence(tokenStore::read) }
+    }
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) tokenResumeRevision++
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     SmsConsentProvider {
-    androidx.compose.runtime.CompositionLocalProvider(LocalNativeTokenAction provides { tokenOpen = true }, LocalNativeTokenRevision provides tokenRevision) {
-        LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory)
-        if (tokenOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { tokenOpen = false; tokenRevision++ },
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalNativeTokenAction provides { tokenManagement = false; tokenOpen = true },
+        LocalNativeTokenManageAction provides { tokenManagement = true; tokenOpen = true },
+        LocalNativeTokenRevision provides tokenRevision, LocalTokenPresence provides localTokenPresence, LocalTokenStore provides tokenStore) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalSmsFlowVisible provides !tokenOpen) {
+        LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory, tokenLoginRequest, verificationVisible = !tokenOpen,
+            tokenSessionFailure = tokenSessionFailure, tokenSettingsReturnRequest = tokenSettingsReturnRequest) { success ->
+            if (returnToToken && success) tokenOpen = true
+            if (!success && tokenOpen) { tokenOpen = false; tokenRevision++ }
+            returnToToken = false
+        }
+        }
+        if (tokenOpen) androidx.compose.ui.window.Dialog(onDismissRequest = ::closeToken,
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false,
                 dismissOnClickOutside = false, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
-            NativeTokenScreen(setup.getOrNull(), onBack = { tokenOpen = false; tokenRevision++ })
+            NativeTokenScreen(setup.getOrNull(), onBack = ::closeToken, store = tokenStore,
+                management = tokenManagement, onSignIn = {
+                tokenOpen = false; tokenRevision++; returnToToken = true; tokenLoginRequest++
+            }, onSessionFailure = { failure -> tokenOpen = false; returnToToken = false; tokenRevision++; tokenSessionFailure = failure })
         }
     }
     }
@@ -160,9 +198,13 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
 @Composable
 private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
-    scannerFactory: ((Context) -> RecipientScanner)? = null) {
+    scannerFactory: ((Context) -> RecipientScanner)? = null,
+    tokenLoginRequest: Int = 0, verificationVisible: Boolean = true, tokenSessionFailure: CharSequence? = null,
+    tokenSettingsReturnRequest: Int = 0,
+    onTokenLoginFinished: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val smsConsent = LocalSmsConsent.current
+    val tokenStore = LocalTokenStore.current
     val focus = LocalFocusManager.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -272,6 +314,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 
     fun clearPrivateState() {
+        onTokenLoginFinished(false)
         transferOptionsCache?.clear()
         readError = null; retryRead = null
         settingsOpen = false
@@ -527,6 +570,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 challenge = null
                 tokenMedia = emptyList()
                 devicePending = null
+                onTokenLoginFinished(true)
                 loadAccounts(bank)
             }
             is LoginResult.Challenge -> {
@@ -554,6 +598,11 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 }
             }
         }
+    }
+
+    suspend fun answerLogin(bank: MobileBankClient, primary: String, secondary: String? = null): LoginResult {
+        smsConsent?.prepare(newRequest = true)
+        return if (secondary == null) bank.answerChallenge(primary) else bank.answerChallenge(primary, secondary)
     }
 
     fun submitLogin(credentials: BankCredentials) {
@@ -588,6 +637,24 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             loginOpen = true
             error = message
         })
+    }
+
+    LaunchedEffect(tokenLoginRequest) {
+        if (tokenLoginRequest == 0) return@LaunchedEffect
+        settingsOpen = false; faqOpen = false; moreActionsOpen = false
+        if (authenticated) onTokenLoginFinished(true)
+        else if (challenge == null && devicePending == null && loginSetup == null && !busy && !terminating) {
+            error = null
+            if (savedAccess) unlockSavedLogin() else loginOpen = true
+        }
+    }
+    LaunchedEffect(tokenSessionFailure) {
+        if (tokenSessionFailure != null) closeSession(exit = false, message = tokenSessionFailure)
+    }
+    LaunchedEffect(tokenSettingsReturnRequest) {
+        if (tokenSettingsReturnRequest > 0 && !terminating) {
+            settingsOpen = true; faqOpen = false; moreActionsOpen = false
+        }
     }
 
     fun logIn() {
@@ -763,9 +830,11 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     LaunchedEffect(challenge?.verificationKey) { questionReady = false }
     val combinedSms = smsChallenge?.type == "CHALLENGE-QUESTIONS-PLUS-TOKEN"
     val smsVerification = rememberAutomaticBankCode(smsChallenge?.verificationKey,
-        enabled = !busy && !terminating && !settingsOpen && !faqOpen, media = tokenMedia, mediaLoaded = mediaLoaded,
+        enabled = verificationVisible && !busy && !terminating && !settingsOpen && !faqOpen, media = tokenMedia, mediaLoaded = mediaLoaded,
         directSms = smsChallenge?.type == "SMS",
         receivedSinceMillis = smsChallenge?.receivedSinceMillis, mediaFailed = mediaError != null,
+        purpose = smsChallenge?.verificationPurpose ?: VerificationPurpose.EXPLICIT,
+        automaticDelivery = smsChallenge?.automaticContinuation != false,
         onSend = { medium, complete -> perform(message(R.string.msg_requesting_the_code_from_the_bank)) { bank ->
             try {
                 val offered = bank.supportedMedia().singleOrNull { it.shortName == medium.shortName && it.supported }
@@ -855,7 +924,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             confirmButton = {
                 TextButton(onClick = {
                     confirmEnrollment = false
-                    perform(message(R.string.msg_registering_this_device)) { bank -> handleLogin(bank, bank.enrollDevice()) }
+                    perform(message(R.string.msg_registering_this_device)) { bank -> smsConsent?.prepare(newRequest = true); handleLogin(bank, bank.enrollDevice()) }
                 }) { LocalizedText(message(R.string.msg_request_registration)) }
             },
             dismissButton = { TextButton(onClick = { confirmEnrollment = false }) { LocalizedText(message(R.string.msg_cancel)) } },
@@ -1065,7 +1134,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     LaunchedEffect(context, client, authenticated, tokenRevision) {
                         try {
                             tokenStatus = tokenNoticeStatus(authenticated, owner = { client?.tokenAccount() },
-                                readRecord = { com.santacruz.modern.security.EncryptedTokenStore(context).read() })
+                                readRecord = { tokenStore?.read() })
                         } catch (failure: BankApiException) {
                             if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
                             else tokenStatus = TokenNoticeStatus.UNAVAILABLE
@@ -1372,7 +1441,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         NativeBankContract(terms, busy,
                             onLoad = { perform(message(R.string.msg_loading_bank_terms)) { bank -> terms = bank.loginContractTerms() } },
                             onAccept = { perform(message(R.string.msg_confirming_acceptance_with_the_bank)) { bank ->
-                                try { handleLogin(bank, bank.acceptLoginContract()) }
+                                try { smsConsent?.prepare(newRequest = true); handleLogin(bank, bank.acceptLoginContract()) }
                                 catch (failure: Exception) { clearPrivateState(); restoreSavedLoginForm(); throw failure }
                             } })
                     } else if (required.metadata?.supported != true || (securityQuestion && prompt == null)) {
@@ -1383,21 +1452,23 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         Spacer(Modifier.height(20.dp))
                         PortalButton(context)
                     } else {
-                        if (!securityQuestion || combinedChallenge) BankCodeVerificationStatus(smsVerification, tokenMedia, !busy, "live")
+                        if (!securityQuestion || combinedChallenge) BankCodeVerificationStatus(smsVerification, tokenMedia, !busy, "live", autoSubmit = !securityQuestion && smsVerification.allowsAutomatic)
                         if (securityQuestion || smsVerification.manualEntry) {
                         OutlinedTextField(
-                            value = answer, onValueChange = { answer = it; error = null; questionReady = false; if (!securityQuestion) smsVerification.useManualCode() },
+                            value = answer, onValueChange = { smsConsent?.invalidatePendingConsent(); answer = it; error = null; questionReady = false; if (!securityQuestion) smsVerification.useManualCode() },
                             label = { LocalizedText(if (securityQuestion) message(R.string.msg_answer_to_the_question) else message(R.string.msg_verification_code)) },
-                            modifier = Modifier.fillMaxWidth().testTag("live-challenge-answer").bankSmsAutofill(smsChallenge?.verificationKey, !busy && !securityQuestion && smsVerification.selected?.shortName == "SMS", answer, onConsentFill = { code ->
+                            modifier = Modifier.fillMaxWidth().testTag("live-challenge-answer").bankSmsAutofill(smsVerification.attempt, verificationVisible && !settingsOpen && !faqOpen && !busy && !smsVerification.sending && smsVerification.scope == required.verificationKey && !securityQuestion && smsVerification.selected?.shortName == "SMS", answer, onConsentFill = { code ->
                                 answer = code
-                                if (challenge?.verificationKey == required.verificationKey && !busy) perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, bank.answerChallenge(code)) }
-                            }) { answer = it }, enabled = !busy, singleLine = true,
+                                if (smsVerification.allowsAutomatic && challenge?.verificationKey == required.verificationKey && !busy) perform(message(R.string.msg_verifying_your_code_or_response)) { bank ->
+                                    handleLogin(bank, answerLogin(bank, code))
+                                }
+                            }) { smsConsent?.invalidatePendingConsent(); answer = it }, enabled = !busy, singleLine = true,
                             shape = RoundedCornerShape(16.dp), visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = if (combinedChallenge) ImeAction.Next else ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = {
                                 if (!combinedChallenge && answer.isNotBlank() && !busy) {
                                     val enteredAnswer = answer.trim()
-                                    perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, bank.answerChallenge(enteredAnswer)) }
+                                    perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, answerLogin(bank, enteredAnswer)) }
                                 }
                             }),
                         )
@@ -1417,7 +1488,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                                     if (!busy && answer.isNotBlank() && answer.length <= 100 && tokenAnswer.matches(Regex("^[0-9]{1,6}$"))) {
                                         val enteredAnswer = answer.trim()
                                         val enteredToken = tokenAnswer
-                                        perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, bank.answerChallenge(enteredAnswer, enteredToken)) }
+                                        perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, answerLogin(bank, enteredAnswer, enteredToken)) }
                                     }
                                 }))
                         }
@@ -1429,7 +1500,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         Button(onClick = {
                             val enteredAnswer = answer.trim()
                             val enteredToken = tokenAnswer
-                            perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, if (combinedChallenge) bank.answerChallenge(enteredAnswer, enteredToken) else bank.answerChallenge(enteredAnswer)) }
+                            perform(message(R.string.msg_verifying_your_code_or_response)) { bank -> handleLogin(bank, if (combinedChallenge) answerLogin(bank, enteredAnswer, enteredToken) else answerLogin(bank, enteredAnswer)) }
                         }, enabled = !busy && answer.isNotBlank() && (!combinedChallenge || (answer.length <= 100 && tokenAnswer.matches(Regex("^[0-9]{1,6}$")))), modifier = Modifier.fillMaxWidth().testTag("live-challenge-submit"),
                             contentPadding = PaddingValues(18.dp)) { LocalizedText(message(R.string.msg_verify_with_the_bank)) }
                         }
@@ -1474,6 +1545,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 focus.clearFocus()
                 restoreSavedLoginForm()
                 loginOpen = false
+                onTokenLoginFinished(false)
             }
         }
         val loginDensity = LocalDensity.current

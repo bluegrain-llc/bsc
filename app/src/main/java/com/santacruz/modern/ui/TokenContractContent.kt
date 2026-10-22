@@ -1,10 +1,13 @@
 package com.santacruz.modern.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -16,6 +19,25 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+
+/** Agreement is the activation action and covers both the actual bank terms and encrypted storage. */
+@Composable
+internal fun TokenActivationContract(html: String, busy: Boolean, onAgree: () -> Unit, onDecline: () -> Unit) {
+    key(html) {
+        val scroll = rememberScrollState()
+        var laidOut by remember { mutableStateOf(false) }
+        val readable = remember(html) { plainBankText(html).isNotBlank() }
+        Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(scroll)
+            .testTag("native-token-contract-scroll").onGloballyPositioned { laidOut = true },
+            verticalArrangement = Arrangement.spacedBy(12.dp)) { TokenContractContent(html) }
+        LocalizedText(message(R.string.nt_accept))
+        LargeButton(message(R.string.nt_agree_activate), onAgree, Modifier.testTag("native-token-enroll"),
+            enabled = readable && laidOut && !scroll.canScrollForward && !busy)
+        TextButton(onClick = onDecline, enabled = !busy, modifier = Modifier.testTag("native-token-disagree")) {
+            LocalizedText(message(R.string.nt_disagree))
+        }
+    }
+}
 
 /** Read-only aid: neither translating nor switching views accepts or submits the bank contract. */
 @Composable

@@ -75,6 +75,7 @@ Choose their class and an explicit emulator deliberately:
 | `StatementSavingScreenTest` | Only the real picker case needs `statementStorageSmoke=true` and a harness to choose a disposable folder. |
 | `ContractTranslationModelTest` | `translationModelSmoke=true`; model download over Wi-Fi when absent, synthetic contract text only. |
 | `NativeScannerSmokeTest` | Play Services scanner module and camera UI; no opt-in argument gates this test. |
+| `SmsUserConsentDeviceTest` | `realSmsUserConsent=true`; explicit Google APIs emulator and synthetic-SMS host harness; actual Android approval and denial, fake banking only. |
 | `UpgradeStateTest` | Explicit emulator only; `scripts/test-upgrade.py` runs seed/verify phases around real APK replacement using fictional configuration. Not a standalone ordinary test. |
 
 Pass an opt-in as `-Pandroid.testInstrumentationRunnerArguments.<argument>=true`.

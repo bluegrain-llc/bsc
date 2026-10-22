@@ -24,6 +24,23 @@ import com.santacruz.modern.security.TokenRecord
 import java.util.concurrent.CancellationException
 
 internal val LocalNativeTokenRevision = staticCompositionLocalOf { 0 }
+internal val LocalNativeTokenManageAction = staticCompositionLocalOf<(() -> Unit)?> { null }
+internal val LocalTokenStore = staticCompositionLocalOf<com.santacruz.modern.security.TokenStore?> { null }
+
+internal enum class TokenPresence { CHECKING, ABSENT, ACTIVE, PENDING, RECOVERY, UNAVAILABLE }
+internal val LocalTokenPresence = staticCompositionLocalOf { TokenPresence.ABSENT }
+
+/** Presentation only. The bank client still independently checks account/device binding for use. */
+internal fun tokenPresence(readRecord: () -> TokenRecord?): TokenPresence = try {
+    val record = readRecord()
+    when (record?.phase) {
+        null -> TokenPresence.ABSENT
+        TokenPhase.ACTIVE -> if (record.parameters != null) TokenPresence.ACTIVE else TokenPresence.UNAVAILABLE
+        TokenPhase.PROOF, TokenPhase.READY -> TokenPresence.PENDING
+        else -> TokenPresence.RECOVERY
+    }
+} catch (cancelled: CancellationException) { throw cancelled }
+catch (_: Exception) { TokenPresence.UNAVAILABLE }
 
 enum class TokenNoticeStatus { GUIDANCE, READY, NEEDS_ATTENTION, UNAVAILABLE }
 
@@ -33,7 +50,8 @@ internal fun tokenNoticeStatus(authenticated: Boolean, owner: () -> TokenAccount
     return try {
         val account = owner() ?: return TokenNoticeStatus.UNAVAILABLE
         val record = readRecord()
-        if (record?.phase == TokenPhase.ACTIVE && record.account.matches(account)) TokenNoticeStatus.READY
+        if (record?.phase == TokenPhase.ACTIVE && record.parameters == null) TokenNoticeStatus.UNAVAILABLE
+        else if (record?.phase == TokenPhase.ACTIVE && record.account.matches(account)) TokenNoticeStatus.READY
         else TokenNoticeStatus.NEEDS_ATTENTION
     } catch (cancellation: CancellationException) {
         throw cancellation
@@ -48,6 +66,8 @@ internal fun tokenNoticeStatus(authenticated: Boolean, owner: () -> TokenAccount
 /** Full guidance in Settings/help; compact home status retains the original notice on expansion. */
 @Composable
 fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNoticeStatus.GUIDANCE, homeAction: Boolean = false) {
+    val presence = LocalTokenPresence.current
+    if (presence in setOf(TokenPresence.ACTIVE, TokenPresence.CHECKING) || status == TokenNoticeStatus.READY) return
     if (!compact) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodyMedium)
@@ -77,6 +97,12 @@ fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNo
                         message(R.string.token_bsc_notice))
                 }
             }
+            LocalizedText(message(when (presence) {
+                TokenPresence.PENDING -> R.string.nt_not_active
+                TokenPresence.RECOVERY -> R.string.nt_state_uncertain
+                TokenPresence.UNAVAILABLE -> R.string.ux_token_status_unavailable
+                else -> if (status == TokenNoticeStatus.UNAVAILABLE) R.string.ux_token_status_unavailable else R.string.nt_not_active
+            }), style = MaterialTheme.typography.bodySmall)
             if (expanded) LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodySmall)
             if (!homeAction) TokenBscHelpButton()
         }
@@ -85,8 +111,15 @@ fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNo
 
 @Composable
 fun TokenBscHelpButton(enabled: Boolean = true, modifier: Modifier = Modifier, status: TokenNoticeStatus? = null) {
+    val presence = LocalTokenPresence.current
+    if (presence in setOf(TokenPresence.ACTIVE, TokenPresence.CHECKING) || status == TokenNoticeStatus.READY) return
     var open by remember { mutableStateOf(false) }
     val openNative = LocalNativeTokenAction.current
+    val actionLabel = message(when (presence) {
+        TokenPresence.PENDING -> R.string.nt_finish_setup
+        TokenPresence.RECOVERY, TokenPresence.UNAVAILABLE -> R.string.nt_review_state
+        else -> R.string.token_bsc_help
+    })
     TextButton(onClick = { if (openNative != null) openNative() else { open = true } }, enabled = enabled,
         modifier = modifier.heightIn(min = 48.dp).testTag("token-bsc-help")) {
         if (status != null) {
@@ -97,9 +130,9 @@ fun TokenBscHelpButton(enabled: Boolean = true, modifier: Modifier = Modifier, s
                     TokenNoticeStatus.NEEDS_ATTENTION -> R.string.ux_token_attention
                     TokenNoticeStatus.UNAVAILABLE -> R.string.ux_token_status_unavailable
                 }), style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("token-bsc-status"), color = Forest)
-                LocalizedText(message(R.string.token_bsc_help), style = MaterialTheme.typography.bodySmall, color = Teal)
+                LocalizedText(actionLabel, style = MaterialTheme.typography.bodySmall, color = Teal)
             }
-        } else LocalizedText(message(R.string.token_bsc_help))
+        } else LocalizedText(actionLabel)
     }
     if (open) AlertDialog(
         onDismissRequest = { open = false },
@@ -119,4 +152,32 @@ fun TokenBscHelpButton(enabled: Boolean = true, modifier: Modifier = Modifier, s
         },
         dismissButton = { TextButton(onClick = { open = false }) { LocalizedText(message(R.string.msg_back)) } },
     )
+}
+
+/** Token settings are the only persistent active-token surface; no setup advertising after activation. */
+@Composable
+internal fun TokenBscSettings() {
+    val presence = LocalTokenPresence.current
+    val manage = LocalNativeTokenManageAction.current
+    Column(Modifier.fillMaxWidth().testTag("token-settings"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LocalizedText(message(R.string.token_bsc_title), style = MaterialTheme.typography.titleMedium)
+        when (presence) {
+            TokenPresence.ACTIVE -> {
+                LocalizedText(message(R.string.nt_active), Modifier.testTag("token-settings-active"), color = Forest)
+                TextButton(onClick = { manage?.invoke() }, enabled = manage != null,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("token-settings-revoke")) {
+                    LocalizedText(message(R.string.nt_disable), color = MaterialTheme.colorScheme.error)
+                }
+            }
+            TokenPresence.CHECKING -> LocalizedText(message(R.string.nt_loading))
+            else -> {
+                LocalizedText(message(when (presence) {
+                    TokenPresence.UNAVAILABLE -> R.string.ux_token_status_unavailable
+                    TokenPresence.RECOVERY -> R.string.nt_state_uncertain
+                    else -> R.string.nt_not_active
+                }), Modifier.testTag("token-settings-inactive"))
+                TokenBscHelpButton()
+            }
+        }
+    }
 }

@@ -526,6 +526,26 @@ class LanguageIntegrationTest {
             assertEquals(requests, bank.requests.toList())
         }
     }
+    private fun assertHomeRegionGeometry(sample: String) {
+        compose.waitForIdle()
+        fun bounds(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val region = bounds("live-home-regions")
+        val welcome = bounds("live-welcome")
+        val actions = bounds("live-home-actions")
+        val supporting = bounds("live-home-supporting")
+        assertTrue("Welcome/actions overlap: $sample", actions.top.value >= welcome.bottom.value + 23f)
+        assertTrue("Actions/support overlap: $sample", supporting.top.value >= actions.bottom.value + 23f)
+        val idealTop = region.top.value + ((region.bottom.value - region.top.value) - (actions.bottom.value - actions.top.value)) / 2f
+        // Exact centering whenever the measured neighbours leave enough room;
+        // otherwise retain both gaps and allow the naturally sized item to scroll.
+        if (idealTop >= welcome.bottom.value + 24f && idealTop + (actions.bottom.value - actions.top.value) <= supporting.top.value - 24f) {
+            assertEquals("Complete action group is not centered: $sample", idealTop, actions.top.value, 1f)
+        }
+        for (tag in listOf("live-login-entry", "token-bsc-help", "token-bsc-notice-expand")) {
+            assertTrue("Short touch target $tag: $sample", (bounds(tag).bottom.value - bounds(tag).top.value) >= 47.9f)
+        }
+    }
+
     @Test fun signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests() {
         val bank = FakeBank()
         val client = bank.client()
@@ -548,6 +568,8 @@ class LanguageIntegrationTest {
             language(tag)
             for (size in listOf(1f, 1.5f)) {
                 compose.runOnIdle { scale = size }
+                compose.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+                assertHomeRegionGeometry("$tag/$size/collapsed")
                 compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 capture(tag, size, "login")
                 val headline = displayContext.getString(R.string.ux_welcome_headline)
@@ -580,6 +602,17 @@ class LanguageIntegrationTest {
                 compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
                 compose.onNodeWithText(displayContext.getString(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may)).assertIsDisplayed()
                 capture(tag, size, "footer")
+                compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
+                compose.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+                assertHomeRegionGeometry("$tag/$size/expanded")
+                compose.onNodeWithText(displayContext.getString(R.string.token_bsc_notice), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+                capture(tag, size, "expanded")
+                compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
+                compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_signin)).performScrollTo().assertIsDisplayed()
+                compose.onNode(hasText(displayContext.getString(R.string.msg_back)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+                compose.onNode(isDialog()).assertDoesNotExist()
                 compose.onNodeWithTag("live-password").assertDoesNotExist()
                 assertTrue("Rendering welcome content must never call the bank", bank.requests.isEmpty())
             }
@@ -594,7 +627,7 @@ class LanguageIntegrationTest {
         val saved = object : SavedLogin {
             override fun available() = true
             override fun hasSavedCredentials() = true
-            override fun savedUsername() = "Fictional user"
+            override fun savedUsername() = "Fictional-long-username-for-layout-validation-1234567890"
             override fun save(credentials: BankCredentials, onSaved: () -> Unit, onError: (CharSequence) -> Unit) = error("No credential saving during rendering")
             override fun unlock(onCredentials: (BankCredentials) -> Unit, onError: (CharSequence) -> Unit) { unlocks++ }
             override fun forget() = error("No credential deletion during rendering")
@@ -611,9 +644,11 @@ class LanguageIntegrationTest {
             language(tag)
             for (size in listOf(1f, 1.5f)) {
                 compose.runOnIdle { scale = size }
+                compose.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
+                assertHomeRegionGeometry("$tag/$size/saved")
                 compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 compose.onNodeWithTag("live-use-another-account").performScrollTo().assertIsDisplayed().assertIsEnabled()
-                compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("Fictional user", substring = true)
+                compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("Fictional-long-username-for-layout-validation-1234567890", substring = true)
                 compose.onNodeWithTag("live-password").assertDoesNotExist()
                 val image = compose.onRoot().captureToImage().asAndroidBitmap()
                 java.io.File(folder, "$tag-saved-login-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

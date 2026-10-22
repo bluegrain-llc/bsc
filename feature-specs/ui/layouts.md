@@ -112,18 +112,25 @@ flowchart TD
 | <a id="signed-out-overflow"></a>signed-out-overflow | signed-out-root | [Toolbar menu](glossary.md#c-overflow) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Toolbar menu](glossary.md#c-overflow); enabled while idle and no biometric prompt is active. | always |
 | <a id="signed-out-settings"></a>signed-out-settings | signed-out-overflow | [SMS assistance](glossary.md#c-sms) | [Button](glossary.md#w-button) | [Open settings](glossary.md#a-settings) | [SMS assistance](glossary.md#c-sms); only while the toolbar menu is expanded. | always |
 | <a id="signed-out-faq"></a>signed-out-faq | signed-out-overflow | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open FAQ](glossary.md#a-faq) | [Journey boundary](glossary.md#c-boundary) · [Connection configuration](glossary.md#c-config); enabled while idle and FAQ not already open; unavailable integration cannot load FAQ content.; only while the toolbar menu is expanded. | always |
-| <a id="signed-out-token-status"></a>signed-out-token-status | signed-out-root | [Token BSC status](glossary.md#c-token-status) | [Text](glossary.md#w-text) | — | [Token BSC status](glossary.md#c-token-status); visible and accessible Guidance while signed out; private owner/enrollment are not read. Current main home only, without bank requests. | always |
-| <a id="signed-out-token-expand"></a>signed-out-token-expand | signed-out-root | [Token BSC notice](glossary.md#c-token-notice) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Token BSC notice](glossary.md#c-token-notice); compact status, full notice only when expanded; expansion makes no bank request. | always |
-| <a id="signed-out-token-notice"></a>signed-out-token-notice | signed-out-root | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | [Token BSC notice](glossary.md#c-token-notice); Full announcement only when expanded, on main home with no FAQ, pending challenge/device, selected account/card or session closure. Present even when connection configuration is missing. | always |
-| <a id="signed-out-token-help"></a>signed-out-token-help | signed-out-root | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); current main-home conditions regardless of [notice](glossary.md#c-token-notice) expansion. Host supplies native management; enabled by the control, with any busy feedback modal intercepting underlying input. | always |
-| <a id="signed-out-login"></a>signed-out-login | signed-out-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Open login](glossary.md#a-open-login) · [Unlock saved access](glossary.md#a-biometric) | [Open login](glossary.md#a-open-login) · [Saved access](glossary.md#c-saved); without saved access opens manual credentials; with saved access shows the bound username only when its preview is available, otherwise a generic login label; either explicitly requests biometric unlock before login. Requires configured connection and idle banking/biometric UI. | [Signed out](glossary.md#s-signed-out) |
-| <a id="signed-out-another-account"></a>signed-out-another-account | signed-out-root | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Open login](glossary.md#a-open-login) | [Credentials](glossary.md#c-credentials); only with saved access; opens a fresh manual dialog with remembering off. | [Signed out](glossary.md#s-signed-out) |
-| <a id="signed-out-status"></a>signed-out-status | signed-out-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); passive result card only on configured home when info is present after enrollment/required setup returns to fresh login or [saved access](glossary.md#c-saved) is forgotten. Preserve actual bank/local wording; closing the [credential dialog](glossary.md#p-credentials) retains it. The host clears it when starting its next bank request or closing the [bank session](glossary.md#c-session). | [Signed out](glossary.md#s-signed-out) |
-| <a id="signed-out-welcome"></a>signed-out-welcome | signed-out-root | [Signed-out welcome](glossary.md#c-welcome) | [Named section](glossary.md#w-section) | — | [Signed-out welcome](glossary.md#c-welcome); follows login actions and any status, with no additional interaction. Only normal configured home, outside FAQ, challenge, setup and authenticated views. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-welcome"></a>signed-out-welcome | signed-out-root | [Signed-out welcome](glossary.md#c-welcome) | [Named section](glossary.md#w-section) | — | [Signed-out welcome](glossary.md#c-welcome); compact sage region above the [home action group](glossary.md#c-home-actions), with 16dp padding/corners and a naturally wrapping 20sp headline; no additional interaction. Only normal configured home, outside FAQ, challenge, setup and authenticated views. | [Signed out](glossary.md#s-signed-out) |
 | <a id="signed-out-welcome-brand"></a>signed-out-welcome-brand | signed-out-welcome | [Signed-out welcome](glossary.md#c-welcome) | [Text](glossary.md#w-text) | — | [Signed-out welcome](glossary.md#c-welcome); Banco Santa Cruz institutional label. | [Signed out](glossary.md#s-signed-out) |
 | <a id="signed-out-welcome-headline"></a>signed-out-welcome-headline | signed-out-welcome | [Signed-out welcome](glossary.md#c-welcome) | [Text](glossary.md#w-text) | — | [Signed-out welcome](glossary.md#c-welcome); localized progress headline, exposed as an accessibility heading, followed by the bank slogan; wraps without truncation. | [Signed out](glossary.md#s-signed-out) |
-| <a id="signed-out-welcome-digital"></a>signed-out-welcome-digital | signed-out-welcome | [Signed-out welcome](glossary.md#c-welcome) | [Text](glossary.md#w-text) | — | [Signed-out welcome](glossary.md#c-welcome); localized innovation heading and digital-services description; decorative phone icon has no separate accessibility announcement. | [Signed out](glossary.md#s-signed-out) |
-| <a id="signed-out-explanation"></a>signed-out-explanation | signed-out-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-actions"></a>signed-out-actions | signed-out-root | [Home action group](glossary.md#c-home-actions) | [Named section](glossary.md#w-section) | — | [Home action group](glossary.md#c-home-actions); Dark green reserved for primary login, optional other-account action then lime token row with subtle green border. Measured with [welcome](glossary.md#c-welcome) and supporting copy; center within the content viewport while preserving at least 24dp gaps; use normal scrolling when natural heights exceed it. All action targets at least 48dp. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-login"></a>signed-out-login | signed-out-actions | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Open login](glossary.md#a-open-login) · [Unlock saved access](glossary.md#a-biometric) | [Open login](glossary.md#a-open-login) · [Saved access](glossary.md#c-saved); without saved access opens manual credentials; with saved access shows the bound username only when its preview is available, otherwise a generic login label; either explicitly requests biometric unlock before login. Requires configured connection and idle banking/biometric UI. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-another-account"></a>signed-out-another-account | signed-out-actions | [Credentials](glossary.md#c-credentials) | [Button](glossary.md#w-button) | [Open login](glossary.md#a-open-login) | [Credentials](glossary.md#c-credentials); only with saved access; opens a fresh manual dialog with remembering off. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-token-help"></a>signed-out-token-help | signed-out-actions | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Native token help](glossary.md#c-token-help); current main-home conditions regardless of [notice](glossary.md#c-token-notice) expansion. Status and help form one compact button beside the separate notice disclosure within the [home action group](glossary.md#c-home-actions). Host supplies native management; enabled by the control, with any busy feedback modal intercepting underlying input. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-token-status"></a>signed-out-token-status | signed-out-token-help | [Token BSC status](glossary.md#c-token-status) | [Text](glossary.md#w-text) | — | [Token BSC status](glossary.md#c-token-status); visible and accessible Guidance while signed out; private owner/enrollment are not read. Current main home only, without bank requests. Grouped with [login actions](glossary.md#c-home-actions) inside the [help button](glossary.md#c-token-help). | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-token-expand"></a>signed-out-token-expand | signed-out-actions | [Token BSC notice](glossary.md#c-token-notice) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Token BSC notice](glossary.md#c-token-notice); compact status, full notice only when expanded; expansion makes no bank request. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-token-notice"></a>signed-out-token-notice | signed-out-actions | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | [Token BSC notice](glossary.md#c-token-notice); Full announcement only when expanded, on main home with no FAQ, pending challenge/device, selected account/card or session closure. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-supporting"></a>signed-out-supporting | signed-out-root | [Signed-out welcome](glossary.md#c-welcome) | [Named section](glossary.md#w-section) | — | Supporting [welcome](glossary.md#c-welcome) copy and [independent-app explanation](glossary.md#c-consent) below the [home action group](glossary.md#c-home-actions), with any passive [status feedback](glossary.md#c-feedback) first. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-status"></a>signed-out-status | signed-out-supporting | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); passive result card only on configured home when info is present after enrollment/required setup returns to fresh login or [saved access](glossary.md#c-saved) is forgotten. Preserve actual bank/local wording; closing the [credential dialog](glossary.md#p-credentials) retains it. The host clears it when starting its next bank request or closing the [bank session](glossary.md#c-session). | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-welcome-digital"></a>signed-out-welcome-digital | signed-out-supporting | [Signed-out welcome](glossary.md#c-welcome) | [Text](glossary.md#w-text) | — | [Signed-out welcome](glossary.md#c-welcome); localized innovation heading and digital-services description; smaller supporting typography, without a decorative icon. | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-explanation"></a>signed-out-explanation | signed-out-supporting | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | [Signed out](glossary.md#s-signed-out) |
+| <a id="signed-out-blocked-token"></a>signed-out-blocked-token | signed-out-root | [Token BSC status](glossary.md#c-token-status) | [Named section](glossary.md#w-section) | — | Existing compact [token status](glossary.md#c-token-status) and separate [help](glossary.md#c-token-help) before the [configuration explanation](glossary.md#c-config); no welcome, centering or lime action-row variant. Hidden during [blocked FAQ](glossary.md#s-blocked-faq). | [Configuration missing](glossary.md#s-blocked) |
+| <a id="signed-out-blocked-token-status"></a>signed-out-blocked-token-status | signed-out-blocked-token | [Token BSC status](glossary.md#c-token-status) | [Text](glossary.md#w-text) | — | Neutral [token guidance](glossary.md#c-token-status); no private owner/enrollment reads or bank request. | [Configuration missing](glossary.md#s-blocked) |
+| <a id="signed-out-blocked-token-expand"></a>signed-out-blocked-token-expand | signed-out-blocked-token | [Token BSC notice](glossary.md#c-token-notice) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | Separate [notice](glossary.md#c-token-notice) disclosure; localized expansion state, no bank request. | [Configuration missing](glossary.md#s-blocked) |
+| <a id="signed-out-blocked-token-notice"></a>signed-out-blocked-token-notice | signed-out-blocked-token | [Token BSC notice](glossary.md#c-token-notice) | [Text](glossary.md#w-text) | — | Full [notice](glossary.md#c-token-notice) only when explicitly expanded; preserve bank wording and date. | [Configuration missing](glossary.md#s-blocked) |
+| <a id="signed-out-blocked-token-help"></a>signed-out-blocked-token-help | signed-out-blocked-token | [Native token help](glossary.md#c-token-help) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | Separate [native token help](glossary.md#c-token-help) action below the status/disclosure and any expanded notice. Available regardless of expansion; native-token configuration eligibility remains its boundary. | [Configuration missing](glossary.md#s-blocked) |
 | <a id="signed-out-configuration"></a>signed-out-configuration | signed-out-root | [Connection configuration](glossary.md#c-config) | [Text](glossary.md#w-text) | — | [Connection configuration](glossary.md#c-config); exclusive connection-setup explanation and configured-installation remedy; normal login and independent-app home explanation are absent. | [Configuration missing](glossary.md#s-blocked) · [Blocked FAQ requested](glossary.md#s-blocked-faq) |
 | <a id="signed-out-portal"></a>signed-out-portal | signed-out-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open official channel](glossary.md#a-portal) | [Connection configuration](glossary.md#c-config) · [Open official channel](glossary.md#a-portal); follows setup explanation, opens BSC En Línea in browser; no native login/unlock. | [Configuration missing](glossary.md#s-blocked) · [Blocked FAQ requested](glossary.md#s-blocked-faq) |
 | <a id="signed-out-browser-feedback"></a>signed-out-browser-feedback | signed-out-root | [Request feedback](glossary.md#c-feedback) | [System surface](glossary.md#w-system) | — | [Request feedback](glossary.md#c-feedback); transient Android Toast only after an official browser launch fails because no browser is available or access is denied; no app acknowledgment. Preserve the [invoking context](glossary.md#c-return-context). | always |
@@ -137,42 +144,56 @@ flowchart TD
     n2["Toolbar menu"]
     n3["SMS assistance"]
     n4["Journey boundary"]
-    n5["Token BSC status"]
-    n6["Token BSC notice"]
-    n7["Token BSC notice"]
-    n8["Native token help"]
+    n5["Signed-out welcome"]
+    n6["Signed-out welcome"]
+    n7["Signed-out welcome"]
+    n8["Home action group"]
     n9["Credentials"]
     n10["Credentials"]
-    n11["Request feedback"]
-    n12["Signed-out welcome"]
-    n13["Signed-out welcome"]
-    n14["Signed-out welcome"]
+    n11["Native token help"]
+    n12["Token BSC status"]
+    n13["Token BSC notice"]
+    n14["Token BSC notice"]
     n15["Signed-out welcome"]
-    n16["Independent-app consent"]
-    n17["Connection configuration"]
-    n18["Journey boundary"]
-    n19["Request feedback"]
-    n20["Request feedback"]
+    n16["Request feedback"]
+    n17["Signed-out welcome"]
+    n18["Independent-app consent"]
+    n19["Token BSC status"]
+    n20["Token BSC status"]
+    n21["Token BSC notice"]
+    n22["Token BSC notice"]
+    n23["Native token help"]
+    n24["Connection configuration"]
+    n25["Journey boundary"]
+    n26["Request feedback"]
+    n27["Request feedback"]
     n0 --> n1
     n0 --> n2
     n2 --> n3
     n2 --> n4
     n0 --> n5
-    n0 --> n6
-    n0 --> n7
+    n5 --> n6
+    n5 --> n7
     n0 --> n8
-    n0 --> n9
-    n0 --> n10
-    n0 --> n11
-    n0 --> n12
-    n12 --> n13
-    n12 --> n14
-    n12 --> n15
-    n0 --> n16
-    n0 --> n17
-    n0 --> n18
+    n8 --> n9
+    n8 --> n10
+    n8 --> n11
+    n11 --> n12
+    n8 --> n13
+    n8 --> n14
+    n0 --> n15
+    n15 --> n16
+    n15 --> n17
+    n15 --> n18
     n0 --> n19
-    n0 --> n20
+    n19 --> n20
+    n19 --> n21
+    n19 --> n22
+    n19 --> n23
+    n0 --> n24
+    n0 --> n25
+    n0 --> n26
+    n0 --> n27
 ```
 
 | Node | Reference |
@@ -182,22 +203,29 @@ flowchart TD
 | n2 | [signed-out-overflow](#signed-out-overflow) · [Toolbar menu](glossary.md#c-overflow) · [Button](glossary.md#w-button) |
 | n3 | [signed-out-settings](#signed-out-settings) · [SMS assistance](glossary.md#c-sms) · [Button](glossary.md#w-button) |
 | n4 | [signed-out-faq](#signed-out-faq) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n5 | [signed-out-token-status](#signed-out-token-status) · [Token BSC status](glossary.md#c-token-status) · [Text](glossary.md#w-text) |
-| n6 | [signed-out-token-expand](#signed-out-token-expand) · [Token BSC notice](glossary.md#c-token-notice) · [Button](glossary.md#w-button) |
-| n7 | [signed-out-token-notice](#signed-out-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
-| n8 | [signed-out-token-help](#signed-out-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n5 | [signed-out-welcome](#signed-out-welcome) · [Signed-out welcome](glossary.md#c-welcome) · [Named section](glossary.md#w-section) |
+| n6 | [signed-out-welcome-brand](#signed-out-welcome-brand) · [Signed-out welcome](glossary.md#c-welcome) · [Text](glossary.md#w-text) |
+| n7 | [signed-out-welcome-headline](#signed-out-welcome-headline) · [Signed-out welcome](glossary.md#c-welcome) · [Text](glossary.md#w-text) |
+| n8 | [signed-out-actions](#signed-out-actions) · [Home action group](glossary.md#c-home-actions) · [Named section](glossary.md#w-section) |
 | n9 | [signed-out-login](#signed-out-login) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
 | n10 | [signed-out-another-account](#signed-out-another-account) · [Credentials](glossary.md#c-credentials) · [Button](glossary.md#w-button) |
-| n11 | [signed-out-status](#signed-out-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
-| n12 | [signed-out-welcome](#signed-out-welcome) · [Signed-out welcome](glossary.md#c-welcome) · [Named section](glossary.md#w-section) |
-| n13 | [signed-out-welcome-brand](#signed-out-welcome-brand) · [Signed-out welcome](glossary.md#c-welcome) · [Text](glossary.md#w-text) |
-| n14 | [signed-out-welcome-headline](#signed-out-welcome-headline) · [Signed-out welcome](glossary.md#c-welcome) · [Text](glossary.md#w-text) |
-| n15 | [signed-out-welcome-digital](#signed-out-welcome-digital) · [Signed-out welcome](glossary.md#c-welcome) · [Text](glossary.md#w-text) |
-| n16 | [signed-out-explanation](#signed-out-explanation) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n17 | [signed-out-configuration](#signed-out-configuration) · [Connection configuration](glossary.md#c-config) · [Text](glossary.md#w-text) |
-| n18 | [signed-out-portal](#signed-out-portal) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n19 | [signed-out-browser-feedback](#signed-out-browser-feedback) · [Request feedback](glossary.md#c-feedback) · [System surface](glossary.md#w-system) |
-| n20 | [signed-out-feedback](#signed-out-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n11 | [signed-out-token-help](#signed-out-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n12 | [signed-out-token-status](#signed-out-token-status) · [Token BSC status](glossary.md#c-token-status) · [Text](glossary.md#w-text) |
+| n13 | [signed-out-token-expand](#signed-out-token-expand) · [Token BSC notice](glossary.md#c-token-notice) · [Button](glossary.md#w-button) |
+| n14 | [signed-out-token-notice](#signed-out-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
+| n15 | [signed-out-supporting](#signed-out-supporting) · [Signed-out welcome](glossary.md#c-welcome) · [Named section](glossary.md#w-section) |
+| n16 | [signed-out-status](#signed-out-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n17 | [signed-out-welcome-digital](#signed-out-welcome-digital) · [Signed-out welcome](glossary.md#c-welcome) · [Text](glossary.md#w-text) |
+| n18 | [signed-out-explanation](#signed-out-explanation) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
+| n19 | [signed-out-blocked-token](#signed-out-blocked-token) · [Token BSC status](glossary.md#c-token-status) · [Named section](glossary.md#w-section) |
+| n20 | [signed-out-blocked-token-status](#signed-out-blocked-token-status) · [Token BSC status](glossary.md#c-token-status) · [Text](glossary.md#w-text) |
+| n21 | [signed-out-blocked-token-expand](#signed-out-blocked-token-expand) · [Token BSC notice](glossary.md#c-token-notice) · [Button](glossary.md#w-button) |
+| n22 | [signed-out-blocked-token-notice](#signed-out-blocked-token-notice) · [Token BSC notice](glossary.md#c-token-notice) · [Text](glossary.md#w-text) |
+| n23 | [signed-out-blocked-token-help](#signed-out-blocked-token-help) · [Native token help](glossary.md#c-token-help) · [Button](glossary.md#w-button) |
+| n24 | [signed-out-configuration](#signed-out-configuration) · [Connection configuration](glossary.md#c-config) · [Text](glossary.md#w-text) |
+| n25 | [signed-out-portal](#signed-out-portal) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n26 | [signed-out-browser-feedback](#signed-out-browser-feedback) · [Request feedback](glossary.md#c-feedback) · [System surface](glossary.md#w-system) |
+| n27 | [signed-out-feedback](#signed-out-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:signed-out:end -->
 
 ## credentials

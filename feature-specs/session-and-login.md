@@ -16,19 +16,21 @@ Enabled assistance uses Android’s one-message User Consent, without broad SMS
 permissions or inbox access. After message approval only an SMS-only login can
 continue automatically; security questions and non-login operations retain explicit
 verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens the live home even if a demo session was previously stored.
-The home contains a separate Log in button and no connection/marketing widgets.
-Only remembered credentials add the bound username preview to that button.
-Tapping opens a secure, scrollable username/password/Remember login dialog,
-without invoking biometrics or the bank. Closing it discards manual secrets.
+The home contains a primary Log in action. Without saved access, tapping opens a
+secure, scrollable username/password/Remember login dialog without biometrics or a
+bank request. With saved access, the primary action names the bound username
+when its preview is available, otherwise uses a generic login label, and
+explicitly requests biometric unlock, then submits login once on approval. A
+separate other-account action opens blank manual entry with remembering off.
+Closing the dialog discards manual secrets; launch alone never prompts or logs in.
 
 Manual login uses the actual bank transport. With no saved access and strong
 biometrics available, remembering username/password defaults on; it can be
 unchecked. Saving requires approval of the system biometric prompt before bank
 login. Saved credentials are the approved input, not proof of bank acceptance.
-From the credential dialog, explicit login with saved access requests biometric
-unlock; successful approval submits normal bank login once. Launch alone never
-starts that prompt or a bank request.
-Cancellation, lockout and unavailable biometrics leave manual access available.
+Biometric approval submits normal bank login once. Cancellation, lockout and
+unavailable biometrics open manual entry retaining the username, with an empty
+editable password and remembering off; no bank request occurs on those failures.
 
 An APK without bank connection configuration blocks login and biometric unlock
 before any bank request. It explains that a configured version must be installed;
@@ -54,7 +56,11 @@ elapsed time and the bank's timeout. Logout attempts bank revocation once, clear
 local session/challenge/private state even on failure, and reports incomplete
 remote closure. Late responses cannot resurrect a logged-out session. Saved
 biometric login remains until explicitly removed; uncertainty markers and token
-vaults follow their own recovery contracts.
+vaults follow their own recovery contracts. The deferred home token-status
+check cannot hide recognized global session expiry/closure as enrollment
+unavailability: existing parent closure removes private UI and presents the
+actual session message while retaining the money marker. Token-specific
+eligibility failures remain local Unavailable status.
 
 ## User Flows
 
@@ -93,12 +99,13 @@ vaults follow their own recovery contracts.
 | login-sms | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [sms-choice-enable](ui/layouts.md#sms-choice-enable) | [SMS assistance](ui/glossary.md#c-sms); only after the synchronous preference save succeeds; this surface supplies no caught storage-error feedback or recovery control. | [login-home](#login-home) |
 | login-sms | [Use manual codes](ui/glossary.md#a-skip-sms) | [sms-choice-manual](ui/layouts.md#sms-choice-manual) | [SMS assistance](ui/glossary.md#c-sms); only after the synchronous preference save succeeds; this surface supplies no caught storage-error feedback or recovery control. | [login-home](#login-home) |
 | login-sms | [Launch](ui/glossary.md#e-launch) | — | [SMS assistance](ui/glossary.md#c-sms); Current terms accepted and assistance already chosen. | [login-home](#login-home) |
-| login-home | [Open login](ui/glossary.md#a-open-login) | [signed-out-login](ui/layouts.md#signed-out-login) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
+| login-home | [Open login](ui/glossary.md#a-open-login) | [signed-out-login](ui/layouts.md#signed-out-login) | [Credentials](ui/glossary.md#c-credentials); no saved access; opens manual entry without a bank request. | [login-entry](#login-entry) |
+| login-home | [Unlock saved access](ui/glossary.md#a-biometric) | [signed-out-login](ui/layouts.md#signed-out-login) | [Saved access](ui/glossary.md#c-saved); explicit primary login tap with saved access starts biometrics. | [login-biometric](#login-biometric) |
+| login-home | [Open login](ui/glossary.md#a-open-login) | [signed-out-another-account](ui/layouts.md#signed-out-another-account) | [Credentials](ui/glossary.md#c-credentials); other-account choice opens blank manual entry with remembering off. | [login-entry](#login-entry) |
 | login-home | [Launch](ui/glossary.md#e-launch) | — | [Connection configuration](ui/glossary.md#c-config) | [login-blocked](#login-blocked) |
 | login-blocked | [Launch](ui/glossary.md#e-launch) | — | [Connection configuration](ui/glossary.md#c-config); This installed APK still has no configured integration. | [login-blocked](#login-blocked) |
 | login-home | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) | [login-settings](#login-settings) |
 | login-home | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [login-settings](#login-settings) |
-| login-home | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language) | [login-home](#login-home) |
 | login-entry | [Edit value](ui/glossary.md#a-edit) | [credentials-username](ui/layouts.md#credentials-username) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
 | login-entry | [Edit value](ui/glossary.md#a-edit) | [credentials-password](ui/layouts.md#credentials-password) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
 | login-entry | [Change password display](ui/glossary.md#a-password) | [credentials-password-display](ui/layouts.md#credentials-password-display) | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
@@ -107,14 +114,13 @@ vaults follow their own recovery contracts.
 | login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Journey boundary](ui/glossary.md#c-boundary); browser opens the official reset page; retain the invoking credential dialog. | [login-recovery](#login-recovery) |
 | login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Request feedback](ui/glossary.md#c-feedback) · [Invoking context](ui/glossary.md#c-return-context); browser launch failure shows a transient Android Toast with no app acknowledgment; credentials remain open and no bank request occurs. | [login-entry](#login-entry) |
 | login-entry | [Back](ui/glossary.md#a-back) | [credentials-cancel](ui/layouts.md#credentials-cancel) | [Credentials](ui/glossary.md#c-credentials) | [login-home](#login-home) |
-| login-entry | [Unlock saved access](ui/glossary.md#a-biometric) | [credentials-saved](ui/layouts.md#credentials-saved) | [Saved access](ui/glossary.md#c-saved) | [login-biometric](#login-biometric) |
 | login-entry | [Submit login](ui/glossary.md#a-login) | [credentials-login](ui/layouts.md#credentials-login) | [Remember login](ui/glossary.md#c-remember); Remembering/saved selection requires biometric approval first. | [login-biometric](#login-biometric) |
 | login-entry | [Submit login](ui/glossary.md#a-login) | [credentials-login](ui/layouts.md#credentials-login) | [Bank session](ui/glossary.md#c-session); Only manual login with remembering disabled; advance after actual trusted bank authentication. A read failure may leave the authenticated accounts surface with feedback. | [accounts](accounts-and-history.md#accounts) |
 | login-entry | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [login-entry](#login-entry) |
 | login-entry | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-login](bank-authorization.md#authorize-login) |
 | login-entry | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-login-contract](bank-authorization.md#auth-login-contract) |
 | login-entry | [Enrollment or setup required](ui/glossary.md#e-enrollment) | — | [Journey boundary](ui/glossary.md#c-boundary) | [login-setup](#login-setup) |
-| login-biometric | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [Credentials](ui/glossary.md#c-credentials) | [login-entry](#login-entry) |
+| login-biometric | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [Credentials](ui/glossary.md#c-credentials); open manual entry with retained username, empty editable password and remembering off; no bank request. | [login-entry](#login-entry) |
 | login-biometric | [System prompt approved](ui/glossary.md#e-approve-system) | — | [Bank session](ui/glossary.md#c-session); Save/unlock approved; submit login once, advance only after trusted bank authentication. | [accounts](accounts-and-history.md#accounts) |
 | login-biometric | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [login-entry](#login-entry) |
 | login-biometric | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-login](bank-authorization.md#authorize-login) |
@@ -131,12 +137,15 @@ vaults follow their own recovery contracts.
 | login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
 | login-blocked | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no retained subview finishes the Activity despite unavailable integration. | [login-exit](#login-exit) |
 | login-blocked | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); local settings open over the retained blocked home; closing settings restores that context without configuring integration. | [login-settings](#login-settings) |
-| login-blocked | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language) · [Connection configuration](ui/glossary.md#c-config); local language remains available. | [login-blocked](#login-blocked) |
 | login-blocked | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Connection configuration](ui/glossary.md#c-config); set FAQ-open flag, but failed setup leaves a null client, so no bank read occurs and setup guidance remains visible; hide home token notice and disable FAQ. | [login-blocked-faq](#login-blocked-faq) |
 | login-blocked-faq | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); top-bar or system Back clears FAQ-open flag first; this interaction does not finish the Activity. | [login-blocked](#login-blocked) |
-| login-blocked-faq | [Choose language](ui/glossary.md#a-language) | [signed-out-language](ui/layouts.md#signed-out-language) | [Language](ui/glossary.md#c-language); retain FAQ-open flag and setup guidance. | [login-blocked-faq](#login-blocked-faq) |
 | login-blocked-faq | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); closing local settings restores the blocked FAQ-request context, still without a successful FAQ read. | [login-settings](#login-settings) |
 | login-blocked-faq | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); browser continuation retains the FAQ-open flag and blocked native integration; failed launch shows transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment, retaining this same context. | [login-blocked-faq](#login-blocked-faq) |
+| login-home | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-token-expand](ui/layouts.md#signed-out-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); show or hide full notice without a bank request. | [login-home](#login-home) |
+| login-blocked | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-token-expand](ui/layouts.md#signed-out-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); preserve unavailable connection state. | [login-blocked](#login-blocked) |
+| login-home | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-home](#login-home) |
+| login-blocked | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-blocked](#login-blocked) |
+| login-blocked-faq | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-blocked-faq](#login-blocked-faq) |
 
 <!-- ui-diagram:login:start -->
 ```mermaid
@@ -173,11 +182,12 @@ flowchart TD
     n2 -->|"Use manual codes"| n3
     n2 -->|"Launch"| n3
     n3 -->|"Open login"| n7
+    n3 -->|"Unlock saved access"| n8
+    n3 -->|"Open login"| n7
     n3 -->|"Launch"| n4
     n4 -->|"Launch"| n4
     n3 -->|"Open settings"| n13
     n3 -->|"Open FAQ"| n13
-    n3 -->|"Choose language"| n3
     n7 -->|"Edit value"| n7
     n7 -->|"Edit value"| n7
     n7 -->|"Change password display"| n7
@@ -186,7 +196,6 @@ flowchart TD
     n7 -->|"Recover access"| n10
     n7 -->|"Recover access"| n7
     n7 -->|"Back"| n3
-    n7 -->|"Unlock saved access"| n8
     n7 -->|"Submit login"| n8
     n7 -->|"Submit login"| x0
     n7 -->|"Request failure"| n7
@@ -210,12 +219,15 @@ flowchart TD
     n3 -->|"Back"| n6
     n4 -->|"Back"| n6
     n4 -->|"Open settings"| n13
-    n4 -->|"Choose language"| n4
     n4 -->|"Open FAQ"| n5
     n5 -->|"Back"| n4
-    n5 -->|"Choose language"| n5
     n5 -->|"Open settings"| n13
     n5 -->|"Open official channel"| n5
+    n3 -->|"Toggle choice"| n3
+    n4 -->|"Toggle choice"| n4
+    n3 -->|"Toggle choice"| n3
+    n4 -->|"Toggle choice"| n4
+    n5 -->|"Toggle choice"| n5
 ```
 
 | Node | Reference |
@@ -351,6 +363,14 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 - Real-bank window security and autofill-saving restrictions survive activity lifecycle changes: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:liveWindowSecurityAndAutofillExclusionSurviveBackgroundAndRecreation
 
 - Privacy is readable before consent without accepting terms: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:privacyIsAvailableBeforeTermsAndNeverAcceptsThem
+
+- Other-account login opens editable manual credentials without biometric unlock: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:useAnotherAccountOpensEditableManualLoginWithoutBiometrics
+
+- Saved-login primary and other-account actions fit all seven languages at normal and large text; biometrics still require an explicit primary-action tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
+
+- Transfer preparation LOGIN_REQUIRED responses close the parent session through the session-expiry callback without quote or money requests: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests,loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending
+
+- Deferred home token-status observation of an expired client session closes private UI with expiry feedback and retains the money marker without further bank requests: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
 
 ## Test Generation Notes
 

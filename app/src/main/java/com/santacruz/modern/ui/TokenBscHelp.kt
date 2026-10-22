@@ -8,15 +8,72 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.Alignment
 import com.santacruz.modern.R
 import com.santacruz.modern.i18n.*
+import com.santacruz.modern.security.TokenAccount
+import com.santacruz.modern.security.TokenPhase
+import com.santacruz.modern.security.TokenRecord
+import java.util.concurrent.CancellationException
 
-/** Native token entry; the isolated preview shows explanatory guidance only. */
+internal val LocalNativeTokenRevision = staticCompositionLocalOf { 0 }
+
+enum class TokenNoticeStatus { GUIDANCE, READY, NEEDS_ATTENTION, UNAVAILABLE }
+
+/** Local enrollment status; session failures propagate, while other failed reads do not imply absence. */
+internal fun tokenNoticeStatus(authenticated: Boolean, owner: () -> TokenAccount?, readRecord: () -> TokenRecord?): TokenNoticeStatus {
+    if (!authenticated) return TokenNoticeStatus.GUIDANCE
+    return try {
+        val account = owner() ?: return TokenNoticeStatus.UNAVAILABLE
+        val record = readRecord()
+        if (record?.phase == TokenPhase.ACTIVE && record.account.matches(account)) TokenNoticeStatus.READY
+        else TokenNoticeStatus.NEEDS_ATTENTION
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (failure: com.santacruz.modern.network.BankApiException) {
+        if (failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED")) throw failure
+        TokenNoticeStatus.UNAVAILABLE
+    } catch (_: Exception) {
+        TokenNoticeStatus.UNAVAILABLE
+    }
+}
+
+/** Full guidance in Settings/help; compact home status retains the original notice on expansion. */
 @Composable
-fun TokenBscNotice() {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodyMedium)
-        TokenBscHelpButton()
+fun TokenBscNotice(compact: Boolean = false, status: TokenNoticeStatus = TokenNoticeStatus.GUIDANCE) {
+    if (!compact) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodyMedium)
+            TokenBscHelpButton()
+        }
+        return
+    }
+    var expanded by remember { mutableStateOf(false) }
+    val expansionState = localized(message(if (expanded) R.string.ux_expanded else R.string.ux_collapsed))
+    Surface(Modifier.fillMaxWidth().testTag("token-bsc-notice"), shape = RoundedCornerShape(16.dp),
+        color = if (status == TokenNoticeStatus.NEEDS_ATTENTION) Lime else MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                LocalizedText(message(when (status) {
+                    TokenNoticeStatus.GUIDANCE -> R.string.token_bsc_title
+                    TokenNoticeStatus.READY -> R.string.ux_token_ready
+                    TokenNoticeStatus.NEEDS_ATTENTION -> R.string.ux_token_attention
+                    TokenNoticeStatus.UNAVAILABLE -> R.string.ux_token_status_unavailable
+                }), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f).testTag("token-bsc-status"), color = Forest)
+                IconButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("token-bsc-notice-expand").semantics { stateDescription = expansionState }) {
+                    LocalizedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        message(R.string.token_bsc_notice))
+                }
+            }
+            if (expanded) LocalizedText(message(R.string.token_bsc_notice), style = MaterialTheme.typography.bodySmall)
+            TokenBscHelpButton()
+        }
     }
 }
 

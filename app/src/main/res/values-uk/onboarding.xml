@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live and offline demo home. Display: Section heading above transfer and payment entry actions. Source: ui/BankingApp.kt:236, ui/LiveBankScreen.kt:1134. Args: none. -->
+    <!-- Context: Fictional demo home beneath the account and card content. Display: Section heading for the demo service-payment shortcuts; the live home has separate Transfer and Pay actions. Source: ui/BankingApp.kt:236. Args: none. -->
     <string name="home_services">Послуги</string>
-    <!-- Context: Live and offline demo home. Display: Final section heading above Beneficiaries, after accounts and services. Source: ui/BankingApp.kt:242, ui/LiveBankScreen.kt:1143. Args: none. -->
+    <!-- Context: Live and offline demo home. Display: Section heading above beneficiary entry; live follows the account/card catalogue, while demo follows its Services shortcuts. Each entry opens recipient management without creating a transfer. Source: ui/BankingApp.kt:242, ui/LiveBankScreen.kt:1251. Args: none. -->
     <string name="home_recipients">Одержувачі</string>
     <!-- Context: Live card services opened from card details. Display: Body explaining activation, blocking, loss/theft and travel are unimplemented here and no bank request was sent. Source: ui/LiveCardsUi.kt:233. Args: none. -->
     <string name="card_services_unavailable">Сервіси карток ще не реалізовані в цьому застосунку. Тут не можна активувати або заблокувати картку, повідомити про втрату чи крадіжку або про поїздку. Запит до банку не надіслано.</string>

@@ -8,6 +8,21 @@ Actual enrollment eligibility and owner-account acceptance remain unverified.
 
 ## Behavior
 
+Home shows a compact Token BSC status and an always available native-management
+entry. Visible and accessible status text distinguishes four states. Signed-out
+Guidance reads neither the private owner nor enrollment storage. Ready requires
+an authenticated exact owner/device matching ACTIVE enrollment. A readable absent,
+non-active or mismatched enrollment needs attention. An unavailable owner or
+unreadable store reports Unavailable and never claims enrollment is absent.
+Global SESSION_EXPIRED, SESSION_CLOSED or LOGIN_REQUIRED errors from this
+deferred local check instead propagate to the existing parent session-closure
+handling, remove private UI, show the actual session message and retain opaque
+money protection. TOKEN_LOGIN_REQUIRED eligibility and other owner/storage
+failures remain Unavailable; they do not acquire a new enrollment status.
+Cancellation does not become a status result. The full bank notice stays available on expansion; opening management
+or expanding it never enrolls or authorizes automatically. Closing management
+refreshes local status without repeating the interrupted bank request.
+
 Token management opens over the banking composition, preserving an interrupted
 operation. Enrollment requires a trusted personal session, exact customer identity,
 the actual TOTP_CONTRACT and explicit contract/encrypted-storage consent. The
@@ -50,6 +65,7 @@ precede signing; the durable in-flight token phase protects uncertain signatures
 
 - [LiveToken.kt](../app/src/main/java/com/santacruz/modern/network/LiveToken.kt)
 - [NativeTokenScreen.kt](../app/src/main/java/com/santacruz/modern/ui/NativeTokenScreen.kt)
+- [Token home status and notice](../app/src/main/java/com/santacruz/modern/ui/TokenBscHelp.kt)
 - [EncryptedTokenStore.kt](../app/src/main/java/com/santacruz/modern/security/EncryptedTokenStore.kt)
 - [BankTotp.kt](../app/src/main/java/com/santacruz/modern/security/BankTotp.kt)
 - [Token contract display](../app/src/main/java/com/santacruz/modern/ui/TokenContractContent.kt)
@@ -109,12 +125,15 @@ Exercise consent, proof, durable phases, cancellation and one-answer replay.
 
 #### Description
 
-Token display and clipboard lifecycle require Android instrumentation; contract
-translation helpers belong to language-and-accessibility.
+Compute the local token notice status without banking requests, distinguish
+unreadable state from absence and retain cancellation semantics.
 
-#### Status
+#### Test cases
 
-Not covered
+- Signed-out guidance reads no private data, and Ready requires exact active owner/device binding: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:signedOutGuidanceDoesNotReadPrivateOwnerOrEnrollment,readyRequiresActiveEnrollmentForTheExactOwnerAndDevice
+- Unavailable owner/storage and token-specific TOKEN_LOGIN_REQUIRED eligibility cannot claim absence or global session closure; cancellation is propagated: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:unreadableEnrollmentOrUnavailableOwnerCannotClaimEnrollmentIsAbsent,cancellationDoesNotBecomeAnEnrollmentStatus
+
+- Global bank expiry propagates rather than becoming unavailable enrollment; token-specific eligibility remains unavailable in the existing local-failure case: app/src/test/java/com/santacruz/modern/ui/TokenNoticeStatusTest.kt:expiredBankSessionIsNotReportedAsUnavailableEnrollment
 
 ### android-instrumentation (Compose flows and Android platform integration)
 
@@ -129,6 +148,10 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 - Offline display requires unlock and clears on backgrounding: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:offlineViewerRequiresUnlockAndClearsCodeWhenBackgrounded
 - Automatic authorization preserves confirmed transfer and uncertain-payment protection: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:enrolledNativeTokenAuthorizesOnlyTheConfirmedTransfer,uncertainNativeTokenPaymentRetainsMoneyGuardWithoutRetry
 - Clipboard renewal clears only the app's copied token and offline timeout closes display: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock
+
+- Compact token status states have distinct visible/accessibility wording in every shipped language at normal and enlarged text: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes
+
+- Home token-status expiry closes private UI with actual session feedback and preserves money protection without an extra bank request: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
 
 ## Test Generation Notes
 

@@ -40,12 +40,17 @@ class PersistentSubmissionGuard(context: Context, scope: String = "money") : Sub
     }
     override fun resolve(marker: String) = synchronized(lock) {
         if (preferences.getString(key, null) == marker && !preferences.edit().remove(key).commit()) {
+            // A failed commit can already have removed the in-memory value.
+            preferences.edit().putString(key, marker).commit()
             throw BankApiException("SAFETY_STORAGE", message(R.string.msg_check_the_results_of_your_movements_before_starting_another))
         }
         Unit
     }
     override fun acknowledgeReconciled() = synchronized(lock) {
+        val marker = preferences.getString(key, null)
         if (!preferences.edit().remove(key).commit()) {
+            // Preserve the original opaque identity even when the failed removal changed memory.
+            marker?.let { preferences.edit().putString(key, it).commit() }
             throw BankApiException("SAFETY_STORAGE", message(R.string.msg_your_review_could_not_be_saved_check_your_movements))
         }
         Unit

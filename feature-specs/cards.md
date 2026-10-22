@@ -20,12 +20,21 @@ currency and masked digits never establish identity. Linked cards appear on acco
 previews/details; unconfirmed relationships stay in a compact other-cards group.
 Card previews and additional-card actions have separate accessible 48 dp tap
 targets, returning to their actual entry screen. Keep currencies separate and
-credit-product debt labels accurate. History requires an explicit tap.
+credit-product debt labels accurate. History requires an explicit tap. Initial
+history entry and explicit currency changes use the same read/retry behavior:
+a failed read shows bank-provided message/code inline when available, otherwise
+localized read feedback, with explicit Retry,
+without a modal acknowledgment, empty-success result or automatic reread. Retry
+repeats the requested card/currency read only; no payment or administration write
+is implied. Session-required failures retain prominent session closure.
 
 Payments resolve the exact bank card destination and only uniquely matching eligible
 deposit funding choices. Similar digits and reward-point products cannot select a
 payee/payer. Reopening options invalidates positional selection and refreshes
-balances. Linked card statements open only for a verified owned supported product
+balances. After manual funding selection, toolbar and system Back from review
+restore that payer and entered amount while invalidating the old quote. Fresh
+preflight uses the uniquely matched current bank row; known identity constraints
+survive missing intermediate metadata and reject later conflicts. Linked card statements open only for a verified owned supported product
 under [statements](statements.md).
 
 Card administration is unavailable in the live UI. Manage card opens an informative
@@ -38,7 +47,14 @@ coverage; they do not establish a supported live feature.
 Read-only details include bank-reported status, linked products, currency balances,
 due dates and holder name when present. Exact bank card identifiers can be revealed
 and copied separately from a full card number. Card numbers always display only
-their last four digits; PAN-shaped identifiers stay masked too. A full card number
+their last four digits; PAN-shaped identifiers stay masked too. Shared account
+and destination pickers enforce that limit for explicit card contexts,
+bank-reported card types and verified linked credit products, including an
+overlong bank mask. Generated deposit picker masks keep six-digit suffixes; raw bank
+identities remain intact for selection and submission. Review also remasks an
+unbounded server-quoted destination mask to four card digits, including an
+unnamed fallback label, while preserving name/alias precedence and the actual
+reviewed request. A full card number
 can be copied only if explicitly supplied by the bank; masked digits, product IDs and account
 numbers never reconstruct a PAN. Missing data stays unavailable. Copy marks sensitive
 content and clears this app’s card clipboard when hiding/leaving, with best-effort one-minute cleanup while the process lives. No CVV
@@ -51,6 +67,8 @@ or wallet enrollment is offered.
 - [Native card operations](../app/src/main/java/com/santacruz/modern/network/LiveCardOperations.kt)
 - [Native card operation screen](../app/src/main/java/com/santacruz/modern/ui/LiveCardOperationsScreen.kt)
 - [LiveCardsUi.kt](../app/src/main/java/com/santacruz/modern/ui/LiveCardsUi.kt)
+- [Parent card-history reads and retry](../app/src/main/java/com/santacruz/modern/ui/LiveBankScreen.kt)
+- [Shared card/account picker summaries](../app/src/main/java/com/santacruz/modern/ui/AccountPicker.kt)
 - [Card request evidence and limits](../research/API-CARDS.md)
 
 ## Subfeatures
@@ -111,12 +129,14 @@ Verify explicit identity, separate balances, exact payees and guarded control wr
 
 #### Description
 
-Card composition, independent tap targets and quiet reads require instrumentation;
-shared picker helper behavior belongs to transfers-and-payments.
+Keep card picker summaries within the four-digit display limit while preserving
+raw bank identities and the separate deposit suffix limit.
 
-#### Status
+#### Test cases
 
-Not covered
+- Explicit card contexts, reported card types and linked credit products cap PAN and overlong bank-mask display at four digits; deposit suffixes retain six: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:explicitCardContextCapsPanAndOverlongBankMaskToFourDigits,reportedCardTypesAndLinkedCardProductsCapSuffixWhileDepositsKeepSix
+
+- Passive card-recipient summaries enforce the same four-digit cap and preserve bank-provided names: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:passiveCardRecipientSummaryCapsExplicitAndBankReportedCardsToFourDigits
 
 ### android-instrumentation (Compose flows and Android platform integration)
 
@@ -136,6 +156,14 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 - Previews have independent tap targets and history/privacy remain explicit: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:compactPreviewAndPanelHaveIndependentTapTargetsAndBothBackPaths,creditDetailsRespectPrivacyAndHistoryRequiresExplicitTap,zeroAndLargeTextCompactLayoutsKeepAccessibleTouchTargets
 - PAN values stay masked in visible/accessibility text even when opened or copied: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:panIdentifiersStayMaskedWhenCardDetailsAreOpened
 - Verified relationships alone open product statements: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:linkedDebitAndCreditCardsOpenStatementsForTheirActualOwnedProducts
+
+- Exact card payment requires manual eligible funding, remasks a plain-PAN quote destination to four displayed digits, and retains the payer/amount on toolbar and system Back without submitting money: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:selectedCreditCardUsesExactPayeeAndRequiresFundingSelection
+
+- Card-detail unknown-result reconciliation requires a fresh checked acknowledgment, retains the guard/source evidence on cancellation or storage failure and clears manual funding only after stored success: app/src/androidTest/java/com/santacruz/modern/TransferReconciliationScreenTest.kt:cardDetailReconciliationClearsManualFundingChoice
+
+- A selected card outside the filtered recipient choices retains a bounded visible identity while preflight preserves the exact bank destination without submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
+
+- Initial card-history and currency-change failures retain actual bank message/code inline; only explicit Retry loads history, without payment/admin writes: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting
 
 ## Test Generation Notes
 

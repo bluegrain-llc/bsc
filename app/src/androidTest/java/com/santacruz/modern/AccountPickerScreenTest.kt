@@ -114,4 +114,28 @@ class AccountPickerScreenTest {
         compose.onNodeWithText("María Pérez").performClick()
         compose.runOnIdle { org.junit.Assert.assertEquals("first", selected.value) }
     }
+    @Test fun pendingPickerOpensOnlyAfterOptionsAndBusyModalAreReady() {
+        val ready = mutableStateOf(false)
+        val loading = mutableStateOf(false)
+        val selected = mutableStateOf("")
+        val options = listOf(AccountPickerOption("first", "María Pérez", "RD$", "maria"))
+        compose.setContent { SpanishTestTheme {
+            BankFeedbackHost(loading.value, "Cargando", null, 0) {
+                AccountPicker("Destino", selected.value, if (ready.value) options else emptyList(), { selected.value = it },
+                    Modifier.testTag("picker"), ready = ready.value, enabled = !loading.value,
+                    onLoad = { loading.value = true })
+            }
+        } }
+        val input = hasSetTextAction() and hasAnyAncestor(hasTestTag("picker"))
+        compose.onNode(input).performClick()
+        compose.runOnIdle { org.junit.Assert.assertTrue(loading.value); ready.value = true }
+        compose.onNodeWithText("María Pérez").assertDoesNotExist()
+        compose.runOnIdle { loading.value = false }
+        // Dialog teardown restores Android window focus asynchronously.
+        compose.waitUntil(10_000) { compose.onNodeWithText("María Pérez").isDisplayed() }
+        compose.onNodeWithText("María Pérez").assertIsDisplayed().performClick()
+        compose.runOnIdle { org.junit.Assert.assertEquals("first", selected.value) }
+        compose.onNode(input).assertTextContains("María Pérez")
+    }
+
 }

@@ -35,9 +35,13 @@ retained for reuse. Leaving/canceling/language changes discard pending results.
 Failure retains the original and permits explicit retry. Translation never accepts
 a contract or repeats a bank request; attribution/service information stays available.
 
+Language selection is in Settings, reached from the banking toolbar overflow.
+The first-use notice retains its language choice before consent.
+
 Use accessible labels, reachable controls, keyboard-safe forms and readable 150%
-text layouts. Blocking bank work uses the shared loading modal; bank failures
-require acknowledgment and repeated failures remain announceable. Optional card
+text layouts. Blocking bank work uses the shared loading modal. Correctable form validation and account, history, FAQ, destination and balance
+read failures use inline feedback with explicit retry; session
+closure and uncertain operation outcomes remain prominent and announceable. Optional card
 read presentation follows its separate quiet-read contract. Automated structural
 or screenshot checks do not certify translation quality or legal meaning.
 
@@ -135,6 +139,13 @@ manual TalkBack review on the owner's device.
 - TalkBack traversal and action descriptions remain usable across primary banking flows: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:accessibilityActionsExposeLabelsAndFocusAcrossLoginAccountsHistoryAndTransfer
 
 - Privacy and system OTP guidance remain readable in seven languages at normal and enlarged text: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:privacyAndSystemOtpGuidanceRenderAcrossLanguagesAndTextSizes
+
+- Simplified home and review fit every shipped language at normal and large text without locale/font-triggered submission: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText
+
+- Saved-login actions fit every shipped language at normal and large text and require an explicit biometric tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
+- Beneficiary form, review and continuation fit every shipped language at normal and large text without repeating banking actions: app/src/androidTest/java/com/santacruz/modern/BeneficiaryContinuationTest.kt:beneficiaryFormReviewAndContinuationFitEveryLanguageAtNormalAndLargeTextWithoutRepeatingBankActions
+
+- Compact token guidance, readiness, attention and unavailable states remain textually distinct and accessible across all seven languages and text sizes: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes
 
 ## Test Generation Notes
 

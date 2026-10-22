@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -180,6 +182,19 @@ fun MovementRow(transaction: Transaction, currency: Currency, hidden: Boolean = 
         }
         LocalizedText(if (hidden) "••••" else (if (incoming) "+" else "−") + Money.format(kotlin.math.abs(transaction.amountMinor), currency),
             style = MaterialTheme.typography.labelLarge, color = if (incoming) Teal else Forest)
+    }
+}
+
+/** Consistent optional-detail disclosure with an explicit accessible expansion state. */
+@Composable
+fun DetailsToggle(text: CharSequence, expanded: Boolean, onClick: () -> Unit,
+    modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val description = localized(message(if (expanded) R.string.ux_expanded else R.string.ux_collapsed))
+    TextButton(onClick = onClick, enabled = enabled,
+        modifier = modifier.heightIn(min = 48.dp).semantics { stateDescription = description }) {
+        LocalizedText(text)
+        Spacer(Modifier.width(8.dp))
+        LocalizedIcon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
     }
 }
 

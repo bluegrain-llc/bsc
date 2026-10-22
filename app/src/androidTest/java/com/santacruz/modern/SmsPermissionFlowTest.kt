@@ -23,13 +23,19 @@ class SmsPermissionFlowTest {
             scenario.onActivity { AppLanguage.set("es") }
             compose.waitUntil(10000) { compose.onAllNodesWithTag("sms-assistance-enable").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("sms-assistance-enable").performScrollTo().performClick()
-            compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("Configuración").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithContentDescription("Configuración").performClick()
+            compose.waitUntil(10000) { compose.onAllNodesWithTag("live-more-actions").fetchSemanticsNodes().isNotEmpty() }
+            openFixtureBankMenu(compose)
+            compose.onNodeWithTag("live-settings").performClick()
             compose.onNodeWithText("Solicitar acceso a SMS").assertDoesNotExist()
             compose.onNodeWithTag("privacy-open-settings").performScrollTo().performClick()
             compose.onNodeWithTag("privacy-policy-body").assertExists()
             scenario.recreate()
-            compose.waitUntil(10000) { compose.onAllNodesWithContentDescription("Configuración").fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(10000) { compose.onAllNodesWithTag("live-more-actions").fetchSemanticsNodes().isNotEmpty() }
+            openFixtureBankMenu(compose)
+            compose.onNodeWithTag("live-settings").performClick()
+            compose.onNodeWithText("Solicitar acceso a SMS").assertDoesNotExist()
+            compose.onNodeWithTag("privacy-open-settings").performScrollTo().performClick()
+            compose.onNodeWithTag("privacy-policy-body").assertExists()
         }
     }
 }

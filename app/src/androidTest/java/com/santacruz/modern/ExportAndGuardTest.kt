@@ -1,8 +1,12 @@
 package com.santacruz.modern
 
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.SharedPreferences
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.santacruz.modern.network.PersistentSubmissionGuard
+import com.santacruz.modern.network.BankApiException
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -28,6 +32,72 @@ class ExportAndGuardTest {
             assertFalse(money.isOutstanding())
         } finally { preferences.edit().clear().commit() }
     }
+    /** Strong partial-success model: delegate commit changes memory/disk, then the wrapper reports failure.
+     * This is controlled fault injection, not a claim that every Android disk failure commits to disk. */
+    private class AfterRemovalFailureContext(base: Context) : ContextWrapper(base) {
+        override fun getApplicationContext(): Context = this
+        override fun getSharedPreferences(name: String, mode: Int): SharedPreferences {
+            val actual = baseContext.applicationContext.getSharedPreferences(name, mode)
+            if (name != "santacruz_submission_safety") return actual
+            return object : SharedPreferences by actual {
+                override fun edit(): SharedPreferences.Editor {
+                    val editor = actual.edit()
+                    var removesMarker = false
+                    return object : SharedPreferences.Editor by editor {
+                        override fun remove(key: String?): SharedPreferences.Editor {
+                            if (key?.startsWith("outstanding_operation") == true) removesMarker = true
+                            editor.remove(key)
+                            return this
+                        }
+                        override fun commit(): Boolean {
+                            val committed = editor.commit()
+                            return if (removesMarker) false else committed
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun verifyAfterMemoryRemovalFailure(scope: String, reconciliation: Boolean) {
+        val healthy = PersistentSubmissionGuard(context, scope)
+        val other = PersistentSubmissionGuard(context, "${scope}_other")
+        healthy.acknowledgeReconciled(); other.acknowledgeReconciled()
+        try {
+            val faultyContext = AfterRemovalFailureContext(context)
+            val guard = PersistentSubmissionGuard(faultyContext, scope)
+            val originalMarker = guard.begin()
+            val otherMarker = other.begin()
+            try {
+                if (reconciliation) guard.acknowledgeReconciled() else guard.resolve(originalMarker)
+                fail("The simulated failed removal must report a storage error")
+            } catch (failure: BankApiException) { assertEquals("SAFETY_STORAGE", failure.code) }
+            val recreated = PersistentSubmissionGuard(faultyContext, scope)
+            assertEquals("Current and recreated guards must retain protection after memory changed",
+                listOf(true, true), listOf(guard.isOutstanding(), recreated.isOutstanding()))
+            assertTrue(other.isOutstanding())
+            try {
+                recreated.begin()
+                fail("An unresolved operation must block a new marker")
+            } catch (failure: BankApiException) { assertEquals("UNKNOWN_OUTCOME", failure.code) }
+            // Resolving with the original opaque value proves restoration did not invent another marker.
+            healthy.resolve(originalMarker)
+            assertFalse(guard.isOutstanding())
+            assertFalse(recreated.isOutstanding())
+            assertTrue(other.isOutstanding())
+            other.resolve(otherMarker)
+            assertFalse(other.isOutstanding())
+        } finally {
+            healthy.acknowledgeReconciled(); other.acknowledgeReconciled()
+        }
+    }
+
+    @Test fun failedReconciliationRemovalKeepsOpaqueMarkerAfterPreferenceMemoryChanges() =
+        verifyAfterMemoryRemovalFailure("guard_memory_ack", reconciliation = true)
+
+    @Test fun failedResolvedRemovalKeepsOpaqueMarkerAfterPreferenceMemoryChanges() =
+        verifyAfterMemoryRemovalFailure("guard_memory_resolve", reconciliation = false)
+
     @Test fun staleExportsAreRemovedWhileFreshFilesAndSavedDocumentsSurvive() {
         val directory = File(context.cacheDir, "exports").apply { mkdirs() }
         // A stand-in for a document provider's persistent directory, outside export cache.

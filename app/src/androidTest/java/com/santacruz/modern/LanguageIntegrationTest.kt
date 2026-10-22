@@ -73,9 +73,37 @@ class LanguageIntegrationTest {
                 }
             }
         }
-        compose.waitUntil(10_000) {
-            val roots = compose.onAllNodesWithTag(rootTag).fetchSemanticsNodes()
-            roots.size == 1 && roots.single().boundsInRoot.let { it.width > 0 && it.height > 0 }
+        var lastRoots = "not sampled"
+        try {
+            compose.waitUntil(10_000) {
+                val roots = compose.onAllNodesWithTag(rootTag).fetchSemanticsNodes()
+                lastRoots = roots.joinToString(prefix = "count=${roots.size}: ") { "id=${it.id} bounds=${it.boundsInRoot}" }
+                roots.size == 1 && roots.single().boundsInRoot.let { it.width > 0 && it.height > 0 }
+            }
+        } catch (failure: ComposeTimeoutException) {
+            // Capture the failed first frame itself; end-of-job logs may describe a later Activity.
+            val trees = runCatching {
+                val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true)
+                roots.fetchSemanticsNodes().indices.joinToString("\n") { roots[it].printToString() }
+            }.getOrElse { "Semantics unavailable: ${it.javaClass.simpleName}" }
+            val lifecycle = runCatching {
+                "activity=${activity.lifecycle.currentState}; finishing=${activity.isFinishing}; destroyed=${activity.isDestroyed}"
+            }.getOrElse { "Activity unavailable: ${it.javaClass.simpleName}" }
+            val diagnostic = buildString {
+                appendLine("fixture=$rootTag; last roots=$lastRoots")
+                appendLine(lifecycle)
+                appendLine("application locales=${AppCompatDelegate.getApplicationLocales().toLanguageTags()}; context initialized=${::displayContext.isInitialized}")
+                append(trees)
+            }
+            runCatching {
+                val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+                java.io.File(folder, "$rootTag-readiness.txt").writeText(diagnostic)
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bitmap ->
+                    java.io.File(folder, "$rootTag-readiness.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+            }
+            failure.addSuppressed(AssertionError(diagnostic))
+            throw failure
         }
         compose.waitForIdle()
     }
@@ -498,18 +526,148 @@ class LanguageIntegrationTest {
             assertEquals(requests, bank.requests.toList())
         }
     }
+    @Test fun savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap() {
+        val bank = FakeBank()
+        val client = bank.client()
+        var scale by mutableStateOf(1f)
+        var unlocks = 0
+        val saved = object : SavedLogin {
+            override fun available() = true
+            override fun hasSavedCredentials() = true
+            override fun savedUsername() = "Fictional user"
+            override fun save(credentials: BankCredentials, onSaved: () -> Unit, onError: (CharSequence) -> Unit) = error("No credential saving during rendering")
+            override fun unlock(onCredentials: (BankCredentials) -> Unit, onError: (CharSequence) -> Unit) { unlocks++ }
+            override fun forget() = error("No credential deletion during rendering")
+            override fun cancel() = Unit
+        }
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                LiveBankScreen({}, { client }, { saved })
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("live-use-another-account").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("Fictional user", substring = true)
+                compose.onNodeWithTag("live-password").assertDoesNotExist()
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-saved-login-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                assertEquals(0, unlocks)
+                assertTrue(bank.requests.isEmpty())
+            }
+        }
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, unlocks) }
+        assertTrue(bank.requests.isEmpty())
+    }
+
+    @Test fun compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes() {
+        var status by mutableStateOf(TokenNoticeStatus.GUIDANCE)
+        var scale by mutableFloatStateOf(1f)
+        var openedManagement = 0
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale),
+                LocalNativeTokenAction provides { openedManagement++ }) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+                    TokenBscNotice(compact = true, status = status)
+                }
+            }
+        }
+        val labels = mapOf(TokenNoticeStatus.GUIDANCE to R.string.token_bsc_title,
+            TokenNoticeStatus.READY to R.string.ux_token_ready,
+            TokenNoticeStatus.NEEDS_ATTENTION to R.string.ux_token_attention,
+            TokenNoticeStatus.UNAVAILABLE to R.string.ux_token_status_unavailable)
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            assertEquals("All four status meanings need distinct accessible text", 4,
+                labels.values.map { message(it).resolve(displayContext).toString() }.toSet().size)
+            for (size in listOf(1f, 1.5f)) {
+                for ((value, label) in labels) {
+                    compose.runOnIdle { scale = size; status = value }
+                    compose.onNodeWithTag("token-bsc-status").performScrollTo()
+                        .assertTextEquals(message(label).resolve(displayContext).toString()).assertIsDisplayed()
+                    compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                    if (value == TokenNoticeStatus.NEEDS_ATTENTION || value == TokenNoticeStatus.UNAVAILABLE) {
+                        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                        java.io.File(folder, "$tag-token-${value.name.lowercase(Locale.ROOT)}-$size.png").outputStream().use {
+                            image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                        }
+                    }
+                    assertEquals(0, openedManagement)
+                }
+            }
+        }
+        compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
+        compose.onNodeWithText(message(R.string.token_bsc_notice).resolve(displayContext).toString()).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, openedManagement) }
+    }
+
+    @Test fun simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText() {
+        val bank = FakeBank()
+        val client = bank.client()
+        var scale by mutableStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                LiveBankScreen({}, { client }, { noSavedLogin })
+            }
+        }
+        openFixtureLogin(compose)
+        signIn()
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-home-transfer").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("live-home-payment").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("live-more-actions").assertIsDisplayed()
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-simplified-home-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+        compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+        compose.onAllNodesWithText("Fake recipient", substring = true).onFirst().performClick()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.01")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-submit").fetchSemanticsNodes().isNotEmpty() }
+        val reviewedRequests = bank.requests.toList()
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-transfer-submit").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-simplified-review-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                assertEquals("Locale or font changes cannot authorize money", reviewedRequests, bank.requests.toList())
+            }
+        }
+        assertFalse(bank.requests.any { it.endsWith("submitTransaction") })
+    }
+
     @Test fun pendingTransferChallengeKeepsCodeAndNeverResubmits() {
         val bank = FakeBank(); val client = bank.client()
         runBlocking { client.login("fake-user", "fake-password") }
         content { LiveTransferScreen(client, {}, {}, initialSourceAccount = Account("00123456", "Fake account", "00123456", Currency.DOP, 100000)) }
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Fake recipient", substring = true).performClick()
+        compose.onAllNodesWithText("Fake recipient", substring = true).onFirst().performClick()
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.01")
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-submit").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transfer-submit").performScrollTo().performClick()
-        compose.onNodeWithText("Enviar transferencia").performClick()
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transaction-code").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transaction-code").performScrollTo().performTextInput("0427")
         val requests = bank.requests.toList()

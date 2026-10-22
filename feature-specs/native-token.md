@@ -23,21 +23,13 @@ Cancellation does not become a status result. The full bank notice stays availab
 or expanding it never enrolls or authorizes automatically. Closing management
 refreshes local status without repeating the interrupted bank request.
 
-Signed-out management offers an explicit sign-in action alongside any biometric
-offline viewer. It opens existing manual/saved login or returns to an already
-pending bank challenge, without restarting login or granting token enrollment.
-Only successful trusted login returns to management with activation controls;
-cancelling manual login discards that return intent. Opening management alone
-never starts login. System Back from the activation contract returns to its
-consent controls rather than closing management.
+The single Set up Token BSC action preserves setup intent through existing manual/saved login or an already pending bank challenge. Trusted authentication automatically loads the actual bank contract. Cancelling login discards that return intent. Existing active tokens retain offline viewing; saved login still requires Android biometric approval. At the contract end, Agree and activate explicitly accepts the bank contract and encrypted seed storage and starts enrollment. There is no separate contract-opening action or checkbox. Agreement requires readable terms laid out and scrolled to their end. Disagree and toolbar/system Back leave without enrollment. A failed contract read retains an explicit retry.
 
 Token management opens over the banking composition, preserving an interrupted
 operation. Enrollment requires a trusted personal session, exact customer identity,
 the actual TOTP_CONTRACT and explicit contract/encrypted-storage consent. The
 app enrolls its own device ID. Where requested, identity/facial proof occurs on
-the bank's HTTPS browser page; no identity images enter app storage. Returning
-from the browser is not proof. Each foreground polling run checks at ten-second
-intervals for at most two minutes, stopping on failure or the bank's instruction;
+the bank's HTTPS browser page, opened automatically once after consented enrollment; a failed launch retains an explicit retry. No identity images enter app storage. Returning from the browser is not proof: check bank status immediately on return, then at ten-second intervals for at most two minutes, stopping on failure or the bank's instruction;
 explicit checking remains available. Stopped checks display a paused explanation
 and any bank-provided proof-status message without translating its contents.
 An explicit successful retry or a new foreground run can resume bounded polling,
@@ -70,7 +62,9 @@ present. Preserve original request/opaque data and sign the replay afresh. Missi
 or unreadable seeds, account mismatches, other mechanisms and renewed/rejected
 challenges retain manual handling. This never bypasses financial review or guards.
 
-Additional SEC-0003 contracts use the bank's generic contract reader/signature
+Activation and login share bank-offered delivery coordination. Activation defaults to eligible SMS and requests a code once; an already delivered direct SMS challenge never sends again automatically. An explicit alternative or resend advances the delivery attempt while retaining logical challenge identity. Start Android SMS User Consent before enrollment, delivery, challenge replay or confirmation can produce a message. Android-approved unambiguous SMS for the visible empty current SMS-only enrollment/confirmation field submits once, including generic token challenges delivered by SMS. Combined questions and unlinking remain explicit. Keyboard autofill only fills. Denial, disabled/unavailable assistance, timeout and ambiguous messages retain manual entry; inline enabling needs no Settings detour. Rejected answers stop automatic continuation, and unknown outcomes remain recovery-only. Hidden, cancelled, renewed and expired flows reject stale callbacks without modifying token state or independent operation markers.
+
+Additional SEC-0003 contracts automatically load and use the bank's generic contract reader/signature
 service and preserve the original token request. Reading and explicit consent
 precede signing; the durable in-flight token phase protects uncertain signatures.
 
@@ -132,6 +126,7 @@ Exercise consent, proof, durable phases, cancellation and one-answer replay.
 - Additional bank contracts require reading/signature before token replay: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:extraTokenContractRequiresReadingAndSignatureBeforeOriginalReplay,uncertainExtraContractSignatureKeepsDurableTokenGuard
 - Stopped proof preserves the bank message and permits an explicit approval check; token management and client share one automatic unlink answer, limited to matching owner challenges: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:stoppedProofRetainsBankMessageAndExplicitCheckCanStillConfirm,bankClientAndTokenManagementShareASingleAutomaticUnlinkAnswer,unlinkChallengeForAnotherCustomerCannotUseLocalCode
 - Activation requires contract consent, approved proof and fresh confirmation: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:activationRequiresActualContractConsentAndConfirmsFreshGeneratedCode,identityProofMustBeApprovedByBankBeforeConfirmationAndCanResumeAfterLogin
+- Delivery identifiers retain logical identity while renewed challenges suppress automatic continuation: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:deliveryIdsRetainLogicalChallengeAndRenewalStopsAutomaticContinuation
 - Unknown outcomes/storage failures cannot retry or claim activation: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:unknownConfirmationRetainsSeedAndBlocksAllAutomaticRetries,failedDurableStorageCannotSendEnrollmentOrClaimActivation,unlinkRequiresConfirmedActiveTokenAndRetainsRecordOnUncertainOutcome
 - Replacement enrollments and account switches reject late responses: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:accountSwitchAndLateResponsesCannotInstallAnEnrollmentForAnotherSession,lateEnrollmentResponseCannotOverwriteANewerLocalEnrollment,staleChallengeCannotResumeAfterAnotherFlowReplacesTheRecord
 - Exact matching login challenges receive one generated answer without delivery: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:enrolledTokenAnswersExactLoginChallengeOnceWithoutDelivery,renewedTotpChallengeNeverLoopsOrAutomaticallyRetriesManualAnswer,privateTotpAuthorizationRequiresMatchingBankCustomer
@@ -161,7 +156,7 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 - Vault recreation preserves encrypted binding/phases and rejects stale transitions: app/src/androidTest/java/com/santacruz/modern/EncryptedTokenStoreTest.kt:keystoreEncryptsSeedIdentityAndPendingPhaseAcrossStoreRecreation,separateVaultInstancesCannotStartTwoEnrollmentsOrOverwriteANewerPhase
 - Consent/proof precede codes and uncertain confirmation remains recovery-only: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:contractConsentAndBankProofPrecedeCodeDisplayAndUnlinkNeedsConfirmation,uncertainConfirmationShowsRecoveryAndNeverDisplaysAnActiveCode
 - Signed-out token management routes through manual/saved login and existing challenges, returning to activation only after trusted authentication; cancellation discards the return intent: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:signedOutTokenEntryOffersLoginAndReturnsToActivationAfterTrustedLogin,cancellingTokenLoginDoesNotReopenManagementOnALaterLogin,tokenLoginPreservesPendingBankChallengeUntilItIsVerified,tokenSavedLoginWaitsForBiometricsBeforeReturningToActivation
-- Contract system Back preserves consent, stopped proof displays the bank reason, and explicit read retries/browser return can finish activation without new enrollment: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:systemBackFromContractReturnsToConsentWithoutClosingManagement,bankStoppedProofShowsReasonAndExplicitRecheckCanActivate,explicitProofRetryRestartsPollingAfterReadFailure,enrollmentChallengeDeliveryThenBrowserReturnConfirmsOnlyAfterBankApproval
+- Contract system Back declines without enrollment, stopped proof displays the bank reason, and explicit read retries/browser return can finish activation without new enrollment: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:systemBackFromContractDeclinesWithoutEnrollment,bankStoppedProofShowsReasonAndExplicitRecheckCanActivate,explicitProofRetryRestartsPollingAfterReadFailure,enrollmentChallengeDeliveryThenBrowserReturnConfirmsOnlyAfterBankApproval
 - Offline display requires unlock and clears on backgrounding: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:offlineViewerRequiresUnlockAndClearsCodeWhenBackgrounded
 - Automatic authorization preserves confirmed transfer and uncertain-payment protection: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:enrolledNativeTokenAuthorizesOnlyTheConfirmedTransfer,uncertainNativeTokenPaymentRetainsMoneyGuardWithoutRetry
 - Clipboard renewal clears only the app's copied token and offline timeout closes display: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock
@@ -169,6 +164,12 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 - Compact token status states have distinct visible/accessibility wording in every shipped language at normal and enlarged text: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes
 
 - Home token-status expiry closes private UI with actual session feedback and preserves money protection without an extra bank request: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
+
+- Automatic delivery and approved one-message continuation, manual fallback, rejection, decline and contract reading gates: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:earlyActivationSmsWaitsForItsFieldAndResendInvalidatesAnOpenPrompt,genericSmsActivationStartsListenerBeforeDeliveryAndSubmitsApprovedMessageOnce,deniedConsentAndManualTypingCannotSubmitOrOverwriteActivation,rejectedActivationStopsAutomaticDeliveryAndContinuation,disagreeLeavesWithoutEnrollment,contractAgreementWaitsForReadableTermsToReachTheirEnd
+- Actual Play services prompt approval continues fake activation once and denial leaves manual activation usable; separate opt-in Google APIs emulator check: app/src/androidTest/java/com/santacruz/modern/SmsUserConsentDeviceTest.kt:actualAndroidApprovalContinuesFakeActivationOnce,actualAndroidDenialKeepsManualActivationUsable
+
+- Contract/storage agreement and inline SMS fallbacks fit all seven languages at normal and 150% text size without repeating bank requests: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:tokenOnboardingContractAndSmsFallbackFitAllLanguagesAndTextSizes
+- Identity page opens once, return checks immediately, and failed automatic browser launch retains retry: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:identityPageOpensOnceAndReturnChecksBeforePollingInterval,failedAutomaticIdentityLaunchKeepsExplicitRetryWithoutReenrollment
 
 ## Test Generation Notes
 

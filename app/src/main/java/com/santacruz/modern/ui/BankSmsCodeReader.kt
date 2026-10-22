@@ -15,10 +15,13 @@ import androidx.compose.ui.platform.LocalAutofill
 import androidx.compose.ui.platform.LocalAutofillTree
 import androidx.compose.ui.platform.LocalView
 
+internal val LocalSmsFlowVisible = staticCompositionLocalOf { true }
+
 /** Expose only the current OTP field to the user's system autofill service. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun Modifier.bankSmsAutofill(scope: Any?, enabled: Boolean, value: String, onConsentFill: ((String) -> Unit)? = null, onFill: (String) -> Unit): Modifier {
+    val enabled = enabled && LocalSmsFlowVisible.current
     val coroutineScope = rememberCoroutineScope()
     val consent = LocalSmsConsent.current
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
@@ -29,9 +32,10 @@ internal fun Modifier.bankSmsAutofill(scope: Any?, enabled: Boolean, value: Stri
         if (enabled && scope != null && consent != null && consent.enabled && value.isEmpty()) {
             consent.target = consentTarget
             consent.fill = { code ->
+                val generation = consent.generation
                 coroutineScope.launch {
                     lifecycle.withStateAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) {
-                        if (consent.target === consentTarget && consentValue.isEmpty() && consent.enabled) consentFill(code)
+                        if (consent.target === consentTarget && consentValue.isEmpty() && consent.enabled && consent.generation == generation) consentFill(code)
                     }
                 }
             }

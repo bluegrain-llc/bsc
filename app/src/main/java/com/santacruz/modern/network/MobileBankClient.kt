@@ -54,6 +54,7 @@ sealed interface LoginResult {
         val metadata: BankChallengeMetadata? = null,
         val verificationKey: String = java.util.UUID.randomUUID().toString(),
         val receivedSinceMillis: Long = System.currentTimeMillis(),
+        val automaticContinuation: Boolean = true,
     ) : LoginResult {
         override fun toString() = "Challenge($code, $type, [redacted])"
     }
@@ -745,7 +746,8 @@ class MobileBankClient(
                 it == COMBINED_CHALLENGE, it == COMBINED_CHALLENGE || it in SINGLE_ANSWER_CHALLENGES) }
             return LoginResult.Challenge(code!!,
                 joinText(listOfNotNull(message, prompt).distinct(), "\n"), code == "SEC-0003",
-                type, prompt, tokenPrompt, metadata, receivedSinceMillis = pending.startedAtMillis)
+                type, prompt, tokenPrompt, metadata, receivedSinceMillis = pending.startedAtMillis,
+                automaticContinuation = (pending.body["challenge"] as? JsonObject)?.containsKey("__answerChallengeId") != true)
         }
         if (code == "9934") {
             val description = (data?.get("pendingDeviceInfo") as? JsonObject)?.text("timeLeftPendingDeviceHoursLabel")

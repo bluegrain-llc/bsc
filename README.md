@@ -80,6 +80,8 @@ uses the separately documented signed-build/emulator-proof procedure; it never
 assigns a version from a phone. Owner build 1.12.12 (41) used that local path, so a
 next private candidate advances beyond its registered code.
 
+Token BSC setup now carries its intent through login directly to the bank contract. Agree and activate covers bank terms and encrypted storage after reaching the contract end; Disagree leaves without enrollment. SMS delivery is selected automatically when eligible, and Android-approved messages may continue the current SMS-only login or token activation step once. Identity verification opens the bank HTTPS page once and checks immediately on return. Manual entry, explicit resend/alternative selection and uncertain-outcome recovery remain available. Other operations retain explicit verification. Terms acceptance advances to **2026-10-22.1**.
+
 The reconciled 1.12.x behavior includes optional one-message SMS consent, explicit
 verification for operations, read-only card presentation and the current
 seven-language resources. The following older version notes describe historical

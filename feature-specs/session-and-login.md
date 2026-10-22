@@ -13,9 +13,7 @@ opened, explicitly accepted and successfully saved. Opening or dismissing terms
 alone grants nothing. Acceptance is versioned, independent of language. After acceptance, first banking use asks whether to enable SMS assistance. This
 choice is persisted independently from terms. Declining continues to bank login.
 Enabled assistance uses Android’s one-message User Consent, without broad SMS
-permissions or inbox access. After message approval only an SMS-only login can
-continue automatically; security questions and non-login operations retain explicit
-verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens the live home even if a demo session was previously stored.
+permissions or inbox access. After message approval an SMS-only login or Token BSC activation step can continue automatically once. Security questions, unlinking, transfers, payments and other changes retain explicit verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens the live home even if a demo session was previously stored.
 The normal configured home has a compact sage welcome above the primary Log in
 action, optional other-account action and lime Token BSC row. The three regions
 are measured to center the complete action group within the content viewport,
@@ -24,10 +22,7 @@ text. Content that exceeds the viewport scrolls at its natural text size. Token
 status and help share one compact button beside a separate disclosure; expanding
 retains the full notice and makes no bank request. Other screens retain their
 existing token presentation.
-Signed-out Token BSC management offers an explicit sign-in action, using the
-same manual/saved-access entry or retaining a pending bank challenge. Trusted
-authentication returns to token management; cancelling manual entry cancels
-that return. Opening Token BSC alone never prompts or submits login.
+The explicit Set up Token BSC action opens the same manual/saved-access entry when sign-in is needed or reveals a pending bank challenge. Trusted authentication returns directly to the actual token contract; cancelling manual entry cancels that return. Startup alone never prompts or submits login. Existing active tokens retain the separate biometric offline viewer.
 Without saved access, tapping opens a secure, scrollable username/password/Remember login dialog without biometrics or a
 bank request. With saved access, the primary action names the bound username
 when its preview is available, otherwise uses a generic login label, and

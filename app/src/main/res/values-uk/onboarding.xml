@@ -32,4 +32,10 @@
     <string name="sms_assistance_manual">Вводити коди вручну</string>
     <!-- Context: First banking launch SMS assistance choice. Display: Subtitle explaining Android asks for access to one verification message. Source: ui/SmsSettings.kt:69. Args: none. -->
     <string name="sms_first_access">Дозвольте доступ до одного SMS із кодом, коли Android запитає згоду.</string>
+    <!-- Context: Native Token BSC bank contract. Display: Action explicitly agrees to bank terms and encrypted storage and starts activation after reaching the end. Source: ui/TokenContractContent.kt:34. Args: none. -->
+    <string name="nt_agree_activate">Прийняти й активувати</string>
+    <!-- Context: Native Token BSC bank contract. Display: Decline action leaves setup without enrollment. Source: ui/TokenContractContent.kt:36. Args: none. -->
+    <string name="nt_disagree">Не приймати</string>
+    <!-- Context: Current bank code verification with an eligible delivered channel. Display: Explicitly request a new code and invalidate the previous delivery attempt. Source: ui/AutomaticBankCode.kt:149. Args: none. -->
+    <string name="sms_resend">Надіслати код повторно</string>
 </resources>

@@ -394,7 +394,6 @@ class LanguageIntegrationTest {
         val client = bank.client()
         val store = NativeTokenScreenTest.Store()
         content { NativeTokenScreen(client, {}, store) }
-        compose.onNodeWithTag("native-token-read-contract").performScrollTo().performClick()
         compose.waitUntil(8000) { compose.onAllNodesWithTag("native-token-contract-text").fetchSemanticsNodes().isNotEmpty() }
         fun capture(stage: String, tag: String) {
             val image = compose.onRoot().captureToImage().asAndroidBitmap()
@@ -406,12 +405,10 @@ class LanguageIntegrationTest {
         for (tag in AppLanguage.supported.keys) {
             language(tag)
             compose.onNodeWithText("Contrato bancario ficticio sin traducir").assertIsDisplayed()
-            compose.onNodeWithTag("native-token-contract-back").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("native-token-enroll").performScrollTo().assertIsDisplayed()
             capture("contract", tag)
             assertEquals(contractRequests, bank.paths.size)
         }
-        compose.onNodeWithTag("native-token-contract-back").performClick()
-        compose.onNodeWithTag("native-token-consent").performScrollTo().performClick()
         compose.onNodeWithTag("native-token-enroll").performScrollTo().performClick()
         compose.waitUntil(8000) { compose.onAllNodesWithTag("native-token-answer").fetchSemanticsNodes().isNotEmpty() }
         val challengeRequests = bank.paths.size
@@ -421,6 +418,55 @@ class LanguageIntegrationTest {
             compose.onNodeWithText("Código enviado al teléfono ficticio").assertIsDisplayed()
             capture("main", tag)
             assertEquals(challengeRequests, bank.paths.size)
+        }
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        assertFalse(bank.paths.contains("askToken"))
+    }
+
+    @Test fun tokenOnboardingContractAndSmsFallbackFitAllLanguagesAndTextSizes() {
+        val bank = NativeTokenScreenTest.Bank(challengeEnroll = true)
+        val client = bank.client()
+        val store = NativeTokenScreenTest.Store()
+        val consent = SmsConsentSession(activity) {}
+        var textScale by mutableStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, textScale), LocalSmsConsent provides consent) {
+                NativeTokenScreen(client, {}, store)
+            }
+        }
+        compose.waitUntil(8000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
+        fun capture(stage: String, tag: String) {
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+            java.io.File(folder, "$tag-token-onboarding-$stage-$textScale.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        for (scale in listOf(1f, 1.5f)) {
+            compose.runOnUiThread { textScale = scale }
+            for (tag in AppLanguage.supported.keys) {
+                language(tag)
+                compose.onNodeWithTag("native-token-contract-text").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("native-token-enroll").performScrollTo().assertIsEnabled().assertIsDisplayed()
+                compose.onNodeWithTag("native-token-disagree").performScrollTo().assertIsDisplayed()
+                capture("contract", tag)
+            }
+        }
+        assertEquals(1, bank.paths.count { it == "getTemplateContractFilled" })
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+        compose.onNodeWithTag("native-token-enroll").performScrollTo().performClick()
+        compose.waitUntil(8000) { compose.onAllNodesWithTag("native-token-answer").fetchSemanticsNodes().isNotEmpty() }
+        val requests = bank.paths.size
+        for (scale in listOf(1f, 1.5f)) {
+            compose.runOnUiThread { textScale = scale }
+            for (tag in AppLanguage.supported.keys) {
+                language(tag)
+                compose.onNodeWithTag("native-token-enable-sms").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("native-token-resend").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("native-token-answer").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("native-token-answer-submit").performScrollTo().assertIsDisplayed()
+                capture("sms", tag)
+                assertEquals(requests, bank.paths.size)
+            }
         }
         assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
         assertFalse(bank.paths.contains("askToken"))
@@ -610,9 +656,8 @@ class LanguageIntegrationTest {
                 compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
                 compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
-                compose.onNodeWithText(displayContext.getString(R.string.nt_signin)).performScrollTo().assertIsDisplayed()
-                compose.onNode(hasText(displayContext.getString(R.string.msg_back)) and hasAnyAncestor(isDialog())).performScrollTo().performClick()
-                compose.onNode(isDialog()).assertDoesNotExist()
+                compose.onNodeWithTag("live-password").assertExists()
+                compose.onNodeWithTag("live-login-close").performClick()
                 compose.onNodeWithTag("live-password").assertDoesNotExist()
                 assertTrue("Rendering welcome content must never call the bank", bank.requests.isEmpty())
             }
@@ -790,6 +835,7 @@ class LanguageIntegrationTest {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), BankTransport { request ->
             requests += request.url
             BankHttpResponse(200, when {
+                request.url.contains("getTemplateContractFilled") -> """{"Contract":"<p>Contrato bancario ficticio</p>"}"""
                 request.url.endsWith("checkLiveProofStatus") -> """{"Code":"501","KeepChecking":false,"Message":"Verificación ficticia pendiente"}"""
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
                 else -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""
@@ -807,6 +853,7 @@ class LanguageIntegrationTest {
         var screen by mutableStateOf(0)
         var signedOut by mutableStateOf(false)
         var proofChecks = 0
+        var contractReads = 0
         content { key(screen) { NativeTokenScreen(if (signedOut) null else client, {}, store, onSignIn = {}) } }
         val fontScale = displayContext.resources.configuration.fontScale
         for (tag in AppLanguage.supported.keys) {
@@ -826,11 +873,11 @@ class LanguageIntegrationTest {
                 val target = when (index) { 0 -> "native-token-enroll"; 1 -> "native-token-check-proof"; 2 -> "native-token-copy"; 3 -> "native-token-unknown"; 4 -> "native-token-signin"; else -> "native-token-check-proof" }
                 compose.waitUntil(5_000) { compose.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed()
-                if (index == 0) compose.onNodeWithTag(target).assertIsNotEnabled()
+                if (index == 0) { compose.onNodeWithTag(target).assertIsEnabled(); contractReads++ }
                 val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
                 java.io.File(folder, "$tag-native-token-$index-$fontScale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-                assertEquals(2 + proofChecks, requests.size)
+                assertEquals(2 + proofChecks + contractReads, requests.size)
             }
         }
     }

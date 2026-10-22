@@ -50,6 +50,21 @@ class LiveTokenTest {
         assertEquals("287082" to 1, service.currentCode())
         fails { service.enroll(true) }; assertEquals(3, api.paths.size)
     }
+    @Test fun deliveryIdsRetainLogicalChallengeAndRenewalStopsAutomaticContinuation() = runTest {
+        val api = Api().apply { enroll = obj("""{"Code":"SEC-0001","Data":{"__type":"CHALLENGE-TOKEN","__challengeId":"initial"}}""") }
+        val service = api.service(); service.contract()
+        val first = service.enroll(true) as TokenState.Challenge
+        assertTrue(first.activation); assertTrue(first.automaticContinuation)
+        val delivered = service.sendCode(service.media().first { it.shortName == "SMS" }) as TokenState.Challenge
+        assertEquals(first.verificationKey, delivered.verificationKey)
+        assertEquals("new-fake-id", delivered.data.tokenText("__challengeId"))
+        val renewed = service.answer("042719") as TokenState.Challenge
+        assertNotEquals(first.verificationKey, renewed.verificationKey)
+        assertTrue(renewed.activation); assertFalse(renewed.automaticContinuation)
+        val resent = service.sendCode(service.media().first { it.shortName == "SMS" }) as TokenState.Challenge
+        assertEquals(renewed.verificationKey, resent.verificationKey)
+        assertFalse(resent.automaticContinuation)
+    }
     @Test fun identityProofMustBeApprovedByBankBeforeConfirmationAndCanResumeAfterLogin() = runTest {
         val api = Api().apply { enroll = obj("""{"secretB32":"$seed","totpId":"fake-id","requiresLiveProof":true,"liveProofLink":"https://verify.bank.example/session/fake"}""") }
         val original = api.service(); original.contract()

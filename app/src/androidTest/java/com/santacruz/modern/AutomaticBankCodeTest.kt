@@ -59,4 +59,47 @@ class AutomaticBankCodeTest {
         } }
         compose.runOnIdle { assertTrue(state!!.manualEntry); assertEquals("SMS", state!!.selected?.shortName) }
     }
+    @Test fun activationDefaultsToSmsAndExplicitAlternativeOverridesOnlyThisAttempt() {
+        SmsAccessSettings(compose.activity).setPreferredMedium("EMAIL")
+        val sent = mutableListOf<String>()
+        var state: BankCodeVerification? = null
+        var key by mutableStateOf("first")
+        compose.setContent { SantaCruzTheme {
+            state = rememberAutomaticBankCode(key, true, listOf(sms, email, BankTokenMedium("TOKEN", "Token")), true,
+                purpose = VerificationPurpose.TOKEN_ACTIVATION,
+                onSend = { medium, done -> sent += medium.shortName; done(true) })
+        } }
+        compose.waitUntil(5000) { sent.size == 1 }
+        compose.runOnIdle { assertEquals(listOf("SMS"), sent); state!!.select(email) }
+        compose.waitUntil(5000) { sent.size == 2 }
+        compose.runOnIdle { assertEquals(listOf("SMS", "EMAIL"), sent); key = "second" }
+        compose.waitUntil(5000) { sent.size == 3 }
+        compose.runOnIdle { assertEquals(listOf("SMS", "EMAIL", "SMS"), sent) }
+    }
+    @Test fun directSmsDoesNotDuplicateDeliveryEvenWhenBankOffersMethods() {
+        compose.setContent { SantaCruzTheme {
+            rememberAutomaticBankCode("direct", true, listOf(sms, email), true, directSms = true,
+                purpose = VerificationPurpose.LOGIN, onSend = { _, _ -> fail("Already delivered") })
+        } }
+        compose.waitForIdle()
+    }
+    @Test fun resendAdvancesAttemptAndIgnoresOldCompletionWithoutReplacingChallenge() {
+        val callbacks = mutableListOf<(Boolean) -> Unit>()
+        var state: BankCodeVerification? = null
+        compose.setContent { SantaCruzTheme {
+            state = rememberAutomaticBankCode("logical", true, listOf(sms), true,
+                purpose = VerificationPurpose.TOKEN_ACTIVATION,
+                onSend = { _, done -> callbacks += done })
+        } }
+        compose.waitUntil(5000) { callbacks.size == 1 }
+        var old: VerificationAttempt? = null
+        compose.runOnIdle { old = state!!.attempt; callbacks[0](true); state!!.select(sms) }
+        compose.waitUntil(5000) { callbacks.size == 2 }
+        compose.runOnIdle {
+            assertEquals(old!!.challenge, state!!.attempt.challenge)
+            assertNotEquals(old!!.generation, state!!.attempt.generation)
+            callbacks[0](false); assertTrue(state!!.sending); assertNull(state!!.message)
+            callbacks[1](true)
+        }
+    }
 }

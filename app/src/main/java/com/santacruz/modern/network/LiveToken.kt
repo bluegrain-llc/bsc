@@ -17,7 +17,9 @@ sealed interface TokenState {
     data object Unknown : TokenState
     data object DifferentOwner : TokenState
     class Proof(val canOpen: Boolean, val keepChecking: Boolean = true, val description: String? = null) : TokenState
-    class Challenge(val data: JsonObject, val description: CharSequence, val contract: Boolean = false) : TokenState {
+    class Challenge(val data: JsonObject, val description: CharSequence, val contract: Boolean = false,
+        val verificationKey: String = java.util.UUID.randomUUID().toString(),
+        val activation: Boolean = false, val automaticContinuation: Boolean = true) : TokenState {
         val type get() = data.tokenText("__type")
         val combined get() = type == "CHALLENGE-QUESTIONS-PLUS-TOKEN"
         val supported get() = !contract && type in SUPPORTED_CHALLENGES
@@ -223,7 +225,8 @@ class LiveTokenService internal constructor(
             val updated = required.data.toMutableMap(); updated["__challengeId"] = id
             updated.remove("__challengeIdExt")
             data["__challengeIdExt"]?.let { require(it is JsonPrimitive); updated["__challengeIdExt"] = it }
-            challenge = TokenState.Challenge(JsonObject(updated), required.description)
+            challenge = TokenState.Challenge(JsonObject(updated), required.description,
+                verificationKey = required.verificationKey, activation = required.activation, automaticContinuation = required.automaticContinuation)
             snapshot()
     }
     private fun motive() = if (pending?.action == Action.DISABLE) "tokenDesactivation" else "tokenActivation"
@@ -268,8 +271,9 @@ class LiveTokenService internal constructor(
                 val filled = JsonObject(data + mapOf("__answerChallengeId" to JsonPrimitive(code), "__answerChallengeIdExt" to JsonPrimitive(code)))
                 return execute(Pending(call.action, call.path, JsonObject(call.body + ("challenge" to filled)), call.recordId))
             }
-            val next = if (envelope.tokenText("Code") == "SEC-0003") TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_bank_contract), contract = true)
-                else TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_complete_the_bank_validation))
+            val next = if (envelope.tokenText("Code") == "SEC-0003") TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_bank_contract), contract = true, activation = call.action != Action.DISABLE)
+                else TokenState.Challenge(data, envelope.tokenText("Message") ?: message(R.string.msg_complete_the_bank_validation), activation = call.action != Action.DISABLE,
+                    automaticContinuation = (call.body["challenge"] as? JsonObject)?.containsKey("__answerChallengeId") != true)
             replace(expected, expected.withPhase(TokenPhase.CHALLENGE)); pending = call; challenge = next
             return next
         }

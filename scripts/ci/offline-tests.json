@@ -5,7 +5,8 @@
     "ContractTranslationModelTest": "Network: model download; separate opt-in check.",
     "NativeScannerSmokeTest": "Hardware/Play Services: real scanner UI and module.",
     "UpgradeStateTest": "Runs only in the separate APK replacement harness.",
-    "ReleaseCompatibilityTest": "Runs only on the actual 16 KB emulator."
+    "ReleaseCompatibilityTest": "Runs only on the actual 16 KB emulator.",
+    "SmsUserConsentDeviceTest": "Interactive Google Play services emulator: synthetic SMS and actual per-message approval/denial; separate realSmsUserConsent opt-in harness."
   },
   "excludedMethods": {
     "BiometricCredentialStoreTest#keystoreRejectsUseWithoutBiometricAuthentication": "Hardware: enrolled strong biometric required.",
@@ -200,7 +201,7 @@
     "NativeTokenScreenTest#nativeTokenSmsAutofillStillRequiresVerify",
     "NativeTokenScreenTest#renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock",
     "NativeTokenScreenTest#offlineViewerRequiresUnlockAndClearsCodeWhenBackgrounded",
-    "NativeTokenScreenTest#systemBackFromContractReturnsToConsentWithoutClosingManagement",
+    "NativeTokenScreenTest#systemBackFromContractDeclinesWithoutEnrollment",
     "NativeTokenScreenTest#bankStoppedProofShowsReasonAndExplicitRecheckCanActivate",
     "NativeTokenScreenTest#explicitProofRetryRestartsPollingAfterReadFailure",
     "NativeTokenScreenTest#enrollmentChallengeDeliveryThenBrowserReturnConfirmsOnlyAfterBankApproval",
@@ -250,7 +251,19 @@
     "TransferReconciliationScreenTest#fixedAccountReconciliationKeepsOnlyConfiguredSource",
     "TransferReconciliationScreenTest#cardDetailReconciliationClearsManualFundingChoice",
     "BeneficiaryReadErrorTest#initialOptionsFailureShowsActualBankErrorAndOnlyExplicitRetryRestoresForm",
-    "LanguageIntegrationTest#signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests"
+    "LanguageIntegrationTest#signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests",
+    "NativeTokenScreenTest#disagreeLeavesWithoutEnrollment",
+    "NativeTokenScreenTest#genericSmsActivationStartsListenerBeforeDeliveryAndSubmitsApprovedMessageOnce",
+    "NativeTokenScreenTest#deniedConsentAndManualTypingCannotSubmitOrOverwriteActivation",
+    "NativeTokenScreenTest#rejectedActivationStopsAutomaticDeliveryAndContinuation",
+    "NativeTokenScreenTest#contractAgreementWaitsForReadableTermsToReachTheirEnd",
+    "AutomaticBankCodeTest#activationDefaultsToSmsAndExplicitAlternativeOverridesOnlyThisAttempt",
+    "AutomaticBankCodeTest#directSmsDoesNotDuplicateDeliveryEvenWhenBankOffersMethods",
+    "AutomaticBankCodeTest#resendAdvancesAttemptAndIgnoresOldCompletionWithoutReplacingChallenge",
+    "NativeTokenScreenTest#earlyActivationSmsWaitsForItsFieldAndResendInvalidatesAnOpenPrompt",
+    "NativeTokenScreenTest#identityPageOpensOnceAndReturnChecksBeforePollingInterval",
+    "NativeTokenScreenTest#failedAutomaticIdentityLaunchKeepsExplicitRetryWithoutReenrollment",
+    "LanguageIntegrationTest#tokenOnboardingContractAndSmsFallbackFitAllLanguagesAndTextSizes"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

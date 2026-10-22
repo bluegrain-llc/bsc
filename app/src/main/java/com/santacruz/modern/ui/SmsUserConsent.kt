@@ -31,8 +31,10 @@ internal class SmsConsentSession(val context: Context, private val startListener
     var pendingConsent by mutableStateOf<Intent?>(null); private set
     private var pendingField: Any? = null
     private var pendingAt = 0L
+    internal var generation = 0; private set
+    private var consumedTarget: Any? = null
     fun queueConsent(intent: Intent, now: Long = android.os.SystemClock.elapsedRealtime()) {
-        if (!enabled || requestingConsent) return
+        if (!enabled || requestingConsent || (target != null && target === consumedTarget)) return
         pendingField = target
         pendingAt = now
         pendingConsent = intent
@@ -50,25 +52,33 @@ internal class SmsConsentSession(val context: Context, private val startListener
     }
     fun expirePendingConsent(now: Long = android.os.SystemClock.elapsedRealtime()) { if (pendingConsent != null && now - pendingAt >= PENDING_CONSENT_MILLIS) clearPendingConsent() }
     private fun clearPendingConsent() { pendingConsent = null; pendingField = null }
-    fun invalidatePendingConsent() { clearPendingConsent(); pendingTarget = null }
+    fun invalidatePendingConsent() { generation++; clearPendingConsent(); pendingTarget = null; consumedTarget = null }
     suspend fun prepare(newRequest: Boolean = false) {
         if (newRequest) invalidatePendingConsent()
         if (!enabled || listening || requestingConsent) return
-        if (startListener != null) { startListener.invoke(); listening = true; return }
+        val expected = generation
+        if (startListener != null) {
+            try { startListener.invoke(); if (expected == generation && enabled) listening = true }
+            catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) { /* Manual entry remains available. */ }
+            return
+        }
         withTimeoutOrNull(2_000) {
             suspendCancellableCoroutine<Unit> { continuation ->
-                SmsRetriever.getClient(context).startSmsUserConsent(null)
-                    .addOnSuccessListener { if (continuation.isActive) { listening = true; continuation.resume(Unit) } }
+                try { SmsRetriever.getClient(context).startSmsUserConsent(null)
+                    .addOnSuccessListener { if (continuation.isActive) { if (expected == generation && enabled) listening = true; continuation.resume(Unit) } }
                     .addOnFailureListener { if (continuation.isActive) continuation.resume(Unit) }
+                } catch (_: Exception) { if (continuation.isActive) continuation.resume(Unit) }
             }
         }
     }
     fun clear() { target = null; fill = null; pendingTarget = null }
-    fun close() { clear(); clearPendingConsent(); requestingConsent = false }
+    fun close() { clear(); invalidatePendingConsent(); listening = false }
     fun receive(message: String?) {
         val expected = pendingTarget
         pendingTarget = null; requestingConsent = false; listening = false
-        if (!enabled || expected == null || expected !== target) return
+        if (!enabled || expected == null || expected !== target || expected === consumedTarget) return
+        consumedTarget = expected
         extractSmsCode(message)?.let { fill?.invoke(it) }
     }
 }
@@ -91,7 +101,7 @@ internal fun SmsConsentProvider(content: @Composable () -> Unit) {
 
 @Composable
 private fun SmsConsentHost(content: @Composable () -> Unit) {
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val settings = remember(context) { SmsAccessSettings(context) }
     val session = remember(context) { SmsConsentSession(context) }
@@ -111,8 +121,9 @@ private fun SmsConsentHost(content: @Composable () -> Unit) {
             override fun onReceive(context: Context, intent: Intent) {
                 if (intent.action != SmsRetriever.SMS_RETRIEVED_ACTION) return
                 @Suppress("DEPRECATION") val status = intent.getParcelableExtra<Status>(SmsRetriever.EXTRA_STATUS)
+                val wasListening = session.listening
                 session.listening = false
-                if (status?.statusCode != CommonStatusCodes.SUCCESS || !session.enabled || session.requestingConsent) return
+                if (!wasListening || status?.statusCode != CommonStatusCodes.SUCCESS || !session.enabled || session.requestingConsent) return
                 @Suppress("DEPRECATION") val consent = intent.getParcelableExtra<Intent>(SmsRetriever.EXTRA_CONSENT_INTENT) ?: return
                 session.queueConsent(consent)
             }
@@ -121,7 +132,7 @@ private fun SmsConsentHost(content: @Composable () -> Unit) {
             null, ContextCompat.RECEIVER_EXPORTED)
         onDispose { context.unregisterReceiver(receiver); settings.stopObserving(preferenceListener); lifecycle.removeObserver(lifecycleObserver); session.enabled = false; session.close() }
     }
-    LaunchedEffect(session.enabled) { if (session.enabled) session.prepare() else session.close() }
+    LaunchedEffect(session.enabled) { if (!session.enabled) session.close() }
     LaunchedEffect(session.pendingConsent) {
         if (session.pendingConsent != null) { kotlinx.coroutines.delay(PENDING_CONSENT_MILLIS); session.expirePendingConsent() }
     }

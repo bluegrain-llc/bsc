@@ -142,6 +142,7 @@ class LiveScreenTest {
                 path.endsWith("payee/getMyAccountsPayees") -> ok("""{"Accounts":[{"number":"99887766","currency":"DOP","alias":"Otra cuenta"},{"number":"00123456","currency":"DOP","alias":"Origen del simulador"}],"Payees":[]}""")
                 path.endsWith("payee/getAccountsThirdPartyPayees") || path.endsWith("payee/getInterbankingPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","alias":"Origen del simulador","typeShortName":"SAVINGS","availableBalance":"1500.25"}],"Payees":[{"number":"0099887766","currency":"DOP","customerName":"María Pérez","alias":"Alquiler","bankName":"Banco Santa Cruz","payeeType":"BANK"},{"number":"1234567890","currency":"USD","customerName":"Luis Gómez","payeeType":"BANK"}]}""")
                 path.endsWith("payee/deletePayee") -> { beneficiaryDeleted = true; beneficiaryWrites++; ok("{}") }
+                path.endsWith("getTemplateContractFilled") -> ok("""{"Contract":"<p>Contrato bancario ficticio</p>"}""")
                 path.endsWith("home/getFAQ") && failFaq -> BankHttpResponse(500, """{"Code":"FIXTURE_FAQ_FAILED","Message":"Preguntas ficticias no disponibles"}""")
                 path.endsWith("home/getFAQ") -> ok("""{"groups":[{"description":"APP","groupName":"APP"}],"faqs":[{"question":"Consulta del simulador","answer":"<p>Respuesta pública de prueba</p>","groupName":"APP"}]}""")
                 path.endsWith("home/signOut") -> {
@@ -176,14 +177,13 @@ class LiveScreenTest {
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
-        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performTextInput("fake-password")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("native-token-read-contract").assertIsEnabled()
-        compose.onNodeWithTag("native-token-enroll").assertIsNotEnabled()
+        compose.onNodeWithTag("native-token-contract-text").assertExists()
+        compose.onNodeWithTag("native-token-enroll").assertIsEnabled()
         assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
     }
@@ -191,7 +191,6 @@ class LiveScreenTest {
         val bank = FakeBank().apply { customerId = "fake-customer" }
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
-        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
         compose.onNodeWithTag("live-login-close").performClick()
         compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
@@ -208,7 +207,6 @@ class LiveScreenTest {
         val saved = FakeSavedLogin(saved = true)
         launch(bank, saved, openLogin = false)
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
-        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(1, saved.unlockRequests)
             assertTrue(bank.paths.isEmpty())
@@ -222,7 +220,6 @@ class LiveScreenTest {
         val bank = FakeBank(token = true).apply { customerId = "fake-customer" }
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
-        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performTextInput("fake-password")
         hideFixtureKeyboard(compose)
@@ -230,7 +227,6 @@ class LiveScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-challenge-answer").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
-        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.onNodeWithTag("live-challenge-answer").performScrollTo().performTextInput("042719")
         compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()

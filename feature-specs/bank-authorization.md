@@ -14,9 +14,7 @@ Unknown mechanisms do not receive guessed scalar answers. Preflight challenges
 resume preflight; they cannot submit money.
 
 Bank-offered delivery choices control eligibility. Supported SMS/email preference
-may be remembered without contact/account identifiers. An offered TOKEN takes
-precedence over saved SMS preference, shows manual entry and never calls delivery
-or reads SMS. A generic token challenge with no delivery choices does not imply
+may be remembered without contact/account identifiers. Login and token activation default to supported bank-offered SMS, even with a saved email preference or offered TOKEN. An explicit alternative controls that attempt. Other operations retain offered TOKEN precedence over saved SMS; TOKEN shows manual entry and never calls delivery or reads SMS. A generic token challenge with no delivery choices does not imply
 SMS. Contact-specific delivery remains unsupported. Delivery response identifiers
 replace only the corresponding opaque IDs and never authorize replay by themselves.
 
@@ -35,16 +33,19 @@ new consent prompt.
 The code field and Verify action remain visible. Optional assistance starts Android
 SMS User Consent before asking the bank to send a code. Android asks to share one
 message; no inbox permission is requested. Only the current eligible SMS-only login
-may auto-verify after consent. Combined security questions and other operations retain
+or token enrollment/confirmation may auto-verify once after consent. Generic token challenges qualify only after the current attempt selects eligible SMS. Combined security questions, unlinking and other operations retain
 explicit Verify. Disabled/declined/unavailable assistance leaves manual entry and
 system keyboard/service autofill available. Keyboard/service autofill alone never submits.
 [Native Token BSC](native-token.md) can still supply one matching exact SII-TOTP
 answer for the already owner-initiated operation.
 
-Bank contracts require the actual readable terms, explicit acceptance and a
+Token activation loads any additional required bank contract automatically. Bank contracts require the actual readable terms, explicit acceptance and a
 successful bank signature record before the interrupted request resumes. Optional
 contract translation never accepts or repeats a bank action. Unsupported steps
 offer an official-channel continuation with visible browser failures.
+
+
+Logical challenge identity is stable across delivery-ID updates. Each explicit resend or switch advances a separate delivery generation; replacement challenges, cancellation, hidden/closed flows and expired sessions invalidate older callbacks. Consent approval cannot overwrite typed input or produce duplicate submission. Rejection stops automatic continuation and delivery until an explicit new attempt; uncertain enrollment remains recovery-only. Disabled assistance has an inline enable action. Denial, timeout, unavailable Play services and ambiguous messages retain editable manual entry. No inbox, broad SMS, notification or production accessibility access is used.
 
 ## User Flows
 
@@ -151,6 +152,10 @@ offer an official-channel continuation with visible browser failures.
 | auth-login-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); renewed bank metadata is routed afresh. | [auth-login-challenge](#auth-login-challenge) |
 | auth-login-combined | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); renewed bank metadata is routed afresh. | [auth-login-challenge](#auth-login-challenge) |
 | auth-login-contract | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback); any failure during explicit signature/acceptance or its replay clears pending login and returns to signed-out home with credential fields reset; the owner must explicitly reopen the login dialog. | [login-home](session-and-login.md#login-home) |
+| auth-login-challenge | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [login-challenge-enable-sms](ui/layouts.md#login-challenge-enable-sms) | [SMS assistance](ui/glossary.md#c-sms); enable listening without another delivery or submission. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-challenge | [Resend code](ui/glossary.md#a-resend) | [login-challenge-resend](ui/layouts.md#login-challenge-resend) | [Code delivery](ui/glossary.md#c-delivery); invalidate older callbacks and request one new code. | [auth-login-challenge](#auth-login-challenge) |
+| auth-login-combined | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [login-challenge-enable-sms](ui/layouts.md#login-challenge-enable-sms) | [SMS assistance](ui/glossary.md#c-sms); enable listening without another delivery or submission. | [auth-login-combined](#auth-login-combined) |
+| auth-login-combined | [Resend code](ui/glossary.md#a-resend) | [login-challenge-resend](ui/layouts.md#login-challenge-resend) | [Code delivery](ui/glossary.md#c-delivery); invalidate older callbacks and request one new code. | [auth-login-combined](#auth-login-combined) |
 
 <!-- ui-diagram:authorize-login:start -->
 ```mermaid
@@ -255,6 +260,10 @@ flowchart TD
     n1 -->|"Challenge required"| n0
     n4 -->|"Challenge required"| n0
     n2 -->|"Request failure"| x1
+    n0 -->|"Enable SMS assistance"| n0
+    n0 -->|"Resend code"| n0
+    n4 -->|"Enable SMS assistance"| n4
+    n4 -->|"Resend code"| n4
 ```
 
 | Node | Reference |
@@ -295,6 +304,8 @@ flowchart TD
 | auth-quote-challenge | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-unsupported](#auth-quote-unsupported) |
 | auth-quote-challenge | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | auth-quote-challenge | [Choose delivery](ui/glossary.md#a-delivery) | [operation-challenge-delivery](ui/layouts.md#operation-challenge-delivery) | [Code delivery](ui/glossary.md#c-delivery) | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [operation-challenge-enable-sms](ui/layouts.md#operation-challenge-enable-sms) | [SMS assistance](ui/glossary.md#c-sms); enable listening; verification remains explicit. | [auth-quote-challenge](#auth-quote-challenge) |
+| auth-quote-challenge | [Resend code](ui/glossary.md#a-resend) | [operation-challenge-resend](ui/layouts.md#operation-challenge-resend) | [Code delivery](ui/glossary.md#c-delivery); invalidate older callbacks and request one code, without authorizing the operation. | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-challenge | [Code filled](ui/glossary.md#e-autofill) | — | [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-challenge | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [SMS assistance](ui/glossary.md#c-sms) · [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-question | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-question](#auth-quote-question) |
@@ -363,6 +374,8 @@ flowchart TD
     n0 -->|"Unsupported step"| n3
     n0 -->|"Session ended"| x3
     n0 -->|"Choose delivery"| n0
+    n0 -->|"Enable SMS assistance"| n0
+    n0 -->|"Resend code"| n0
     n0 -->|"Code filled"| n0
     n0 -->|"System prompt canceled"| n0
     n1 -->|"Edit value"| n1
@@ -447,6 +460,8 @@ flowchart TD
 | auth-submit-challenge | [Unsupported step](ui/glossary.md#e-unsupported) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-unsupported](#auth-submit-unsupported) |
 | auth-submit-challenge | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | auth-submit-challenge | [Choose delivery](ui/glossary.md#a-delivery) | [operation-challenge-delivery](ui/layouts.md#operation-challenge-delivery) | [Code delivery](ui/glossary.md#c-delivery) | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Enable SMS assistance](ui/glossary.md#a-enable-sms) | [operation-challenge-enable-sms](ui/layouts.md#operation-challenge-enable-sms) | [SMS assistance](ui/glossary.md#c-sms); enable listening; verification remains explicit. | [auth-submit-challenge](#auth-submit-challenge) |
+| auth-submit-challenge | [Resend code](ui/glossary.md#a-resend) | [operation-challenge-resend](ui/layouts.md#operation-challenge-resend) | [Code delivery](ui/glossary.md#c-delivery); invalidate older callbacks and request one code, without authorizing the operation. | [auth-submit-challenge](#auth-submit-challenge) |
 | auth-submit-challenge | [Code filled](ui/glossary.md#e-autofill) | — | [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-challenge](#auth-submit-challenge) |
 | auth-submit-challenge | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [SMS assistance](ui/glossary.md#c-sms) · [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-challenge](#auth-submit-challenge) |
 | auth-submit-challenge | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
@@ -519,6 +534,8 @@ flowchart TD
     n0 -->|"Unsupported step"| n3
     n0 -->|"Session ended"| x3
     n0 -->|"Choose delivery"| n0
+    n0 -->|"Enable SMS assistance"| n0
+    n0 -->|"Resend code"| n0
     n0 -->|"Code filled"| n0
     n0 -->|"System prompt canceled"| n0
     n0 -->|"Outcome unknown"| x4

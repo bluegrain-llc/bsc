@@ -44,7 +44,7 @@ internal class TransferPayerIdentity private constructor(
         return transferNumber(offered.number) == number && transferCurrency(offered.currency) == currency &&
             known.values.all { it.size <= 1 } && current.values.all { it.size <= 1 } &&
             "REWARD" !in current.getValue("type") && known.all { (field, values) ->
-                val present = current.getValue(field)
+                val present = current[field].orEmpty()
                 values.isEmpty() || present.isEmpty() || values == present
             }
     }
@@ -54,7 +54,9 @@ internal class TransferPayerIdentity private constructor(
     fun enrichedBy(offered: LiveParty): TransferPayerIdentity? {
         if (!accepts(offered)) return null
         val current = payerMetadata(offered)
-        return TransferPayerIdentity(number, currency, known.mapValues { (field, values) -> values + current.getValue(field) })
+        return TransferPayerIdentity(number, currency, (known.keys + current.keys).associateWith { field ->
+            known[field].orEmpty() + current[field].orEmpty()
+        })
     }
 
     companion object {
@@ -66,8 +68,18 @@ private fun payerMetadata(party: LiveParty): Map<String, Set<String>> {
     fun text(key: String) = (party.raw[key] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty)
     return buildMap {
         put("bank", listOf("bankCode", "bankId", "bankID").mapNotNull { text(it)?.let(::transferNumber) }.toSet())
-        put("type", listOf("payeeType", "typeShortName", "accountType", "type").mapNotNull { text(it)?.let(::beneficiaryAccountType) }
-            .filterNot { it in setOf("ACCOUNT", "BANK", "INTERBANKING") }.toSet())
+        // A bank's type code and its descriptive short name are different fields.
+        // Only known semantic names can be compared across those fields. Retain
+        // unfamiliar codes under their own field instead of declaring the row
+        // inconsistent with itself (for example accountType=1, typeShortName=SAVINGS).
+        val types = listOf("payeeType", "typeShortName", "accountType", "type")
+            .mapNotNull { field -> text(field)?.let { field to beneficiaryAccountType(it) } }
+            .filterNot { (_, value) -> value in setOf("ACCOUNT", "BANK", "INTERBANKING") }
+        val semanticTypes = setOf("SAVINGS", "CHECKING", "CREDIT_CARD", "DEBIT_CARD", "REWARD")
+        put("type", types.mapNotNull { (_, value) -> value.takeIf { it in semanticTypes } }.toSet())
+        for ((field, value) in types.filter { (_, value) -> value !in semanticTypes }) {
+            put("type/$field", setOf(value))
+        }
         for (fields in listOf(listOf("id", "Id"), listOf("registrationId", "registrationID"),
             listOf("accountId", "accountID"), listOf("companyId", "companyID"), listOf("payeeNumber"))) {
             put(fields.first(), fields.mapNotNull { text(it)?.let(::transferNumber) }.toSet())

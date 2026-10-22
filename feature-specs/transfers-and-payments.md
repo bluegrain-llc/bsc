@@ -54,6 +54,18 @@ remapping cannot unlock or substitute that source. Missing/reward/conflicting
 or ambiguous offers never select a substitute. Explicit payer selection can
 change the retained identity. Preflight always receives the actual current
 bank-returned row, without reconstructing it from accumulated constraints.
+Changing a registered service or another destination within the same loaded
+bank context leaves the selected payer intact; only a changed/fresh context
+requires remapping. Bank type codes and descriptive type names are not aliases:
+known semantic type names are compared together, while unfamiliar codes retain
+field-specific constraints across omitted metadata. A code and a descriptive
+name on the same bank row must not make that row conflict with itself.
+
+The unavailable-source error requires a fixed account or an explicit source
+choice that no longer resolves. An untouched general picker, including a sole
+payer automatically selected in a prior payment category, does not show that
+error. It still cannot quote through a missing payer or silently substitute one.
+
 The review still shows the exact bank payer before any submission. Demo account actions
 also hide the source picker and never replace a missing selected account.
 
@@ -210,7 +222,7 @@ protection survives closure and no response is treated as a retryable form error
 | transfer-general | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-general](#transfer-general) |
 | transfer-general | [Search choices](ui/glossary.md#a-search) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-general](#transfer-general) |
 | transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) · [Journey boundary](ui/glossary.md#c-boundary); selected same-bank/other-bank result retains its raw context; saved-recipient journey remains outside this modeled flow. | [transfer-other](#transfer-other) |
-| transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); selected result is an own-account bank context. | [transfer-general](#transfer-general) |
+| transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); selected result is an own-account bank context; preserve the selected [funding account](ui/glossary.md#c-source) when the loaded context is unchanged. | [transfer-general](#transfer-general) |
 | transfer-general | [Edit value](ui/glossary.md#a-edit) | [transfer-amount](ui/layouts.md#transfer-amount) | [Principal amount](ui/glossary.md#c-amount) | [transfer-general](#transfer-general) |
 | transfer-general | [Retry read](ui/glossary.md#a-retry-read) | [transfer-retry](ui/layouts.md#transfer-retry) | [Request feedback](ui/glossary.md#c-feedback); explicit fresh catalogue read after a failure; preserve draft and retain only matching current bank identities, never submit funds. | [transfer-general](#transfer-general) |
 | transfer-general | [Toggle choice](ui/glossary.md#a-toggle) | [transfer-memo-toggle](ui/layouts.md#transfer-memo-toggle) | [Optional details](ui/glossary.md#c-disclosure) · [Transfer memo](ui/glossary.md#c-memo); expand or collapse without losing entered text. | [transfer-general](#transfer-general) |
@@ -286,7 +298,7 @@ flowchart TD
 | transfer-fixed | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Search choices](ui/glossary.md#a-search) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) · [Journey boundary](ui/glossary.md#c-boundary); selected same-bank/other-bank result retains its raw context; saved-recipient journey remains outside this modeled flow. | [transfer-other](#transfer-other) |
-| transfer-fixed | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); selected result is an own-account bank context. | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); selected result is an own-account bank context; preserve the selected [funding account](ui/glossary.md#c-source) when the loaded context is unchanged. | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Edit value](ui/glossary.md#a-edit) | [transfer-amount](ui/layouts.md#transfer-amount) | [Principal amount](ui/glossary.md#c-amount) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Retry read](ui/glossary.md#a-retry-read) | [transfer-retry](ui/layouts.md#transfer-retry) | [Request feedback](ui/glossary.md#c-feedback); explicit fresh catalogue read after a failure; preserve draft and retain only matching current bank identities, never submit funds. | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Toggle choice](ui/glossary.md#a-toggle) | [transfer-memo-toggle](ui/layouts.md#transfer-memo-toggle) | [Optional details](ui/glossary.md#c-disclosure) · [Transfer memo](ui/glossary.md#c-memo); expand or collapse without losing entered text. | [transfer-fixed](#transfer-fixed) |
@@ -573,6 +585,7 @@ Verify bank choice labels, search and missing-balance handling.
 
 - Stable full-identity selections, unique fresh beneficiary preselection and sole eligible payer respect bank ownership: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:selectionMatchesCurrentFullIdentityAcrossReorderingAndBalanceRefresh,beneficiaryPreselectionRequiresUniqueFullNumberCurrencyAndBankIdentity,solePayerEligibilityExcludesRewardsAndAmbiguousBankRecords,registeredAccountMatchesFreshBankRecordIdButRetainsBothIdentities
 
+- Bank type codes do not conflict with descriptive names, remain field-specific across omissions and still reject changed codes/types or duplicate offers: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:payerTypeCodeAndDescriptiveNameDoNotConflictWithTheSameBankRecord,unfamiliarPayerTypeCodesRemainFieldSpecificAndSurviveMissingMetadata
 - Retained payer remapping accepts one compatible full-account/currency offer with metadata enrichment, but rejects conflicting bank/type/record identities, reward funding, ambiguity and missing accounts: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:payerRemappingAcceptsUniqueFullAccountAndCompatibleMetadataEnrichment,payerRemappingRejectsConflictingKnownBankTypeAndRecordIdentities,payerRemappingRejectsAmbiguityEvenWhenOneCandidateRetainsTheOldStrictKey,unavailableRetainedPayerNeverUsesSoleOtherAccountAndCanRecoverOnFreshRead
 - Payer identity retains known bank/type/ID constraints through omitted metadata and accumulates compatible evidence while resolving to actual current bank records: app/src/test/java/com/santacruz/modern/ui/TransferSelectionTest.kt:payerIdentityRetainsKnownBankTypeAndIdsThroughOmittedMetadata,payerIdentityAccumulatesNewEvidenceWhileReturningActualCurrentBankRecords
 - Raw bank mask fields cannot expose plain or overlong recipient account numbers: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:recipientBankMasksCannotExposePlainOrOverlongAccountNumbers
@@ -587,6 +600,7 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 
 #### Test cases
 
+- Service-payment entry has no unchosen-source warning, retains fixed DOP funding with bank type codes and retains explicit funding across service changes; genuinely unavailable selected funding still blocks without substitution or submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:serviceEntryDoesNotWarnAboutAnAccountTheOwnerHasNotChosen,fixedDopPayerWithTypeCodeAndNameSurvivesSwitchingToServices,changingRegisteredServiceKeepsTheExplicitlyChosenPayer,explicitlyChosenPayerMissingFromServicesStillWarnsWithoutSubstitution
 - Account-scoped form entry hides the payer picker, preserves it across transfer/payment kinds and blocks unavailable funding: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers,accountEntryKeepsSamePayerForCardAndServicePayments,unavailableAccountBlocksQuoteAndNeverFallsBackToOtherPayer,generalEntryStillOffersSourceSelection
 - Adding a beneficiary opens its form, returns with the transfer amount intact and never submits money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney
 - Typing invalidates selected identity and pending preselection cannot overwrite search: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:typingClearsSelectionAndOnlyChoosingAResultRestoresIt,pendingInitialSelectionCannotOverrideAnActiveSearch

@@ -29,7 +29,8 @@ import java.util.Locale
 class AccountSourceScreenTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private enum class QuoteCosts { ZERO, FEES, MISSING }
-    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false, val quoteCosts: QuoteCosts = QuoteCosts.ZERO) : BankTransport {
+    private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false, val quoteCosts: QuoteCosts = QuoteCosts.ZERO,
+        val codedPayerType: Boolean = false, val secondService: Boolean = false, val servicePayerNumber: String? = null) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         var remainingFailures = if (failingContext != null) 1 else 0
@@ -44,14 +45,17 @@ class AccountSourceScreenTest {
                     val payeeType = if (route == "getCreditCardPayees") "CREDIT_CARD" else if (route == "getContractServices") "SERVICE" else if (unsafePartyMasks && route == "getAccountsThirdPartyPayees") "CREDIT_CARD" else "ACCOUNT"
                     val sourceMask = if (unsafePartyMasks) ",\"maskedNumber\":\"000123456\"" else ""
                     val recipientMask = if (unsafePartyMasks && route == "getAccountsThirdPartyPayees") ",\"payeeNumber\":\"5555444433332222\",\"maskedNumber\":\"5555444433332222\"" else ""
-                    val chosen = if (eligible) (if (enrichSameBankPayer) "00123456" else "123456") else "777777"
+                    val chosen = servicePayerNumber?.takeIf { route == "getContractServices" }
+                        ?: if (eligible) (if (enrichSameBankPayer) "00123456" else "123456") else "777777"
                     val chosenCurrency = if (enrichSameBankPayer) "DOP" else "RD$"
-                    val payerType = if (enrichSameBankPayer && route == "getAccountsThirdPartyPayees") ",\"typeShortName\":\"SAVINGS\""
+                    val payerType = if (codedPayerType) ",\"accountType\":\"1\",\"typeShortName\":\"SAVINGS\""
+                        else if (enrichSameBankPayer && route == "getAccountsThirdPartyPayees") ",\"typeShortName\":\"SAVINGS\""
                         else if (conflictOtherBankPayer && route == "getInterbankingPayees") ",\"typeShortName\":\"CHECKING\"" else ""
                     val priorPayer = if (ambiguousEnrichedPayer && route == "getAccountsThirdPartyPayees") ",{\"number\":\"$chosen\",\"currency\":\"$chosenCurrency\",\"alias\":\"Chosen bank account\"}" else ""
                     val contract = if (route == "getContractServices") ",\"contractNumber\":\"fictional-service-contract\"" else ""
                     val otherPayer = if (singlePayer) "" else """{"number":"999999","currency":"DOP","alias":"Other account"},"""
-                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType$sourceMask}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract$recipientMask}]}"""
+                    val extraService = if (secondService && route == "getContractServices") """,{"number":"200003","currency":"DOP","alias":"Second fictional service","payeeType":"SERVICE","companyId":18,"contractNumber":"second-fictional-contract"}""" else ""
+                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType$sourceMask}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"Fictional destination","payeeType":"$payeeType","companyId":17$contract$recipientMask}$extraService]}"""
                 }
                 route == "getCreditCardBalance" -> paymentBalances?.let { JsonObject(it + ("currency" to JsonPrimitive("DOP"))).toString() }
                     ?: """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
@@ -147,6 +151,72 @@ class AccountSourceScreenTest {
             compose.onNodeWithText("Volver").performScrollTo().performClick()
         }
         assertEquals(2, bank.quotes.size)
+    }
+
+    private val unavailableSource = "Esta cuenta no está disponible como origen de esta operación. Vuelve y elige otra cuenta."
+
+    @Test fun serviceEntryDoesNotWarnAboutAnAccountTheOwnerHasNotChosen() {
+        val bank = Bank(singlePayer = true, servicePayerNumber = "777777")
+        launch(bank, payment = true, scoped = false)
+        waitFor("live-payment-amount")
+        compose.onNodeWithText(unavailableSource).assertDoesNotExist()
+        compose.onNodeWithText("Servicios").performScrollTo().performClick()
+        compose.waitForIdle()
+        pickerInput("live-payment-source").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithText(unavailableSource).assertDoesNotExist()
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun fixedDopPayerWithTypeCodeAndNameSurvivesSwitchingToServices() {
+        val bank = Bank(codedPayerType = true)
+        launch(bank, payment = true)
+        waitFor("live-payment-amount")
+        compose.onNodeWithText("Servicios").performScrollTo().performClick()
+        review("live-payment", totalBalance = true)
+        compose.onNodeWithText(unavailableSource).assertDoesNotExist()
+        assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertEquals("PAYSERVICE", bank.quotes.single()["transactionType"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun changingRegisteredServiceKeepsTheExplicitlyChosenPayer() {
+        val bank = Bank(codedPayerType = true, secondService = true)
+        launch(bank, payment = true, scoped = false)
+        waitFor("live-payment-amount")
+        compose.onNodeWithText("Servicios").performScrollTo().performClick()
+        pickerInput("live-payment-source").performScrollTo().performClick()
+        compose.onNode(hasText("Ahorros · •••• 123456", substring = true) and hasClickAction()).performClick()
+        for (service in listOf("Fictional destination", "Second fictional service")) {
+            pickerInput("live-payment-destination").performScrollTo().performClick()
+            compose.onNode(hasText(service, substring = true) and hasClickAction()).performClick()
+            waitFor("live-balance-currentBalance")
+            pickerInput("live-payment-source").assertTextContains("Ahorros · •••• 123456")
+            compose.onNodeWithText(unavailableSource).assertDoesNotExist()
+        }
+        assertTrue(bank.quotes.isEmpty())
+        compose.onNodeWithTag("live-balance-currentBalance").performScrollTo().performClick()
+        compose.onNodeWithTag("live-payment-next").performScrollTo().performClick()
+        waitFor("live-payment-submit")
+        assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertEquals("200003", bank.quotes.single()["payeeID"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun explicitlyChosenPayerMissingFromServicesStillWarnsWithoutSubstitution() {
+        val bank = Bank(servicePayerNumber = "777777")
+        launch(bank, payment = true, scoped = false)
+        waitFor("live-payment-amount")
+        pickerInput("live-payment-source").performScrollTo().performClick()
+        compose.onNode(hasText("Chosen bank account", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithText("Servicios").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(unavailableSource).assertExists()
+        pickerInput("live-payment-source").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
     }
     private fun verifyBalanceChoices(service: Boolean) {
         val amounts = linkedMapOf("minPayment" to "12.34", "currentBalance" to "150.00", "duePayment" to "98.76", "balanceAtCutoff" to "88.50")

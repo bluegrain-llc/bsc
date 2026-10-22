@@ -70,7 +70,7 @@ for deployment; a website-only update preserves existing APK releases and tags.
 
 ## Build and run
 
-The current release source is **1.12.7 (36)** in `release/version.json`.
+The current release source is **1.12.8 (37)** in `release/version.json`.
 [Private release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
 promotion. Prepare versions and release notes through a PR. Owner installation

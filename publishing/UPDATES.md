@@ -25,8 +25,15 @@ The centered-home local owner update **1.12.11 (40)** is registered as
 `owner-build-40`, with exact merged source and signed original retained. The
 exact APK replaced owner build 39 on fresh offline API 35 emulators in both
 pending and active token states, preserving saved access, token state and UID.
-This records local verification only. Code 40 is consumed; the next committed
-candidate is **1.12.12 (41)**.
+This records local verification only. Code 40 is consumed.
+The Token BSC local owner update **1.12.12 (41)** is registered as
+`owner-build-41`, with exact committed source and signed original retained.
+The exact APK replaced owner build 40 on fresh offline API 35 emulators in both
+pending and active token states, preserving saved access, token state, settings,
+language and UID. The guarded owner installation preserved signing, integration,
+UID and language. This records local verification only; live bank identity
+approval remains unverified. Code 41 is consumed; the next committed candidate
+is **1.12.13 (42)**.
 
 ## Source reconciliation
 
@@ -315,7 +322,7 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.12 (41), above local code 40.
+version; the current forward candidate is 1.12.13 (42), above local code 41.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.

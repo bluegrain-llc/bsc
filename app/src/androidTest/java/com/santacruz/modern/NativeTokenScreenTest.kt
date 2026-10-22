@@ -152,7 +152,7 @@ class NativeTokenScreenTest {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank, monotonicMillis = { now })
         runBlocking { client.login("fake-user", "fake-password") }
-        now = 1_000_000L
+        now = 31 * 60_000L
         val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.CONFIRMING) }
         val record = store.value
         var signIns = 0

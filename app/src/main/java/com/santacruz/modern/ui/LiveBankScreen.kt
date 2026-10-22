@@ -139,7 +139,8 @@ import kotlinx.serialization.json.jsonPrimitive
 @Composable
 fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
-    scannerFactory: ((Context) -> RecipientScanner)? = null) {
+    scannerFactory: ((Context) -> RecipientScanner)? = null,
+    tokenStoreFactory: (Context) -> com.santacruz.modern.security.TokenStore = { com.santacruz.modern.security.EncryptedTokenStore(it) }) {
     val context = LocalContext.current
     val setup = remember(context.applicationContext, clientFactory) { runCatching { clientFactory(context.applicationContext) } }
     val sharedFactory: (Context) -> MobileBankClient = remember(setup) { { setup.getOrThrow() } }
@@ -148,20 +149,44 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
     var tokenLoginRequest by remember { mutableStateOf(0) }
     var returnToToken by remember { mutableStateOf(false) }
     var tokenSessionFailure by remember { mutableStateOf<CharSequence?>(null) }
+    var tokenManagement by remember { mutableStateOf(false) }
+    var tokenSettingsReturnRequest by remember { mutableStateOf(0) }
+    fun closeToken() {
+        tokenOpen = false; tokenRevision++
+        if (tokenManagement) tokenSettingsReturnRequest++
+    }
+    val tokenStore = remember(context.applicationContext, tokenStoreFactory) { tokenStoreFactory(context.applicationContext) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var tokenResumeRevision by remember { mutableStateOf(0) }
+    var localTokenPresence by remember(tokenStore, tokenRevision, tokenResumeRevision) { mutableStateOf(TokenPresence.CHECKING) }
+    LaunchedEffect(tokenStore, tokenRevision, tokenResumeRevision) {
+        localTokenPresence = kotlinx.coroutines.withContext(Dispatchers.IO) { tokenPresence(tokenStore::read) }
+    }
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) tokenResumeRevision++
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     SmsConsentProvider {
-    androidx.compose.runtime.CompositionLocalProvider(LocalNativeTokenAction provides { tokenOpen = true }, LocalNativeTokenRevision provides tokenRevision) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalNativeTokenAction provides { tokenManagement = false; tokenOpen = true },
+        LocalNativeTokenManageAction provides { tokenManagement = true; tokenOpen = true },
+        LocalNativeTokenRevision provides tokenRevision, LocalTokenPresence provides localTokenPresence, LocalTokenStore provides tokenStore) {
         androidx.compose.runtime.CompositionLocalProvider(LocalSmsFlowVisible provides !tokenOpen) {
         LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory, tokenLoginRequest, verificationVisible = !tokenOpen,
-            tokenSessionFailure = tokenSessionFailure) { success ->
+            tokenSessionFailure = tokenSessionFailure, tokenSettingsReturnRequest = tokenSettingsReturnRequest) { success ->
             if (returnToToken && success) tokenOpen = true
             if (!success && tokenOpen) { tokenOpen = false; tokenRevision++ }
             returnToToken = false
         }
         }
-        if (tokenOpen) androidx.compose.ui.window.Dialog(onDismissRequest = { tokenOpen = false; tokenRevision++ },
+        if (tokenOpen) androidx.compose.ui.window.Dialog(onDismissRequest = ::closeToken,
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false,
                 dismissOnClickOutside = false, securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn)) {
-            NativeTokenScreen(setup.getOrNull(), onBack = { tokenOpen = false; tokenRevision++ }, onSignIn = {
+            NativeTokenScreen(setup.getOrNull(), onBack = ::closeToken, store = tokenStore,
+                management = tokenManagement, onSignIn = {
                 tokenOpen = false; tokenRevision++; returnToToken = true; tokenLoginRequest++
             }, onSessionFailure = { failure -> tokenOpen = false; returnToToken = false; tokenRevision++; tokenSessionFailure = failure })
         }
@@ -175,9 +200,11 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
     scannerFactory: ((Context) -> RecipientScanner)? = null,
     tokenLoginRequest: Int = 0, verificationVisible: Boolean = true, tokenSessionFailure: CharSequence? = null,
+    tokenSettingsReturnRequest: Int = 0,
     onTokenLoginFinished: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val smsConsent = LocalSmsConsent.current
+    val tokenStore = LocalTokenStore.current
     val focus = LocalFocusManager.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -623,6 +650,11 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
     LaunchedEffect(tokenSessionFailure) {
         if (tokenSessionFailure != null) closeSession(exit = false, message = tokenSessionFailure)
+    }
+    LaunchedEffect(tokenSettingsReturnRequest) {
+        if (tokenSettingsReturnRequest > 0 && !terminating) {
+            settingsOpen = true; faqOpen = false; moreActionsOpen = false
+        }
     }
 
     fun logIn() {
@@ -1102,7 +1134,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     LaunchedEffect(context, client, authenticated, tokenRevision) {
                         try {
                             tokenStatus = tokenNoticeStatus(authenticated, owner = { client?.tokenAccount() },
-                                readRecord = { com.santacruz.modern.security.EncryptedTokenStore(context).read() })
+                                readRecord = { tokenStore?.read() })
                         } catch (failure: BankApiException) {
                             if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
                             else tokenStatus = TokenNoticeStatus.UNAVAILABLE
@@ -1420,7 +1452,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         Spacer(Modifier.height(20.dp))
                         PortalButton(context)
                     } else {
-                        if (!securityQuestion || combinedChallenge) BankCodeVerificationStatus(smsVerification, tokenMedia, !busy, "live")
+                        if (!securityQuestion || combinedChallenge) BankCodeVerificationStatus(smsVerification, tokenMedia, !busy, "live", autoSubmit = !securityQuestion && smsVerification.allowsAutomatic)
                         if (securityQuestion || smsVerification.manualEntry) {
                         OutlinedTextField(
                             value = answer, onValueChange = { smsConsent?.invalidatePendingConsent(); answer = it; error = null; questionReady = false; if (!securityQuestion) smsVerification.useManualCode() },

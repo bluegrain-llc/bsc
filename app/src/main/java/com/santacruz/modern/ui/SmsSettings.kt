@@ -41,7 +41,7 @@ fun SmsSettingsScreen(onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         Page(message(R.string.msg_settings), message(R.string.msg_banco_santa_cruz_codes), onBack) {
             LanguageSetting()
-            TokenBscNotice()
+            TokenBscSettings()
             LocalizedText(message(R.string.sms_autofill_title), style = MaterialTheme.typography.titleMedium)
             LocalizedText(message(R.string.sms_autofill_help))
             Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

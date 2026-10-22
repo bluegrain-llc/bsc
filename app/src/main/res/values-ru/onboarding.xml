@@ -38,4 +38,26 @@
     <string name="nt_disagree">Не принимать</string>
     <!-- Context: Current bank code verification with an eligible delivered channel. Display: Explicitly request a new code and invalidate the previous delivery attempt. Source: ui/AutomaticBankCode.kt:149. Args: none. -->
     <string name="sms_resend">Отправить код повторно</string>
+    <!-- Context: Native Token BSC enrollment after the bank confirms activation. Display: Success heading, distinct from incomplete setup. Source: ui/NativeTokenScreen.kt:199. Args: none. -->
+    <string name="nt_activation_complete">Token BSC активирован</string>
+    <!-- Context: Bank-confirmed token activation completion. Display: Internal automatic use and Settings revocation explanation; no manual code viewing. Source: ui/NativeTokenScreen.kt:168. Args: none. -->
+    <string name="nt_automatic">Токен готов к автоматическому использованию по запросу банка. Отозвать его можно в настройках.</string>
+    <!-- Context: Token setup entry and Settings with absent or pending enrollment. Display: Explicitly states activation is incomplete; never used for an uncertain or confirmed active token. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_not_active">Token BSC ещё не активен.</string>
+    <!-- Context: Token setup/Settings with durable unfinished mutation or unreadable state. Display: Needs-checking status without claiming bank activation or revocation. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_state_uncertain">Нужно проверить статус Token BSC.</string>
+    <!-- Context: Token setup entry with pending bank proof/confirmation. Display: Action to continue existing enrollment, never start a duplicate. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_finish_setup">Завершить настройку Token BSC</string>
+    <!-- Context: Token setup entry with uncertain/unavailable status. Display: Action opens recovery/status review without automatic resubmission. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <string name="nt_review_state">Проверить статус Token BSC</string>
+    <!-- Context: Settings revocation with an active local token and no trusted bank session. Display: Sign-in action; revocation still needs explicit bank confirmation. Source: ui/NativeTokenScreen.kt:170. Args: none. -->
+    <string name="nt_signin_revoke">Войти для отзыва</string>
+    <!-- Context: Bank-confirmed token activation completion. Display: Done action returns to normal banking where token setup prompts are hidden. Source: ui/NativeTokenScreen.kt:178. Args: none. -->
+    <string name="nt_done">Готово</string>
+    <!-- Context: Settings revocation after a successful bank response. Display: Bank-confirmed revoked status followed by Done; local deletion alone never shows it. Source: ui/NativeTokenScreen.kt:176. Args: none. -->
+    <string name="nt_revoked">Token BSC отозван</string>
+    <!-- Context: Eligible current SMS-only login or token activation with automatic continuation allowed. Display: Concise current-step Android per-message consent guidance, with manual fallback and no token-setup advertising. Source: ui/AutomaticBankCode.kt:139. Args: none. -->
+    <string name="sms_step_auto">С помощью SMS можно разрешить Android использовать одно сообщение и продолжить автоматически. Код также можно ввести вручную.</string>
+    <!-- Context: Current bank SMS verification requiring explicit Verify, including combined questions and administrative/financial changes. Display: Concise current-step Android per-message consent guidance, with manual fallback and no token-setup advertising. Source: ui/AutomaticBankCode.kt:139. Args: none. -->
+    <string name="sms_step_manual">С помощью SMS Android может заполнить код после вашего согласия передать одно сообщение. Проверьте код и подтвердите. Ручной ввод доступен.</string>
 </resources>

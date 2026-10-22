@@ -1,26 +1,15 @@
 package com.santacruz.modern.ui
 
-import android.content.ClipData
-import android.content.ClipDescription
-import android.content.ClipboardManager
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.os.PersistableBundle
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -32,39 +21,30 @@ import com.santacruz.modern.network.*
 import com.santacruz.modern.security.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 internal val LocalNativeTokenAction = staticCompositionLocalOf<(() -> Unit)?> { null }
 internal val LocalTokenProofLauncher = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
-/** Clock seam keeps expiry tests deterministic without changing the device clock. */
-internal class NativeTokenClock(
-    val elapsedMillis: () -> Long = { android.os.SystemClock.elapsedRealtime() },
-    val epochSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
-)
-internal val LocalNativeTokenClock = staticCompositionLocalOf { NativeTokenClock() }
-
-/** A bank session manages enrollment; biometric unlock permits offline code viewing only. */
+/** Enrollment has a clear completion state; existing tokens are managed only from Settings. */
 @Composable
 fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     store: TokenStore = rememberTokenStore(),
-    unlock: ((onSuccess: () -> Unit, onError: () -> Unit) -> (() -> Unit))? = null,
+    management: Boolean = false,
     onSignIn: (() -> Unit)? = null,
     onSessionFailure: ((CharSequence) -> Unit)? = null) {
     val context = LocalContext.current
     val smsConsent = LocalSmsConsent.current
     val proofLauncher = LocalTokenProofLauncher.current
-    val clock = LocalNativeTokenClock.current
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var foreground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
     val setup = remember(client) { runCatching { client?.let { LiveTokenService(it, store) } } }
     val service = setup.getOrNull()
-    val signInRequired = client != null && (setup.exceptionOrNull() as? BankApiException)?.code in setOf("TOKEN_LOGIN_REQUIRED", "SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED")
+    val signedIn = client?.hasTrustedSession() == true
+    val signInRequired = client != null && !signedIn && (setup.exceptionOrNull() as? BankApiException)?.code in setOf("TOKEN_LOGIN_REQUIRED", "SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED")
     val initial = remember(service) { runCatching { service?.snapshot() } }
-    val offlineAvailable = remember(store) { runCatching { store.read()?.phase == TokenPhase.ACTIVE }.getOrDefault(false) }
+    val localActive = remember(store) { tokenPresence(store::read) == TokenPresence.ACTIVE }
     var status by remember { mutableStateOf<TokenState?>(initial.getOrNull()) }
     var error by remember { mutableStateOf<CharSequence?>(if (initial.isFailure) message(R.string.nt_request_failed) else null) }
     var busy by remember { mutableStateOf(false) }
@@ -75,17 +55,14 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     var resumeRevision by remember { mutableIntStateOf(0) }
     var reconciled by remember { mutableStateOf(false) }
     var confirmDisable by remember { mutableStateOf(false) }
+    var revoking by remember { mutableStateOf(false) }
+    var revoked by remember { mutableStateOf(false) }
     val challenge = status as? TokenState.Challenge
     var primary by remember(challenge?.verificationKey) { mutableStateOf("") }
     var secondary by remember(challenge?.verificationKey) { mutableStateOf("") }
     var media by remember(challenge?.verificationKey) { mutableStateOf<List<BankTokenMedium>>(emptyList()) }
     var mediaLoaded by remember(challenge?.verificationKey) { mutableStateOf(false) }
     var mediaFailed by remember(challenge?.verificationKey) { mutableStateOf(false) }
-    var offlineUnlocked by remember { mutableStateOf(false) }
-    var cancelUnlock by remember { mutableStateOf<(() -> Unit)?>(null) }
-    var unlockPending by remember { mutableStateOf(false) }
-    var code by remember { mutableStateOf<String?>(null) }
-    var remaining by remember { mutableStateOf(0) }
     var polling by remember { mutableStateOf(true) }
     var pollingRevision by remember { mutableStateOf(0) }
     DisposableEffect(lifecycle) {
@@ -94,16 +71,19 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
             foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             if (event == Lifecycle.Event.ON_PAUSE) paused = true
             if (foreground && paused) { polling = true; resumeRevision++; paused = false }
-            if (!foreground) { clearTokenClipboard(context); code = null; offlineUnlocked = false; cancelUnlock?.invoke(); cancelUnlock = null; unlockPending = false }
         }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); cancelUnlock?.invoke(); code = null; offlineUnlocked = false }
+        onDispose { lifecycle.removeObserver(observer) }
     }
     fun request(prepareSms: Boolean = false, action: suspend () -> Unit) {
         if (busy || !foreground) return
         busy = true; revision++; error = null
         scope.launch {
-            try { if (prepareSms) smsConsent?.prepare(newRequest = true); action(); status = service?.snapshot() }
+            try {
+                if (prepareSms) smsConsent?.prepare(newRequest = true)
+                action(); status = service?.snapshot()
+                if (revoking && status == TokenState.Empty) revoked = true
+            }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
                 if (failure is BankApiException && failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED", "TOKEN_SESSION_CHANGED")) {
@@ -118,35 +98,15 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
             finally { busy = false }
         }
     }
-    LaunchedEffect(code) { clearTokenClipboard(context) }
-    LaunchedEffect(status, foreground, offlineUnlocked, busy) {
-        code = null
-        if (busy || !foreground || (status != TokenState.Active && !offlineUnlocked)) return@LaunchedEffect
-        val deadline = clock.elapsedMillis() + 60_000
-        try {
-            while (foreground && (service != null || clock.elapsedMillis() < deadline)) {
-                val value = withContext(Dispatchers.IO) { if (service != null) service.currentCode() else {
-                    val stored = store.read()?.takeIf { it.phase == TokenPhase.ACTIVE } ?: error("No active token")
-                    val parameters = stored.parameters ?: error("Missing token")
-                    val now = clock.epochSeconds()
-                    parameters.code(now) to parameters.remaining(now)
-                } }
-                code = value.first; remaining = value.second
-                delay(500)
-            }
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { error = message(R.string.nt_request_failed) }
-        finally { code = null; offlineUnlocked = false }
-    }
     LaunchedEffect(service) {
         val failure = setup.exceptionOrNull() as? BankApiException
         if (failure?.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED")) {
             smsConsent?.close()
             onSessionFailure?.invoke(failure!!.displayMessage)
-        } else if (signInRequired && !offlineAvailable) onSignIn?.invoke()
+        } else if (signInRequired && !localActive) onSignIn?.invoke()
     }
     LaunchedEffect(status, foreground) {
-        if (status == TokenState.Empty && !contractAttempted && foreground) {
+        if (status == TokenState.Empty && !management && !contractAttempted && foreground) {
             contractAttempted = true
             request { contract = service!!.contract() }
         }
@@ -188,34 +148,34 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
             try { status = service!!.sendCode(medium); primary = ""; secondary = ""; complete(true) }
             catch (failure: Exception) { complete(false); throw failure }
         } })
+    var revokePrompted by remember { mutableStateOf(false) }
+    LaunchedEffect(status, management) {
+        if (management && status == TokenState.Active && !revokePrompted) {
+            revokePrompted = true
+            confirmDisable = true
+        }
+    }
     BackHandler(enabled = !busy) { onBack() }
-    BankFeedbackHost(busy || unlockPending, message(R.string.nt_loading), error, revision) {
+    BankFeedbackHost(busy, message(R.string.nt_loading), error, revision) {
         Surface(color = Ivory, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Page(message(if (status == TokenState.Empty && contract != null) R.string.nt_contract else R.string.token_bsc_title), onBack = { if (!busy) onBack() }) {
-                    if (status != TokenState.Active && !offlineUnlocked) LocalizedText(message(R.string.nt_intro))
+                    if (status != TokenState.Active && !management && !(service == null && localActive)) LocalizedText(message(R.string.nt_intro))
                     if (service == null) {
-                        if (!offlineUnlocked) LocalizedText(message(R.string.nt_signin))
-                        if (!offlineUnlocked && onSignIn != null) LargeButton(message(R.string.nt_signin_action), onSignIn,
-                            Modifier.testTag("native-token-signin"), enabled = !unlockPending)
-                        if (code == null && offlineAvailable) LargeButton(message(R.string.nt_unlock), {
-                            unlockPending = true; revision++; error = null
-                            val success = { if (foreground) offlineUnlocked = true; unlockPending = false; Unit }
-                            val failure = { unlockPending = false; error = message(R.string.nt_unlock_failed); Unit }
-                            cancelUnlock = unlock?.invoke(success, failure) ?: unlockTokenDisplay(context, success, failure)
-                        }, Modifier.testTag("native-token-unlock"), enabled = !unlockPending)
-                    }
-                    if (code != null) {
-                        LocalizedText(message(R.string.nt_active), style = MaterialTheme.typography.titleLarge)
-                        Text(code!!, Modifier.testTag("native-token-code"), style = MaterialTheme.typography.displaySmall.copy(fontFamily = FontFamily.Monospace))
-                        LocalizedText(message(R.string.nt_expires, (remaining / 60).toString().padStart(2, '0') + ":" + (remaining % 60).toString().padStart(2, '0')))
-                        TextButton(onClick = { code?.let { copyTokenCode(context, it) } }, modifier = Modifier.testTag("native-token-copy")) {
-                            LocalizedText(message(R.string.nt_copy))
-                        }
+                        if (signedIn) LocalizedText(message(R.string.nt_unsupported), Modifier.testTag("native-token-ineligible"))
+                        else if (localActive) {
+                            LocalizedText(message(R.string.nt_active), Modifier.testTag("native-token-active"), style = MaterialTheme.typography.titleLarge, color = Forest)
+                        } else LocalizedText(message(R.string.nt_signin))
+                        if (onSignIn != null && !signedIn) LargeButton(message(if (localActive) R.string.nt_signin_revoke else R.string.nt_signin_action), onSignIn,
+                            Modifier.testTag("native-token-signin"))
                     }
                     when (val current = status) {
                         TokenState.Empty -> {
-                            if (contract != null) TokenActivationContract(contract!!, busy,
+                            if (management) {
+                                LocalizedText(message(if (revoked) R.string.nt_revoked else R.string.nt_not_active),
+                                    Modifier.testTag(if (revoked) "native-token-revoked" else "native-token-inactive"), style = MaterialTheme.typography.titleLarge)
+                                LargeButton(message(R.string.nt_done), onBack, Modifier.testTag("native-token-done"))
+                            } else if (contract != null) TokenActivationContract(contract!!, busy,
                                 onAgree = { request(prepareSms = true) { status = service!!.enroll(true) } }, onDecline = onBack)
                             else TextButton(onClick = { request { contract = service!!.contract() } }, enabled = !busy,
                                 modifier = Modifier.testTag("native-token-retry-contract")) { LocalizedText(message(R.string.nt_contract)) }
@@ -232,8 +192,15 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                                 Modifier.testTag("native-token-check-proof"), enabled = !busy)
                         }
                         TokenState.Ready -> LargeButton(message(R.string.nt_confirm), { request(prepareSms = true) { status = service!!.confirm() } }, enabled = !busy)
-                        TokenState.Active -> TextButton(onClick = { confirmDisable = true }, enabled = !busy, modifier = Modifier.testTag("native-token-disable")) {
-                            LocalizedText(message(R.string.nt_disable))
+                        TokenState.Active -> {
+                            LocalizedIcon(androidx.compose.material.icons.Icons.Default.CheckCircle, null,
+                                modifier = Modifier.size(48.dp), tint = Forest)
+                            LocalizedText(message(if (management) R.string.nt_active else R.string.nt_activation_complete),
+                                Modifier.testTag("native-token-active"), style = MaterialTheme.typography.titleLarge, color = Forest)
+                            if (!management) LocalizedText(message(R.string.nt_automatic))
+                            if (management) TextButton(onClick = { confirmDisable = true }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp).testTag("native-token-disable")) {
+                                LocalizedText(message(R.string.nt_disable), color = MaterialTheme.colorScheme.error)
+                            } else LargeButton(message(R.string.nt_done), onBack, Modifier.testTag("native-token-done"))
                         }
                         is TokenState.Challenge -> {
                             LocalizedText(plainText(current.description))
@@ -247,7 +214,9 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                                 if (service!!.canAnswerWithLocalToken()) LargeButton(message(R.string.msg_verify_with_the_bank), {
                                     request { status = service.answerWithLocalToken() }
                                 }, enabled = !busy)
-                                BankCodeVerificationStatus(smsVerification, media, !busy, "native-token")
+                                CompositionLocalProvider(LocalTokenPresence provides TokenPresence.CHECKING) {
+                                    BankCodeVerificationStatus(smsVerification, media, !busy, "native-token", autoSubmit = current.activation && !current.combined && smsVerification.allowsAutomatic)
+                                }
                                 OutlinedTextField(primary, { smsConsent?.invalidatePendingConsent(); primary = it }, Modifier.fillMaxWidth().testTag("native-token-answer").bankSmsAutofill(smsVerification.attempt,
                                     !busy && !smsVerification.sending && smsVerification.scope == current.verificationKey && !current.combined && smsVerification.selected?.shortName == "SMS", primary,
                                     onConsentFill = { value ->
@@ -276,7 +245,7 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                             Checkbox(reconciled, { reconciled = it }, enabled = !busy)
                             LocalizedText(message(R.string.nt_reconciled), Modifier.weight(1f))
                         }
-                        TextButton(onClick = { request { status = service!!.clearAfterBankReconciliation(reconciled); reconciled = false; contract = null; contractAttempted = false; proofOpened = false } }, enabled = reconciled && !busy) {
+                        TextButton(onClick = { request { revoking = false; status = service!!.clearAfterBankReconciliation(reconciled); reconciled = false; contract = null; contractAttempted = false; proofOpened = false } }, enabled = reconciled && !busy) {
                             LocalizedText(message(R.string.nt_clear))
                         }
                     }
@@ -286,45 +255,12 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     }
     if (confirmDisable) AlertDialog(onDismissRequest = { confirmDisable = false }, title = { LocalizedText(message(R.string.nt_disable)) },
         text = { LocalizedText(message(R.string.nt_disable_confirm)) },
-        confirmButton = { TextButton(onClick = { confirmDisable = false; request { status = service!!.disable() } }, modifier = Modifier.testTag("native-token-disable-confirm")) { LocalizedText(message(R.string.nt_disable)) } },
+        confirmButton = { TextButton(onClick = { confirmDisable = false; request { revoking = true; status = service!!.disable() } }, modifier = Modifier.testTag("native-token-disable-confirm")) { LocalizedText(message(R.string.nt_disable)) } },
         dismissButton = { TextButton(onClick = { confirmDisable = false }) { LocalizedText(message(R.string.msg_cancel)) } })
-    DisposableEffect(context.applicationContext) { onDispose { clearTokenClipboard(context); smsConsent?.close() } }
+    DisposableEffect(context.applicationContext) { onDispose { smsConsent?.close() } }
 }
 
 @Composable private fun rememberTokenStore(): TokenStore {
     val context = LocalContext.current.applicationContext
     return remember(context) { EncryptedTokenStore(context) }
-}
-
-private tailrec fun Context.tokenActivity(): FragmentActivity? = when (this) {
-    is FragmentActivity -> this
-    is ContextWrapper -> if (baseContext !== this) baseContext.tokenActivity() else null
-    else -> null
-}
-private fun unlockTokenDisplay(context: Context, success: () -> Unit, failure: () -> Unit): () -> Unit {
-    val activity = context.tokenActivity()
-    if (activity == null || BiometricManager.from(context).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) != BiometricManager.BIOMETRIC_SUCCESS) {
-        failure(); return {}
-    }
-    var active = true
-    val prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(context), object : BiometricPrompt.AuthenticationCallback() {
-        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-            if (active && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { active = false; success() }
-        }
-        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { if (active) { active = false; failure() } }
-    })
-    prompt.authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(message(R.string.nt_unlock).resolve(context))
-        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG).setNegativeButtonText(message(R.string.msg_cancel).resolve(context)).build())
-    return { active = false; prompt.cancelAuthentication() }
-}
-private fun copyTokenCode(context: Context, code: String) {
-    val clip = ClipData.newPlainText("santacruz-token-code", code)
-    if (Build.VERSION.SDK_INT >= 33) clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
-}
-private fun clearTokenClipboard(context: Context) {
-    val clipboard = context.getSystemService(ClipboardManager::class.java)
-    if (clipboard.primaryClipDescription?.label == "santacruz-token-code") {
-        if (Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip() else clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
-    }
 }

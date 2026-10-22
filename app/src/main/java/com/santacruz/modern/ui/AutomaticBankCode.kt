@@ -117,7 +117,8 @@ fun rememberAutomaticBankCode(
 }
 
 @Composable
-fun BankCodeVerificationStatus(state: BankCodeVerification, media: List<BankTokenMedium>, enabled: Boolean, tagPrefix: String) {
+fun BankCodeVerificationStatus(state: BankCodeVerification, media: List<BankTokenMedium>, enabled: Boolean, tagPrefix: String,
+    autoSubmit: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,7 +135,7 @@ fun BankCodeVerificationStatus(state: BankCodeVerification, media: List<BankToke
             if (media.any { !it.supported }) TextButton(onClick = { openOfficial(context, BANK_PORTAL) }, enabled = enabled,
                 modifier = Modifier.testTag("$tagPrefix-official-channel")) { LocalizedText(message(R.string.msg_use_the_official_channel)) }
         }
-        if (state.selected?.shortName == "SMS") LocalizedText(message(R.string.sms_autofill_help), color = Muted)
+        if (state.selected?.shortName == "SMS") LocalizedText(message(if (autoSubmit) R.string.sms_step_auto else R.string.sms_step_manual), color = Muted)
         val consent = LocalSmsConsent.current
         if (state.selected?.shortName == "SMS" && consent?.enabled == false) TextButton(onClick = {
             SmsAccessSettings(context).setAssistanceEnabled(true); consent.enabled = true
@@ -146,7 +147,7 @@ fun BankCodeVerificationStatus(state: BankCodeVerification, media: List<BankToke
             TextButton(onClick = { state.select(media.single { it.shortName == selected.shortName }) }, enabled = enabled && !state.sending,
                 modifier = Modifier.testTag("$tagPrefix-resend")) { LocalizedText(message(R.string.sms_resend)) }
         }
-        if (state.selected?.shortName == "TOKEN") LocalizedText(message(R.string.token_bsc_code_help), color = Muted)
+        if (state.selected?.shortName == "TOKEN" && LocalTokenPresence.current != TokenPresence.ACTIVE) LocalizedText(message(R.string.token_bsc_code_help), color = Muted)
         if (state.sending) LocalizedText(message(R.string.msg_requesting_the_code_from_the_bank))
         state.message?.let { LocalizedText(it, color = Muted) }
     }

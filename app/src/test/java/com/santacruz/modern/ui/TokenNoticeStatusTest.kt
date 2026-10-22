@@ -3,6 +3,7 @@ package com.santacruz.modern.ui
 import com.santacruz.modern.security.TokenAccount
 import com.santacruz.modern.security.TokenPhase
 import com.santacruz.modern.security.TokenRecord
+import com.santacruz.modern.security.TotpParameters
 import java.util.concurrent.CancellationException
 import org.junit.Assert.*
 import org.junit.Test
@@ -17,13 +18,13 @@ class TokenNoticeStatusTest {
     }
 
     @Test fun readyRequiresActiveEnrollmentForTheExactOwnerAndDevice() {
-        assertEquals(TokenNoticeStatus.READY, tokenNoticeStatus(true, { owner }, { TokenRecord(owner, TokenPhase.ACTIVE) }))
+        assertEquals(TokenNoticeStatus.READY, tokenNoticeStatus(true, { owner }, { TokenRecord(owner, TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }))
         val others = listOf(
             TokenAccount("other-user", owner.customerId, owner.deviceId),
             TokenAccount(owner.username, "other-customer", owner.deviceId),
             TokenAccount(owner.username, owner.customerId, "other-device"))
         for (other in others) assertEquals(TokenNoticeStatus.NEEDS_ATTENTION,
-            tokenNoticeStatus(true, { owner }, { TokenRecord(other, TokenPhase.ACTIVE) }))
+            tokenNoticeStatus(true, { owner }, { TokenRecord(other, TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }))
         for (phase in TokenPhase.entries.filterNot { it == TokenPhase.ACTIVE }) {
             assertEquals(phase.name, TokenNoticeStatus.NEEDS_ATTENTION,
                 tokenNoticeStatus(true, { owner }, { TokenRecord(owner, phase) }))
@@ -53,4 +54,21 @@ class TokenNoticeStatusTest {
         }
         assertSame(failure, actual)
     }
+    @Test fun localPresentationDistinguishesConfirmedPendingAndUncertainEnrollment() {
+        val seed = TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
+        assertEquals(TokenPresence.ABSENT, tokenPresence { null })
+        assertEquals(TokenPresence.ACTIVE, tokenPresence { TokenRecord(owner, TokenPhase.ACTIVE, seed) })
+        for (phase in listOf(TokenPhase.PROOF, TokenPhase.READY)) assertEquals(TokenPresence.PENDING, tokenPresence { TokenRecord(owner, phase, seed) })
+        for (phase in listOf(TokenPhase.REQUESTING, TokenPhase.CONFIRMING, TokenPhase.DISABLING, TokenPhase.CHALLENGE, TokenPhase.UNKNOWN)) {
+            assertEquals(phase.name, TokenPresence.RECOVERY, tokenPresence { TokenRecord(owner, phase, seed) })
+        }
+        assertEquals(TokenPresence.UNAVAILABLE, tokenPresence { TokenRecord(owner, TokenPhase.ACTIVE) })
+        assertEquals(TokenPresence.UNAVAILABLE, tokenPresence { error("Unreadable fictional record") })
+    }
+
+    @Test(expected = CancellationException::class)
+    fun localPresentationDoesNotSwallowCancellation() {
+        tokenPresence { throw CancellationException() }
+    }
+
 }

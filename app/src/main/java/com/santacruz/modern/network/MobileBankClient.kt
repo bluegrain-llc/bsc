@@ -152,6 +152,9 @@ class MobileBankClient(
         }
     }
 
+    /** Presentation hint only; tokenAccount and bank requests enforce eligibility and expiry. */
+    internal fun hasTrustedSession(): Boolean = synchronized(stateLock) { privateToken != null && trustedDevice }
+
     /** These identities are available only after bank authentication and device approval. */
     fun tokenAccount(): TokenAccount = synchronized(stateLock) {
         checkPendingSession()

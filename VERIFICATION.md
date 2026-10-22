@@ -188,3 +188,32 @@ Private build, manifest, upgrade and installation receipts are retained under
 `~/.local/share/bsc-owner-updates/local-1.12.13-42-delivery`. This establishes
 the recorded local API 35 upgrade scope, not the full CI/API 26/36 matrix or
 owner-account bank acceptance. Authenticated banking remains owner-validated.
+
+## 22 October 2026 — active-token presentation revision for 1.12.14
+
+Confirmed local activation now hides app-owned token setup/help on signed-out
+and authenticated home and normal verification screens. Settings retains only
+active status and Revoke. Generated codes are internal; manual/offline viewing
+and copying are retired. Activated and bank-confirmed Revoked completions have
+separate headings and Done. Pending and uncertain states never claim success.
+Management restores Settings after a required sign-in, and cancellation preserves
+the token. Terms acceptance advances to 2026-10-22.2.
+
+Local checks passed: **333 JVM tests**, **142 Python tooling tests**, debug build
+and lint, translation/context validation, and linked UI contract validation.
+The retained API 35 fake-bank runs contain **144 distinct successful Android
+cases**, including the final dialog-Back return regression and the actual Play
+services SMS approval/denial check. Selected skips are zero. Reports are in
+`artifacts/ci/token-presentation-flows`,
+`artifacts/ci/token-presentation-languages`,
+`artifacts/ci/token-presentation-final-return`, and
+`artifacts/ci/token-presentation-real-sms`. Earlier failed fixture output is
+retained separately; the final return test uses the dialog's Back control rather
+than the parent Activity dispatcher.
+
+Visual inspection covers all seven languages at normal and 150% text size:
+quiet active homes, active Settings, pending/recovery/unavailable Settings, and
+distinct activation/revocation completions. This is fixture and presentation
+evidence; it does not establish owner-account bank acceptance. The requested
+merged-source signed build/install follows green PR CI and its own exact signed
+upgrade checks; it is not claimed by these UI results.

@@ -731,6 +731,11 @@ class LanguageIntegrationTest {
             for (size in listOf(1f, 1.5f)) {
                 for ((value, label) in labels) {
                     compose.runOnIdle { scale = size; status = value }
+                    if (value == TokenNoticeStatus.READY) {
+                        compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+                        compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+                        continue
+                    }
                     compose.onNodeWithTag("token-bsc-status").performScrollTo()
                         .assertTextEquals(message(label).resolve(displayContext).toString()).assertIsDisplayed()
                     compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
@@ -748,6 +753,119 @@ class LanguageIntegrationTest {
         compose.onNodeWithText(message(R.string.token_bsc_notice).resolve(displayContext).toString()).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(1, openedManagement) }
+    }
+
+    @Test fun activeTokenHomeIsQuietAndSettingsStatusFitsAllLanguagesAndTextSizes() {
+        val bank = FakeBank()
+        val client = bank.client()
+        val store = NativeTokenScreenTest.Store().apply { value = TokenRecord(
+            TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.ACTIVE,
+            TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                LiveBankScreen({}, { client }, { noSavedLogin }, tokenStoreFactory = { store })
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        fun capture(stage: String, tag: String) {
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            java.io.File(folder, "$tag-token-active-$stage-$scale.png").outputStream().use {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("live-more-actions").performClick()
+                compose.onNodeWithTag("live-settings").performClick()
+                compose.waitUntil(5000) { compose.onAllNodesWithTag("token-settings-active").fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithTag("token-settings-active").performScrollTo().assertTextEquals(message(R.string.nt_active).resolve(displayContext).toString())
+                compose.onNodeWithTag("token-settings-revoke").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+                compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+                capture("settings", tag)
+                compose.onNodeWithText(message(R.string.msg_back).resolve(displayContext).toString()).performClick()
+                compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+                compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+                compose.onAllNodesWithText("Token BSC", substring = true).assertCountEquals(0)
+                capture("home", tag)
+                assertTrue(bank.requests.isEmpty())
+            }
+        }
+    }
+
+    @Test fun tokenSettingsDistinguishPendingRecoveryAndUnavailableAcrossLanguages() {
+        var presence by mutableStateOf(TokenPresence.PENDING)
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale), LocalTokenPresence provides presence) {
+                Page(message(R.string.msg_settings)) { TokenBscSettings() }
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                for ((state, label) in listOf(TokenPresence.PENDING to R.string.nt_not_active,
+                    TokenPresence.RECOVERY to R.string.nt_state_uncertain, TokenPresence.UNAVAILABLE to R.string.ux_token_status_unavailable)) {
+                    compose.runOnIdle { presence = state; scale = size }
+                    compose.onNodeWithTag("token-settings-inactive").assertTextEquals(message(label).resolve(displayContext).toString())
+                    compose.onNodeWithTag("token-settings-active").assertDoesNotExist()
+                    compose.onNodeWithTag("token-settings-revoke").assertDoesNotExist()
+                    compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed()
+                    val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                    java.io.File(folder, "$tag-token-settings-$state-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+            }
+        }
+    }
+
+    @Test fun activationAndRevocationCompletionsRemainDistinctAcrossLanguagesAndTextSizes() {
+        val bank = NativeTokenScreenTest.Bank()
+        val client = bank.client()
+        val store = NativeTokenScreenTest.Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"),
+            TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                NativeTokenScreen(client, {}, store, management = true)
+            }
+        }
+        compose.waitUntil(5000) { compose.onAllNodesWithTag("native-token-disable-confirm").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("native-token-disable-confirm").performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithTag("native-token-revoked").fetchSemanticsNodes().isNotEmpty() }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        fun inspect(stage: String, statusTag: String, label: Int) {
+            for (tag in AppLanguage.supported.keys) {
+                language(tag)
+                for (size in listOf(1f, 1.5f)) {
+                    compose.runOnIdle { scale = size }
+                    compose.onNodeWithTag(statusTag).performScrollTo().assertTextEquals(message(label).resolve(displayContext).toString())
+                    compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+                    compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+                    compose.onNodeWithTag("native-token-done").performScrollTo().assertIsDisplayed()
+                    val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                    java.io.File(folder, "$tag-token-$stage-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                }
+            }
+        }
+        inspect("revoked", "native-token-revoked", R.string.nt_revoked)
+        val active = NativeTokenScreenTest.Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"),
+            TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { NativeTokenScreen(client, {}, active) }
+        }
+        inspect("activated", "native-token-active", R.string.nt_activation_complete)
+        assertEquals(1, bank.paths.count { it == "TOTPDisable" })
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+        assertFalse(bank.paths.contains("getTemplateContractFilled"))
     }
 
     @Test fun simplifiedHomeAndReviewFitEveryLanguageAtNormalAndLargeText() {
@@ -870,7 +988,7 @@ class LanguageIntegrationTest {
                     compose.waitUntil(5_000) { compose.onAllNodesWithTag("native-token-proof-paused").fetchSemanticsNodes().isNotEmpty() }
                     compose.onNodeWithTag("native-token-proof-message").assertTextEquals("Verificación ficticia pendiente")
                 }
-                val target = when (index) { 0 -> "native-token-enroll"; 1 -> "native-token-check-proof"; 2 -> "native-token-copy"; 3 -> "native-token-unknown"; 4 -> "native-token-signin"; else -> "native-token-check-proof" }
+                val target = when (index) { 0 -> "native-token-enroll"; 1 -> "native-token-check-proof"; 2 -> "native-token-active"; 3 -> "native-token-unknown"; 4 -> "native-token-signin"; else -> "native-token-check-proof" }
                 compose.waitUntil(5_000) { compose.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed()
                 if (index == 0) { compose.onNodeWithTag(target).assertIsEnabled(); contractReads++ }

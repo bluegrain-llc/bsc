@@ -41,7 +41,7 @@ class NativeTokenScreenTest {
         override fun write(record: TokenRecord) { value = record }
         override fun clear() { value = null }
     }
-    internal class Bank(val failConfirm: Boolean = false, val rejectEnroll: Boolean = false, val challengeEnroll: Boolean = false, val challengeType: String = "SMS", val listenerReady: (() -> Unit)? = null) : BankTransport {
+    internal class Bank(val failConfirm: Boolean = false, val rejectEnroll: Boolean = false, val challengeEnroll: Boolean = false, val challengeType: String = "SMS", val listenerReady: (() -> Unit)? = null, val failDisable: Boolean = false, val personal: Boolean = true) : BankTransport {
         val paths = mutableListOf<String>()
         var approved = false
         var proofResponse: String? = null
@@ -54,7 +54,7 @@ class NativeTokenScreenTest {
             if (path in setOf("TOTPEnroll", "askToken", "TOTPEnrollmentConfirm")) listenerReady?.invoke()
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
-                request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""
+                request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":$personal}}"""
                 path == "getTemplateContractFilled" -> """{"Contract":"&amp;lt;style&amp;gt;p { padding-inline-start: 8px; }&amp;lt;/style&amp;gt;&amp;lt;p&amp;gt;Contrato bancario ficticio sin traducir&amp;lt;/p&amp;gt;"}"""
                 path == "GetCustomerAllowedMedias" -> """{"Medias":[{"ShortName":"SMS","Label":"&lt;b&gt;SMS ficticio&lt;/b&gt;","ContactInfos":[]}]}"""
                 path == "askToken" -> """{"__challengeId":"fake-delivered"}"""
@@ -66,7 +66,7 @@ class NativeTokenScreenTest {
                     proofResponse ?: if (approved) """{"Code":"200"}""" else """{"Code":"204","KeepChecking":false}"""
                 }
                 path == "TOTPEnrollmentConfirm" -> { if (failConfirm) throw java.io.IOException("Fake timeout"); """{"Code":"0000","Data":{}}""" }
-                path == "TOTPDisable" -> """{"Code":"0000","Data":{}}"""
+                path == "TOTPDisable" -> { if (failDisable) throw java.io.IOException("Fictional revoke timeout"); """{"Code":"0000","Data":{}}""" }
                 else -> error("Unexpected fake route $path")
             }
             return BankHttpResponse(200, body)
@@ -88,21 +88,21 @@ class NativeTokenScreenTest {
         waitFor(expectedTag)
         assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
         compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-active").assertDoesNotExist()
     }
-    @Test fun contractConsentAndBankProofPrecedeCodeDisplayAndUnlinkNeedsConfirmation() {
+    @Test fun contractConsentAndBankProofPrecedeActiveCompletion() {
         val bank = Bank(); val store = Store(); begin(bank, store)
         compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
         compose.waitForIdle(); assertFalse(bank.paths.contains("TOTPEnrollmentConfirm"))
         bank.approved = true
         compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
-        waitFor("native-token-code")
+        waitFor("native-token-active")
         assertEquals(TokenPhase.ACTIVE, store.value!!.phase)
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
-        compose.onNodeWithTag("native-token-disable").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-disable").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-done").performScrollTo().assertIsDisplayed()
         assertFalse(bank.paths.contains("TOTPDisable"))
-        compose.onNodeWithTag("native-token-disable-confirm").performClick()
-        waitFor("native-token-enroll"); assertNull(store.value)
-        assertEquals(1, bank.paths.count { it == "TOTPDisable" })
     }
     @Test fun systemBackFromContractDeclinesWithoutEnrollment() {
         val bank = Bank(); val store = Store(); var closed = false
@@ -122,7 +122,7 @@ class NativeTokenScreenTest {
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         bank.approved = true
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("native-token-code").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("native-token-active").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, opened)
         assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
@@ -173,7 +173,7 @@ class NativeTokenScreenTest {
         compose.onNodeWithTag("native-token-code").assertDoesNotExist()
         bank.proofResponse = null; bank.approved = true
         compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
-        waitFor("native-token-code")
+        waitFor("native-token-active")
         assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
     }
@@ -186,7 +186,7 @@ class NativeTokenScreenTest {
         compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
         compose.waitForIdle()
         bank.proofResponse = null; bank.approved = true
-        compose.waitUntil(15_000) { compose.onAllNodesWithTag("native-token-code").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("native-token-active").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
     }
@@ -209,7 +209,7 @@ class NativeTokenScreenTest {
         bank.approved = true
         assertFalse(bank.paths.contains("TOTPEnrollmentConfirm"))
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
-        compose.waitUntil(15_000) { compose.onAllNodesWithTag("native-token-code").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("native-token-active").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(2, bank.paths.count { it == "TOTPEnroll" })
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
     }
@@ -219,6 +219,7 @@ class NativeTokenScreenTest {
         compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
         waitFor("native-token-unknown")
         compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-active").assertDoesNotExist()
         assertEquals(TokenPhase.CONFIRMING, store.value!!.phase)
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
     }
@@ -340,71 +341,82 @@ class NativeTokenScreenTest {
         compose.runOnIdle { assertEquals(1, accepted) }
     }
 
-    @Test fun renewalClearsOnlyTokenClipboardAndOfflineDeadlineRequiresAnotherUnlock() {
-        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }
-        val elapsed = java.util.concurrent.atomic.AtomicLong(0)
-        val epoch = java.util.concurrent.atomic.AtomicLong(59)
-        val clock = NativeTokenClock(elapsed::get, epoch::get)
-        lateinit var clipboard: android.content.ClipboardManager
-        compose.runOnIdle { clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java) }
-        var approve: (() -> Unit)? = null
-        compose.setContent {
-            CompositionLocalProvider(LocalNativeTokenClock provides clock) {
-                SpanishFixture { NativeTokenScreen(null, {}, store, unlock = { success, _ -> approve = success; {} }) }
-            }
-        }
-        fun clipboardText(): String? {
-            var value: String? = null
-            compose.runOnIdle { value = clipboard.primaryClip?.getItemAt(0)?.text?.toString() }
-            return value
-        }
-        try {
-            compose.onNodeWithTag("native-token-code").assertDoesNotExist()
-            compose.onNodeWithTag("native-token-unlock").performScrollTo().performClick()
-            compose.runOnIdle { approve!!() }
-            waitFor("native-token-code")
-            compose.onNodeWithTag("native-token-code").assertTextEquals("287082")
-            compose.onNodeWithTag("native-token-copy").performScrollTo().performClick()
-            assertEquals("287082", clipboardText())
-            if (android.os.Build.VERSION.SDK_INT >= 33) compose.runOnIdle {
-                assertTrue(clipboard.primaryClipDescription!!.extras!!.getBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE))
-            }
-            epoch.set(60)
-            compose.waitUntil(5000) { compose.onAllNodesWithText(store.value!!.parameters!!.code(60)).fetchSemanticsNodes().isNotEmpty() }
-            compose.waitUntil(5000) { clipboardText().isNullOrEmpty() }
-            compose.onNodeWithTag("native-token-copy").performClick()
-            assertEquals(store.value!!.parameters!!.code(60), clipboardText())
-            compose.runOnIdle { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("other-app", "unrelated copied text")) }
-            epoch.set(90)
-            compose.waitUntil(5000) { compose.onAllNodesWithText(store.value!!.parameters!!.code(90)).fetchSemanticsNodes().isNotEmpty() }
-            assertEquals("unrelated copied text", clipboardText())
-            compose.onNodeWithTag("native-token-copy").performClick()
-            assertEquals(store.value!!.parameters!!.code(90), clipboardText())
-            elapsed.set(60_000)
-            compose.waitUntil(5000) { compose.onAllNodesWithTag("native-token-code").fetchSemanticsNodes().isEmpty() }
-            compose.onNodeWithTag("native-token-copy").assertDoesNotExist()
-            compose.onNodeWithTag("native-token-unlock").assertExists()
-            compose.waitUntil(5000) { clipboardText().isNullOrEmpty() }
-            compose.onNodeWithTag("native-token-unlock").performClick()
-            compose.onNodeWithTag("native-token-code").assertDoesNotExist()
-            compose.runOnIdle { approve!!() }
-            waitFor("native-token-code")
-        } finally {
-            compose.runOnIdle { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", "")) }
-        }
+    private fun activeStore() = Store().apply {
+        value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.ACTIVE,
+            TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"))
     }
 
-    @Test fun offlineViewerRequiresUnlockAndClearsCodeWhenBackgrounded() {
-        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.ACTIVE, TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")) }
-        var approve: (() -> Unit)? = null
-        compose.setContent { SpanishFixture { NativeTokenScreen(null, {}, store, unlock = { success, _ -> approve = success; {} }) } }
+    @Test fun activeCompletionHasDoneWithoutSetupCodeOrRevocationActions() {
+        val bank = Bank(); val client = bank.client(); val store = activeStore()
+        var closed = false
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, { closed = true }, store) } }
+        waitFor("native-token-active")
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
         compose.onNodeWithTag("native-token-code").assertDoesNotExist()
-        compose.onNodeWithTag("native-token-unlock").performScrollTo().performClick()
-        compose.runOnIdle { approve!!() }
-        waitFor("native-token-code")
-        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
-        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
-        compose.onNodeWithTag("native-token-unlock").assertExists()
+        compose.onNodeWithTag("native-token-copy").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-disable").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-done").performScrollTo().performClick()
+        assertTrue(closed)
+        assertFalse(bank.paths.contains("TOTPEnroll"))
     }
+
+    @Test fun signedOutActiveTokenShowsStatusAndSignInForRevocationWithoutExposingCode() {
+        val store = activeStore()
+        var signIns = 0
+        compose.setContent { SpanishFixture { NativeTokenScreen(null, {}, store,
+            management = true, onSignIn = { signIns++ }) } }
+        waitFor("native-token-active")
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-unlock").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(0, signIns) }
+        compose.onNodeWithTag("native-token-signin").performScrollTo().performClick()
+        assertEquals(1, signIns)
+        assertEquals(TokenPhase.ACTIVE, store.value!!.phase)
+    }
+
+    @Test fun settingsRevocationRequiresConfirmationAndShowsRevokedWithoutRestartingSetup() {
+        val bank = Bank(); val client = bank.client(); val store = activeStore()
+        var closed = false
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, { closed = true }, store, management = true) } }
+        waitFor("native-token-disable-confirm")
+        assertFalse(bank.paths.contains("TOTPDisable"))
+        compose.onNodeWithText("Cancelar").performClick()
+        compose.onNodeWithTag("native-token-active").assertExists()
+        compose.onNodeWithTag("native-token-code").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-disable").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-disable-confirm").performClick()
+        waitFor("native-token-revoked")
+        assertNull(store.value)
+        assertEquals(1, bank.paths.count { it == "TOTPDisable" })
+        assertFalse(bank.paths.contains("getTemplateContractFilled"))
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+        compose.onNodeWithTag("native-token-done").performScrollTo().performClick()
+        assertTrue(closed)
+    }
+    @Test fun uncertainSettingsRevocationRetainsRecoveryAndNeverClaimsRevoked() {
+        val bank = Bank(failDisable = true); val client = bank.client(); val store = activeStore()
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, store, management = true) } }
+        waitFor("native-token-disable-confirm")
+        compose.onNodeWithTag("native-token-disable-confirm").performClick()
+        waitFor("native-token-unknown")
+        compose.onNodeWithTag("native-token-revoked").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-active").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        assertEquals(TokenPhase.DISABLING, store.value!!.phase)
+        assertEquals(1, bank.paths.count { it == "TOTPDisable" })
+        assertFalse(bank.paths.contains("getTemplateContractFilled"))
+    }
+
+    @Test fun authenticatedIneligibleAccountDoesNotLoopSignInOrClaimActivation() {
+        val bank = Bank(personal = false); val client = bank.client()
+        var signIns = 0
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, Store(), onSignIn = { signIns++ }) } }
+        waitFor("native-token-ineligible")
+        compose.runOnIdle { assertEquals(0, signIns) }
+        compose.onNodeWithTag("native-token-signin").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-active").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        assertFalse(bank.paths.contains("getTemplateContractFilled"))
+    }
+
 }

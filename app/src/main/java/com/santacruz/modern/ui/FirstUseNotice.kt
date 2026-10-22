@@ -18,7 +18,7 @@ class TermsAcceptanceStore(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("santacruz_terms", Context.MODE_PRIVATE)
     fun hasAccepted(): Boolean = preferences.getString("accepted_version", null) == VERSION
     fun accept(): Boolean = preferences.edit().putString("accepted_version", VERSION).commit()
-    companion object { const val VERSION = "2026-10-22.1" }
+    companion object { const val VERSION = "2026-10-22.2" }
 }
 
 private val termsSections = listOf(

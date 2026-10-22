@@ -1169,7 +1169,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     if (account == null) {
                         LocalizedText(message(R.string.msg_your_accounts), style = MaterialTheme.typography.headlineLarge, color = Forest)
                     } else {
-                        LiveIntro(account.name, "${maskAccount(account.number)} · ${account.currency.name}")
+                        LiveIntro(accountDisplayName(account), "${maskAccount(account.number)} · ${account.currency.name}")
                         if (historyOpen) LocalizedText(message(R.string.msg_movements_of_this_account),
                             style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("live-history"))
                         LiveBalanceCard(account, balancesHidden, products.firstOrNull { it.account == account }?.type == LiveProductType.CREDIT_CARD)
@@ -1618,10 +1618,10 @@ private fun liveError(failure: Exception): CharSequence = when (failure) {
 }
 
 private fun bankAccountTitle(account: Account, products: List<LiveAccountProduct>): CharSequence {
-    val raw = products.firstOrNull { it.account == account }?.raw ?: return account.name
+    val raw = products.firstOrNull { it.account == account }?.raw ?: return accountDisplayName(account)
     val alias = (raw["alias"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
     val productName = (raw["productName"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
-    return if (alias == null && productName == null) message(R.string.msg_account) else account.name
+    return if (alias == null && productName == null) message(R.string.msg_account) else accountDisplayName(account)
 }
 
 private fun maskAccount(number: String): String = "•••• ${number.takeLast(4)}"

@@ -7,6 +7,8 @@ and USD separate and providing deliberate disclosure, search and CSV export.
 
 ## Behavior
 
+Account names in the home, details and history use display-only separated label parts rather than slash-packed strings. Complete known account identifiers remain in the separate masked number field. Own-account pickers show bank-reported available funds, including unique full-number matches with equivalent leading zeros and known currency aliases; privacy still masks those amounts and unknown/ambiguous values are never invented.
+
 After trusted login, accounts load from the actual account response using available
 balances. Read failures show the original bank error/code inline with explicit
 Retry; they never seed demo data or repeat requests automatically. Session
@@ -415,7 +417,7 @@ Account summaries used by pickers must avoid ambiguous or fabricated balances.
 
 #### Test cases
 
-- Summary balance supplements a choice only on unique full-number/currency match: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:summaryBalanceRequiresUniqueFullNumberCurrencyAndAvailableAmount,missingOrMalformedBalanceNeverInventsMoney
+- Summary balance supplements a choice only on unique full-number/currency match: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:summaryBalanceRequiresUniqueFullNumberCurrencyAndAvailableAmount,missingOrMalformedBalanceNeverInventsMoney,availableBalanceUsesNormalizedFullAccountAndCurrencyWithoutSuffixOrAmbiguousFallback
 
 ### android-instrumentation (Compose flows and Android platform integration)
 

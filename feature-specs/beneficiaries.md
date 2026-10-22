@@ -8,6 +8,8 @@ saving and from sending money.
 
 ## Behavior
 
+Recipient lists, validated names, bank/type choices and review labels separate slash-packed text into readable parts. Repeated names collapse and complete known account identifiers stay separate. Editable fields, raw records, staged validation and write payloads retain their original values; presentation formatting never changes recipient identity.
+
 Optional beneficiary fields start collapsed, while required bank/document fields
 remain visible. Opening or closing optional details preserves their values and
 does not alter validation or reviewed registration. Optional alias, comment,

@@ -67,14 +67,14 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
                 Card(shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(44.dp).clip(CircleShape).background(Lime.copy(alpha = .55f)), contentAlignment = Alignment.Center) {
-                            LocalizedText(beneficiary.name.split(" ").take(2).joinToString("") { it.take(1) }, style = MaterialTheme.typography.titleMedium)
+                            LocalizedText(bankDisplayLabel(beneficiary.name, beneficiary.accountNumber).split(' ', '·').filter(String::isNotBlank).take(2).joinToString("") { it.take(1) }, style = MaterialTheme.typography.titleMedium)
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            LocalizedText(beneficiary.name, style = MaterialTheme.typography.titleMedium)
-                            LocalizedText(beneficiary.bank, style = MaterialTheme.typography.bodySmall, color = Muted)
+                            LocalizedText(bankDisplayLabel(beneficiary.name, beneficiary.accountNumber), style = MaterialTheme.typography.titleMedium)
+                            LocalizedText(bankDisplayLabel(beneficiary.bank), style = MaterialTheme.typography.bodySmall, color = Muted)
                             LocalizedText("•••• ${beneficiary.accountNumber.takeLast(4)} · ${beneficiary.currency}", style = MaterialTheme.typography.bodySmall, color = Muted)
                         }
-                        IconButton(onClick = { deleting = beneficiary }, enabled = !vm.busy) { LocalizedIcon(Icons.Default.DeleteOutline, message(R.string.msg_delete_83a8a, beneficiary.name), tint = Muted) }
+                        IconButton(onClick = { deleting = beneficiary }, enabled = !vm.busy) { LocalizedIcon(Icons.Default.DeleteOutline, message(R.string.msg_delete_83a8a, bankDisplayLabel(beneficiary.name, beneficiary.accountNumber)), tint = Muted) }
                     }
                 }
             }
@@ -83,7 +83,7 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
     }
     deleting?.let { beneficiary ->
         AlertDialog(onDismissRequest = { if (!vm.busy) deleting = null }, title = { LocalizedText(message(R.string.msg_delete_beneficiary_77c04)) },
-            text = { LocalizedText(message(R.string.msg_will_no_longer_appear_in_saved_destinations_your_test, beneficiary.name)) },
+            text = { LocalizedText(message(R.string.msg_will_no_longer_appear_in_saved_destinations_your_test, bankDisplayLabel(beneficiary.name, beneficiary.accountNumber))) },
             confirmButton = { TextButton(onClick = { vm.deleteBeneficiary(beneficiary.id) { deleting = null } }, enabled = !vm.busy) { LocalizedText(message(R.string.msg_delete)) } },
             dismissButton = { TextButton(onClick = { deleting = null }) { LocalizedText(message(R.string.msg_cancel)) } })
     }

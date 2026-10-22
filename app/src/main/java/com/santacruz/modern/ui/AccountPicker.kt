@@ -32,7 +32,7 @@ data class AccountPickerOption(val id: String, val title: CharSequence, val deta
 }
 
 private fun searchable(value: CharSequence): String = Normalizer.normalize(value, Normalizer.Form.NFD)
-    .replace(Regex("\\p{M}+"), "").lowercase(Locale.ROOT)
+    .replace(Regex("\\p{M}+"), "").replace('/', ' ').lowercase(Locale.ROOT)
 
 fun filterAccountOptions(options: List<AccountPickerOption>, query: String): List<AccountPickerOption> {
     val terms = searchable(query).trim().split(Regex("\\s+")).filter(String::isNotEmpty)
@@ -82,7 +82,7 @@ fun AccountPicker(label: CharSequence, selected: String, options: List<AccountPi
             },
             modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryEditable, enabled),
             enabled = enabled, label = { LocalizedText(label) }, placeholder = { LocalizedText(message(R.string.msg_select_or_search)) },
-            singleLine = true, shape = RoundedCornerShape(16.dp),
+            maxLines = 2, shape = RoundedCornerShape(16.dp),
             supportingText = { LocalizedText(if (expanded || editing) message(R.string.msg_type_to_search_and_choose_a_result) else choice?.detail ?: message(R.string.msg_tap_to_choose_or_write)) },
             trailingIcon = {
                 if (query.isNotEmpty() && (expanded || editing)) IconButton(onClick = {
@@ -116,11 +116,21 @@ private fun JsonObject.pickerText(vararg keys: String): String? = keys.firstNotN
     (get(key) as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
 }
 
-/** Collapse only identical slash-separated names for display; keep the bank record intact. */
-internal fun recipientDisplayName(value: String): String {
-    val names = value.split('/').map(String::trim)
-    return if (names.size > 1 && names.first().isNotEmpty() && names.all { it == names.first() }) names.first() else value
+/** Present packed bank labels as distinct parts; raw names, search data and wire records stay intact. */
+internal fun bankDisplayLabel(value: String, vararg identifiers: String): String {
+    fun identity(text: String) = transferNumber(text.trim())
+    val known = identifiers.filter(String::isNotBlank).map(::identity).toSet()
+    return value.split('/').map(String::trim).filter(String::isNotBlank)
+        .filterNot { identity(it) in known }.distinct().joinToString(" · ")
 }
+
+internal fun accountDisplayName(account: Account, demo: Boolean = false): CharSequence =
+    bankDisplayLabel(account.name, account.number).takeIf(String::isNotBlank)
+        ?.let { if (demo) demoText(it) else it } ?: message(R.string.msg_account)
+
+private fun LiveParty.displayIdentifiers(): Array<String> = listOfNotNull(number,
+    raw.pickerText("accountNumber"), raw.pickerText("payeeNumber"), raw.pickerText("contractNumber"),
+    raw.pickerText("maskedNumber")).toTypedArray()
 
 internal fun compactAccountType(value: CharSequence): CharSequence = when (searchable(value).trim()) {
     "savings", "ahorros", "cuenta de ahorro", "cuenta de ahorros" -> message(R.string.msg_savings)
@@ -137,28 +147,31 @@ private fun maskedAccount(number: String, bankMask: String? = null, digits: Int 
     return "•••• $suffix"
 }
 
-internal fun livePartyMask(party: LiveParty, own: Boolean, card: Boolean, fallbackDigits: Int = 6): String {
+internal fun livePartyMask(party: LiveParty, own: Boolean, card: Boolean, fallbackDigits: Int = 6, service: Boolean = false): String {
     val raw = party.raw
-    val number = if (own) party.number else raw.pickerText("payeeNumber") ?: party.number
+    val number = if (own) party.number else (if (service) raw.pickerText("contractNumber") else null)
+        ?: raw.pickerText("payeeNumber") ?: party.number
     val cardAccount = card || listOf("payeeType", "typeShortName", "accountType", "type").any {
         raw.pickerText(it)?.uppercase(Locale.ROOT)?.replace("_", "") in setOf("CREDITCARD", "DEBITCARD", "CC")
     }
-    val bankMask = raw.pickerText("maskedNumber")
+    val bankMask = raw.pickerText("maskedNumber").takeUnless { service && raw.pickerText("contractNumber") != null }
     val boundedBankMask = bankMask?.takeIf { value -> value.count(Char::isDigit) in 4..6 &&
         value.any { it in "•*xX#" } && value.all { it.isDigit() || it.isWhitespace() || it in "•*xX#-" } }
     return when {
         cardAccount -> maskedAccount(number, bankMask, digits = 4)
+        service && raw.pickerText("contractNumber") != null -> maskedAccount(number, digits = 6)
         bankMask == null -> maskedAccount(number, digits = fallbackDigits)
         own -> maskedAccount(number, bankMask)
         else -> boundedBankMask ?: maskedAccount(number, bankMask)
     }
 }
 
-/** Keep bank labels intact while never falling back to an unvalidated bank mask as the label. */
-internal fun livePartySummary(party: LiveParty, own: Boolean = true, card: Boolean = false): String {
-    val mask = livePartyMask(party, own, card, fallbackDigits = 4)
-    val label = party.raw.pickerText("alias", "name") ?: mask
-    return "$label · $mask · ${party.currency}"
+/** Separate packed labels and known identifiers without changing the bank-owned identity. */
+internal fun livePartySummary(party: LiveParty, own: Boolean = true, card: Boolean = false, service: Boolean = false): String {
+    val mask = livePartyMask(party, own, card, fallbackDigits = 4, service = service)
+    val label = party.raw.pickerText("alias", "name", "customerName")
+        ?.let { bankDisplayLabel(it, *party.displayIdentifiers()) }?.takeIf(String::isNotBlank) ?: mask
+    return listOf(label, mask, party.currency).distinct().joinToString(" · ")
 }
 
 private fun JsonObject.availableMinor(): Long? = pickerText("availableBalance")?.let { value ->
@@ -172,32 +185,43 @@ private fun availableDetail(currency: String, money: String?, hidden: Boolean): 
 }
 
 fun ownAccountOption(id: String, account: Account, hideBalance: Boolean = false): AccountPickerOption = AccountPickerOption(
-    id, joinedText(compactAccountType(account.name), " · ", maskedAccount(account.number)),
+    id, joinedText(compactAccountType(accountDisplayName(account)), " · ", maskedAccount(account.number)),
     availableDetail(account.currency.name, Money.format(account.balanceMinor, account.currency), hideBalance),
     message(R.string.msg_text_de461ad42077, account.name, account.number, account.currency.name, if (account.currency.name == "DOP") "RD pesos" else "dólares USD"),
 )
 
 fun liveAccountOption(id: String, party: LiveParty, own: Boolean, products: List<LiveAccountProduct> = emptyList(),
-    hideBalance: Boolean = false, sameBank: Boolean = false, card: Boolean = false): AccountPickerOption {
+    hideBalance: Boolean = false, sameBank: Boolean = false, card: Boolean = false, service: Boolean = false): AccountPickerOption {
     val raw = party.raw
-    val number = if (own) party.number else raw.pickerText("payeeNumber") ?: party.number
-    val product = if (own) products.filter { it.account.number == party.number && it.account.currency.name == party.currency }.singleOrNull() else null
-    val mask = livePartyMask(party, own, card || product?.type == LiveProductType.CREDIT_CARD)
+    val number = if (own) party.number else (if (service) raw.pickerText("contractNumber") else null)
+        ?: raw.pickerText("payeeNumber") ?: party.number
+    val currencyCode = transferCurrency(party.currency)
+    val fullAccountNumber = party.number.trim().takeIf { it.matches(Regex("[0-9]+")) }
+    val product = if (own && fullAccountNumber != null) products.filter { transferNumber(it.account.number) == transferNumber(fullAccountNumber) &&
+        it.account.currency.name == currencyCode }.singleOrNull() else null
+    val mask = livePartyMask(party, own, card || product?.type == LiveProductType.CREDIT_CARD, service = service)
     val type = raw.pickerText("typeName", "typeShortName", "accountType")
         ?: product?.raw?.pickerText("accountType", "productName") ?: raw.pickerText("alias") ?: product?.account?.name ?: message(R.string.msg_account)
-    val name = if (own) compactAccountType(type) else raw.pickerText("customerName", "name", "alias")?.let(::recipientDisplayName) ?: message(R.string.msg_beneficiary)
-    val bank = raw.pickerText("bankName") ?: if (sameBank) "Banco Santa Cruz" else null
+    fun label(value: String) = bankDisplayLabel(value, *party.displayIdentifiers()).takeIf(String::isNotBlank)
+    val name = if (own) compactAccountType(if (type is String) label(type) ?: message(R.string.msg_account) else type)
+        else raw.pickerText("customerName", "name", "alias")?.let(::label)
+            ?: message(if (service) R.string.msg_registered_service else R.string.msg_beneficiary)
+    val bank = raw.pickerText("bankName")?.let { bankDisplayLabel(it) } ?: if (sameBank) "Banco Santa Cruz" else null
+    val provider = if (service) raw.pickerText("companyName", "companyServiceName")?.let(::label)?.takeIf { it != name } else null
     val balance = if (own) {
         val minor = raw.availableMinor() ?: product?.raw?.availableMinor()
-        val currency = com.santacruz.modern.data.Currency.entries.find { it.name == party.currency }
+        val currency = com.santacruz.modern.data.Currency.entries.find { it.name == currencyCode }
         when {
             minor != null && currency != null -> Money.format(minor, currency)
             else -> null
         }
     } else null
-    val detail = if (own) availableDetail(party.currency, balance, hideBalance)
-        else listOfNotNull(bank, mask, currencyLabel(party.currency)).joinToString(" · ")
+    val detail = if (own) availableDetail(currencyCode, balance, hideBalance)
+        else if (service && raw.pickerText("contractNumber") != null) joinedText(
+            provider?.let { "$it · " }.orEmpty(), message(R.string.ux_service_contract_number), ": ", mask, " · ", currencyLabel(currencyCode))
+        else listOfNotNull(provider, bank, mask, currencyLabel(currencyCode)).joinToString(" · ")
     return AccountPickerOption(id, if (own) joinedText(name, " · ", mask) else name, detail,
         listOfNotNull(number, party.currency, raw.pickerText("alias"), raw.pickerText("customerName"), raw.pickerText("name"), type, bank,
-            product?.account?.name, if (party.currency == "DOP") "RD pesos" else if (party.currency == "USD") "dólares US$" else null).joinToString(" "))
+            raw.pickerText("contractNumber"), provider, product?.account?.name,
+            if (currencyCode == "DOP") "RD pesos" else if (currencyCode == "USD") "dólares US$" else null).joinToString(" "))
 }

@@ -7,6 +7,8 @@ codes into an explicitly reviewed beneficiary draft. Codes never authorize write
 
 ## Behavior
 
+Read-only scanned holder and service/purpose previews use readable separated label parts. Editable text, encoded QR identity/request fields and explicit shared/exported QR data keep their original contents.
+
 My QR places the QR below compact navigation, followed by account/currency and
 a segmented Share QR control with download and print icons; optional holder editing
 sits below. Download opens the Android file picker and saves the selected QR card

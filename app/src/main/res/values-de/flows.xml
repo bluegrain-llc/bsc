@@ -32,4 +32,6 @@
     <string name="ux_token_status_unavailable">Token-BSC-Status nicht verfügbar</string>
     <!-- Context: Live card/service payment when destination options could not be loaded. Display: Concise category name inserted into the inline destination-read error; not a page subtitle or an authorization. Source: ui/LiveTransferScreen.kt:513. Args: none. -->
     <string name="ux_payment_destinations">Karten und Dienstleistungen</string>
+    <!-- Context: Live and demo registered-service picker. Display: Secondary row label for the actual bank-provided service contract identifier, with its masked number and currency separate from the service or holder name; never a registration ID or legal-terms contract. Source: ui/AccountPicker.kt:221, ui/Operations.kt:116. Args: none. -->
+    <string name="ux_service_contract_number">Vertragsnummer</string>
 </resources>

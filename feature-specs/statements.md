@@ -7,6 +7,8 @@ them privately and share or save selected documents through Android.
 
 ## Behavior
 
+The selected-account header uses readable separated name parts and a separate masked number/currency. Original account identifiers, statement selection, downloaded PDF contents, explicit copies and exports are unchanged.
+
 Only owned bank-confirmed SAVINGS, CHECKING and CREDITCARD products have supported
 catalogues. A card may open statements only through its verified product
 relationship. An explicit statement action loads periods; there is no catalogue

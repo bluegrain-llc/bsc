@@ -140,6 +140,8 @@ Exercise consent, proof, durable phases, cancellation and one-answer replay.
 - Replacement enrollments and account switches reject late responses: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:accountSwitchAndLateResponsesCannotInstallAnEnrollmentForAnotherSession,lateEnrollmentResponseCannotOverwriteANewerLocalEnrollment,staleChallengeCannotResumeAfterAnotherFlowReplacesTheRecord
 - Exact matching login challenges receive one generated answer without delivery: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:enrolledTokenAnswersExactLoginChallengeOnceWithoutDelivery,renewedTotpChallengeNeverLoopsOrAutomaticallyRetriesManualAnswer,privateTotpAuthorizationRequiresMatchingBankCustomer
 
+- An ACTIVE record missing generation parameters stays unknown without bank calls or local deletion: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:activeRecordWithoutGenerationParametersCannotClaimActivation
+
 ### presentation-unit (locale, formatting and presentation helpers)
 
 #### Description

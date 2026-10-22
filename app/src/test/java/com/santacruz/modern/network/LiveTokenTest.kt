@@ -50,6 +50,15 @@ class LiveTokenTest {
         assertEquals("287082" to 1, service.currentCode())
         fails { service.enroll(true) }; assertEquals(3, api.paths.size)
     }
+    @Test fun activeRecordWithoutGenerationParametersCannotClaimActivation() = runTest {
+        val api = Api()
+        api.store.write(TokenRecord(owner, TokenPhase.ACTIVE))
+        val service = api.service()
+        assertEquals(TokenState.Unknown, service.snapshot())
+        fails { service.disable() }
+        assertTrue(api.paths.isEmpty())
+        assertEquals(TokenPhase.ACTIVE, api.store.read()!!.phase)
+    }
     @Test fun deliveryIdsRetainLogicalChallengeAndRenewalStopsAutomaticContinuation() = runTest {
         val api = Api().apply { enroll = obj("""{"Code":"SEC-0001","Data":{"__type":"CHALLENGE-TOKEN","__challengeId":"initial"}}""") }
         val service = api.service(); service.contract()

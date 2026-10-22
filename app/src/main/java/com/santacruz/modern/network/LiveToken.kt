@@ -70,7 +70,7 @@ class LiveTokenService internal constructor(
             challenge = null; pending = null
         }
         return when (value.phase) {
-            TokenPhase.ACTIVE -> TokenState.Active
+            TokenPhase.ACTIVE -> if (value.parameters != null) TokenState.Active else TokenState.Unknown
             TokenPhase.PROOF -> TokenState.Proof(proofUrl != null && proofRecordId == value.localId, proofMayContinue, proofDescription)
             TokenPhase.READY -> TokenState.Ready
             else -> TokenState.Unknown

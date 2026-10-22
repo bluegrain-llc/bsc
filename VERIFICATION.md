@@ -199,7 +199,7 @@ separate headings and Done. Pending and uncertain states never claim success.
 Management restores Settings after a required sign-in, and cancellation preserves
 the token. Terms acceptance advances to 2026-10-22.2.
 
-Local checks passed: **333 JVM tests**, **142 Python tooling tests**, debug build
+Local checks passed: **334 JVM tests**, **142 Python tooling tests**, debug build
 and lint, translation/context validation, and linked UI contract validation.
 The retained API 35 fake-bank runs contain **144 distinct successful Android
 cases**, including the final dialog-Back return regression and the actual Play

@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "com.santacruz.modern",
   "certificateSha256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
-  "ownerBuildFloor": 43,
+  "ownerBuildFloor": 44,
   "baselines": [
     {
       "id": "owner-build-32",
@@ -165,13 +165,28 @@
       "sha256": "f65b5bbee7fe13a858ac15dd79e50828ec55dad76026d95a7b241fe6e7d5bf15",
       "releaseTag": "upgrade-baselines",
       "asset": "owner-build-43.apk",
-      "role": "previous-owner-build",
+      "role": "retained-owner-build",
       "source": {
         "kind": "commit",
         "sha": "4c6534d62cb8891a46051a66648f894be9bf3ffb",
         "description": "Owner-authorized local signed active-token presentation build from merged PR 26 with retained identity/configuration; exact APK tested from owner-build-42 on fresh offline API 35 emulators with pending/active token states. No GitHub candidate or promotion evidence is claimed."
       },
       "fixtureSource": "4c6534d62cb8891a46051a66648f894be9bf3ffb"
+    },
+    {
+      "id": "owner-build-44",
+      "versionName": "1.12.15",
+      "versionCode": 44,
+      "sha256": "a5ccbe334162741620fa719da1249fecd2a7501249b963ce8a0c6c7e7652cd0c",
+      "releaseTag": "upgrade-baselines",
+      "asset": "owner-build-44.apk",
+      "role": "previous-owner-build",
+      "source": {
+        "kind": "commit",
+        "sha": "524c43ea19a8461e6d6d9b838e1e74eb092e3428",
+        "description": "Owner-authorized local signed token-recovery/login-entry fix with retained identity/configuration; exact APK tested from owner-build-43 on fresh offline API 35 emulators with pending/active token states, then installed through the guarded updater. No GitHub candidate, CI or promotion evidence is claimed."
+      },
+      "fixtureSource": "524c43ea19a8461e6d6d9b838e1e74eb092e3428"
     }
   ],
   "persistenceBoundaries": [

@@ -51,6 +51,15 @@ Terms 2026-10-22.2 still require owner acceptance; no bank or biometric action w
 automated. This is local verification only. Code 43 is consumed; the next
 committed candidate is **1.12.15 (44)**.
 
+The token-recovery/login-entry owner update **1.12.15 (44)** is registered as
+`owner-build-44`, built locally from its exact committed source. The exact signed
+APK replaced owner-build-43 on fresh network-blocked API 35 emulators in pending
+and active token states. State-preservation checks and all seven rejection checks
+passed for both. Guarded phone installation preserved signing, integration, UID
+and English app language, and startup was confirmed without bank or biometric
+actions. This is local evidence only. Code 44 is consumed; the next committed
+candidate is **1.12.16 (45)**.
+
 ## Source reconciliation
 
 `release/reconciliation.json` identifies the local history and private GitHub
@@ -338,7 +347,7 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.15 (44), above local code 43.
+version; the current forward candidate is 1.12.16 (45), above local code 44.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.

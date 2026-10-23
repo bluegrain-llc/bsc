@@ -50,7 +50,7 @@ This `bsc` repository owns the Android application, builds and banking behavior.
 `bsc-pages` owns the seven-language website, fictional walkthrough videos,
 screenshots, captions and public download links. Historical signed APKs and checksums were
 distributed through [bsc-pages Releases](https://github.com/dk-bluegrain/bsc-pages/releases),
-outside website Git history. New CI candidates and previews stay in this private
+outside website Git history. New CI candidates and releases stay in this private
 repository until a separately authorized public handoff. The site has no banking login or backend and is not
 an Android build dependency.
 

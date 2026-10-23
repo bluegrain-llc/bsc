@@ -28,6 +28,13 @@ bounded connect/read timeouts, disabled response caching and response size limit
 decoding/diagnostics. Protocol result codes/envelopes and challenge state, rather
 than HTTP status alone, determine application results. Cancellation and session
 generation checks prevent late responses from restoring private state.
+JSON requests use `Accept: application/json, text/plain, */*` and
+`Content-Type: application/json;charset=utf-8`. The authenticated Token BSC proof
+check has a 120-second complete-request deadline, including connection, sending
+and reading, matching the official app. Timeout and caller cancellation disconnect
+the connection; the deadline reports a network timeout without retrying or
+changing the pending enrollment. Other calls retain their existing socket limits;
+PDF requests retain their PDF-specific Accept header.
 
 Platform certificate-chain, validity and hostname checks apply without exceptions.
 Expired certificates fail closed, including the bank certificate previously covered
@@ -109,6 +116,9 @@ Verify deterministic signing, fixed origin, bounded TLS exception and failure ev
 - Final-write failures preserve evidence rather than suggesting an unsent retry: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:signedFinalSubmitPreservesHttp500AndUnknownOutcomeEvidence,finalSubmitWhoseResponseArrivesAfterLogoutIsMarkedUnknown,preRequestMissingSessionNeverClaimsTransferWasSent
 - Platform TLS/hostname validation remains in force and expiry fails without retry: app/src/test/java/com/santacruz/modern/network/BankTlsTest.kt:transportUsesPlatformTrustAndHostnameVerification,expiredCertificateFailureClosesConnectionWithoutRetry
 - JSON response-size and redirect limits are exercised through the actual HTTPS transport with a controlled connection: app/src/test/java/com/santacruz/modern/network/HttpsBankTransportTest.kt:jsonResponseLimitCountsUtf8BytesAndClosesSuccessAndErrorStreams,redirectsNeverOpenAnotherConnectionOrForwardPrivateHeaders,unapprovedOriginsAreRejectedBeforeOpeningAConnection
+
+- Official JSON headers and the proof deadline are enforced through the actual transport, including stalled sending, response headers/body and caller cancellation without retry: app/src/test/java/com/santacruz/modern/network/HttpsBankTransportTest.kt:officialJsonHeadersAndProofSocketTimeoutsArePreserved,completeDeadlineDisconnectsBlockedSendHeadersAndBodyWithoutRetry,callerCancellationDisconnectsWithoutBecomingANetworkTimeout
+- The proof call retains its empty body and private session while selecting the complete deadline: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:proofCheckUsesPrivateSessionAndOfficialCompleteDeadline
 
 ### presentation-unit (locale, formatting and presentation helpers)
 

@@ -12,6 +12,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MobileBankClientTest {
+    @Test fun proofCheckUsesPrivateSessionAndOfficialCompleteDeadline() = runTest {
+        val transport = FakeTransport(anon, response("""{"Code":"0000","Data":{"Token":"private-fake-token","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""), response("""{"Code":"204","KeepChecking":false}"""))
+        val bank = client(transport)
+        bank.login("fake-user", "fake-password")
+        bank.tokenRequester()("POST", PROOF_PATH, buildJsonObject {}, emptyList())
+        val request = transport.requests.last()
+        assertEquals("POST", request.method)
+        assertEquals(BankProtocol.ORIGIN + PROOF_PATH, request.url)
+        assertEquals("{}", request.body)
+        assertEquals("private-fake-token", request.headers["X-SII-Authorization"])
+        assertEquals(120_000, request.timeoutMillis)
+        assertEquals(120_000L, request.overallTimeoutMillis)
+        assertTrue(transport.requests.dropLast(1).all { it.overallTimeoutMillis == null && it.timeoutMillis == null })
+    }
     @Test fun tokenEnrollmentStatusIsBoundToTheMarkerBeforeLoginAndClearedWithSession() = runTest {
         val phase = com.santacruz.modern.security.TokenPhase.REQUESTING
         var marker = "before-login" to phase

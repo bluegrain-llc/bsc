@@ -918,7 +918,10 @@ class MobileBankClient(
         val headers = linkedMapOf("language" to "es-do", "deviceID" to device.id,
             "Authorization" to BankProtocol.authorization(configuration, device.id, method, url, bytes))
         token?.let { headers["X-SII-Authorization"] = it }
-        val response = transport.execute(BankRequest(method, url, bytes, headers))
+        // The official proof check allows two minutes for the complete request.
+        val proofTimeout = if (path == PROOF_PATH) 120_000 else null
+        val response = transport.execute(BankRequest(method, url, bytes, headers,
+            timeoutMillis = proofTimeout, overallTimeoutMillis = proofTimeout?.toLong()))
         currentCoroutineContext().ensureActive()
         val submitted = method == "POST" && path in setOf(BankProtocol.API + "payments/submitTransaction", BankProtocol.API + "cab/changeCreditCardControl")
         try {

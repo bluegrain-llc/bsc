@@ -217,3 +217,33 @@ distinct activation/revocation completions. This is fixture and presentation
 evidence; it does not establish owner-account bank acceptance. The requested
 merged-source signed build/install follows green PR CI and its own exact signed
 upgrade checks; it is not claimed by these UI results.
+
+## 22 October 2026 — merged-source local owner build 43
+
+Delivered **1.12.14 (43)** from merged PR #26 source
+`4c6534d62cb8891a46051a66648f894be9bf3ffb` after its exact PR revision passed CI.
+Exact signed APK SHA-256:
+`f65b5bbee7fe13a858ac15dd79e50828ec55dad76026d95a7b241fe6e7d5bf15`.
+The original is registered as `owner-build-43`; the next committed version is
+**1.12.15 (44)**. This is an owner-authorized local build, not a promoted GitHub
+candidate.
+
+Exact PR CI reports record 334 JVM tests and 261 API 35 offline Android cases
+with no failures or selected skips, plus successful fixture upgrade checks.
+The configured live build passed lint and packaging checks with the retained
+signing and integration identity. Only guarded upgrade instrumentation was
+signed for verification. The exact installed owner-build-42 original was
+replaced with these exact APK bytes on fresh, network-blocked API 35 emulators
+in PROOF and ACTIVE token states. Both reports passed saved-access/token/locale/
+settings/terms/independent uncertainty-marker and UID preservation plus all seven
+negative update checks. This establishes the recorded local upgrade scope,
+not the full API 26/36 release matrix.
+
+The manifest-pinned guarded phone updater verified installed bytes, signing,
+integration, unchanged UID and app language. App startup was confirmed.
+Terms 2026-10-22.2 require the owner’s acceptance; no owner vault, bank operation
+or biometric approval was automated. Fake-bank presentation and real Android
+SMS-prompt coverage are recorded above, not claimed as owner-account acceptance.
+
+Build, packaging, manifest, exact signed-upgrade and installation receipts are
+retained privately in `~/.local/share/bsc-owner-updates/local-1.12.14-43`.

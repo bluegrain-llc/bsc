@@ -44,7 +44,7 @@
     <string name="nt_automatic">Токен готов к автоматическому использованию по запросу банка. Отозвать его можно в настройках.</string>
     <!-- Context: Token setup entry and Settings with absent or pending enrollment. Display: Explicitly states activation is incomplete; never used for an uncertain or confirmed active token. Source: ui/TokenBscHelp.kt:175. Args: none. -->
     <string name="nt_not_active">Token BSC ещё не активен.</string>
-    <!-- Context: Token setup/Settings with durable unfinished mutation or unreadable state. Display: Needs-checking status without claiming bank activation or revocation. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <!-- Context: Account-home/Settings token notice and native recovery with an unfinished mutation or unreadable state. Display: Needs-checking status or recovery-page title without claiming bank activation, revocation or that a bank status query happened. Source: ui/TokenBscHelp.kt:102, ui/TokenBscHelp.kt:175, ui/NativeTokenScreen.kt:163. Args: none. -->
     <string name="nt_state_uncertain">Нужно проверить статус Token BSC.</string>
     <!-- Context: Token setup entry with pending bank proof/confirmation. Display: Action to continue existing enrollment, never start a duplicate. Source: ui/TokenBscHelp.kt:175. Args: none. -->
     <string name="nt_finish_setup">Завершить настройку Token BSC</string>
@@ -52,7 +52,7 @@
     <string name="nt_review_state">Проверить статус Token BSC</string>
     <!-- Context: Settings revocation with an active local token and no trusted bank session. Display: Sign-in action; revocation still needs explicit bank confirmation. Source: ui/NativeTokenScreen.kt:170. Args: none. -->
     <string name="nt_signin_revoke">Войти для отзыва</string>
-    <!-- Context: Bank-confirmed token activation completion. Display: Done action returns to normal banking where token setup prompts are hidden. Source: ui/NativeTokenScreen.kt:178. Args: none. -->
+    <!-- Context: Token activation/revocation completion or unresolved token recovery. Display: Done action closes token management and restores its invoking banking context; it never changes the token record or claims that an unknown outcome was resolved. Source: ui/NativeTokenScreen.kt:183, ui/NativeTokenScreen.kt:210, ui/NativeTokenScreen.kt:244. Args: none. -->
     <string name="nt_done">Готово</string>
     <!-- Context: Settings revocation after a successful bank response. Display: Bank-confirmed revoked status followed by Done; local deletion alone never shows it. Source: ui/NativeTokenScreen.kt:176. Args: none. -->
     <string name="nt_revoked">Token BSC отозван</string>
@@ -60,4 +60,12 @@
     <string name="sms_step_auto">С помощью SMS можно разрешить Android использовать одно сообщение и продолжить автоматически. Код также можно ввести вручную.</string>
     <!-- Context: Current bank SMS verification requiring explicit Verify, including combined questions and administrative/financial changes. Display: Concise current-step Android per-message consent guidance, with manual fallback and no token-setup advertising. Source: ui/AutomaticBankCode.kt:139. Args: none. -->
     <string name="sms_step_manual">С помощью SMS Android может заполнить код после вашего согласия передать одно сообщение. Проверьте код и подтвердите. Ручной ввод доступен.</string>
+    <!-- Context: Interrupted seedless token enrollment after a fresh trusted bank login explicitly reports no enrollment for the exact unchanged local attempt. Display: Bank-status explanation above the contract; reading or leaving does not remove the marker or enroll. Source: ui/NativeTokenScreen.kt:166. Args: none. -->
+    <string name="nt_bank_no_enrollment">По данным банка, к этому счёту не привязан Token BSC. Прочитайте договор, чтобы начать активацию заново.</string>
+    <!-- Context: Interrupted token setup without bank status newer than the current local attempt, including an uncertain confirmation. Display: Recovery instructions to return, sign out and sign in again; preserves token data and never retries automatically. Source: ui/NativeTokenScreen.kt:247. Args: none. -->
+    <string name="nt_recovery_login">Чтобы продолжить прерванную активацию, вернитесь к счетам, выйдите и войдите снова. Сохранённые данные токена останутся на этом телефоне.</string>
+    <!-- Context: Saved token confirmation interrupted before its bank result, with a matching fresh login. Display: Explanation before explicit Confirm activation; sends a fresh code for the same bank enrollment ID and retains the secret until bank acceptance. Source: ui/NativeTokenScreen.kt:249. Args: none. -->
+    <string name="nt_recovery_confirm">Сохранённая активация ещё требует подтверждения. Нажмите «Подтвердить активацию», чтобы отправить банку новый код этого токена. Другой токен создан не будет. Токен можно будет использовать после подтверждения банком.</string>
+    <!-- Context: Seedless interrupted setup where a matching fresh bank login reports an existing enrollment. Display: Explains that this app cannot use that enrollment; official unlinking followed by a new login allows setup here. Does not request unlinking or delete local data itself. Source: ui/NativeTokenScreen.kt:248. Args: none. -->
+    <string name="nt_recovery_bank_linked">По данным банка, Token BSC уже привязан, но у этого приложения нет пригодного для использования токена от данной попытки. Чтобы активировать токен здесь, отвяжите существующий токен через официальные каналы банка. Затем выйдите и войдите снова в это приложение.</string>
 </resources>

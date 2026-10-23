@@ -53,7 +53,6 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     var contractAttempted by remember { mutableStateOf(false) }
     var proofOpened by remember { mutableStateOf(false) }
     var resumeRevision by remember { mutableIntStateOf(0) }
-    var reconciled by remember { mutableStateOf(false) }
     var confirmDisable by remember { mutableStateOf(false) }
     var revoking by remember { mutableStateOf(false) }
     var revoked by remember { mutableStateOf(false) }
@@ -106,7 +105,7 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
         } else if (signInRequired && !localActive) onSignIn?.invoke()
     }
     LaunchedEffect(status, foreground) {
-        if (status == TokenState.Empty && !management && !contractAttempted && foreground) {
+        if (status in setOf(TokenState.Empty, TokenState.Restartable) && !management && !contractAttempted && foreground) {
             contractAttempted = true
             request { contract = service!!.contract() }
         }
@@ -125,7 +124,7 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     // Browser return checks immediately, then checks remain bounded and bank-controlled.
     LaunchedEffect(foreground, polling, pollingRevision, resumeRevision, status is TokenState.Proof) {
         if (!foreground || !polling || status !is TokenState.Proof) return@LaunchedEffect
-        if (resumeRevision > 0 && !busy) request(prepareSms = true) { service!!.checkProof() }
+        if ((resumeRevision > 0 || initial.getOrNull() is TokenState.Proof) && !busy) request(prepareSms = true) { service!!.checkProof() }
         repeat(12) {
             delay(10_000)
             if ((status as? TokenState.Proof)?.keepChecking != true || !foreground) { polling = false; return@LaunchedEffect }
@@ -159,8 +158,13 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
     BankFeedbackHost(busy, message(R.string.nt_loading), error, revision) {
         Surface(color = Ivory, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                Page(message(if (status == TokenState.Empty && contract != null) R.string.nt_contract else R.string.token_bsc_title), onBack = { if (!busy) onBack() }) {
-                    if (status != TokenState.Active && !management && !(service == null && localActive)) LocalizedText(message(R.string.nt_intro))
+                Page(message(when {
+                    status in setOf(TokenState.Empty, TokenState.Restartable) && contract != null -> R.string.nt_contract
+                    status in setOf(TokenState.Unknown, TokenState.ConfirmationPending, TokenState.BankEnrolled, TokenState.RecoveryLogin) -> R.string.nt_state_uncertain
+                    else -> R.string.token_bsc_title
+                }), onBack = { if (!busy) onBack() }) {
+                    if (status == TokenState.Restartable) LocalizedText(message(R.string.nt_bank_no_enrollment), Modifier.testTag("native-token-bank-not-enrolled"))
+                    if (status == TokenState.Empty && !management) LocalizedText(message(R.string.nt_intro))
                     if (service == null) {
                         if (signedIn) LocalizedText(message(R.string.nt_unsupported), Modifier.testTag("native-token-ineligible"))
                         else if (localActive) {
@@ -170,7 +174,7 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                             Modifier.testTag("native-token-signin"))
                     }
                     when (val current = status) {
-                        TokenState.Empty -> {
+                        TokenState.Empty, TokenState.Restartable -> {
                             if (management) {
                                 LocalizedText(message(if (revoked) R.string.nt_revoked else R.string.nt_not_active),
                                     Modifier.testTag(if (revoked) "native-token-revoked" else "native-token-inactive"), style = MaterialTheme.typography.titleLarge)
@@ -236,18 +240,20 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                                 if (mediaFailed) TextButton(onClick = { request { media = service!!.media(); mediaLoaded = true; mediaFailed = false } }, enabled = !busy) { LocalizedText(message(R.string.bank_verification_method)) }
                             } else LocalizedText(message(R.string.nt_unsupported))
                         }
-                        TokenState.Unknown -> LocalizedText(message(R.string.nt_unknown), Modifier.testTag("native-token-unknown"))
+                        TokenState.Unknown, TokenState.RecoveryLogin, TokenState.BankEnrolled, TokenState.ConfirmationPending -> {
+                            LocalizedText(message(when (current) {
+                                TokenState.RecoveryLogin -> R.string.nt_recovery_login
+                                TokenState.BankEnrolled -> R.string.nt_recovery_bank_linked
+                                TokenState.ConfirmationPending -> R.string.nt_recovery_confirm
+                                else -> R.string.nt_unknown
+                            }), Modifier.testTag("native-token-unknown"))
+                            if (current == TokenState.ConfirmationPending) LargeButton(message(R.string.nt_confirm), {
+                                request(prepareSms = true) { status = service!!.resumeConfirmation() }
+                            }, Modifier.testTag("native-token-resume-confirm"), enabled = !busy)
+                            LargeButton(message(R.string.nt_done), onBack, Modifier.testTag("native-token-done"), enabled = !busy)
+                        }
                         TokenState.DifferentOwner -> LocalizedText(message(R.string.nt_wrong_owner))
                         null -> Unit
-                    }
-                    if (status == TokenState.Unknown || status is TokenState.Proof || status is TokenState.Challenge) {
-                        Row {
-                            Checkbox(reconciled, { reconciled = it }, enabled = !busy)
-                            LocalizedText(message(R.string.nt_reconciled), Modifier.weight(1f))
-                        }
-                        TextButton(onClick = { request { revoking = false; status = service!!.clearAfterBankReconciliation(reconciled); reconciled = false; contract = null; contractAttempted = false; proofOpened = false } }, enabled = reconciled && !busy) {
-                            LocalizedText(message(R.string.nt_clear))
-                        }
                     }
                 }
             }

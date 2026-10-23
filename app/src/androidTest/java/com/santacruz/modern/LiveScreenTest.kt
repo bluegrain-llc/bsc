@@ -173,9 +173,13 @@ class LiveScreenTest {
     private fun waitForText(text: String) = compose.waitUntil(10_000) {
         compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
     }
-    @Test fun signedOutTokenEntryOffersLoginAndReturnsToActivationAfterTrustedLogin() {
+    @Test fun signedOutTokenSettingsOfferLoginAndReturnToActivationAfterTrustedLogin() {
         val bank = FakeBank().apply { customerId = "fake-customer" }
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
+        compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+        compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+        compose.onNodeWithTag("live-more-actions").performClick()
+        compose.onNodeWithTag("live-settings").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("token-bsc-help").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
@@ -192,6 +196,10 @@ class LiveScreenTest {
     @Test fun cancellingTokenLoginDoesNotReopenManagementOnALaterLogin() {
         val bank = FakeBank().apply { customerId = "fake-customer" }
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
+        compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+        compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+        compose.onNodeWithTag("live-more-actions").performClick()
+        compose.onNodeWithTag("live-settings").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("token-bsc-help").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         compose.onNodeWithTag("live-login-close").performClick()
@@ -209,6 +217,10 @@ class LiveScreenTest {
         val bank = FakeBank().apply { customerId = "fake-customer" }
         val saved = FakeSavedLogin(saved = true)
         launch(bank, saved, openLogin = false)
+        compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+        compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+        compose.onNodeWithTag("live-more-actions").performClick()
+        compose.onNodeWithTag("live-settings").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("token-bsc-help").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         compose.runOnIdle {
@@ -223,6 +235,10 @@ class LiveScreenTest {
     @Test fun tokenLoginPreservesPendingBankChallengeUntilItIsVerified() {
         val bank = FakeBank(token = true).apply { customerId = "fake-customer" }
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
+        compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+        compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+        compose.onNodeWithTag("live-more-actions").performClick()
+        compose.onNodeWithTag("live-settings").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("token-bsc-help").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
@@ -239,6 +255,31 @@ class LiveScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
+    }
+    @Test fun normalLoginKeepsTokenRecoveryNoticeOnAccountsWithoutOpeningManagement() {
+        val bank = FakeBank().apply { customerId = "fake-customer" }
+        val store = NativeTokenScreenTest.Store().apply { value = com.santacruz.modern.security.TokenRecord(
+            com.santacruz.modern.security.TokenAccount("fake-user", "fake-customer", "fake-device"),
+            com.santacruz.modern.security.TokenPhase.CONFIRMING,
+            com.santacruz.modern.security.TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"), JsonPrimitive("fake-id")) }
+        val record = store.value
+        launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false, tokenStore = store)
+        compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+        compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+        assertTrue(bank.paths.isEmpty())
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+        signIn()
+        waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("token-bsc-notice").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("native-token-unknown").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+        compose.onNodeWithTag("native-token-unknown").assertIsDisplayed()
+        compose.onAllNodesWithText("Configura Token BSC", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Eliminar registro local").assertCountEquals(0)
+        assertSame(record, store.value)
+        assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        assertFalse(bank.paths.any { it.contains("TOTP") })
     }
     @Test fun activeTokenIsHiddenOnHomeAndOnlySettingsCanRevokeIt() {
         val bank = FakeBank().apply { customerId = "fake-customer" }

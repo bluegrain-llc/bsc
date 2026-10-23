@@ -587,7 +587,9 @@ class LanguageIntegrationTest {
         if (idealTop >= welcome.bottom.value + 24f && idealTop + (actions.bottom.value - actions.top.value) <= supporting.top.value - 24f) {
             assertEquals("Complete action group is not centered: $sample", idealTop, actions.top.value, 1f)
         }
-        for (tag in listOf("live-login-entry", "token-bsc-help", "token-bsc-notice-expand")) {
+        val actionTags = listOf("live-login-entry") +
+            if (compose.onAllNodesWithTag("live-use-another-account").fetchSemanticsNodes().isNotEmpty()) listOf("live-use-another-account") else emptyList()
+        for (tag in actionTags) {
             assertTrue("Short touch target $tag: $sample", (bounds(tag).bottom.value - bounds(tag).top.value) >= 47.9f)
         }
     }
@@ -648,14 +650,9 @@ class LanguageIntegrationTest {
                 compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
                 compose.onNodeWithText(displayContext.getString(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may)).assertIsDisplayed()
                 capture(tag, size, "footer")
-                compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
-                compose.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
-                assertHomeRegionGeometry("$tag/$size/expanded")
-                compose.onNodeWithText(displayContext.getString(R.string.token_bsc_notice), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-                capture(tag, size, "expanded")
-                compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
-                compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
-                compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+                compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+                compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+                compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
                 compose.onNodeWithTag("live-password").assertExists()
                 compose.onNodeWithTag("live-login-close").performClick()
                 compose.onNodeWithTag("live-password").assertDoesNotExist()
@@ -947,6 +944,46 @@ class LanguageIntegrationTest {
         compose.waitForIdle()
         assertEquals("pt", AppCompatDelegate.getApplicationLocales()[0]?.language)
     }
+    @Test fun tokenRecoveryBranchesFitAllLanguagesAndTextSizesWithoutMutations() {
+        var client by mutableStateOf<MobileBankClient?>(null)
+        var store by mutableStateOf<NativeTokenScreenTest.Store?>(null)
+        var revision by mutableIntStateOf(0)
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                key(revision) { client?.let { NativeTokenScreen(it, {}, store!!) } }
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) for (branch in listOf("restart", "linked", "confirm", "login")) {
+                val bank = NativeTokenScreenTest.Bank().apply { enrolledStatus = branch in setOf("linked", "confirm") }
+                val fixture = NativeTokenScreenTest.Store()
+                val record = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"),
+                    if (branch == "confirm") TokenPhase.CONFIRMING else TokenPhase.REQUESTING,
+                    if (branch == "confirm") TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ") else null,
+                    if (branch == "confirm") kotlinx.serialization.json.JsonPrimitive("fake-id") else null)
+                if (branch != "login") fixture.value = record
+                val bankClient = bank.client(fixture)
+                fixture.value = record
+                compose.runOnIdle { scale = size; store = fixture; client = bankClient; revision++ }
+                val target = when (branch) { "restart" -> "native-token-enroll"; "confirm" -> "native-token-resume-confirm"; else -> "native-token-done" }
+                compose.waitUntil(5000) { compose.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed().assertIsEnabled()
+                if (branch == "restart") compose.onNodeWithText(displayContext.getString(R.string.nt_intro)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_clear)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_reconciled)).assertDoesNotExist()
+                assertSame(record, fixture.value)
+                assertEquals(if (branch == "restart") 3 else 2, bank.paths.size)
+                assertTrue(bank.paths.none { it in setOf("TOTPEnroll", "TOTPEnrollmentConfirm", "TOTPDisable") })
+                val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-token-recovery-$branch-$size.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+    }
+
     /** Uses actual device font size; run at 1.0 and 1.5 for native token layout review. */
     @Test fun nativeTokenStatesRenderInEveryLanguageWithoutStartingBankOperations() {
         val requests = mutableListOf<String>()
@@ -982,8 +1019,7 @@ class LanguageIntegrationTest {
                     signedOut = index == 4
                     screen++
                 }
-                if (index == 5) {
-                    compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+                if (phase == TokenPhase.PROOF) {
                     proofChecks++
                     compose.waitUntil(5_000) { compose.onAllNodesWithTag("native-token-proof-paused").fetchSemanticsNodes().isNotEmpty() }
                     compose.onNodeWithTag("native-token-proof-message").assertTextEquals("Verificación ficticia pendiente")
@@ -992,6 +1028,13 @@ class LanguageIntegrationTest {
                 compose.waitUntil(5_000) { compose.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed()
                 if (index == 0) { compose.onNodeWithTag(target).assertIsEnabled(); contractReads++ }
+                if (phase != null) compose.onNodeWithText(displayContext.getString(R.string.nt_intro)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_reconciled)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_clear)).assertDoesNotExist()
+                if (phase == TokenPhase.CONFIRMING) {
+                    compose.onNodeWithTag("native-token-done").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                    assertEquals(TokenPhase.CONFIRMING, store.value!!.phase)
+                }
                 val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
                 java.io.File(folder, "$tag-native-token-$index-$fontScale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

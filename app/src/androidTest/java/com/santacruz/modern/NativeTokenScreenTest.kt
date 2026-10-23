@@ -47,6 +47,7 @@ class NativeTokenScreenTest {
         var proofResponse: String? = null
         var proofFailure = false
         var completeChallenge = false
+        var enrolledStatus: Boolean? = null
         val bodies = mutableListOf<JsonObject>()
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path.substringAfterLast('/'); paths += path
@@ -54,7 +55,7 @@ class NativeTokenScreenTest {
             if (path in setOf("TOTPEnroll", "askToken", "TOTPEnrollmentConfirm")) listenerReady?.invoke()
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
-                request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":$personal}}"""
+                request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":$personal,"hasTotpEnrolled":$enrolledStatus}}"""
                 path == "getTemplateContractFilled" -> """{"Contract":"&amp;lt;style&amp;gt;p { padding-inline-start: 8px; }&amp;lt;/style&amp;gt;&amp;lt;p&amp;gt;Contrato bancario ficticio sin traducir&amp;lt;/p&amp;gt;"}"""
                 path == "GetCustomerAllowedMedias" -> """{"Medias":[{"ShortName":"SMS","Label":"&lt;b&gt;SMS ficticio&lt;/b&gt;","ContactInfos":[]}]}"""
                 path == "askToken" -> """{"__challengeId":"fake-delivered"}"""
@@ -71,7 +72,8 @@ class NativeTokenScreenTest {
             }
             return BankHttpResponse(200, body)
         }
-        fun client() = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), this).also {
+        fun client(store: TokenStore? = null) = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), this,
+            tokenRecoveryMarker = { store?.read()?.let { it.localId to it.phase } }).also {
             runBlocking { it.login("fake-user", "fake-password") }
         }
     }
@@ -222,6 +224,110 @@ class NativeTokenScreenTest {
         compose.onNodeWithTag("native-token-active").assertDoesNotExist()
         assertEquals(TokenPhase.CONFIRMING, store.value!!.phase)
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
+    }
+    @Test fun reopeningPendingProofChecksTheBankAndActivatesWithoutDeletingOrReenrolling() {
+        val bank = Bank().apply { approved = true }
+        val store = Store().apply { value = TokenRecord(
+            TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.PROOF,
+            TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"), JsonPrimitive("fake-id")) }
+        val original = store.value!!
+        val client = bank.client()
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, store) } }
+        waitFor("native-token-active")
+        assertEquals(1, bank.paths.count { it == "checkLiveProofStatus" })
+        assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+        assertFalse(bank.paths.contains("TOTPDisable"))
+        assertEquals(original.localId, store.value!!.localId)
+        assertEquals(TokenPhase.ACTIVE, store.value!!.phase)
+        compose.onAllNodes(isToggleable()).assertCountEquals(0)
+    }
+    @Test fun reopenedUnknownOutcomeKeepsRecordAndOffersNoUnlinkDeclarationOrDeletion() {
+        val bank = Bank()
+        val client = bank.client()
+        val store = activeStore().apply { value = value!!.withPhase(TokenPhase.CONFIRMING) }
+        val original = store.value
+        var closed = false
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, { closed = true }, store) } }
+        waitFor("native-token-unknown")
+        compose.onAllNodes(isToggleable()).assertCountEquals(0)
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-check-proof").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-disable").assertDoesNotExist()
+        compose.onNodeWithText("Configura Token BSC", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("native-token-done").performScrollTo().performClick()
+        assertTrue(closed)
+        assertSame(original, store.value)
+        assertEquals(2, bank.paths.size) // Only the explicit fixture login.
+    }
+    @Test fun bankAbsenceReopensContractButKeepsTheOldAttemptUntilRenewedConsent() {
+        val bank = Bank().apply { enrolledStatus = false }
+        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.REQUESTING) }
+        val original = store.value!!
+        val client = bank.client(store)
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, store) } }
+        waitFor("native-token-enroll")
+        compose.onNodeWithTag("native-token-bank-not-enrolled").assertExists()
+        assertSame(original, store.value)
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+        compose.onAllNodes(isToggleable()).assertCountEquals(0)
+        compose.onNodeWithTag("native-token-enroll").performScrollTo().performClick()
+        waitFor("native-token-proof")
+        assertNotEquals(original.localId, store.value!!.localId)
+        assertEquals(TokenPhase.PROOF, store.value!!.phase)
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
+        assertFalse(bank.paths.contains("TOTPDisable"))
+    }
+    @Test fun existingBankEnrollmentExplainsTheRequiredNextStepsWithoutChangingIt() {
+        val bank = Bank().apply { enrolledStatus = true }
+        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.REQUESTING) }
+        val original = store.value
+        val client = bank.client(store)
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, store) } }
+        waitFor("native-token-unknown")
+        compose.onNodeWithTag("native-token-unknown").assertTextContains("canales oficiales", substring = true)
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        compose.onNodeWithTag("native-token-resume-confirm").assertDoesNotExist()
+        assertSame(original, store.value)
+        assertEquals(2, bank.paths.size)
+    }
+    @Test fun savedEnrollmentIsConfirmedOnlyAfterTheOwnerTapsFollowingFreshLogin() {
+        val bank = Bank().apply { enrolledStatus = true }
+        val store = Store().apply { value = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"), TokenPhase.CONFIRMING,
+            TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"), JsonPrimitive("fake-id")) }
+        val original = store.value!!
+        val client = bank.client(store)
+        compose.setContent { SpanishFixture { NativeTokenScreen(client, {}, store) } }
+        waitFor("native-token-resume-confirm")
+        assertFalse(bank.paths.contains("TOTPEnrollmentConfirm"))
+        assertSame(original, store.value)
+        compose.onNodeWithTag("native-token-resume-confirm").performScrollTo().performClick()
+        waitFor("native-token-active")
+        assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
+        assertFalse(bank.paths.contains("TOTPEnroll"))
+        assertFalse(bank.paths.contains("checkLiveProofStatus"))
+        assertSame(original.parameters, store.value!!.parameters)
+        assertEquals(original.totpId, store.value!!.totpId)
+    }
+    @Test fun failedSeedlessSetupNeedsANewLoginBeforeItCanReopenTheContract() {
+        val bank = Bank(rejectEnroll = true).apply { enrolledStatus = false }
+        val store = Store()
+        val client = bank.client(store)
+        var revision by mutableIntStateOf(0)
+        compose.setContent { SpanishFixture { key(revision) { NativeTokenScreen(client, {}, store) } } }
+        waitFor("native-token-enroll")
+        compose.onNodeWithTag("native-token-enroll").performScrollTo().performClick()
+        waitFor("native-token-unknown")
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithTag("native-token-unknown").assertTextContains("cierra sesión", substring = true)
+        compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
+        val interrupted = store.value
+        runBlocking { client.login("fake-user", "fake-password") }
+        compose.runOnIdle { revision++ }
+        waitFor("native-token-enroll")
+        compose.onNodeWithTag("native-token-bank-not-enrolled").assertExists()
+        assertSame(interrupted, store.value)
+        assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
     }
     @Test fun bankRejectionMessageIsPreservedAndEnrollmentIsNotRepeated() {
         val bank = Bank(rejectEnroll = true); val store = Store()

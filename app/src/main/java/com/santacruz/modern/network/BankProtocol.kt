@@ -29,6 +29,7 @@ data class BankRequest(
     val headers: Map<String, String> = emptyMap(),
     val timeoutMillis: Int? = null,
     val responseType: BankResponseType = BankResponseType.JSON,
+    val overallTimeoutMillis: Long? = null,
 ) {
     override fun toString(): String = "BankRequest($method, ${URI(url).path}, [redacted])"
 }

@@ -180,3 +180,39 @@ usable code or restart automatically. Pending proof can resume for the same owne
 in a new trusted session without repeating enrollment. A local record is cleared
 after confirmed unlinking, or after explicit owner acknowledgment of bank unlink
 reconciliation. Opaque bank challenges and capability URLs stay in memory.
+
+### Google Play provenance and interrupted native setup
+
+On 2026-10-23 the owner phone reported App BSC `dom.com.santacruz` 2.0.11,
+code 20075, installed and initiated by `com.android.vending`. Its copied base
+APK SHA-256 is `2ad237fe420e4eb12262ffcc0cee11ea1b1e77f64350b2e3d359abed6f32c00a`,
+identical to the retained APK. No private app data or token seed was copied.
+An offline emulator launch did not expose the authenticated activation UI.
+Controller traces below use the shipped code with synthetic resource callbacks,
+not a real enrollment or proof of current account-specific bank acceptance.
+
+The normal activation controller (`179914–180242`) reads the contract, enrolls,
+opens identity proof when requested, checks until the bank permits confirmation,
+and sends `TOTPEnrollmentConfirm` with the same `TOTPId` and a fresh `TOTPValue`.
+Only its success callback stores the local token and advances to completion.
+Withheld confirmation and unapproved proof never reach storage/completion in the
+synthetic trace. No generic status query or owner-declared unlink checkbox is
+part of that sequence. `TOTPValidate` remains only a resource declaration.
+
+The login controller (`151848–151897`) removes a saved token for the matching
+customer when the authenticated bank response reports `hasTotpEnrolled` false.
+Synthetic execution confirms that true retains it and another customer cannot
+clear it. Native recovery uses this bank fact more narrowly: a fresh trusted
+login may enable renewed contract consent for a seedless interrupted enrollment
+of the same exact owner/device and local attempt. It keeps that marker until
+consented enrollment atomically replaces it. Missing flags and stale responses
+never prove absence; proof, saved seeds and revocation records are retained.
+
+Explicit native confirmation recovery is an extension derived from the confirmed
+wire operation, not an observed recovery control in the official UI. After a
+fresh login that began with the same saved CONFIRMING revision, the owner can
+send a fresh code for that same bank enrollment ID. It never requests another
+enrollment, bypasses proof or assumes the bank will accept a repeated ID. A new
+local attempt identity consumes that login evidence once; failure preserves the
+seed and requires another login before another explicit retry. Real bank
+acceptance or rejection still controls whether the record becomes ACTIVE.

@@ -22,7 +22,8 @@ class LiveTokenTest {
         var confirmation: JsonElement = obj("""{"Code":"0000","Data":{}}""")
         var fail: String? = null
         var afterRequest: (suspend (String) -> Unit)? = null
-        fun service() = LiveTokenService({ method, path, body, params ->
+        var loginStatus: TokenLoginEnrollment? = null
+        fun service(recovery: Boolean = false) = LiveTokenService({ method, path, body, params ->
             paths += path; bodies += body
             if (path.endsWith(fail ?: "never")) throw IOException("Fake timeout")
             afterRequest?.invoke(path)
@@ -37,7 +38,7 @@ class LiveTokenTest {
                 "askToken" -> obj("""{"__challengeId":"new-fake-id"}""")
                 else -> error("Unexpected fake request")
             }
-        }, { account }, { epoch }, store, { 59 })
+        }, { account }, { epoch }, store, { 59 }, loginEnrollment = if (recovery) ({ loginStatus }) else null)
     }
     @Test fun activationRequiresActualContractConsentAndConfirmsFreshGeneratedCode() = runTest {
         val api = Api(); val service = api.service()
@@ -157,6 +158,100 @@ class LiveTokenTest {
         assertEquals(1, api.paths.count { it.endsWith("TOTPEnrollmentConfirm") })
         fails { restarted.clearAfterBankReconciliation(false) }
         assertEquals(TokenState.Empty, restarted.clearAfterBankReconciliation(true))
+    }
+    @Test fun freshBankAbsenceAllowsOnlyConsentedReplacementOfTheSeedlessAttempt() = runTest {
+        val api = Api()
+        val original = TokenRecord(owner, TokenPhase.REQUESTING)
+        api.store.write(original)
+        api.loginStatus = TokenLoginEnrollment(false, original.localId to original.phase)
+        val service = api.service(recovery = true)
+        assertEquals(TokenState.Restartable, service.snapshot())
+        fails { service.enroll(true) }; assertTrue(api.paths.isEmpty())
+        service.contract()
+        assertSame(original, api.store.value)
+        fails { service.enroll(false) }; assertSame(original, api.store.value)
+        assertEquals(TokenState.Active, service.enroll(true))
+        assertNotEquals(original.localId, api.store.value!!.localId)
+        assertEquals(1, api.paths.count { it.endsWith("TOTPEnroll") })
+        assertEquals(1, api.paths.count { it.endsWith("TOTPEnrollmentConfirm") })
+    }
+    @Test fun staleMissingOrPositiveLoginStatusCannotReplaceTheAttemptOrAnExistingSeed() = runTest {
+        for (enrolled in listOf(false, true, null)) {
+            for (fresh in listOf(false, true)) {
+                val api = Api()
+                val original = TokenRecord(owner, TokenPhase.REQUESTING)
+                api.store.write(original)
+                api.loginStatus = TokenLoginEnrollment(enrolled, (if (fresh) original.localId else "older-attempt") to original.phase)
+                val service = api.service(recovery = true)
+                val expected = if (!fresh) TokenState.RecoveryLogin else when (enrolled) {
+                    false -> TokenState.Restartable; true -> TokenState.BankEnrolled; null -> TokenState.Unknown
+                }
+                assertEquals(expected, service.snapshot())
+                service.contract()
+                if (!fresh || enrolled != false) { fails { service.enroll(true) }; assertSame(original, api.store.value) }
+            }
+        }
+        for (phase in TokenPhase.entries) {
+            val api = Api()
+            val original = TokenRecord(owner, phase, TotpParameters(seed), JsonPrimitive(42))
+            api.store.write(original)
+            api.loginStatus = TokenLoginEnrollment(false, original.localId to original.phase)
+            val service = api.service(recovery = true)
+            assertNotEquals(TokenState.Restartable, service.snapshot())
+            service.contract(); fails { service.enroll(true) }
+            assertSame(original, api.store.value)
+        }
+    }
+    @Test fun explicitConfirmationRecoveryUsesTheSameBankEnrollmentAfterFreshLogin() = runTest {
+        val api = Api()
+        val original = TokenRecord(owner, TokenPhase.CONFIRMING, TotpParameters(seed), JsonPrimitive(42))
+        api.store.write(original)
+        api.loginStatus = TokenLoginEnrollment(true, original.localId to original.phase)
+        val service = api.service(recovery = true)
+        assertEquals(TokenState.ConfirmationPending, service.snapshot())
+        assertTrue(api.paths.isEmpty())
+        assertEquals(TokenState.Active, service.resumeConfirmation())
+        assertEquals(listOf(BankProtocol.API + "device/TOTPEnrollmentConfirm"), api.paths)
+        assertEquals(obj("""{"TOTPId":42,"TOTPValue":"287082"}"""), api.bodies.single())
+        assertSame(original.parameters, api.store.value!!.parameters)
+        assertNotEquals(original.localId, api.store.value!!.localId)
+    }
+    @Test fun uncertainRecoveryConfirmationConsumesLoginEvidenceAndRetainsTheSecret() = runTest {
+        val api = Api().apply { fail = "TOTPEnrollmentConfirm" }
+        val original = TokenRecord(owner, TokenPhase.CONFIRMING, TotpParameters(seed), JsonPrimitive(42))
+        api.store.write(original)
+        api.loginStatus = TokenLoginEnrollment(false, original.localId to original.phase)
+        fails { api.service(recovery = true).resumeConfirmation() }
+        val interrupted = api.store.value!!
+        assertEquals(TokenPhase.CONFIRMING, interrupted.phase)
+        assertSame(original.parameters, interrupted.parameters)
+        assertNotEquals(original.localId, interrupted.localId)
+        val reopened = api.service(recovery = true)
+        assertEquals(TokenState.RecoveryLogin, reopened.snapshot())
+        fails { reopened.resumeConfirmation() }; fails { reopened.enroll(true) }
+        assertEquals(1, api.paths.size)
+        api.loginStatus = TokenLoginEnrollment(false, interrupted.localId to interrupted.phase)
+        api.fail = null
+        assertEquals(TokenState.Active, api.service(recovery = true).resumeConfirmation())
+        assertEquals(2, api.paths.size)
+    }
+    @Test fun phaseChangesAndAccountSwitchesInvalidateFreshBankReconciliation() = runTest {
+        val api = Api()
+        val original = TokenRecord(owner, TokenPhase.REQUESTING)
+        api.store.write(original)
+        api.loginStatus = TokenLoginEnrollment(false, original.localId to original.phase)
+        val service = api.service(recovery = true)
+        api.store.write(original.withPhase(TokenPhase.CHALLENGE))
+        assertEquals(TokenState.RecoveryLogin, service.snapshot())
+        service.contract(); fails { service.enroll(true) }
+        api.store.write(original)
+        api.account = TokenAccount("another-user", "another-customer", "device-1")
+        fails { service.enroll(true) }
+        val other = api.service(recovery = true)
+        assertEquals(TokenState.DifferentOwner, other.snapshot())
+        other.contract(); fails { other.enroll(true) }
+        assertSame(original, api.store.value)
+        assertTrue(api.paths.none { it.endsWith("TOTPEnroll") })
     }
     @Test fun failedDurableStorageCannotSendEnrollmentOrClaimActivation() = runTest {
         val api = Api(); val service = api.service(); service.contract()

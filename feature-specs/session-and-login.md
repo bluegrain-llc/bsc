@@ -15,14 +15,19 @@ choice is persisted independently from terms. Declining continues to bank login.
 Enabled assistance uses Android’s one-message User Consent, without broad SMS
 permissions or inbox access. After message approval an SMS-only login or Token BSC activation step can continue automatically once. Security questions, unlinking, transfers, payments and other changes retain explicit verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens the live home even if a demo session was previously stored.
 The normal configured home has a compact sage welcome above the primary Log in
-action, optional other-account action and lime Token BSC row. The three regions
+action and optional other-account action. Token status and setup/recovery appear above accounts after login, without a login-time warning modal. The three regions
 are measured to center the complete action group within the content viewport,
 reserving space for welcome and supporting digital-services/independent-app
-text. Content that exceeds the viewport scrolls at its natural text size. Token
-status and help share one compact button beside a separate disclosure; expanding
-retains the full notice and makes no bank request. Other screens retain their
-existing token presentation.
-The explicit Set up Token BSC action opens the same manual/saved-access entry when sign-in is needed or reveals a pending bank challenge. Trusted authentication returns directly to the actual token contract; cancelling manual entry cancels that return. Startup alone never prompts or submits login. A confirmed local token hides setup/help on signed-out and authenticated home. Settings alone shows status/revocation; local phase presentation neither discloses the owner nor grants bank authentication.
+text. Content that exceeds the viewport scrolls at its natural text size. The account-home token notice retains its existing disclosure and help action; expanding it makes no bank request. Signed-out home and missing-configuration entry have no token notice or login shortcut.
+The explicit Set up Token BSC action in Settings or bank-verification help opens the same manual/saved-access entry when sign-in is needed or reveals a pending bank challenge. Trusted authentication returns to token management, loading the actual contract automatically for new or bank-reconciled seedless setup; cancelling manual entry cancels that return. Startup alone never prompts or submits login. Normal login returns to accounts even when token recovery is pending. A confirmed local token hides setup/help on authenticated home. Settings alone shows status/revocation; local phase presentation neither discloses the owner nor grants bank authentication.
+Fresh trusted login also retains the optional bank enrollment status, bound to
+the token attempt ID/phase read before login began. Native token recovery can
+use an explicit negative bank status for a seedless interrupted attempt after
+renewed contract consent; it never infers absence from an omitted flag or reuses
+older status for a newer attempt. Saved confirmation recovery needs the same
+fresh-login binding and an explicit confirmation action. Neither login nor
+opening recovery creates, confirms or unlinks a token by itself.
+
 Without saved access, tapping opens a secure, scrollable username/password/Remember login dialog without biometrics or a
 bank request. With saved access, the primary action names the bound username
 when its preview is available, otherwise uses a generic login label, and
@@ -90,7 +95,6 @@ eligibility failures remain local Unavailable status.
 | <a id="login-exit"></a>login-exit | [Activity finished](ui/glossary.md#s-exited); [Session and entry lifecycle](session-and-login.md#behavior) | — |
 | <a id="login-entry"></a>login-entry | [Entering credentials](ui/glossary.md#s-credentials) | [credentials](ui/layouts.md#credentials) |
 | <a id="login-biometric"></a>login-biometric | [Biometric approval pending](ui/glossary.md#s-biometric) | [biometric](ui/layouts.md#biometric) |
-| <a id="login-token"></a>login-token | [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) | — |
 | <a id="login-recovery"></a>login-recovery | [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) | — |
 | <a id="login-setup"></a>login-setup | [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) | — |
 | <a id="login-privacy"></a>login-privacy | [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) | — |
@@ -142,23 +146,17 @@ eligibility failures remain local Unavailable status.
 | login-home | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-home](#login-home) |
 | login-blocked | [Dismiss feedback](ui/glossary.md#a-ack-error) | [signed-out-feedback](ui/layouts.md#signed-out-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-blocked](#login-blocked) |
 | login-entry | [Dismiss feedback](ui/glossary.md#a-ack-error) | [credentials-feedback](ui/layouts.md#credentials-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [login-entry](#login-entry) |
-| login-home | [Open another journey](ui/glossary.md#a-other) | [signed-out-token-help](ui/layouts.md#signed-out-token-help) | Only without confirmed active [local token status](ui/glossary.md#c-token-status). [Native token help](ui/glossary.md#c-token-help) · [Invoking context](ui/glossary.md#c-return-context); Main home only; open native management over retained signed-out home; no login or enrollment inferred.| [login-token](#login-token) |
-| login-blocked | [Open another journey](ui/glossary.md#a-other) | [signed-out-blocked-token-help](ui/layouts.md#signed-out-blocked-token-help) | Only without confirmed active [local token status](ui/glossary.md#c-token-status). [Native token help](ui/glossary.md#c-token-help) · [Connection configuration](ui/glossary.md#c-config); Main home notice/entry remains present without integration; native-token eligibility and unavailable configuration remain its boundary.| [login-token](#login-token) |
-| login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only when opened from configured signed-out home; no trusted bank session established. | [login-home](#login-home) |
-| login-token | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Credentials](ui/glossary.md#c-credentials); Configured client without saved access: open existing manual login and remember the explicit return to [native token management](ui/glossary.md#c-token-help). | [login-entry](#login-entry) |
-| login-token | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Saved access](ui/glossary.md#c-saved); Configured client with saved access: request explicit biometric approval for login and remember the return to [native token management](ui/glossary.md#c-token-help). | [login-biometric](#login-biometric) |
-| login-token | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Connection configuration](ui/glossary.md#c-config); Missing integration: retain blocked home, without login, biometrics or enrollment. | [login-blocked](#login-blocked) |
-| login-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); Only when opened from configuration-blocked home; installed integration remains unavailable. | [login-blocked](#login-blocked) |
+| login-settings | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Credentials](ui/glossary.md#c-credentials); Configured client without saved access: open existing manual login and remember the explicit return to [native token management](ui/glossary.md#c-token-help). | [login-entry](#login-entry) |
+| login-settings | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Saved access](ui/glossary.md#c-saved); Configured client with saved access: request explicit biometric approval for login and remember the return to [native token management](ui/glossary.md#c-token-help). | [login-biometric](#login-biometric) |
+| login-settings | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Connection configuration](ui/glossary.md#c-config); Missing integration: retain blocked home, without login, biometrics or enrollment. | [login-blocked](#login-blocked) |
 | login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure shows a transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
 | login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
 | login-blocked | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no retained subview finishes the Activity despite unavailable integration. | [login-exit](#login-exit) |
 | login-blocked | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); local settings open over the retained blocked home; closing settings restores that context without configuring integration. | [login-settings](#login-settings) |
-| login-blocked | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Connection configuration](ui/glossary.md#c-config); set FAQ-open flag, but failed setup leaves a null client, so no bank read occurs and setup guidance remains visible; hide home token notice and disable FAQ. | [login-blocked-faq](#login-blocked-faq) |
+| login-blocked | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Connection configuration](ui/glossary.md#c-config); set FAQ-open flag, but failed setup leaves a null client, so no bank read occurs and setup guidance remains visible; disable FAQ; the signed-out entry has no token notice. | [login-blocked-faq](#login-blocked-faq) |
 | login-blocked-faq | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Invoking context](ui/glossary.md#c-return-context) · [Connection configuration](ui/glossary.md#c-config); top-bar or system Back clears FAQ-open flag first; this interaction does not finish the Activity. | [login-blocked](#login-blocked) |
 | login-blocked-faq | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); closing local settings restores the blocked FAQ-request context, still without a successful FAQ read. | [login-settings](#login-settings) |
 | login-blocked-faq | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); browser continuation retains the FAQ-open flag and blocked native integration; failed launch shows transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment, retaining this same context. | [login-blocked-faq](#login-blocked-faq) |
-| login-home | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-token-expand](ui/layouts.md#signed-out-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); show or hide full notice without a bank request; remeasure the [home action group](ui/glossary.md#c-home-actions), reserving neighbouring [welcome](ui/glossary.md#c-welcome) content or allowing scrolling. | [login-home](#login-home) |
-| login-blocked | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-blocked-token-expand](ui/layouts.md#signed-out-blocked-token-expand) | [Token BSC notice](ui/glossary.md#c-token-notice); preserve unavailable connection state. | [login-blocked](#login-blocked) |
 | login-home | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-home](#login-home) |
 | login-blocked | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-blocked](#login-blocked) |
 | login-blocked-faq | [Toggle choice](ui/glossary.md#a-toggle) | [signed-out-overflow](ui/layouts.md#signed-out-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [login-blocked-faq](#login-blocked-faq) |
@@ -175,11 +173,10 @@ flowchart TD
     n6["Activity finished"]
     n7["Entering credentials"]
     n8["Biometric approval pending"]
-    n9["Native token help"]
-    n10["Official password recovery"]
-    n11["Enrollment and required setup"]
-    n12["Privacy information"]
-    n13["Settings and public FAQ"]
+    n9["Official password recovery"]
+    n10["Enrollment and required setup"]
+    n11["Privacy information"]
+    n12["Settings and public FAQ"]
     x0["Accounts ready"]
     x1["Manual challenge"]
     x2["Bank terms pending"]
@@ -188,7 +185,7 @@ flowchart TD
     n1 -->|"Back"| n0
     n0 -->|"Toggle choice"| n0
     n0 -->|"Choose language"| n0
-    n0 -->|"Open privacy"| n12
+    n0 -->|"Open privacy"| n11
     n0 -->|"Accept and continue"| n2
     n0 -->|"Accept and continue"| n3
     n0 -->|"Request failure"| n0
@@ -202,14 +199,14 @@ flowchart TD
     n3 -->|"Open login"| n7
     n3 -->|"Launch"| n4
     n4 -->|"Launch"| n4
-    n3 -->|"Open settings"| n13
-    n3 -->|"Open FAQ"| n13
+    n3 -->|"Open settings"| n12
+    n3 -->|"Open FAQ"| n12
     n7 -->|"Edit value"| n7
     n7 -->|"Edit value"| n7
     n7 -->|"Change password display"| n7
     n7 -->|"Toggle choice"| n7
     n7 -->|"Forget saved access"| n7
-    n7 -->|"Recover access"| n10
+    n7 -->|"Recover access"| n9
     n7 -->|"Recover access"| n7
     n7 -->|"Back"| n3
     n7 -->|"Submit login"| n8
@@ -217,33 +214,27 @@ flowchart TD
     n7 -->|"Request failure"| n7
     n7 -->|"Challenge required"| x1
     n7 -->|"Contract required"| x2
-    n7 -->|"Enrollment or setup required"| n11
+    n7 -->|"Enrollment or setup required"| n10
     n8 -->|"System prompt canceled"| n7
     n8 -->|"System prompt approved"| x0
     n8 -->|"Request failure"| n7
     n8 -->|"Challenge required"| x1
     n8 -->|"Contract required"| x2
-    n8 -->|"Enrollment or setup required"| n11
+    n8 -->|"Enrollment or setup required"| n10
     n3 -->|"Dismiss feedback"| n3
     n4 -->|"Dismiss feedback"| n4
     n7 -->|"Dismiss feedback"| n7
-    n3 -->|"Open another journey"| n9
-    n4 -->|"Open another journey"| n9
-    n9 -->|"Native token closed"| n3
-    n9 -->|"Token sign-in handoff"| n7
-    n9 -->|"Token sign-in handoff"| n8
-    n9 -->|"Token sign-in handoff"| n4
-    n9 -->|"Native token closed"| n4
+    n12 -->|"Token sign-in handoff"| n7
+    n12 -->|"Token sign-in handoff"| n8
+    n12 -->|"Token sign-in handoff"| n4
     n4 -->|"Open official channel"| n4
     n3 -->|"Back"| n6
     n4 -->|"Back"| n6
-    n4 -->|"Open settings"| n13
+    n4 -->|"Open settings"| n12
     n4 -->|"Open FAQ"| n5
     n5 -->|"Back"| n4
-    n5 -->|"Open settings"| n13
+    n5 -->|"Open settings"| n12
     n5 -->|"Open official channel"| n5
-    n3 -->|"Toggle choice"| n3
-    n4 -->|"Toggle choice"| n4
     n3 -->|"Toggle choice"| n3
     n4 -->|"Toggle choice"| n4
     n5 -->|"Toggle choice"| n5
@@ -260,11 +251,10 @@ flowchart TD
 | n6 | [login-exit](#login-exit) · [Activity finished](ui/glossary.md#s-exited); [Session and entry lifecycle](session-and-login.md#behavior) |
 | n7 | [login-entry](#login-entry) · [Entering credentials](ui/glossary.md#s-credentials) |
 | n8 | [login-biometric](#login-biometric) · [Biometric approval pending](ui/glossary.md#s-biometric) |
-| n9 | [login-token](#login-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
-| n10 | [login-recovery](#login-recovery) · [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) |
-| n11 | [login-setup](#login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) |
-| n12 | [login-privacy](#login-privacy) · [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) |
-| n13 | [login-settings](#login-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) |
+| n9 | [login-recovery](#login-recovery) · [Official password recovery](ui/glossary.md#s-recovery); [Official recovery](session-and-login.md#behavior) |
+| n10 | [login-setup](#login-setup) · [Enrollment and required setup](ui/glossary.md#s-enrollment); [Enrollment, approval and required setup](session-and-login.md#behavior) |
+| n11 | [login-privacy](#login-privacy) · [Privacy information](ui/glossary.md#s-privacy); [Privacy information](language-and-accessibility.md#behavior) |
+| n12 | [login-settings](#login-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and public FAQ](language-and-accessibility.md#behavior) |
 | x0 | [accounts](accounts-and-history.md#accounts) |
 | x1 | [authorize-login](bank-authorization.md#authorize-login) |
 | x2 | [auth-login-contract](bank-authorization.md#auth-login-contract) |
@@ -385,7 +375,7 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 - Other-account login opens editable manual credentials without biometric unlock: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:useAnotherAccountOpensEditableManualLoginWithoutBiometrics
 
-- Measured signed-out action group, expanded token guidance, welcome and independent-app explanation remain readable and nonoverlapping across all seven languages at normal and 150% text size without requests: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests
+- Measured signed-out login actions without token shortcuts, welcome and independent-app explanation remain readable and nonoverlapping across all seven languages at normal and 150% text size without requests: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:signedOutWelcomeFitsAllLanguagesAndTextSizesWithoutRequests
 - Saved-login primary and other-account actions fit all seven languages at normal and large text; biometrics still require an explicit primary-action tap: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:savedLoginActionsFitAllLanguagesAndRequireAnExplicitBiometricTap
 
 - Transfer preparation LOGIN_REQUIRED responses close the parent session through the session-expiry callback without quote or money requests: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests,loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending

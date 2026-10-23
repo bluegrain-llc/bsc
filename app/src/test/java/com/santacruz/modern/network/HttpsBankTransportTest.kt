@@ -6,12 +6,21 @@ import java.io.ByteArrayOutputStream
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import java.io.InputStream
+import java.io.OutputStream
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
 import org.junit.Test
 
 /** Exercises production transport code with an in-process connection, never the bank. */
 class HttpsBankTransportTest {
-    internal class Connection(val status: Int, bytes: ByteArray) : HttpsURLConnection(URL(BankProtocol.ORIGIN)) {
+    internal open class Connection(val status: Int, bytes: ByteArray) : HttpsURLConnection(URL(BankProtocol.ORIGIN)) {
         var streamClosed = false
         val input = object : ByteArrayInputStream(bytes) {
             override fun close() { streamClosed = true; super.close() }
@@ -20,9 +29,9 @@ class HttpsBankTransportTest {
         var disconnected = false
         var responseFailure: java.io.IOException? = null
         override fun getResponseCode(): Int { responseFailure?.let { throw it }; return status }
-        override fun getInputStream() = input
+        override fun getInputStream(): InputStream = input
         override fun getErrorStream() = input
-        override fun getOutputStream() = sent
+        override fun getOutputStream(): OutputStream = sent
         override fun getContentType() = "application/json"
         override fun getHeaderField(name: String?) = if (name == "Location") "https://untrusted.example/collect" else null
         override fun connect() = Unit
@@ -31,6 +40,71 @@ class HttpsBankTransportTest {
         override fun getCipherSuite() = "TLS_FAKE_TEST_ONLY"
         override fun getLocalCertificates(): Array<java.security.cert.Certificate>? = null
         override fun getServerCertificates(): Array<java.security.cert.Certificate> = emptyArray()
+    }
+
+    @Test fun officialJsonHeadersAndProofSocketTimeoutsArePreserved() = runBlocking {
+        val connection = Connection(200, "{}".toByteArray())
+        HttpsBankTransport { connection }.execute(BankRequest("POST", BankProtocol.ORIGIN + "/fixture",
+            "{}", timeoutMillis = 120_000, overallTimeoutMillis = 120_000))
+        assertEquals("application/json, text/plain, */*", connection.getRequestProperty("Accept"))
+        assertEquals("application/json;charset=utf-8", connection.getRequestProperty("Content-Type"))
+        assertEquals(120_000, connection.connectTimeout)
+        assertEquals(120_000, connection.readTimeout)
+        val pdf = Connection(200, byteArrayOf())
+        HttpsBankTransport { pdf }.execute(BankRequest("GET", BankProtocol.ORIGIN + "/fixture",
+            responseType = BankResponseType.PDF))
+        assertEquals("application/pdf, application/json", pdf.getRequestProperty("Accept"))
+        assertEquals(20_000, pdf.connectTimeout)
+        assertEquals(30_000, pdf.readTimeout)
+    }
+
+    private class BlockingConnection(val stage: String) : Connection(200, byteArrayOf()) {
+        val started = CompletableDeferred<Unit>()
+        val released = CountDownLatch(1)
+        fun block() {
+            started.complete(Unit)
+            check(released.await(5, TimeUnit.SECONDS)) { "Transport failed to disconnect blocked I/O" }
+            throw IOException("Synthetic disconnected I/O")
+        }
+        override fun getResponseCode(): Int { if (stage == "headers") block(); return status }
+        override fun getInputStream(): InputStream = object : InputStream() {
+            override fun read(): Int { block(); return -1 }
+        }
+        override fun getOutputStream(): OutputStream = object : OutputStream() {
+            override fun write(value: Int) { block() }
+        }
+        override fun disconnect() { super.disconnect(); released.countDown() }
+    }
+
+    @Test fun completeDeadlineDisconnectsBlockedSendHeadersAndBodyWithoutRetry() = runBlocking {
+        BankTls.socketFactory // Initialize platform TLS before the short synthetic deadline.
+        for (stage in listOf("send", "headers", "body")) {
+            val connection = BlockingConnection(stage)
+            var opens = 0
+            val pending = async {
+                runCatching {
+                    HttpsBankTransport { opens++; connection }.execute(BankRequest("POST",
+                        BankProtocol.ORIGIN + "/fixture", if (stage == "send") "{}" else null,
+                        overallTimeoutMillis = 1_000))
+                }
+            }
+            connection.started.await()
+            assertTrue(pending.await().exceptionOrNull() is SocketTimeoutException)
+            assertTrue(connection.disconnected)
+            assertEquals(1, opens)
+        }
+    }
+
+    @Test fun callerCancellationDisconnectsWithoutBecomingANetworkTimeout() = runBlocking {
+        val connection = BlockingConnection("headers")
+        val pending = async {
+            HttpsBankTransport { connection }.execute(BankRequest("GET", BankProtocol.ORIGIN + "/fixture",
+                overallTimeoutMillis = 120_000))
+        }
+        connection.started.await()
+        pending.cancelAndJoin()
+        assertTrue(pending.isCancelled)
+        assertTrue(connection.disconnected)
     }
 
     @Test fun jsonResponseLimitCountsUtf8BytesAndClosesSuccessAndErrorStreams() = runBlocking {

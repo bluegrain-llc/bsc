@@ -61,7 +61,11 @@ silently fall back to fixtures.
 ### Diagnostic boundaries
 
 Request/response models redact sensitive representations. Do not log credentials,
-tokens, seeds, OTPs, full bank payloads or binary PDFs. Opaque uncertainty markers
+tokens, seeds, OTPs, full bank payloads or binary PDFs. Token enrollment, proof
+checks and confirmation emit only an allowlisted step name, send/response stage,
+HTTP status and numeric/SEC result codes to local diagnostics; arbitrary codes,
+messages, URLs, session/customer/device identifiers and payloads are excluded.
+Diagnostic failures cannot alter the operation or its uncertainty state. Opaque uncertainty markers
 persist separately under the relevant operation contract.
 
 ### Evidence and external services
@@ -119,6 +123,10 @@ Verify deterministic signing, fixed origin, bounded TLS exception and failure ev
 
 - Official JSON headers and the proof deadline are enforced through the actual transport, including stalled sending, response headers/body and caller cancellation without retry: app/src/test/java/com/santacruz/modern/network/HttpsBankTransportTest.kt:officialJsonHeadersAndProofSocketTimeoutsArePreserved,completeDeadlineDisconnectsBlockedSendHeadersAndBodyWithoutRetry,callerCancellationDisconnectsWithoutBecomingANetworkTimeout
 - The proof call retains its empty body and private session while selecting the complete deadline: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:proofCheckUsesPrivateSessionAndOfficialCompleteDeadline
+
+- Token troubleshooting excludes payloads, messages, arbitrary codes and unrelated operations: app/src/test/java/com/santacruz/modern/network/TokenRequestDiagnosticTest.kt:diagnosticContainsOnlyAllowedStepsStatusAndResultCodes,arbitraryValuesAndMalformedPayloadsNeverEnterDiagnostics
+
+- Actual token response diagnostics run before generic rejection handling; sink failures never change a result or retry the request: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:proofRejectionReportsOnlySanitizedMetadataBeforeThrowing,diagnosticSinkFailureCannotChangeTheBankResultOrCauseARetry
 
 ### presentation-unit (locale, formatting and presentation helpers)
 

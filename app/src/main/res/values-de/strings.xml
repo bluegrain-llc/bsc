@@ -1281,8 +1281,6 @@
     <string name="msg_use_a_fictitious_name_and_account_this_data_is">Verwenden Sie einen fiktiven Namen und ein fiktives Konto. Diese Daten werden nur auf dem Gerät gespeichert.</string>
     <!-- Context: Demo profile and beneficiaries. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/People.kt:38. -->
     <string name="msg_save_a_test_destination">Speichern Sie ein Testziel.</string>
-    <!-- Context: Live card/service balance and payment amount choices. Display: Account/card/receipt data label or fallback title. Distinguish available deposit funds, available credit and fees; values are separate. Source: ui/LiveBankScreen.kt:1670. -->
-    <string name="msg_balance_available">Guthaben verfügbar</string>
     <!-- Context: Live login, accounts and history; Live card/service balance and payment amount choices; Live card details with bank-provided balances and actions. Display: Account/card/receipt data label or fallback title. Distinguish available deposit funds, available credit and fees; values are separate. Source: ui/LiveBankScreen.kt:1231, ui/LiveBankScreen.kt:1670, ui/LiveCardsUi.kt:100. -->
     <string name="msg_credit_available">Verfügbarer Kreditrahmen</string>
     <!-- Context: Normal configured signed-out home, below the centered login actions and digital-services introduction. Display: Small supporting independent-app notice; preserve the bank-code and device-approval requirements. Source: ui/SignedOutWelcome.kt:42. Args: none. -->

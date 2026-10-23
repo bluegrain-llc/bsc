@@ -100,6 +100,7 @@ class MobileBankClient(
     private val monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000L },
     private val tokenCode: (username: String, customerId: String?, deviceId: String) -> String? = { _, _, _ -> null },
     private val tokenRecoveryMarker: () -> Pair<String, TokenPhase>? = { null },
+    private val onTokenRequestDiagnostic: (String) -> Unit = {},
 ) {
     private enum class PendingKind { LOGIN, ENROLLMENT, SETUP }
     private data class PendingOperation(val kind: PendingKind, val path: String, val body: JsonObject, val startedAtMillis: Long = System.currentTimeMillis())
@@ -920,8 +921,15 @@ class MobileBankClient(
         token?.let { headers["X-SII-Authorization"] = it }
         // The official proof check allows two minutes for the complete request.
         val proofTimeout = if (path == PROOF_PATH) 120_000 else null
+        tokenRequestStep(path)?.let { step ->
+            runCatching { onTokenRequestDiagnostic("step=$step stage=send") }
+        }
         val response = transport.execute(BankRequest(method, url, bytes, headers,
             timeoutMillis = proofTimeout, overallTimeoutMillis = proofTimeout?.toLong()))
+        tokenResponseDiagnostic(path, response)?.let { diagnostic ->
+            // Diagnostic failures must never affect a bank operation or its uncertainty state.
+            runCatching { onTokenRequestDiagnostic(diagnostic) }
+        }
         currentCoroutineContext().ensureActive()
         val submitted = method == "POST" && path in setOf(BankProtocol.API + "payments/submitTransaction", BankProtocol.API + "cab/changeCreditCardControl")
         try {

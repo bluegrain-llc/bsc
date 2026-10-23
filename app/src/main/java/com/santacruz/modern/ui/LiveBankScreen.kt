@@ -1242,7 +1242,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     if (account == null) {
                         LocalizedText(message(R.string.msg_your_accounts), style = MaterialTheme.typography.headlineLarge, color = Forest)
                     } else {
-                        LiveIntro(accountDisplayName(account), "${maskAccount(account.number)} · ${account.currency.name}")
+                        LocalizedText(accountDisplayName(account), style = MaterialTheme.typography.headlineLarge, color = Forest)
                         if (historyOpen) LocalizedText(message(R.string.msg_movements_of_this_account),
                             style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("live-history"))
                         LiveBalanceCard(account, balancesHidden, products.firstOrNull { it.account == account }?.type == LiveProductType.CREDIT_CARD)
@@ -1673,7 +1673,7 @@ private fun createLiveClient(context: Context): MobileBankClient {
             com.santacruz.modern.security.EncryptedTokenStore(context).codeFor(username, customer, deviceId)
         }, tokenRecoveryMarker = {
             com.santacruz.modern.security.EncryptedTokenStore(context).read()?.let { it.localId to it.phase }
-        })
+        }, onTokenRequestDiagnostic = { diagnostic -> android.util.Log.i("BscTokenRequest", diagnostic); Unit })
 }
 
 internal fun plainText(html: CharSequence): CharSequence = plainBankText(html)
@@ -1744,7 +1744,7 @@ private fun LiveMessageCard(message: CharSequence) {
 private fun LiveBalanceCard(account: Account, hidden: Boolean = false, credit: Boolean = false) {
     Surface(color = Forest, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LocalizedText(if (credit) message(R.string.msg_credit_available) else message(R.string.msg_balance_available), color = Lime, style = MaterialTheme.typography.labelLarge)
+            if (credit) LocalizedText(message(R.string.msg_credit_available), color = Lime, style = MaterialTheme.typography.labelLarge)
             LocalizedText(if (hidden) "••••••" else liveMoney(account.balanceMinor, account.currency), color = Color.White,
                 style = MaterialTheme.typography.headlineLarge)
             LocalizedText(account.currency.name, color = Lime, style = MaterialTheme.typography.labelSmall)

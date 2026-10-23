@@ -26,7 +26,11 @@ precede the account catalogue, so a long list cannot bury them. Settings, Help a
 Logout are in the toolbar overflow; language selection is inside Settings.
 Recipients/Beneficiaries follows the catalogue.
 
-Tapping an account opens details/actions. History is fetched only after its explicit
+Tapping an account opens details/actions. Details and history show the account
+name without a repeated masked-number/currency subtitle. The balance card shows
+the amount and currency without a deposit-balance caption; credit products retain
+the available-credit label. The separate account-number row keeps its existing
+reveal/hide and copy controls. History is fetched only after its explicit
 history action, also available directly on each home account card; Back returns
 to details from either entry. Per-account loaded rows, pagination, query and
 direction survive Back and reopening without another bank read. Explicit history

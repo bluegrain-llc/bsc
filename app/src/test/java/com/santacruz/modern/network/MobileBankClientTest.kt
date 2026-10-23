@@ -12,6 +12,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MobileBankClientTest {
+    @Test fun proofRejectionReportsOnlySanitizedMetadataBeforeThrowing() = runTest {
+        val transport = FakeTransport(anon,
+            response("""{"Code":"0000","Data":{"Token":"private-fake-token","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""),
+            response("""{"Code":"9999","Message":"Fake internal error","Token":"never-log-this"}""", 500))
+        val diagnostics = mutableListOf<String>()
+        val bank = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
+            DeviceIdentity("fake-device", "Pixel", "Google", "Android"), transport,
+            onTokenRequestDiagnostic = { diagnostics += it })
+        bank.login("fake-user", "fake-password")
+        try { bank.tokenRequester()("POST", PROOF_PATH, buildJsonObject {}, emptyList()); fail("Expected rejection") }
+        catch (failure: BankApiException) { assertEquals("9999", failure.code); assertEquals(500, failure.httpStatus) }
+        assertEquals(listOf("step=proof stage=send", "step=proof stage=response http=500 code=9999 nestedCode=missing"), diagnostics)
+    }
+    @Test fun diagnosticSinkFailureCannotChangeTheBankResultOrCauseARetry() = runTest {
+        val transport = FakeTransport(anon,
+            response("""{"Code":"0000","Data":{"Token":"private-fake-token","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""),
+            response("""{"Code":"204","KeepChecking":false}"""))
+        var observations = 0
+        val bank = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
+            DeviceIdentity("fake-device", "Pixel", "Google", "Android"), transport,
+            onTokenRequestDiagnostic = { observations++; error("Fake diagnostic sink failure") })
+        bank.login("fake-user", "fake-password")
+        val result = bank.tokenRequester()("POST", PROOF_PATH, buildJsonObject {}, emptyList()).jsonObject
+        assertEquals("204", result["Code"]!!.jsonPrimitive.content)
+        assertEquals(2, observations)
+        assertEquals(3, transport.requests.size)
+    }
     @Test fun proofCheckUsesPrivateSessionAndOfficialCompleteDeadline() = runTest {
         val transport = FakeTransport(anon, response("""{"Code":"0000","Data":{"Token":"private-fake-token","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":true}}"""), response("""{"Code":"204","KeepChecking":false}"""))
         val bank = client(transport)

@@ -40,7 +40,16 @@ tokens, passing state preservation and all seven rejection checks. The guarded
 phone updater preserved signing, integration, UID and English app language.
 Terms 2026-10-22.1 require renewed owner acceptance; startup does not accept them
 or initiate bank/biometric actions. This is local evidence only. Code 42 is
-consumed; the next committed candidate is **1.12.14 (43)**.
+consumed; its next committed candidate was **1.12.14 (43)**.
+
+The active-token presentation owner update **1.12.14 (43)** is registered as
+`owner-build-43`, built locally from the merged PR #26 commit. The exact signed
+APK replaced owner-build-42 on fresh network-blocked API 35 emulators with pending
+and active tokens. Both state-preservation checks and all seven rejection checks
+passed. The guarded phone update preserved signing, integration, UID and language.
+Terms 2026-10-22.2 still require owner acceptance; no bank or biometric action was
+automated. This is local verification only. Code 43 is consumed; the next
+committed candidate is **1.12.15 (44)**.
 
 ## Source reconciliation
 
@@ -329,7 +338,7 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.14 (43), above local code 42.
+version; the current forward candidate is 1.12.15 (44), above local code 43.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.

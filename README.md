@@ -70,17 +70,17 @@ for deployment; a website-only update preserves existing APK releases and tags.
 
 ## Build and run
 
-The next private release source is **1.12.16 (45)** in `release/version.json`.
+The next private release source is **1.12.17 (46)** in `release/version.json`.
 [Private release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
 promotion. Prepare versions and release notes through a PR. Owner installation
 uses `update-app.py` with a pinned manifest and preserves existing data. The
 default path consumes the promoted archived APK. An explicit local-build request
 uses the separately documented signed-build/emulator-proof procedure; it never
-assigns a version from a phone. Owner build 1.12.15 (44) used that local path
-for the token recovery and login-entry fix, so the next private candidate advances
+assigns a version from a phone. Owner build 1.12.16 (45) used that local path
+for fresh-bank-login token recovery, so the next private candidate advances
 beyond its registered code. Its exact signed APK
-passed fresh offline API 35 upgrades from owner-build-43 in pending and active
+passed fresh offline API 35 upgrades from owner-build-44 in pending and active
 token states; this records the local scope, not the full release matrix.
 
 The signed-out home has no Token BSC shortcut; the existing notice above accounts remains after normal login without a warning modal. Token BSC setup from Settings or verification help carries its intent through login directly to the bank contract. Pending identity verification checks with the bank immediately when reopened. Fresh bank login status can reopen setup for a seedless interrupted attempt only after the bank explicitly reports no enrollment and renewed contract consent. A saved confirmation can resume explicitly for the same bank enrollment ID after a matching fresh login; uncertainty consumes that login evidence and preserves the seed. Existing bank enrollment and missing/stale status have distinct next-step guidance. No unlink-acknowledgment checkbox or local deletion is offered. Agree and activate covers bank terms and encrypted storage after reaching the contract end; Disagree leaves without enrollment. SMS delivery is selected automatically when eligible, and Android-approved messages may continue the current SMS-only login or token activation step once. Identity verification opens the bank HTTPS page once and checks immediately on return. Manual entry, explicit resend/alternative selection and uncertain-outcome recovery remain available. Other operations retain explicit verification. Once activation is confirmed, normal home and verification screens hide token setup/help. Settings alone shows active status and explicit revocation; generated codes remain internal. Activation and revocation have distinct completion screens. Terms acceptance advances to **2026-10-22.2**.

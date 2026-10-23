@@ -69,6 +69,16 @@ app language; startup succeeded without bank actions or biometric approval.
 This is local evidence only. Code 45 is consumed; the next committed candidate
 is **1.12.17 (46)**.
 
+The proof-check request parity owner update **1.12.17 (46)** is registered as
+`owner-build-46`, retaining its exact signed original and committed source. The
+APK replaced owner-build-45 on fresh network-blocked API 35 emulators with pending
+and active tokens, preserving state and passing all seven rejection checks in
+both cases. Guarded phone installation preserved signing, configuration, UID and
+app language; startup succeeded without bank actions or biometric approval.
+JSON headers and the complete proof-check deadline match the official request
+contract. This local evidence does not establish live bank verification success.
+Code 46 is consumed; the next committed candidate is **1.12.18 (47)**.
+
 ## Source reconciliation
 
 `release/reconciliation.json` identifies the local history and private GitHub
@@ -356,7 +366,7 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.17 (46), above local code 45.
+version; the current forward candidate is 1.12.18 (47), above local code 46.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.

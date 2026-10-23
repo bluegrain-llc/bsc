@@ -41,7 +41,8 @@ jobs:
   candidate:
     needs: compatibility
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    # Every registered baseline/state uses a fresh guest on all three APIs.
+    timeout-minutes: 360
     permissions:
       contents: write
       actions: read

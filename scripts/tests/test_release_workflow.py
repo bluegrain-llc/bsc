@@ -134,14 +134,52 @@ class ReleaseWorkflowTest(unittest.TestCase):
 
     def test_promotion_rehearsal_and_retry_never_rebuild_or_publish(self):
         tag = 'v' + self.lock['version']['versionName']
-        for draft in [True, False]:
-            r = dict(tag_name=tag, draft=draft, prerelease=True, name=tag + ' private preview', body=(self.folder / 'RELEASE-NOTES.md').read_text())
+        for draft, stable in [(True, False), (False, False), (True, True), (False, True)]:
+            r = dict(tag_name=tag, draft=draft, prerelease=not stable,
+                name=tag if stable else tag + ' private preview', body=(self.folder / 'RELEASE-NOTES.md').read_text())
             with patch.object(release, 'private_repository'), patch.object(release,'find_release',return_value=r), patch.object(release,'api') as gh, \
                     patch.object(release,'download',side_effect=lambda _, out: __import__('shutil').copytree(self.folder,out,dirs_exist_ok=True)), \
                     patch.object(release,'successful_run'), patch.object(release,'check_tag'), \
                     patch.object(release,'run',return_value='a'*40+'\n'):
-                release.promote(tag, self.expected, True)
+                release.promote(tag, self.expected, True, stable=stable)
                 self.assertEqual(0, gh.call_count)
+
+    def test_promotion_publishes_only_verified_bytes_in_the_requested_channel(self):
+        tag = 'v' + self.lock['version']['versionName']
+        for stable in [False, True]:
+            r = dict(id=123, tag_name=tag, draft=True)
+            with patch.object(release, 'private_repository'), patch.object(release, 'find_release', return_value=r), \
+                    patch.object(release, 'api') as gh, \
+                    patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)), \
+                    patch.object(release, 'successful_run') as checks, patch.object(release, 'check_tag'), \
+                    patch.object(release, 'run', return_value='a'*40+'\n'):
+                release.promote(tag, self.expected, False, stable=stable)
+                self.assertEqual(2, checks.call_count)
+                gh.assert_called_once_with('releases/123', 'PATCH', dict(draft=False, prerelease=not stable,
+                    name=tag if stable else tag + ' private preview',
+                    body=(self.folder / 'RELEASE-NOTES.md').read_text(), make_latest='true' if stable else 'false'))
+
+    def test_published_channel_cannot_change_during_a_retry(self):
+        tag = 'v' + self.lock['version']['versionName']
+        for stable in [False, True]:
+            r = dict(tag_name=tag, draft=False, prerelease=stable,
+                name=tag + ' private preview' if stable else tag, body=(self.folder / 'RELEASE-NOTES.md').read_text())
+            with patch.object(release, 'private_repository'), patch.object(release, 'find_release', return_value=r), \
+                    patch.object(release, 'api') as gh, \
+                    patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)), \
+                    patch.object(release, 'successful_run'), patch.object(release, 'check_tag'), \
+                    patch.object(release, 'run', return_value='a'*40+'\n'), self.assertRaisesRegex(ValueError, 'channel'):
+                release.promote(tag, self.expected, False, stable=stable)
+            gh.assert_not_called()
+
+    def test_stable_promotion_rejects_missing_evidence_before_publishing(self):
+        (self.folder / self.report).unlink()
+        with patch.object(release, 'private_repository'), patch.object(release, 'find_release', return_value={'draft': True}), \
+                patch.object(release, 'api') as gh, \
+                patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)), \
+                self.assertRaises(FileNotFoundError):
+            release.promote('v' + self.lock['version']['versionName'], self.expected, False, stable=True)
+        gh.assert_not_called()
 
 
 class UpgradeInstrumentationInventoryTest(unittest.TestCase):

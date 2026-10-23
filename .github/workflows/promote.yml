@@ -1,4 +1,4 @@
-name: Promote private preview
+name: Promote private release
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +12,10 @@ on:
         type: string
       dry_run:
         description: Rehearse all promotion checks without publishing
+        default: true
+        type: boolean
+      stable:
+        description: Publish a stable release and mark it Latest
         default: true
         type: boolean
 permissions:
@@ -54,7 +58,9 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
           MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
           DRY_RUN: ${{ inputs.dry_run }}
+          STABLE: ${{ inputs.stable }}
         run: |
           args=()
           if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
+          if [[ "$STABLE" == true ]]; then args+=(--stable); fi
           python3 scripts/ci/release.py promote --tag "$RELEASE_TAG" --manifest-sha256 "$MANIFEST_SHA" "${args[@]}"

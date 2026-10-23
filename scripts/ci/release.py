@@ -312,7 +312,7 @@ def verify_bundle(folder, expected):
     return m
 
 
-def promote(tag, expected, dry_run):
+def promote(tag, expected, dry_run, stable=False):
     private_repository()
     r = find_release(tag)
     with tempfile.TemporaryDirectory(prefix='bsc-promotion-') as temp:
@@ -326,17 +326,19 @@ def promote(tag, expected, dry_run):
             raise ValueError('Promotion must use the exact candidate source and baseline policy.')
         successful_run(m['workflowRunIds']['ci'], m['sourceSha'], 'ci.yml')
         successful_run(m['workflowRunIds']['verification'], m['sourceSha'], 'candidate.yml')
+        name = tag if stable else tag + ' private preview'
+        channel = 'stable release' if stable else 'private preview'
         if not r['draft']:
-            if (not r['prerelease'] or r['name'] != tag + ' private preview'
+            if (r['prerelease'] != (not stable) or r['name'] != name
                     or r['body'] != (folder / 'RELEASE-NOTES.md').read_text()):
-                raise ValueError('Existing publication does not match private preview policy.')
-            print('Already published private preview matches the approved manifest and all bytes.')
+                raise ValueError('Existing publication does not match the requested release channel.')
+            print('Already published ' + channel + ' matches the approved manifest and all bytes.')
         elif dry_run:
             print('Promotion rehearsal passed; draft remains unpublished.')
         else:
-            api('releases/' + str(r['id']), 'PATCH', {'draft': False, 'prerelease': True, 'name': tag + ' private preview',
-                'body': (folder / 'RELEASE-NOTES.md').read_text(), 'make_latest': 'false'})
-            print('Published the existing verified bytes as a private preview.')
+            api('releases/' + str(r['id']), 'PATCH', {'draft': False, 'prerelease': not stable, 'name': name,
+                'body': (folder / 'RELEASE-NOTES.md').read_text(), 'make_latest': 'true' if stable else 'false'})
+            print('Published the existing verified bytes as a ' + channel + '.')
 
 
 def main():
@@ -352,13 +354,14 @@ def main():
     promote_p.add_argument('--tag', required=True)
     promote_p.add_argument('--manifest-sha256', required=True)
     promote_p.add_argument('--dry-run', action='store_true')
+    promote_p.add_argument('--stable', action='store_true', help='Publish a stable release and mark it Latest.')
     a = p.parse_args()
     if a.command == 'prepare':
         prepare(a.directory, a.source, a.ci_run)
     elif a.command == 'seal':
         seal(a.directory)
     else:
-        promote(a.tag, a.manifest_sha256, a.dry_run)
+        promote(a.tag, a.manifest_sha256, a.dry_run, a.stable)
 
 
 if __name__ == '__main__':

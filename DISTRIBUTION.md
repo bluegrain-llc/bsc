@@ -1,7 +1,7 @@
 # Distribution boundaries
 
 The private `dk-bluegrain/bsc` repository owns the application, committed release
-version, automated checks, private APK candidates and explicit preview promotion.
+version, automated checks, private APK candidates and explicit release promotion.
 Follow [publishing/UPDATES.md](publishing/UPDATES.md) for setup, source reconciliation,
 baseline maintenance, release recovery and guarded owner updates.
 

@@ -292,17 +292,19 @@ payload/report hash, tested baseline records and CI/build/verification run IDs.
 It contains no private configuration or credentials. The manifest hash printed by
 the trusted job is the explicit promotion input.
 
-Dispatch **Promote private preview** on `main` with the release tag and expected
-manifest SHA-256. Leave `dry_run=true` for the first rehearsal. Validation checks
+Dispatch **Promote private release** on `main` with the release tag and expected
+manifest SHA-256. Keep `stable=true` for a stable release marked Latest; select
+`stable=false` only for an explicitly requested preview. Leave `dry_run=true`
+for the first rehearsal. Validation checks
 all asset hashes/inventory, packaging, exact successful source CI, extended
 compatibility/signing/upgrade workflow, baseline evidence, tag target and checksum
 file. Missing checks/reports, altered assets, wrong configuration and reused
 versions block advancement. Review the dry-run result, then dispatch with the
-same tag/hash and `dry_run=false` for the single explicit publishing step.
+same tag/hash/channel and `dry_run=false` for the single explicit publishing step.
 
-Promotion publishes the existing private draft as a preview. It never builds or
-signs. A published retry succeeds only if source, preview status, notes and every
-asset still match. The APK is therefore byte-for-byte the tested archived APK.
+Promotion publishes the existing private draft in the selected channel. It never
+builds or signs. A published retry succeeds only if source, selected channel,
+notes and every asset still match. The APK is therefore byte-for-byte the tested archived APK.
 This implementation does not publish a public website release or upload to Play.
 
 ## Owner installation
@@ -395,4 +397,4 @@ version/code. If a tag, lock, asset or manifest conflicts, retain the evidence,
 investigate, and create a new version rather than overwriting. Lost distribution
 keys cannot be recovered through a data-clearing workaround. First rollout order:
 green reconciled CI, verified baseline imports/secrets, successful private draft,
-promotion dry run and negative-gate tests, then explicit preview promotion.
+promotion dry run and negative-gate tests, then explicit release promotion.

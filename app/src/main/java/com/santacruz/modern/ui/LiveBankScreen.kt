@@ -1671,6 +1671,8 @@ private fun createLiveClient(context: Context): MobileBankClient {
         osVersion = "Android", applicationVersion = Build.VERSION.RELEASE),
         tokenCode = { username, customer, deviceId ->
             com.santacruz.modern.security.EncryptedTokenStore(context).codeFor(username, customer, deviceId)
+        }, tokenRecoveryMarker = {
+            com.santacruz.modern.security.EncryptedTokenStore(context).read()?.let { it.localId to it.phase }
         })
 }
 

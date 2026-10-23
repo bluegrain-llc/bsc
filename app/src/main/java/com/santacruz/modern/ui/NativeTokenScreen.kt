@@ -105,7 +105,7 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
         } else if (signInRequired && !localActive) onSignIn?.invoke()
     }
     LaunchedEffect(status, foreground) {
-        if (status == TokenState.Empty && !management && !contractAttempted && foreground) {
+        if (status in setOf(TokenState.Empty, TokenState.Restartable) && !management && !contractAttempted && foreground) {
             contractAttempted = true
             request { contract = service!!.contract() }
         }
@@ -159,10 +159,11 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
         Surface(color = Ivory, modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Page(message(when {
-                    status == TokenState.Empty && contract != null -> R.string.nt_contract
-                    status == TokenState.Unknown -> R.string.nt_state_uncertain
+                    status in setOf(TokenState.Empty, TokenState.Restartable) && contract != null -> R.string.nt_contract
+                    status in setOf(TokenState.Unknown, TokenState.ConfirmationPending, TokenState.BankEnrolled, TokenState.RecoveryLogin) -> R.string.nt_state_uncertain
                     else -> R.string.token_bsc_title
                 }), onBack = { if (!busy) onBack() }) {
+                    if (status == TokenState.Restartable) LocalizedText(message(R.string.nt_bank_no_enrollment), Modifier.testTag("native-token-bank-not-enrolled"))
                     if (status == TokenState.Empty && !management) LocalizedText(message(R.string.nt_intro))
                     if (service == null) {
                         if (signedIn) LocalizedText(message(R.string.nt_unsupported), Modifier.testTag("native-token-ineligible"))
@@ -173,7 +174,7 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                             Modifier.testTag("native-token-signin"))
                     }
                     when (val current = status) {
-                        TokenState.Empty -> {
+                        TokenState.Empty, TokenState.Restartable -> {
                             if (management) {
                                 LocalizedText(message(if (revoked) R.string.nt_revoked else R.string.nt_not_active),
                                     Modifier.testTag(if (revoked) "native-token-revoked" else "native-token-inactive"), style = MaterialTheme.typography.titleLarge)
@@ -239,8 +240,16 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
                                 if (mediaFailed) TextButton(onClick = { request { media = service!!.media(); mediaLoaded = true; mediaFailed = false } }, enabled = !busy) { LocalizedText(message(R.string.bank_verification_method)) }
                             } else LocalizedText(message(R.string.nt_unsupported))
                         }
-                        TokenState.Unknown -> {
-                            LocalizedText(message(R.string.nt_unknown), Modifier.testTag("native-token-unknown"))
+                        TokenState.Unknown, TokenState.RecoveryLogin, TokenState.BankEnrolled, TokenState.ConfirmationPending -> {
+                            LocalizedText(message(when (current) {
+                                TokenState.RecoveryLogin -> R.string.nt_recovery_login
+                                TokenState.BankEnrolled -> R.string.nt_recovery_bank_linked
+                                TokenState.ConfirmationPending -> R.string.nt_recovery_confirm
+                                else -> R.string.nt_unknown
+                            }), Modifier.testTag("native-token-unknown"))
+                            if (current == TokenState.ConfirmationPending) LargeButton(message(R.string.nt_confirm), {
+                                request(prepareSms = true) { status = service!!.resumeConfirmation() }
+                            }, Modifier.testTag("native-token-resume-confirm"), enabled = !busy)
                             LargeButton(message(R.string.nt_done), onBack, Modifier.testTag("native-token-done"), enabled = !busy)
                         }
                         TokenState.DifferentOwner -> LocalizedText(message(R.string.nt_wrong_owner))

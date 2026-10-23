@@ -12,6 +12,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MobileBankClientTest {
+    @Test fun tokenEnrollmentStatusIsBoundToTheMarkerBeforeLoginAndClearedWithSession() = runTest {
+        val phase = com.santacruz.modern.security.TokenPhase.REQUESTING
+        var marker = "before-login" to phase
+        var reads = 0
+        val responses = FakeTransport(anon, response("""{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","hasTotpEnrolled":false}}"""))
+        val transport = BankTransport { request ->
+            if (request.url.contains("/auth/api/auth/init/")) marker = "new-attempt" to phase
+            responses.execute(request)
+        }
+        val bank = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
+            DeviceIdentity("fake-device", "Pixel", "Google", "Android"), transport,
+            tokenRecoveryMarker = { reads++; marker })
+        bank.login("fake-user", "fake-password")
+        val evidence = bank.tokenEnrollmentFromLogin()!!
+        assertEquals(false, evidence.enrolled)
+        assertEquals("before-login" to phase, evidence.marker)
+        assertEquals(1, reads)
+        bank.clearSession()
+        try { bank.tokenEnrollmentFromLogin(); fail("Closed session exposed reconciliation") }
+        catch (_: BankApiException) { }
+    }
+    @Test fun missingTokenEnrollmentFlagNeverMeansNoTokenIsEnrolled() = runTest {
+        val transport = FakeTransport(anon, response("""{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer"}}"""))
+        val bank = client(transport)
+        bank.login("fake-user", "fake-password")
+        assertNull(bank.tokenEnrollmentFromLogin()!!.enrolled)
+    }
     private class FakeTransport(vararg responses: BankHttpResponse) : BankTransport {
         val responses = ArrayDeque(responses.toList())
         val requests = mutableListOf<BankRequest>()

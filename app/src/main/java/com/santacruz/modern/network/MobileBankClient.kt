@@ -2,6 +2,7 @@ package com.santacruz.modern.network
 
 import com.santacruz.modern.R
 import com.santacruz.modern.security.TokenAccount
+import com.santacruz.modern.security.TokenPhase
 import com.santacruz.modern.i18n.*
 import com.santacruz.modern.data.Account
 import com.santacruz.modern.data.Currency
@@ -86,6 +87,11 @@ data class BankTokenMedium(val shortName: String, val label: String, val support
     override fun toString() = "BankTokenMedium($shortName, [redacted])"
 }
 
+/** Bank response bound to the local revision that existed before this login began. */
+internal class TokenLoginEnrollment(val enrolled: Boolean?, val marker: Pair<String, TokenPhase>?) {
+    override fun toString() = "TokenLoginEnrollment([redacted])"
+}
+
 /** Compatible mobile protocol. User password/session are memory-only and never logged. */
 class MobileBankClient(
     private val configuration: ClientSigningConfiguration,
@@ -93,6 +99,7 @@ class MobileBankClient(
     private val transport: BankTransport = HttpsBankTransport(),
     private val monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000L },
     private val tokenCode: (username: String, customerId: String?, deviceId: String) -> String? = { _, _, _ -> null },
+    private val tokenRecoveryMarker: () -> Pair<String, TokenPhase>? = { null },
 ) {
     private enum class PendingKind { LOGIN, ENROLLMENT, SETUP }
     private data class PendingOperation(val kind: PendingKind, val path: String, val body: JsonObject, val startedAtMillis: Long = System.currentTimeMillis())
@@ -110,6 +117,8 @@ class MobileBankClient(
     private var tokenUsername: String? = null
     private var tokenCustomerId: String? = null
     private var tokenPersonal = true
+    private var tokenMarkerAtLogin: Pair<String, TokenPhase>? = null
+    private var tokenLoginEnrollment: TokenLoginEnrollment? = null
     private var trustedDevice = false
     private var accountTypes = emptyMap<String, String>()
     private var statementAccounts = emptyMap<String, Set<Currency>>()
@@ -164,6 +173,11 @@ class MobileBankClient(
     }
     fun tokenSession(): Long = synchronized(stateLock) { tokenAccount(); generation }
 
+    internal fun tokenEnrollmentFromLogin(): TokenLoginEnrollment? = synchronized(stateLock) {
+        tokenAccount()
+        tokenLoginEnrollment
+    }
+
     internal fun tokenRequester(): suspend (String, String, JsonObject?, List<Pair<String, String>>) -> JsonElement {
         val expected = tokenSession()
         return { method, path, body, parameters ->
@@ -192,7 +206,10 @@ class MobileBankClient(
     suspend fun login(userName: String, password: String): LoginResult {
         require(userName.isNotBlank() && password.isNotEmpty())
         return operation(reset = true, clearOnFailure = true) { current ->
-            state(current) { tokenUsername = userName }
+            val marker = try { tokenRecoveryMarker() }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { null }
+            state(current) { tokenUsername = userName; tokenMarkerAtLogin = marker }
             ensureAnonymous(current)
             val body = buildJsonObject {
                 put("AppId", configuration.appId)
@@ -683,6 +700,7 @@ class MobileBankClient(
         mfaContext = JsonObject(emptyMap())
         deliveryMedia = emptyMap()
         tokenUsername = null; tokenCustomerId = null; tokenPersonal = true
+        tokenMarkerAtLogin = null; tokenLoginEnrollment = null
     }
 
     private suspend fun <T> operation(
@@ -820,6 +838,9 @@ class MobileBankClient(
                 privateToken = token
                 tokenCustomerId = data.text("customerId")?.takeIf(String::isNotBlank)
                 tokenPersonal = data["IsPersonalUser"].bankBoolean() != false
+                // A stored response reused after device approval is not a fresh token-status read.
+                tokenLoginEnrollment = if (approvalConfirmed) null else
+                    TokenLoginEnrollment(data["hasTotpEnrolled"].bankBoolean(), tokenMarkerAtLogin)
                 pendingToken = null
                 trustedDevice = true
                 approvalData = null

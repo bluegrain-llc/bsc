@@ -19,7 +19,15 @@ action and optional other-account action. Token status and setup/recovery appear
 are measured to center the complete action group within the content viewport,
 reserving space for welcome and supporting digital-services/independent-app
 text. Content that exceeds the viewport scrolls at its natural text size. The account-home token notice retains its existing disclosure and help action; expanding it makes no bank request. Signed-out home and missing-configuration entry have no token notice or login shortcut.
-The explicit Set up Token BSC action in Settings or bank-verification help opens the same manual/saved-access entry when sign-in is needed or reveals a pending bank challenge. Trusted authentication returns directly to the actual token contract; cancelling manual entry cancels that return. Startup alone never prompts or submits login. Normal login returns to accounts even when token recovery is pending. A confirmed local token hides setup/help on authenticated home. Settings alone shows status/revocation; local phase presentation neither discloses the owner nor grants bank authentication.
+The explicit Set up Token BSC action in Settings or bank-verification help opens the same manual/saved-access entry when sign-in is needed or reveals a pending bank challenge. Trusted authentication returns to token management, loading the actual contract automatically for new or bank-reconciled seedless setup; cancelling manual entry cancels that return. Startup alone never prompts or submits login. Normal login returns to accounts even when token recovery is pending. A confirmed local token hides setup/help on authenticated home. Settings alone shows status/revocation; local phase presentation neither discloses the owner nor grants bank authentication.
+Fresh trusted login also retains the optional bank enrollment status, bound to
+the token attempt ID/phase read before login began. Native token recovery can
+use an explicit negative bank status for a seedless interrupted attempt after
+renewed contract consent; it never infers absence from an omitted flag or reuses
+older status for a newer attempt. Saved confirmation recovery needs the same
+fresh-login binding and an explicit confirmation action. Neither login nor
+opening recovery creates, confirms or unlinks a token by itself.
+
 Without saved access, tapping opens a secure, scrollable username/password/Remember login dialog without biometrics or a
 bank request. With saved access, the primary action names the bound username
 when its preview is available, otherwise uses a generic login label, and

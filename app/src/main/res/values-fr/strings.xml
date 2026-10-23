@@ -1759,7 +1759,7 @@
     <string name="bank_verification_method">Méthode de vérification</string>
     <!-- Context: Live token entry. Display: action opening native token management. Source: ui/TokenBscHelp.kt:117. Args: none. -->
     <string name="nt_manage">Token BSC sur ce téléphone</string>
-    <!-- Context: Native token setup with no local enrollment. Display: Enrollment overview and bank eligibility boundary; omitted for pending, active and uncertain records. Source: ui/NativeTokenScreen.kt:166. Args: none. -->
+    <!-- Context: Native token setup with no local enrollment. Display: General enrollment overview and bank eligibility boundary; omitted for bank-reconciled restart, pending, active and unreconciled records, which have their own status guidance. Source: ui/NativeTokenScreen.kt:167. Args: none. -->
     <string name="nt_intro">Configurez Token BSC pour la vérification bancaire automatique. La banque peut demander une vérification d’identité sur sa page sécurisée. L’activation nécessite son accord et peut exiger la révocation d’un ancien token.</string>
     <!-- Context: Native token enrollment. Display: Automatically loaded contract page title and explicit retry action after a failed contract read. Source: ui/NativeTokenScreen.kt:162, ui/NativeTokenScreen.kt:162. Args: none. -->
     <string name="nt_contract">Lire le contrat Token BSC</string>
@@ -1777,7 +1777,7 @@
     <string name="nt_open_proof">Vérifier mon identité</string>
     <!-- Context: Pending token identity verification. Display: Explicit status-check action, also checked immediately when reopening a pending proof or returning from the browser; bank approval proceeds to enrollment confirmation. Never repeats enrollment. Source: ui/NativeTokenScreen.kt:195. Args: none. -->
     <string name="nt_check_proof">Consulter la vérification</string>
-    <!-- Context: Token enrollment ready for confirmation. Display: button sending a fresh token to confirm enrollment. Source: ui/NativeTokenScreen.kt:195. Args: none. -->
+    <!-- Context: Token enrollment ready for confirmation, or a saved confirmation explicitly resumed after a matching fresh login. Display: Button sends a fresh code for the same bank enrollment ID; does not create another token or claim activation before bank acceptance. Source: ui/NativeTokenScreen.kt:199, ui/NativeTokenScreen.kt:255. Args: none. -->
     <string name="nt_confirm">Confirmer l’activation</string>
     <!-- Context: Confirmed local token in Settings or bank-confirmed activation. Display: Explicit active status; not a heading for generated codes. Source: ui/NativeTokenScreen.kt:167, ui/TokenBscHelp.kt:174. Args: none. -->
     <string name="nt_active">Token BSC est actif sur ce téléphone.</string>

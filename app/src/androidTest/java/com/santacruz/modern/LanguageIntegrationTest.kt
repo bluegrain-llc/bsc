@@ -944,6 +944,46 @@ class LanguageIntegrationTest {
         compose.waitForIdle()
         assertEquals("pt", AppCompatDelegate.getApplicationLocales()[0]?.language)
     }
+    @Test fun tokenRecoveryBranchesFitAllLanguagesAndTextSizesWithoutMutations() {
+        var client by mutableStateOf<MobileBankClient?>(null)
+        var store by mutableStateOf<NativeTokenScreenTest.Store?>(null)
+        var revision by mutableIntStateOf(0)
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                key(revision) { client?.let { NativeTokenScreen(it, {}, store!!) } }
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) for (branch in listOf("restart", "linked", "confirm", "login")) {
+                val bank = NativeTokenScreenTest.Bank().apply { enrolledStatus = branch in setOf("linked", "confirm") }
+                val fixture = NativeTokenScreenTest.Store()
+                val record = TokenRecord(TokenAccount("fake-user", "fake-customer", "fake-device"),
+                    if (branch == "confirm") TokenPhase.CONFIRMING else TokenPhase.REQUESTING,
+                    if (branch == "confirm") TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ") else null,
+                    if (branch == "confirm") kotlinx.serialization.json.JsonPrimitive("fake-id") else null)
+                if (branch != "login") fixture.value = record
+                val bankClient = bank.client(fixture)
+                fixture.value = record
+                compose.runOnIdle { scale = size; store = fixture; client = bankClient; revision++ }
+                val target = when (branch) { "restart" -> "native-token-enroll"; "confirm" -> "native-token-resume-confirm"; else -> "native-token-done" }
+                compose.waitUntil(5000) { compose.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed().assertIsEnabled()
+                if (branch == "restart") compose.onNodeWithText(displayContext.getString(R.string.nt_intro)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_clear)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_reconciled)).assertDoesNotExist()
+                assertSame(record, fixture.value)
+                assertEquals(if (branch == "restart") 3 else 2, bank.paths.size)
+                assertTrue(bank.paths.none { it in setOf("TOTPEnroll", "TOTPEnrollmentConfirm", "TOTPDisable") })
+                val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-token-recovery-$branch-$size.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+    }
+
     /** Uses actual device font size; run at 1.0 and 1.5 for native token layout review. */
     @Test fun nativeTokenStatesRenderInEveryLanguageWithoutStartingBankOperations() {
         val requests = mutableListOf<String>()

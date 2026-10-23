@@ -15,6 +15,10 @@ sealed interface TokenState {
     data object Active : TokenState
     data object Ready : TokenState
     data object Unknown : TokenState
+    data object Restartable : TokenState
+    data object ConfirmationPending : TokenState
+    data object RecoveryLogin : TokenState
+    data object BankEnrolled : TokenState
     data object DifferentOwner : TokenState
     class Proof(val canOpen: Boolean, val keepChecking: Boolean = true, val description: String? = null) : TokenState
     class Challenge(val data: JsonObject, val description: CharSequence, val contract: Boolean = false,
@@ -34,8 +38,10 @@ class LiveTokenService internal constructor(
     private val currentSession: () -> Long,
     private val store: TokenStore,
     private val nowSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
+    private val loginEnrollment: (() -> TokenLoginEnrollment?)? = null,
 ) {
-    constructor(client: MobileBankClient, store: TokenStore) : this(client.tokenRequester(), client::tokenAccount, client::tokenSession, store)
+    constructor(client: MobileBankClient, store: TokenStore) : this(client.tokenRequester(), client::tokenAccount, client::tokenSession, store,
+        loginEnrollment = client::tokenEnrollmentFromLogin)
     private val mutex = Mutex()
     private val account = currentAccount()
     private val session = currentSession()
@@ -73,8 +79,20 @@ class LiveTokenService internal constructor(
             TokenPhase.ACTIVE -> if (value.parameters != null) TokenState.Active else TokenState.Unknown
             TokenPhase.PROOF -> TokenState.Proof(proofUrl != null && proofRecordId == value.localId, proofMayContinue, proofDescription)
             TokenPhase.READY -> TokenState.Ready
-            else -> TokenState.Unknown
+            else -> recoveryState(value)
         }
+    }
+    private fun recoveryState(value: TokenRecord): TokenState {
+        if (value.phase == TokenPhase.CONFIRMING && value.parameters != null && value.totpId != null && loginEnrollment != null) {
+            return if (loginEnrollment.invoke()?.marker == (value.localId to value.phase)) TokenState.ConfirmationPending else TokenState.RecoveryLogin
+        }
+        // Never replace an existing seed, proof, revocation or an unreadable record.
+        if (value.phase !in setOf(TokenPhase.REQUESTING, TokenPhase.CHALLENGE) || value.parameters != null || value.totpId != null || loginEnrollment == null)
+            return TokenState.Unknown
+        val evidence = loginEnrollment.invoke() ?: return TokenState.RecoveryLogin
+        if (evidence.marker != (value.localId to value.phase)) return TokenState.RecoveryLogin
+        if (evidence.enrolled == null) return TokenState.Unknown
+        return if (evidence.enrolled) TokenState.BankEnrolled else TokenState.Restartable
     }
     suspend fun contract(): String = mutex.withLock {
         ensureSession()
@@ -89,24 +107,36 @@ class LiveTokenService internal constructor(
     suspend fun enroll(accepted: Boolean): TokenState = mutex.withLock {
         ensureSession()
         if (!accepted || contract.isNullOrBlank()) throw tokenError("TOKEN_CONTRACT_REQUIRED")
-        if (record() != null) throw tokenError("TOKEN_ALREADY_PRESENT")
+        val previous = record()
+        if (previous != null && (!account.matches(previous.account) || recoveryState(previous) != TokenState.Restartable))
+            throw tokenError("TOKEN_ALREADY_PRESENT")
         // This encrypted marker survives a timeout before the bank returns its seed.
         val initial = TokenRecord(account, TokenPhase.REQUESTING)
-        replace(null, initial)
+        // A fresh bank login established absence. Keep the old marker until renewed consent,
+        // then atomically replace it; there is no local-delete operation or absence interval.
+        replace(previous, initial)
         execute(Pending(Action.ENROLL, API + "device/TOTPEnroll", buildJsonObject {
             put("deviceId", account.deviceId); put("contractSigned", true)
         }, initial.localId))
     }
     suspend fun confirm(): TokenState = mutex.withLock { confirmLocked() }
-    private suspend fun confirmLocked(): TokenState {
+    /** Explicitly finish the same saved enrollment; this never creates or unlinks a token. */
+    suspend fun resumeConfirmation(): TokenState = mutex.withLock {
+        confirmLocked(resuming = true)
+    }
+    private suspend fun confirmLocked(resuming: Boolean = false): TokenState {
         val value = ownedRecord()
-        if (value.phase != TokenPhase.READY) throw tokenError("TOKEN_NOT_READY")
+        if (value.phase != if (resuming) TokenPhase.CONFIRMING else TokenPhase.READY) throw tokenError("TOKEN_NOT_READY")
         val parameters = value.parameters ?: throw tokenError("TOKEN_DATA_MISSING")
         val id = value.totpId ?: throw tokenError("TOKEN_DATA_MISSING")
-        replace(value, value.withPhase(TokenPhase.CONFIRMING))
+        if (resuming && loginEnrollment?.invoke()?.marker != (value.localId to value.phase)) throw tokenError("TOKEN_FRESH_LOGIN_REQUIRED")
+        // Consume the fresh-login evidence once, including across concurrent service instances.
+        // Keep the same bank enrollment ID/seed; only the local attempt identity changes.
+        val next = if (resuming) TokenRecord(value.account, TokenPhase.CONFIRMING, parameters, id) else value.withPhase(TokenPhase.CONFIRMING)
+        replace(value, next)
         return execute(Pending(Action.CONFIRM, API + "device/TOTPEnrollmentConfirm", buildJsonObject {
             put("TOTPId", id); put("TOTPValue", parameters.code(nowSeconds()))
-        }, value.localId))
+        }, next.localId))
     }
     suspend fun checkProof(): TokenState = mutex.withLock {
         val value = ownedRecord()

@@ -30,7 +30,7 @@ expiry to parent session closure while preserving independent uncertainty
 markers. TOKEN_LOGIN_REQUIRED eligibility remains separate from global expiry.
 Closing management refreshes local presentation without repeating bank requests.
 
-The single Set up Token BSC action preserves setup intent through existing manual/saved login or an already pending bank challenge. Trusted authentication automatically loads the actual bank contract. Cancelling login discards that return intent. Saved login still requires Android biometric approval. A bank-confirmed activation shows an explicit Activated completion and Done; only then does normal banking hide setup. Existing tokens show status and revocation only in Settings. At the contract end, Agree and activate explicitly accepts the bank contract and encrypted seed storage and starts enrollment. There is no separate contract-opening action or checkbox. Agreement requires readable terms laid out and scrolled to their end. Disagree and toolbar/system Back leave without enrollment. A failed contract read retains an explicit retry.
+The single Set up Token BSC action preserves setup intent through existing manual/saved login or an already pending bank challenge. Trusted authentication returns to the current token state; new or bank-reconciled seedless setup automatically loads the actual bank contract. Cancelling login discards that return intent. Saved login still requires Android biometric approval. A bank-confirmed activation shows an explicit Activated completion and Done; only then does normal banking hide setup. Existing tokens show status and revocation only in Settings. At the contract end, Agree and activate explicitly accepts the bank contract and encrypted seed storage and starts enrollment. There is no separate contract-opening action or checkbox. Agreement requires readable terms laid out and scrolled to their end. Disagree and toolbar/system Back leave without enrollment. A failed contract read retains an explicit retry.
 
 Token management opens over the banking composition, preserving an interrupted
 operation. Enrollment requires a trusted personal session, exact customer identity,
@@ -53,7 +53,26 @@ vault. Save each in-flight mutation phase before network activity. A write,
 confirmation or unlink with an uncertain outcome never automatically retries or
 displays an active code. Store recreation/process death retains recovery state;
 same-owner login may resume a proof check, but its temporary URL and bank
-challenges never persist. Uncertain/corrupt state preserves the record and blocks new enrollment. Its recovery screen omits setup instructions, unlink declarations and local-deletion controls. It explains that the supported protocol cannot automatically establish every uncertain mutation outcome and directs the owner to the bank; it never claims a status query happened. Pending proof instead uses the actual bank verification-status endpoint.
+challenges never persist. Uncertain/corrupt state preserves the record. A fresh trusted login captures the
+bank’s optional `hasTotpEnrolled` status against the opaque local ID and phase
+read before login began. For the exact owner/device, an explicitly false status
+can enable renewed contract consent for a seedless REQUESTING/CHALLENGE attempt.
+Reading or leaving the contract preserves it; Agree and activate atomically
+replaces it with the new in-flight attempt. No local-delete action is exposed.
+A true status instead explains existing bank enrollment and official unlinking,
+then fresh login and activation here. Missing flags never imply absence; stale
+attempt IDs/phases, another owner, proof, existing seeds and revocation records
+cannot enter this replacement path. Responses reused after device approval do
+not count as a fresh token-status observation.
+
+A saved CONFIRMING record with its seed and bank enrollment ID has an explicit
+Confirm activation recovery only after a fresh trusted login began with that
+same local ID/phase. It sends a fresh code for the same bank ID and does not
+create or revoke a token. The request rotates only its local attempt ID,
+consuming the login evidence once across service instances. It does not run on
+entry. Only bank success makes it ACTIVE; another uncertain response preserves
+the seed and requires another fresh login before an explicit retry. Other
+unreconciled or corrupt state continues to block new enrollment. Unreconciled recovery omits setup instructions, unlink declarations and local-deletion controls; resumable states explain the exact next action. It explains that the supported protocol cannot automatically establish every uncertain mutation outcome and directs the owner to the bank; it never claims a status query happened. Pending proof instead uses the actual bank verification-status endpoint.
 
 Generated token codes remain internal: no live or offline code viewer, clipboard
 copy or manual-token biometric prompt is exposed. The encrypted seed and existing
@@ -77,6 +96,7 @@ precede signing; the durable in-flight token phase protects uncertain signatures
 ## Entry Points
 
 - [LiveToken.kt](../app/src/main/java/com/santacruz/modern/network/LiveToken.kt)
+- [Fresh bank enrollment status at login](../app/src/main/java/com/santacruz/modern/network/MobileBankClient.kt)
 - [NativeTokenScreen.kt](../app/src/main/java/com/santacruz/modern/ui/NativeTokenScreen.kt)
 - [Token entry and login return](../app/src/main/java/com/santacruz/modern/ui/LiveBankScreen.kt)
 - [Token home status and notice](../app/src/main/java/com/santacruz/modern/ui/TokenBscHelp.kt)
@@ -139,6 +159,10 @@ Exercise consent, proof, durable phases, cancellation and one-answer replay.
 
 - An ACTIVE record missing generation parameters stays unknown without bank calls or local deletion: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:activeRecordWithoutGenerationParametersCannotClaimActivation
 
+- Fresh bank absence permits only renewed, consented replacement of a seedless attempt; stale/missing/positive flags, existing seeds, phase changes and owner switches preserve the record: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:freshBankAbsenceAllowsOnlyConsentedReplacementOfTheSeedlessAttempt,staleMissingOrPositiveLoginStatusCannotReplaceTheAttemptOrAnExistingSeed,phaseChangesAndAccountSwitchesInvalidateFreshBankReconciliation
+- Explicit confirmation recovery uses the same bank ID and retains its secret; uncertainty consumes fresh-login evidence once: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:explicitConfirmationRecoveryUsesTheSameBankEnrollmentAfterFreshLogin,uncertainRecoveryConfirmationConsumesLoginEvidenceAndRetainsTheSecret
+- A login captures only the marker predating its request and missing bank status cannot prove absence: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:tokenEnrollmentStatusIsBoundToTheMarkerBeforeLoginAndClearedWithSession,missingTokenEnrollmentFlagNeverMeansNoTokenIsEnrolled
+
 ### presentation-unit (locale, formatting and presentation helpers)
 
 #### Description
@@ -195,6 +219,9 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 
 - Normal login leaves uncertain-token guidance above accounts, without a signed-out shortcut or automatic management detour: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:normalLoginKeepsTokenRecoveryNoticeOnAccountsWithoutOpeningManagement
 - Reopened proof checks the bank immediately without reenrollment; unknown outcomes retain their record without unlink/deletion controls: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:reopeningPendingProofChecksTheBankAndActivatesWithoutDeletingOrReenrolling,reopenedUnknownOutcomeKeepsRecordAndOffersNoUnlinkDeclarationOrDeletion
+
+- Bank-confirmed absence reopens setup without replacing its marker until agreement; an existing enrollment explains the next steps, and saved confirmation remains explicit after fresh login: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:bankAbsenceReopensContractButKeepsTheOldAttemptUntilRenewedConsent,existingBankEnrollmentExplainsTheRequiredNextStepsWithoutChangingIt,savedEnrollmentIsConfirmedOnlyAfterTheOwnerTapsFollowingFreshLogin,failedSeedlessSetupNeedsANewLoginBeforeItCanReopenTheContract
+- All recovery branches remain readable at normal/150% text in all seven languages without token mutations: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:tokenRecoveryBranchesFitAllLanguagesAndTextSizesWithoutMutations
 
 ## Test Generation Notes
 

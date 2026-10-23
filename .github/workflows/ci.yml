@@ -60,7 +60,8 @@ jobs:
             app/build/test-results/
   android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    # The full historical upgrade matrix now includes thirteen distinct sources.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

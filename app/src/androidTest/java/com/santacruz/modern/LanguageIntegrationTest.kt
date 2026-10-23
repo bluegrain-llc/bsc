@@ -587,7 +587,9 @@ class LanguageIntegrationTest {
         if (idealTop >= welcome.bottom.value + 24f && idealTop + (actions.bottom.value - actions.top.value) <= supporting.top.value - 24f) {
             assertEquals("Complete action group is not centered: $sample", idealTop, actions.top.value, 1f)
         }
-        for (tag in listOf("live-login-entry", "token-bsc-help", "token-bsc-notice-expand")) {
+        val actionTags = listOf("live-login-entry") +
+            if (compose.onAllNodesWithTag("live-use-another-account").fetchSemanticsNodes().isNotEmpty()) listOf("live-use-another-account") else emptyList()
+        for (tag in actionTags) {
             assertTrue("Short touch target $tag: $sample", (bounds(tag).bottom.value - bounds(tag).top.value) >= 47.9f)
         }
     }
@@ -648,14 +650,9 @@ class LanguageIntegrationTest {
                 compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
                 compose.onNodeWithText(displayContext.getString(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may)).assertIsDisplayed()
                 capture(tag, size, "footer")
-                compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
-                compose.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
-                assertHomeRegionGeometry("$tag/$size/expanded")
-                compose.onNodeWithText(displayContext.getString(R.string.token_bsc_notice), useUnmergedTree = true).performScrollTo().assertIsDisplayed()
-                capture(tag, size, "expanded")
-                compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
-                compose.onNodeWithTag("token-bsc-notice-expand").performScrollTo().performClick()
-                compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
+                compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+                compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
+                compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
                 compose.onNodeWithTag("live-password").assertExists()
                 compose.onNodeWithTag("live-login-close").performClick()
                 compose.onNodeWithTag("live-password").assertDoesNotExist()
@@ -982,8 +979,7 @@ class LanguageIntegrationTest {
                     signedOut = index == 4
                     screen++
                 }
-                if (index == 5) {
-                    compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
+                if (phase == TokenPhase.PROOF) {
                     proofChecks++
                     compose.waitUntil(5_000) { compose.onAllNodesWithTag("native-token-proof-paused").fetchSemanticsNodes().isNotEmpty() }
                     compose.onNodeWithTag("native-token-proof-message").assertTextEquals("Verificación ficticia pendiente")
@@ -992,6 +988,13 @@ class LanguageIntegrationTest {
                 compose.waitUntil(5_000) { compose.onAllNodesWithTag(target).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithTag(target).performScrollTo().assertIsDisplayed()
                 if (index == 0) { compose.onNodeWithTag(target).assertIsEnabled(); contractReads++ }
+                if (phase != null) compose.onNodeWithText(displayContext.getString(R.string.nt_intro)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_reconciled)).assertDoesNotExist()
+                compose.onNodeWithText(displayContext.getString(R.string.nt_clear)).assertDoesNotExist()
+                if (phase == TokenPhase.CONFIRMING) {
+                    compose.onNodeWithTag("native-token-done").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                    assertEquals(TokenPhase.CONFIRMING, store.value!!.phase)
+                }
                 val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
                 java.io.File(folder, "$tag-native-token-$index-$fontScale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

@@ -1127,7 +1127,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             if (!terminating && !faqOpen && challenge == null && devicePending == null && selectedAccount == null && selectedCard == null &&
-                (authenticated || setup.isFailure || loginSetup != null)) {
+                authenticated) {
                 item {
                     val tokenRevision = LocalNativeTokenRevision.current
                     var tokenStatus by remember(context, client, authenticated, tokenRevision) { mutableStateOf(TokenNoticeStatus.GUIDANCE) }
@@ -1529,7 +1529,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         }, enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-use-another-account")) {
                             LocalizedText(message(R.string.ux_use_another_account))
                         }
-                        TokenBscNotice(compact = true, homeAction = true)
                     }, supporting = {
                         if (info != null) LiveMessageCard(info!!)
                         SignedOutSupportingText()

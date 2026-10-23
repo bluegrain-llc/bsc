@@ -1745,11 +1745,11 @@
     <string name="msg_suspend_67ad1">Suspendre : %1$s</string>
     <!-- Context: Live usage controls and dedicated bank activation/blocking catalogue when the chosen usage is inactive. Display: Button prepares a review; also used as that review's operation label. Enables only the bank-described usage after separate confirmation/authorization, not initial card issuance activation. Source: network/LiveCardOperations.kt:113, ui/LiveCardOperationsScreen.kt:78, ui/LiveCardsUi.kt:210. Args: %1$s = bank-provided control label; use a colon/quotes if grammatical inflection would otherwise be needed. -->
     <string name="msg_enable_70a09">Activer : %1$s</string>
-    <!-- Context: Token BSC help dialog and neutral compact signed-out home guidance. Display: Dialog title or neutral guidance heading, combined with the help action on normal signed-out home; active, attention and unavailable authenticated statuses use separate visible labels. Does not claim bank authentication or operation approval. Source: ui/FirstUseNotice.kt:29, ui/TokenBscHelp.kt:69, ui/TokenBscHelp.kt:95, ui/TokenBscHelp.kt:106, ui/NativeTokenScreen.kt:162. Args: none. -->
+    <!-- Context: Token BSC help, account-home guidance, Settings and native token management. Display: Dialog or page title and neutral guidance heading; active, attention and unavailable authenticated statuses use separate visible labels. Does not claim bank authentication or operation approval. Source: ui/FirstUseNotice.kt:29, ui/TokenBscHelp.kt:95, ui/NativeTokenScreen.kt:164. Args: none. -->
     <string name="token_bsc_title">Token BSC</string>
     <!-- Context: Native token entry from home, Settings and verification help. Display: Action starts setup, preserving intent through sign-in, or opens an existing token. Source: ui/TokenBscHelp.kt:89. Args: none. -->
     <string name="token_bsc_help">Configurer Token BSC</string>
-    <!-- Context: Original bank Token BSC requirement in Settings/help and compact live home. Display: Full notice body in Settings/help or after explicit home expansion; also describes the separate home disclosure beside the status/help action. Preserve the bank wording, date and requirement. Reading or expansion never enrolls or authorizes. Source: ui/TokenBscHelp.kt:53, ui/TokenBscHelp.kt:77, ui/TokenBscHelp.kt:80, ui/TokenBscHelp.kt:110. Args: none. -->
+    <!-- Context: Original bank Token BSC requirement in Settings/help and compact authenticated account home. Display: Full notice body in help or after explicit account-home expansion; also describes the disclosure beside token status. Preserve the bank wording, date and requirement. Reading or expansion never enrolls or authorizes. Source: ui/TokenBscHelp.kt:74, ui/TokenBscHelp.kt:101, ui/TokenBscHelp.kt:133. Args: none. -->
     <string name="token_bsc_notice">À partir du 9 novembre 2026, Token BSC sera la seule méthode pour autoriser les transactions sur les canaux numériques de la banque.</string>
     <!-- Context: Native Token BSC help. Display: Setup instructions describing contract/storage agreement, optional Android per-message consent, bank identity page and confirmed activation. Source: ui/TokenBscHelp.kt:120. Args: none. -->
     <string name="token_bsc_activation">Touchez Configurer Token BSC et connectez-vous si nécessaire. Lisez le contrat jusqu’à la fin, puis touchez Accepter et activer pour accepter le contrat et le stockage chiffré. Si l’aide SMS est activée, autorisez le partage du message quand Android le demande. Effectuez la vérification d’identité sur la page bancaire si elle s’ouvre, puis revenez ici. Le token est actif après confirmation de la banque.</string>
@@ -1759,7 +1759,7 @@
     <string name="bank_verification_method">Méthode de vérification</string>
     <!-- Context: Live token entry. Display: action opening native token management. Source: ui/TokenBscHelp.kt:117. Args: none. -->
     <string name="nt_manage">Token BSC sur ce téléphone</string>
-    <!-- Context: Native token screen. Display: enrollment overview and bank eligibility boundary. Source: ui/NativeTokenScreen.kt:163. Args: none. -->
+    <!-- Context: Native token setup with no local enrollment. Display: Enrollment overview and bank eligibility boundary; omitted for pending, active and uncertain records. Source: ui/NativeTokenScreen.kt:166. Args: none. -->
     <string name="nt_intro">Configurez Token BSC pour la vérification bancaire automatique. La banque peut demander une vérification d’identité sur sa page sécurisée. L’activation nécessite son accord et peut exiger la révocation d’un ancien token.</string>
     <!-- Context: Native token enrollment. Display: Automatically loaded contract page title and explicit retry action after a failed contract read. Source: ui/NativeTokenScreen.kt:162, ui/NativeTokenScreen.kt:162. Args: none. -->
     <string name="nt_contract">Lire le contrat Token BSC</string>
@@ -1775,7 +1775,7 @@
     <string name="nt_proof">Terminez la vérification d’identité sur la page de la banque, puis revenez ici. Seule la réponse de la banque confirme la vérification. Vous pouvez consulter son état sans répéter l’activation.</string>
     <!-- Context: Pending token identity verification. Display: action opening the bank-provided HTTPS verification page. Source: ui/NativeTokenScreen.kt:189. Args: none. -->
     <string name="nt_open_proof">Vérifier mon identité</string>
-    <!-- Context: Pending token identity verification. Display: Explicit status-check action; a successful pending response can restart bounded foreground polling, and bank approval proceeds to enrollment confirmation. Never repeats enrollment. Source: ui/NativeTokenScreen.kt:192. Args: none. -->
+    <!-- Context: Pending token identity verification. Display: Explicit status-check action, also checked immediately when reopening a pending proof or returning from the browser; bank approval proceeds to enrollment confirmation. Never repeats enrollment. Source: ui/NativeTokenScreen.kt:195. Args: none. -->
     <string name="nt_check_proof">Consulter la vérification</string>
     <!-- Context: Token enrollment ready for confirmation. Display: button sending a fresh token to confirm enrollment. Source: ui/NativeTokenScreen.kt:195. Args: none. -->
     <string name="nt_confirm">Confirmer l’activation</string>
@@ -1789,11 +1789,11 @@
     <string name="nt_disable">Révoquer Token BSC</string>
     <!-- Context: Native token unlink confirmation. Display: consequences before sending the bank mutation. Source: ui/NativeTokenScreen.kt:258. Args: none. -->
     <string name="nt_disable_confirm">La banque désactivera ce token. Il ne permettra plus d’autoriser des opérations. Vous devrez activer un autre token pour réutiliser cette fonction. Continuer ?</string>
-    <!-- Context: Interrupted or uncertain token mutation. Display: recovery instructions prohibiting automatic replay and distinguishing local deletion from bank unlink. Source: ui/NativeTokenScreen.kt:240. Args: none. -->
-    <string name="nt_unknown">Le résultat de la demande reste incertain. Elle ne sera pas répétée automatiquement. Consultez la banque avant d’activer un autre token. Supprimer les données locales ne dissocie pas le token et n’annule pas la demande auprès de la banque.</string>
-    <!-- Context: Token recovery in Unknown, identity-Proof or Challenge state. Display: Explicit first-person checkbox confirms the owner established with the bank that the token is unlinked before deleting its local encrypted record. It does not itself contact the bank or unlink anything. Source: ui/NativeTokenScreen.kt:247. Args: none. -->
+    <!-- Context: Interrupted or uncertain token mutation. Display: Recovery explanation that automatic outcome checking is unavailable, the token record is preserved and bank assistance is needed before another activation; never implies an actual status check occurred. Source: ui/NativeTokenScreen.kt:243. Args: none. -->
+    <string name="nt_unknown">La banque n’a pas encore confirmé le résultat de cette demande. L’application ne peut pas vérifier automatiquement ce résultat et conserve le token enregistré. Contactez la banque pour vérifier son état avant de tenter une nouvelle activation.</string>
+    <!-- Context: Retired token recovery acknowledgment checkbox. Display: Retained unused resource; no user declaration substitutes for bank verification. Source: unused; no current production reference. Args: none. -->
     <string name="nt_reconciled">J’ai confirmé auprès de la banque que ce token est dissocié.</string>
-    <!-- Context: Token recovery after the owner confirms bank unlinking. Display: Deletes the local encrypted token/recovery record and returns to enrollment. It neither unlinks the token at the bank nor cancels the pending bank request. Source: ui/NativeTokenScreen.kt:250. Args: none. -->
+    <!-- Context: Retired token recovery local-deletion action. Display: Retained unused resource; token management no longer offers local deletion. Source: unused; no current production reference. Args: none. -->
     <string name="nt_clear">Supprimer les données locales</string>
     <!-- Context: Token management after signing into another bank account. Display: ownership mismatch; does not expose saved identity. Source: ui/NativeTokenScreen.kt:241. Args: none. -->
     <string name="nt_wrong_owner">Le token enregistré appartient à un autre compte. Connectez-vous avec le compte qui l’a activé.</string>

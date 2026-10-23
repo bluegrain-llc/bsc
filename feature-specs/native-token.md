@@ -8,12 +8,11 @@ Actual enrollment eligibility and owner-account acceptance remain unverified.
 
 ## Behavior
 
-Home and bank verification screens show setup/help only while local enrollment is
+Authenticated account home and bank verification screens show setup/help only while local enrollment is
 absent, incomplete, uncertain or unavailable. Reading state starts hidden while
 the encrypted local phase is checked, preventing a setup flash for an active
 token. A readable bank-confirmed ACTIVE record with generation parameters hides
-all app-owned token prompts/status outside Settings, including the signed-out
-home. This local presentation read exposes no owner identifiers and never grants
+all app-owned token prompts/status outside Settings, while signed-out home always omits token notices and shortcuts. This local presentation read exposes no owner identifiers and never grants
 a bank session or authorizes a token for another account. Actual automatic use and
 revocation retain exact account/customer/device checks.
 
@@ -22,8 +21,7 @@ active wording, without regulatory/setup advertising or generated codes. Its
 Revoke action requires a trusted matching bank session (sign in explicitly if
 needed), a separate confirmation and bank success. Cancel preserves the token; returning from management restores Settings even when sign-in was needed first.
 Confirmed revocation shows a distinct Revoked result and Done, without opening a
-new contract or enrollment. An uncertain revocation remains recovery-only; local
-deletion after reconciliation never claims bank-confirmed revocation.
+new contract or enrollment. An uncertain revocation remains recovery-only and retains the encrypted record; the UI offers no local-deletion action or owner-declared unlink checkbox.
 
 Pending proof/confirmation shows Not active yet and Finish setup. In-flight,
 unknown/corrupt state shows Needs checking/recovery; unreadable state never claims
@@ -39,7 +37,7 @@ operation. Enrollment requires a trusted personal session, exact customer identi
 the actual TOTP_CONTRACT and explicit contract/encrypted-storage consent. The
 app enrolls its own device ID. Where requested, identity/facial proof occurs on
 the bank's HTTPS browser page, opened automatically once after consented enrollment; a failed launch retains an explicit retry. No identity images enter app storage. Returning from the browser is not proof: check bank status immediately on return, then at ten-second intervals for at most two minutes, stopping on failure or the bank's instruction;
-explicit checking remains available. Stopped checks display a paused explanation
+explicit checking remains available. Reopening an existing pending proof also checks immediately rather than waiting for the first polling interval. Stopped checks display a paused explanation
 and any bank-provided proof-status message without translating its contents.
 An explicit successful retry or a new foreground run can resume bounded polling,
 subject to the bank's KeepChecking instruction. Reopened proof without a temporary
@@ -55,8 +53,7 @@ vault. Save each in-flight mutation phase before network activity. A write,
 confirmation or unlink with an uncertain outcome never automatically retries or
 displays an active code. Store recreation/process death retains recovery state;
 same-owner login may resume a proof check, but its temporary URL and bank
-challenges never persist. Uncertain/corrupt state requires bank reconciliation
-before explicit local deletion and new enrollment.
+challenges never persist. Uncertain/corrupt state preserves the record and blocks new enrollment. Its recovery screen omits setup instructions, unlink declarations and local-deletion controls. It explains that the supported protocol cannot automatically establish every uncertain mutation outcome and directs the owner to the bank; it never claims a status query happened. Pending proof instead uses the actual bank verification-status endpoint.
 
 Generated token codes remain internal: no live or offline code viewer, clipboard
 copy or manual-token biometric prompt is exposed. The encrypted seed and existing
@@ -168,7 +165,7 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 
 - Vault recreation preserves encrypted binding/phases and rejects stale transitions: app/src/androidTest/java/com/santacruz/modern/EncryptedTokenStoreTest.kt:keystoreEncryptsSeedIdentityAndPendingPhaseAcrossStoreRecreation,separateVaultInstancesCannotStartTwoEnrollmentsOrOverwriteANewerPhase
 - Consent/proof precede activation completion and uncertain confirmation remains recovery-only: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:contractConsentAndBankProofPrecedeActiveCompletion,uncertainConfirmationShowsRecoveryAndNeverDisplaysAnActiveCode
-- Signed-out token management routes through manual/saved login and existing challenges, returning to activation only after trusted authentication; cancellation discards the return intent: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:signedOutTokenEntryOffersLoginAndReturnsToActivationAfterTrustedLogin,cancellingTokenLoginDoesNotReopenManagementOnALaterLogin,tokenLoginPreservesPendingBankChallengeUntilItIsVerified,tokenSavedLoginWaitsForBiometricsBeforeReturningToActivation
+- Signed-out Settings token management routes through manual/saved login and existing challenges, returning to activation only after trusted authentication; cancellation discards the return intent: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:signedOutTokenSettingsOfferLoginAndReturnToActivationAfterTrustedLogin,cancellingTokenLoginDoesNotReopenManagementOnALaterLogin,tokenLoginPreservesPendingBankChallengeUntilItIsVerified,tokenSavedLoginWaitsForBiometricsBeforeReturningToActivation
 - Contract system Back declines without enrollment, stopped proof displays the bank reason, and explicit read retries/browser return can finish activation without new enrollment: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:systemBackFromContractDeclinesWithoutEnrollment,bankStoppedProofShowsReasonAndExplicitRecheckCanActivate,explicitProofRetryRestartsPollingAfterReadFailure,enrollmentChallengeDeliveryThenBrowserReturnConfirmsOnlyAfterBankApproval
 - Signed-out Settings shows active status and explicit sign-in for revocation without exposing codes: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:signedOutActiveTokenShowsStatusAndSignInForRevocationWithoutExposingCode
 - Automatic authorization preserves confirmed transfer and uncertain-payment protection: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:enrolledNativeTokenAuthorizesOnlyTheConfirmedTransfer,uncertainNativeTokenPaymentRetainsMoneyGuardWithoutRetry
@@ -195,6 +192,9 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 - Pending, recovery, unavailable and activated/revoked completion screens remain distinct and reachable across seven languages at normal/150% text: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:tokenSettingsDistinguishPendingRecoveryAndUnavailableAcrossLanguages,activationAndRevocationCompletionsRemainDistinctAcrossLanguagesAndTextSizes
 
 - Settings revocation sign-in restores Settings and confirmation cancellation never revokes: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:signedOutSettingsRevocationReturnsToSettingsAfterLoginWithoutRevokingOnCancel
+
+- Normal login leaves uncertain-token guidance above accounts, without a signed-out shortcut or automatic management detour: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:normalLoginKeepsTokenRecoveryNoticeOnAccountsWithoutOpeningManagement
+- Reopened proof checks the bank immediately without reenrollment; unknown outcomes retain their record without unlink/deletion controls: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:reopeningPendingProofChecksTheBankAndActivatesWithoutDeletingOrReenrolling,reopenedUnknownOutcomeKeepsRecordAndOffersNoUnlinkDeclarationOrDeletion
 
 ## Test Generation Notes
 

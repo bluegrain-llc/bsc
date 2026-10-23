@@ -44,7 +44,7 @@
     <string name="nt_automatic">Este token está pronto para uso automático quando o banco solicitar. Você pode revogá-lo em Configurações.</string>
     <!-- Context: Token setup entry and Settings with absent or pending enrollment. Display: Explicitly states activation is incomplete; never used for an uncertain or confirmed active token. Source: ui/TokenBscHelp.kt:175. Args: none. -->
     <string name="nt_not_active">Token BSC ainda não está ativo.</string>
-    <!-- Context: Token setup/Settings with durable unfinished mutation or unreadable state. Display: Needs-checking status without claiming bank activation or revocation. Source: ui/TokenBscHelp.kt:175. Args: none. -->
+    <!-- Context: Account-home/Settings token notice and native recovery with an unfinished mutation or unreadable state. Display: Needs-checking status or recovery-page title without claiming bank activation, revocation or that a bank status query happened. Source: ui/TokenBscHelp.kt:102, ui/TokenBscHelp.kt:175, ui/NativeTokenScreen.kt:163. Args: none. -->
     <string name="nt_state_uncertain">É necessário verificar o status do Token BSC.</string>
     <!-- Context: Token setup entry with pending bank proof/confirmation. Display: Action to continue existing enrollment, never start a duplicate. Source: ui/TokenBscHelp.kt:175. Args: none. -->
     <string name="nt_finish_setup">Concluir configuração do Token BSC</string>
@@ -52,7 +52,7 @@
     <string name="nt_review_state">Verificar status do Token BSC</string>
     <!-- Context: Settings revocation with an active local token and no trusted bank session. Display: Sign-in action; revocation still needs explicit bank confirmation. Source: ui/NativeTokenScreen.kt:170. Args: none. -->
     <string name="nt_signin_revoke">Entrar para revogar</string>
-    <!-- Context: Bank-confirmed token activation completion. Display: Done action returns to normal banking where token setup prompts are hidden. Source: ui/NativeTokenScreen.kt:178. Args: none. -->
+    <!-- Context: Token activation/revocation completion or unresolved token recovery. Display: Done action closes token management and restores its invoking banking context; it never changes the token record or claims that an unknown outcome was resolved. Source: ui/NativeTokenScreen.kt:183, ui/NativeTokenScreen.kt:210, ui/NativeTokenScreen.kt:244. Args: none. -->
     <string name="nt_done">Concluído</string>
     <!-- Context: Settings revocation after a successful bank response. Display: Bank-confirmed revoked status followed by Done; local deletion alone never shows it. Source: ui/NativeTokenScreen.kt:176. Args: none. -->
     <string name="nt_revoked">Token BSC revogado</string>

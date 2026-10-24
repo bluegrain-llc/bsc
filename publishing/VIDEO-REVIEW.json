@@ -1,0 +1,697 @@
+{
+  "revision": 5,
+  "runner": "/home/dmitry.kropachev/.codex/packages/standalone/releases/dkropachev-0.163.0-x86_64-unknown-linux-musl/bin/codex",
+  "chapters": 13,
+  "reviewCyclesPerChapter": 5,
+  "independentReviewSessions": 65,
+  "initialRevisionSessions": 13,
+  "storyboardSha256": "cb36e77c479d101e6a4a5d041efdc65145f71777fce0c73bbeb063b9228699e1",
+  "sessions": [
+    {
+      "chapter": "first-use",
+      "phase": "revision",
+      "threadId": "01a16bcc-f2ab-7442-a596-af2e056d3e20",
+      "report": "video-reviews/revision5/first-use-revision.md",
+      "reportSha256": "ef5000aa9b4478b2699391de772cc35fa8722d1afd0f44dd9abb91fc00fa1722",
+      "returncode": 0
+    },
+    {
+      "chapter": "first-use",
+      "phase": "review-1",
+      "threadId": "01a16bd0-c304-7e92-9d07-4e35b27acca0",
+      "report": "video-reviews/revision5/first-use-review-1.md",
+      "reportSha256": "3e829771f99eb9db168e3b90a1f0d130cdf0552029b4c88e30b70ff5ce56a4da",
+      "returncode": 0
+    },
+    {
+      "chapter": "first-use",
+      "phase": "review-2",
+      "threadId": "01a16bd2-ba5c-77f0-a83c-aa29ac1b92b0",
+      "report": "video-reviews/revision5/first-use-review-2.md",
+      "reportSha256": "0c46dd458c173c904ceac082ce137252b8b9e3cb3c1949d0a960c6ff89da8ab1",
+      "returncode": 0
+    },
+    {
+      "chapter": "first-use",
+      "phase": "review-3",
+      "threadId": "01a16bd5-3736-73f3-ace6-0f4eb5cb1e0a",
+      "report": "video-reviews/revision5/first-use-review-3.md",
+      "reportSha256": "03bc1eb4759973a75a4512e1545c37b1a494ee79812fc78da464238acafd502c",
+      "returncode": 0
+    },
+    {
+      "chapter": "first-use",
+      "phase": "review-4",
+      "threadId": "01a16bd7-3963-71e3-9bae-3d3cecda134c",
+      "report": "video-reviews/revision5/first-use-review-4.md",
+      "reportSha256": "1a9033c1274237c7658b91fac0dcd80a362b5ab64ba2d2ddff0394c40806188d",
+      "returncode": 0
+    },
+    {
+      "chapter": "first-use",
+      "phase": "review-5",
+      "threadId": "01a16bd9-6cfc-7241-bcb5-1aeaa963c48d",
+      "report": "video-reviews/revision5/first-use-review-5.md",
+      "reportSha256": "9b0c53e8918d72e7c8d3fc388d379b9922cfd6f8560c5161f1910c55dc835656",
+      "returncode": 0
+    },
+    {
+      "chapter": "login",
+      "phase": "revision",
+      "threadId": "01a16bcc-f26f-7d91-b591-45a1a534aae8",
+      "report": "video-reviews/revision5/login-revision.md",
+      "reportSha256": "fc902df314d5c810b1479bd77ebb042bfa2bf1f30a70d161fb9c07951624dbd8",
+      "returncode": 0
+    },
+    {
+      "chapter": "login",
+      "phase": "review-1",
+      "threadId": "01a16bd1-0e87-7991-a634-f6f43c381705",
+      "report": "video-reviews/revision5/login-review-1.md",
+      "reportSha256": "bc8da13938a75cc1e4f1c2c21379f4d9410f3f3893ee907f37bd1b881c7911bb",
+      "returncode": 0
+    },
+    {
+      "chapter": "login",
+      "phase": "review-2",
+      "threadId": "01a16bd3-2d07-7e12-82e5-6ab4c4b01f13",
+      "report": "video-reviews/revision5/login-review-2.md",
+      "reportSha256": "af14eb96ce08d5d6d3b8a4eb5159339c96031aa82efb37f9b0efb0ae3fb6ad6c",
+      "returncode": 0
+    },
+    {
+      "chapter": "login",
+      "phase": "review-3",
+      "threadId": "01a16bd5-09df-7703-8a6d-27f4793d2378",
+      "report": "video-reviews/revision5/login-review-3.md",
+      "reportSha256": "b7892a1bd402c9e6500c6ad5351414c02043c296b5f32ff977d2ac33edd4cb01",
+      "returncode": 0
+    },
+    {
+      "chapter": "login",
+      "phase": "review-4",
+      "threadId": "01a16bd6-db64-7252-8330-7636d91a9066",
+      "report": "video-reviews/revision5/login-review-4.md",
+      "reportSha256": "b5f9e2e2dce81c92a95de0fa8eb14a6265e762e8bf18fbc016ad9b22f5376d46",
+      "returncode": 0
+    },
+    {
+      "chapter": "login",
+      "phase": "review-5",
+      "threadId": "01a16bd8-fc0c-79e1-898c-1ee9e3f717bf",
+      "report": "video-reviews/revision5/login-review-5.md",
+      "reportSha256": "c654089172cae5edfb6e5711ec390880f71bfa9ded71c8da001028f9ef52856c",
+      "returncode": 0
+    },
+    {
+      "chapter": "verification",
+      "phase": "revision",
+      "threadId": "01a16bcc-f258-7553-8d02-4dc7406c7300",
+      "report": "video-reviews/revision5/verification-revision.md",
+      "reportSha256": "a8a268ebe4d9eccad22710120d76e7b569ec9edb47fa9d022bf689213c3317a6",
+      "returncode": 0
+    },
+    {
+      "chapter": "verification",
+      "phase": "review-1",
+      "threadId": "01a16bd1-2095-72c1-b7f7-0c92743cc4a1",
+      "report": "video-reviews/revision5/verification-review-1.md",
+      "reportSha256": "88babd86dc5bf5f7cbcc72f7a140b14401bfb3438f27a5041e84d8d7cf1dc058",
+      "returncode": 0
+    },
+    {
+      "chapter": "verification",
+      "phase": "review-2",
+      "threadId": "01a16bd3-68e6-7711-96ef-cd52fa792050",
+      "report": "video-reviews/revision5/verification-review-2.md",
+      "reportSha256": "d65da79571b4ea012e810e7690c9a3ccd46268191998d27561cd512ad97ca3f3",
+      "returncode": 0
+    },
+    {
+      "chapter": "verification",
+      "phase": "review-3",
+      "threadId": "01a16bd5-f031-7bb0-b471-dc533659a9c6",
+      "report": "video-reviews/revision5/verification-review-3.md",
+      "reportSha256": "b45473f1029d8bb8487900bcc6be607a5442b08a76f5c4b12935cc338eceffe3",
+      "returncode": 0
+    },
+    {
+      "chapter": "verification",
+      "phase": "review-4",
+      "threadId": "01a16bd8-09bf-7890-9608-66fd7ba1587a",
+      "report": "video-reviews/revision5/verification-review-4.md",
+      "reportSha256": "9a844ba48f9fc0600550c4d95cb3a87cdf502034f784fe2757cd824c6e6fa70b",
+      "returncode": 0
+    },
+    {
+      "chapter": "verification",
+      "phase": "review-5",
+      "threadId": "01a16bda-6c90-7462-871c-bee08369e81c",
+      "report": "video-reviews/revision5/verification-review-5.md",
+      "reportSha256": "ca3b941dc1e66311e2f3cecef6d52d5e5ee20fe39985dd6427d7deca853c106b",
+      "returncode": 0
+    },
+    {
+      "chapter": "accounts",
+      "phase": "revision",
+      "threadId": "01a16bcc-f275-7c22-b6e2-06555173f093",
+      "report": "video-reviews/revision5/accounts-revision.md",
+      "reportSha256": "1b5e7d32ab06c26facc02563dc76735e3d5b18536654fcd4612604c271acf244",
+      "returncode": 0
+    },
+    {
+      "chapter": "accounts",
+      "phase": "review-1",
+      "threadId": "01a16bd1-f04c-7d50-9c3e-9e63ca98608e",
+      "report": "video-reviews/revision5/accounts-review-1.md",
+      "reportSha256": "7a38481f085c0375c6bd52313b5a348930c5eb00904bc8758c86cd862bb34204",
+      "returncode": 0
+    },
+    {
+      "chapter": "accounts",
+      "phase": "review-2",
+      "threadId": "01a16bd6-8c35-7361-8355-fe70c1c4f62a",
+      "report": "video-reviews/revision5/accounts-review-2.md",
+      "reportSha256": "91025cccc17c4d119ac91bfbf1115701804696b909e1e0c92f9d2c83667d8601",
+      "returncode": 0
+    },
+    {
+      "chapter": "accounts",
+      "phase": "review-3",
+      "threadId": "01a16bd8-5ff6-76e1-80a9-a7c64ec3cc07",
+      "report": "video-reviews/revision5/accounts-review-3.md",
+      "reportSha256": "01dc619d21e062589ef6eac3a9411e3b963fbbd09e5c400a73589642a5d2d8d2",
+      "returncode": 0
+    },
+    {
+      "chapter": "accounts",
+      "phase": "review-4",
+      "threadId": "01a16bda-a8c4-7961-a283-3c523dfbe106",
+      "report": "video-reviews/revision5/accounts-review-4.md",
+      "reportSha256": "324916ed234a86b502278be676a7f0bf8b284a0730d611a2ac0b61ea845b32d5",
+      "returncode": 0
+    },
+    {
+      "chapter": "accounts",
+      "phase": "review-5",
+      "threadId": "01a16bdc-80ba-76c2-b47e-f61b7b985827",
+      "report": "video-reviews/revision5/accounts-review-5.md",
+      "reportSha256": "9d72e3f09c2a7d831e0064c06f4aac651b39ae115db9ec03e788005c5b80b4ef",
+      "returncode": 0
+    },
+    {
+      "chapter": "history",
+      "phase": "revision",
+      "threadId": "01a16bcc-f25e-7592-9e4d-d3b9012fece3",
+      "report": "video-reviews/revision5/history-revision.md",
+      "reportSha256": "6d455226b98dac74d0e7d1f22aa0294aa3b991656b4ee52517a0dc9531911e0b",
+      "returncode": 0
+    },
+    {
+      "chapter": "history",
+      "phase": "review-1",
+      "threadId": "01a16bd2-c435-7af3-924e-5848a89c41e3",
+      "report": "video-reviews/revision5/history-review-1.md",
+      "reportSha256": "d08ef4f416e53bbb5126230c18e82396ac695cfb7a0019f33b706aefa28d3b0b",
+      "returncode": 0
+    },
+    {
+      "chapter": "history",
+      "phase": "review-2",
+      "threadId": "01a16bd5-46a0-71f1-aa39-1bcd0c3b96ec",
+      "report": "video-reviews/revision5/history-review-2.md",
+      "reportSha256": "71aba8e6816f8f20764a12abaf4c487703367a2a7e836585a39bd98c8a201ec4",
+      "returncode": 0
+    },
+    {
+      "chapter": "history",
+      "phase": "review-3",
+      "threadId": "01a16bd7-4635-7f01-a199-482f61538b08",
+      "report": "video-reviews/revision5/history-review-3.md",
+      "reportSha256": "c728354f97f22392f62587987b68582db8af766c534df84f12d6ca89e547b995",
+      "returncode": 0
+    },
+    {
+      "chapter": "history",
+      "phase": "review-4",
+      "threadId": "01a16bd8-999d-7230-b78f-f7d38e6296f0",
+      "report": "video-reviews/revision5/history-review-4.md",
+      "reportSha256": "4da5998e18cb08229197e430b66983e7ffa948b6e5ff21a880d531d543992158",
+      "returncode": 0
+    },
+    {
+      "chapter": "history",
+      "phase": "review-5",
+      "threadId": "01a16bda-a1c3-7041-8936-5b1d7e88f3c6",
+      "report": "video-reviews/revision5/history-review-5.md",
+      "reportSha256": "3225d24300291ad1222cd08a39986a9c4b54b1d4d8b6a741e211380f9bb4c7be",
+      "returncode": 0
+    },
+    {
+      "chapter": "statements",
+      "phase": "revision",
+      "threadId": "01a16bda-d369-7833-9a59-94ca0615dd07",
+      "report": "video-reviews/revision5/statements-revision.md",
+      "reportSha256": "3d112d9c11f764a3ab1220f77273f5a094f220997a313f99c2fe8353fda07b46",
+      "returncode": 0
+    },
+    {
+      "chapter": "statements",
+      "phase": "review-1",
+      "threadId": "01a16bde-c227-7732-922c-6717da52f73d",
+      "report": "video-reviews/revision5/statements-review-1.md",
+      "reportSha256": "d89374217471e1b612719e45faa8844ae2c6ebb4e769ed1ffbcdd136515c33a4",
+      "returncode": 0
+    },
+    {
+      "chapter": "statements",
+      "phase": "review-2",
+      "threadId": "01a16be0-d8a5-7151-bcdd-d99be07f0356",
+      "report": "video-reviews/revision5/statements-review-2.md",
+      "reportSha256": "10b4c624cd7e0ed5b534fe787f1a356676ff3165cb1d9ef70a170ecaf278eb3a",
+      "returncode": 0
+    },
+    {
+      "chapter": "statements",
+      "phase": "review-3",
+      "threadId": "01a16be3-b93c-7f73-9dc3-eca0c8aa612d",
+      "report": "video-reviews/revision5/statements-review-3.md",
+      "reportSha256": "6147fe41ebe818fdcea6a4298ccff1cde20f4d8cdf87578ddba2ffc7cbd029ce",
+      "returncode": 0
+    },
+    {
+      "chapter": "statements",
+      "phase": "review-4",
+      "threadId": "01a16be6-5b8e-7591-afa0-3e36c7334289",
+      "report": "video-reviews/revision5/statements-review-4.md",
+      "reportSha256": "a7d3c86e79c7b9dfe64074d382425443181034135f03566f3723208ecf85b0f7",
+      "returncode": 0
+    },
+    {
+      "chapter": "statements",
+      "phase": "review-5",
+      "threadId": "01a16be8-0a65-7d02-b2dd-5088544dd8c8",
+      "report": "video-reviews/revision5/statements-review-5.md",
+      "reportSha256": "60d348ff6267d1b90320f8346afc955d7c47edecc5f6182328387f91eb20830c",
+      "returncode": 0
+    },
+    {
+      "chapter": "transfers",
+      "phase": "revision",
+      "threadId": "01a16bdb-9fde-7150-84c6-cf3dda5fd0cb",
+      "report": "video-reviews/revision5/transfers-revision.md",
+      "reportSha256": "941fb8c68a5f1aa620c4760de9f8437229cf0416115c59f7d598d3efdc277f4a",
+      "returncode": 0
+    },
+    {
+      "chapter": "transfers",
+      "phase": "review-1",
+      "threadId": "01a16be2-cdae-7120-899b-c2ebee7de905",
+      "report": "video-reviews/revision5/transfers-review-1.md",
+      "reportSha256": "9a1d4ea03d83fe0e1780d97e1e55d35537ebc2bfd52be6e77ce7f56c61131e19",
+      "returncode": 0
+    },
+    {
+      "chapter": "transfers",
+      "phase": "review-2",
+      "threadId": "01a16be8-6b06-7a63-875c-ae16cd9074a2",
+      "report": "video-reviews/revision5/transfers-review-2.md",
+      "reportSha256": "a32dd3a23f1f3b86b26e7820a5d410c750ab5dc7b1f4991a3f750d360e4b41c2",
+      "returncode": 0
+    },
+    {
+      "chapter": "transfers",
+      "phase": "review-3",
+      "threadId": "01a16beb-207b-7df2-a8d5-6dd075539a39",
+      "report": "video-reviews/revision5/transfers-review-3.md",
+      "reportSha256": "5a9b60e7942c709a35cbed7f23c31c77b5cb1805db120310e6ad67d02b771696",
+      "returncode": 0
+    },
+    {
+      "chapter": "transfers",
+      "phase": "review-4",
+      "threadId": "01a16bed-6359-7c81-a468-ef09575a1078",
+      "report": "video-reviews/revision5/transfers-review-4.md",
+      "reportSha256": "6e3d20a180fa4ca45509b42b32f452dd2d7742b6922baa7ff97ac4f903b72206",
+      "returncode": 0
+    },
+    {
+      "chapter": "transfers",
+      "phase": "review-5",
+      "threadId": "01a16bef-b405-7203-80eb-c787d14f3a45",
+      "report": "video-reviews/revision5/transfers-review-5.md",
+      "reportSha256": "a96b3c543416d44f93e8d65cf93ea2791f1f3cd2f9f1c387fe6995e8f3cf8b9b",
+      "returncode": 0
+    },
+    {
+      "chapter": "payments",
+      "phase": "revision",
+      "threadId": "01a16bdc-6329-7a62-9900-9f6c5fd780bd",
+      "report": "video-reviews/revision5/payments-revision.md",
+      "reportSha256": "db4c9ef5aa0d66393e4950f82d0ab537339b63da5df418bef373df485cfed1a6",
+      "returncode": 0
+    },
+    {
+      "chapter": "payments",
+      "phase": "review-1",
+      "threadId": "01a16be2-3bcb-7be2-b35e-314b242c805a",
+      "report": "video-reviews/revision5/payments-review-1.md",
+      "reportSha256": "b4c911af3e07d9edfca47431305931a4754c00b3a76e489546a5290ab686a0fe",
+      "returncode": 0
+    },
+    {
+      "chapter": "payments",
+      "phase": "review-2",
+      "threadId": "01a16be6-beac-7672-a6c4-acf1868693e7",
+      "report": "video-reviews/revision5/payments-review-2.md",
+      "reportSha256": "483168a0ea9c5fa2930a9125b2e38f7eb76c503c81cef11168fd5da4b9b434bc",
+      "returncode": 0
+    },
+    {
+      "chapter": "payments",
+      "phase": "review-3",
+      "threadId": "01a16be9-2777-72c0-9472-517f1bbdabe9",
+      "report": "video-reviews/revision5/payments-review-3.md",
+      "reportSha256": "72c19ba5dba56f5f125cf455129bff4a3f88fe385df6021a05aa96ead94c237a",
+      "returncode": 0
+    },
+    {
+      "chapter": "payments",
+      "phase": "review-4",
+      "threadId": "01a16beb-d7dc-7333-b7b6-7ce265f4c695",
+      "report": "video-reviews/revision5/payments-review-4.md",
+      "reportSha256": "74696a49753cda1b138736f7c38b0457b4c2833b9401dc4ea3ba0c6fe7e8293e",
+      "returncode": 0
+    },
+    {
+      "chapter": "payments",
+      "phase": "review-5",
+      "threadId": "01a16bee-2482-7940-af5f-c71589325a23",
+      "report": "video-reviews/revision5/payments-review-5.md",
+      "reportSha256": "429eb23b5fee61e8af4434b101fe09425096e04a6e2c2c95e80e0f504a15d184",
+      "returncode": 0
+    },
+    {
+      "chapter": "beneficiaries",
+      "phase": "revision",
+      "threadId": "01a16bde-6f5a-7362-b538-6c1eb9d76ed2",
+      "report": "video-reviews/revision5/beneficiaries-revision.md",
+      "reportSha256": "538c2a072e81404078e9ae916dfe72a497426937c617bfb91052267f15eba077",
+      "returncode": 0
+    },
+    {
+      "chapter": "beneficiaries",
+      "phase": "review-1",
+      "threadId": "01a16be4-6fb2-7fb2-9d49-320adf9d5608",
+      "report": "video-reviews/revision5/beneficiaries-review-1.md",
+      "reportSha256": "8e2a6d05e606be8942e39bb7e292dfd6c8fda3d385c844cd1750b6557a5fbb2e",
+      "returncode": 0
+    },
+    {
+      "chapter": "beneficiaries",
+      "phase": "review-2",
+      "threadId": "01a16be7-a0bc-70b2-ba67-19499776041e",
+      "report": "video-reviews/revision5/beneficiaries-review-2.md",
+      "reportSha256": "0cc775ab659dbf3d889893e254833b987a66baff68a2d3dcd18af615c86db887",
+      "returncode": 0
+    },
+    {
+      "chapter": "beneficiaries",
+      "phase": "review-3",
+      "threadId": "01a16be9-7976-7602-9eb5-736f2652c44a",
+      "report": "video-reviews/revision5/beneficiaries-review-3.md",
+      "reportSha256": "eeaf7bb75d9209ff562b37d5dd55ab61e1c08d427e90a3a02673ff06a033e8ac",
+      "returncode": 0
+    },
+    {
+      "chapter": "beneficiaries",
+      "phase": "review-4",
+      "threadId": "01a16beb-9acf-7432-9130-b42bb848ff44",
+      "report": "video-reviews/revision5/beneficiaries-review-4.md",
+      "reportSha256": "d466e90127540cd426d73a1e4cb21e5a6d939525fca4ee608a5c058f4c83e315",
+      "returncode": 0
+    },
+    {
+      "chapter": "beneficiaries",
+      "phase": "review-5",
+      "threadId": "01a16bed-7115-7522-bfe5-bba82d6f3f03",
+      "report": "video-reviews/revision5/beneficiaries-review-5.md",
+      "reportSha256": "928c95a396707b970916e36ecba75ebef86d45a8cad77d916f2a7a6d7a8e7305",
+      "returncode": 0
+    },
+    {
+      "chapter": "cards",
+      "phase": "revision",
+      "threadId": "01a16bde-ea23-7f33-9a7e-18935020f8fb",
+      "report": "video-reviews/revision5/cards-revision.md",
+      "reportSha256": "524306aa4404ea77e887548f21248032b60e4bffd370744051ef944a96480786",
+      "returncode": 0
+    },
+    {
+      "chapter": "cards",
+      "phase": "review-1",
+      "threadId": "01a16be3-a3fb-7210-9d3d-942ef17c1d0c",
+      "report": "video-reviews/revision5/cards-review-1.md",
+      "reportSha256": "c332ba29c16358da7b626faf89719e35a09c58438ce30bf603f8196bbbd76708",
+      "returncode": 0
+    },
+    {
+      "chapter": "cards",
+      "phase": "review-2",
+      "threadId": "01a16be7-d98d-74a1-9ee6-7f7a26207663",
+      "report": "video-reviews/revision5/cards-review-2.md",
+      "reportSha256": "bafe47dfae8c4bee45d6330c53f9338898012281ede1e39e664e239324af67e8",
+      "returncode": 0
+    },
+    {
+      "chapter": "cards",
+      "phase": "review-3",
+      "threadId": "01a16bea-29b0-7ef2-964d-3745593eed7f",
+      "report": "video-reviews/revision5/cards-review-3.md",
+      "reportSha256": "265dad551a502c6df29bf06523f824860c6922b9fa8624c77d92069c97e60317",
+      "returncode": 0
+    },
+    {
+      "chapter": "cards",
+      "phase": "review-4",
+      "threadId": "01a16bec-9a98-7092-a542-ac5a10adda75",
+      "report": "video-reviews/revision5/cards-review-4.md",
+      "reportSha256": "de2b82dbe2fa376f7912b512072c8d3e4311ce5eebf92cf04a5e5de4a0c43fec",
+      "returncode": 0
+    },
+    {
+      "chapter": "cards",
+      "phase": "review-5",
+      "threadId": "01a16bee-c876-7102-b1d9-93abc0ac5825",
+      "report": "video-reviews/revision5/cards-review-5.md",
+      "reportSha256": "af5d8082bb793efe5a24f6392ee240731c773df03d1c1a3e10baf4ad46adb04d",
+      "returncode": 0
+    },
+    {
+      "chapter": "token",
+      "phase": "revision",
+      "threadId": "01a16bdb-0c02-7b00-a2e7-4b8ae7538b1b",
+      "report": "video-reviews/revision5/token-revision.md",
+      "reportSha256": "6ebe041af092cbd15472b51328cc344d973dde3688054e55a66cb4c77fe2da5c",
+      "returncode": 0
+    },
+    {
+      "chapter": "token",
+      "phase": "review-1",
+      "threadId": "01a16be9-c4b7-79e1-81ad-2f3fd0746fd7",
+      "report": "video-reviews/revision5/token-review-1.md",
+      "reportSha256": "78e51b287c68162973f769ad5ebaff5acf340ac30819e33e668f3300ad45dc3e",
+      "returncode": 0
+    },
+    {
+      "chapter": "token",
+      "phase": "review-2",
+      "threadId": "01a16bed-6edf-79b1-acb7-90ccbe5e3d39",
+      "report": "video-reviews/revision5/token-review-2.md",
+      "reportSha256": "260ac26e499855b8e405dbda66d80e98a7bba211936f8e4e3e375bfdf4033b30",
+      "returncode": 0
+    },
+    {
+      "chapter": "token",
+      "phase": "review-3",
+      "threadId": "01a16bf0-10e4-7dd2-b2d3-8a86cd030e7e",
+      "report": "video-reviews/revision5/token-review-3.md",
+      "reportSha256": "1007bb31c9bc5313f5dd9764555f95d357e6fdb6534d214906369e8da66d3be0",
+      "returncode": 0
+    },
+    {
+      "chapter": "token",
+      "phase": "review-4",
+      "threadId": "01a16bf2-7696-7f21-b20e-e8bb18dd06fd",
+      "report": "video-reviews/revision5/token-review-4.md",
+      "reportSha256": "10848cea42eb31bab7969307d21e0a03310c209df6fbe597bf1b9fb4509a585b",
+      "returncode": 0
+    },
+    {
+      "chapter": "token",
+      "phase": "review-5",
+      "threadId": "01a16bf4-956c-7f61-8ac7-1e695d795d53",
+      "report": "video-reviews/revision5/token-review-5.md",
+      "reportSha256": "0e77ca0afc1095f4e810aacf86b4a9068811c0bd179366ff8853233a29b39acb",
+      "returncode": 0
+    },
+    {
+      "chapter": "qr",
+      "phase": "revision",
+      "threadId": "01a16be1-ccc5-7953-9206-d840accda62a",
+      "report": "video-reviews/revision5/qr-revision.md",
+      "reportSha256": "f65085ea297ee4fdef32e90f7565bb8a4977969e179571a304ed87443e9c9321",
+      "returncode": 0
+    },
+    {
+      "chapter": "qr",
+      "phase": "review-1",
+      "threadId": "01a16bef-f968-7ae2-b22d-e51fc31a21f8",
+      "report": "video-reviews/revision5/qr-review-1.md",
+      "reportSha256": "49fc72ecdbdc9dceff74f9953c84224dce8338621d6a5c3682cd016cd3f38bd8",
+      "returncode": 0
+    },
+    {
+      "chapter": "qr",
+      "phase": "review-2",
+      "threadId": "01a16bf2-6af1-71d3-92c9-bb83e3159770",
+      "report": "video-reviews/revision5/qr-review-2.md",
+      "reportSha256": "7400a7b21ced76a32a32d18d5feedd1df027aa671351f5b4be9b6a542aec6798",
+      "returncode": 0
+    },
+    {
+      "chapter": "qr",
+      "phase": "review-3",
+      "threadId": "01a16bf4-33cc-7712-99f7-a1c88bc9360c",
+      "report": "video-reviews/revision5/qr-review-3.md",
+      "reportSha256": "251ad566ff2475e3d69a562589cf3bbac96acf706159b8080ad8fe85ae15bbc3",
+      "returncode": 0
+    },
+    {
+      "chapter": "qr",
+      "phase": "review-4",
+      "threadId": "01a16bf6-2487-73f1-aca5-e23276260940",
+      "report": "video-reviews/revision5/qr-review-4.md",
+      "reportSha256": "dec8b22c4e3d76738a96515bb2ce9318027b8e1510996297eb7139302734a4a8",
+      "returncode": 0
+    },
+    {
+      "chapter": "qr",
+      "phase": "review-5",
+      "threadId": "01a16bf7-d82d-7db2-a16d-4192d7d504ef",
+      "report": "video-reviews/revision5/qr-review-5.md",
+      "reportSha256": "c95fa0732767f44333037374f4b9a77a7168248210e7661cdfad4e3897edbbab",
+      "returncode": 0
+    },
+    {
+      "chapter": "settings",
+      "phase": "revision",
+      "threadId": "01a16be9-409a-7f43-beff-079883dc1d81",
+      "report": "video-reviews/revision5/settings-revision.md",
+      "reportSha256": "7fe2f74d78b10d5c66e1c53ea417e66462b72172ce9dd65b4070f32ba50242a0",
+      "returncode": 0
+    },
+    {
+      "chapter": "settings",
+      "phase": "review-1",
+      "threadId": "01a16bf0-8ce4-72e0-a90c-e8ca64fff998",
+      "report": "video-reviews/revision5/settings-review-1.md",
+      "reportSha256": "d8ed8dda57e45a0ec0704c3159a71bdb641fb17730b5035999332a45597a9819",
+      "returncode": 0
+    },
+    {
+      "chapter": "settings",
+      "phase": "review-2",
+      "threadId": "01a16bf2-c6d3-79f3-bf0d-0e9ecaf02ed5",
+      "report": "video-reviews/revision5/settings-review-2.md",
+      "reportSha256": "a30962130930d2a60e1160cde377a7d6f06d2daba7a7f4f67c736a5b7369449c",
+      "returncode": 0
+    },
+    {
+      "chapter": "settings",
+      "phase": "review-3",
+      "threadId": "01a16bf5-9e5f-7f92-92fe-053169afb34d",
+      "report": "video-reviews/revision5/settings-review-3.md",
+      "reportSha256": "0d84b1ad89a008a1264bb3ecdc60f9f6a7e60d962bc0f3d0f9e7f571cc1e5d12",
+      "returncode": 0
+    },
+    {
+      "chapter": "settings",
+      "phase": "review-4",
+      "threadId": "01a16bf7-9bad-7e00-85f4-f9c30526d829",
+      "report": "video-reviews/revision5/settings-review-4.md",
+      "reportSha256": "60354522eec4e864dc86953532ebafa9f030e63de1635bc4bbb34f79d3a437fe",
+      "returncode": 0
+    },
+    {
+      "chapter": "settings",
+      "phase": "review-5",
+      "threadId": "01a16bf9-6d43-7240-85cc-3db5aaf564d9",
+      "report": "video-reviews/revision5/settings-review-5.md",
+      "reportSha256": "2db83f52ae74295e347619168601d5407ee509d97544db88e835efdcea3ccca7",
+      "returncode": 0
+    }
+  ],
+  "runtimeFollowup": {
+    "report": "video-reviews/revision5/runtime.md",
+    "reportSha256": "a98c0781ae8b822b07b5acbbdce7c9ba91cd89001b08666d9200ecd21ab7acc9",
+    "scope": "Parent emulator findings and proven capture-only corrections after independent review cycles. Final source recording and visual acceptance remain separate."
+  },
+  "finalRehearsals": {
+    "scenes": 31,
+    "passed": true,
+    "scriptSha256": "cb36e77c479d101e6a4a5d041efdc65145f71777fce0c73bbeb063b9228699e1",
+    "captureBuildSha256": "7f99cbbafd7d1883f01e7cfd59aa8822834b5b4f8b2f084403c97d415aef23e2",
+    "captureTestBuildSha256": "96afd8597852c7395570bded31c18f98a73fbd4fde892a4b88f76f9d70fa9f12",
+    "emulator": "emulator-5580",
+    "secondEmulator": "emulator-5582",
+    "secondChecks": [
+      "settings-02",
+      "qr-03"
+    ]
+  },
+  "finalMedia": {
+    "chapters": 13,
+    "recordedScenarios": 31,
+    "masters": 14,
+    "localizedVideos": 98,
+    "rawSourceRef": "sha256:61ec818824dbead33c93fab0356f04407797acdcba579bee1f4b590a4b6caa45",
+    "rawVisualFindingsOpen": 0,
+    "websiteVerification": "../bsc-pages/VERIFICATION.md",
+    "browserVerification": {
+      "passed": true,
+      "languageViewportCombinations": 21,
+      "localizedPlayers": 98,
+      "widths": [
+        390,
+        820,
+        1440
+      ],
+      "languages": [
+        "es",
+        "en",
+        "de",
+        "fr",
+        "ru",
+        "uk",
+        "pt"
+      ]
+    },
+    "overviewSeconds": 94.067,
+    "websiteTests": 78,
+    "staticMediaChecksPassed": true,
+    "narrationRefresh": {
+      "revision": 3,
+      "voice": "en-US-AvaMultilingualNeural",
+      "rate": "+0%",
+      "aacBitrate": 96000,
+      "localizedVideos": 98,
+      "mastersAndVideoStreamsUnchanged": true,
+      "authoredCopyAndTranscriptsUnchanged": true,
+      "browserPlayersPassed": 98,
+      "audit": "../../bsc-voice-work/audit.json",
+      "auditSha256": "d14753fcb7e4507806b3d9c74517a45d9d70e15bbd161de9d9650a553aa55bab",
+      "browserResults": "../../bsc-voice-work/browser/results.json"
+    }
+  }
+}

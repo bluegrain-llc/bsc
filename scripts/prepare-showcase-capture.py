@@ -1,64 +1,266 @@
 #!/usr/bin/env python3
-"""Generate storyboard-driven recording tests in a separate disposable checkout."""
-import argparse,json,shutil
-from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-root=Path(__file__).resolve().parents[1];out=a.output.resolve()
-if out==root or root in out.parents:raise SystemExit('Capture checkout must be outside source')
-if out.exists():raise SystemExit('Refusing to replace an existing capture checkout')
-script=json.loads((root/'scripts/capture/video-scripts.json').read_text())
-shutil.copytree(root,out,ignore=shutil.ignore_patterns('.git','.gradle','.kotlin','build','distribution','media-work','__pycache__'))
-p=out/'app/src/main/java/com/santacruz/modern/MainActivity.kt'
-p.write_text(p.read_text().replace('window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)','window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)')
-    .replace('LiveBankScreen(onExit = { finish() })', 'LiveBankScreen(onExit = { finish() }, clientFactory = ::showcaseFirstUseClient)') + """
+"""Generate capture instrumentation in a disposable, offline checkout.
 
-// Generated only in this disposable capture checkout. There is no network transport.
+Only shared, checked transforms belong here. Chapter direction belongs in fixtures.
+"""
+import argparse
+import json
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = Path('app/src/androidTest/java/com/santacruz/modern')
+
+
+class PreparationError(ValueError):
+    pass
+
+
+def kotlin_code(source):
+    """Mask Kotlin comments/literals without changing offsets or line boundaries."""
+    chars = list(source)
+    i = 0
+    while i < len(source):
+        start = i
+        if source.startswith('//', i):
+            i = source.find('\n', i)
+            if i < 0:
+                i = len(source)
+        elif source.startswith('/*', i):
+            depth = 1
+            i += 2
+            while i < len(source) and depth:
+                if source.startswith('/*', i):
+                    depth += 1
+                    i += 2
+                elif source.startswith('*/', i):
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            if depth:
+                raise PreparationError('Unterminated Kotlin comment')
+        elif source.startswith('"""', i):
+            end = source.find('"""', i + 3)
+            if end < 0:
+                raise PreparationError('Unterminated Kotlin raw string')
+            i = end + 3
+        elif source[i] in ('"', "'"):
+            quote = source[i]
+            i += 1
+            while i < len(source):
+                if source[i] == '\\':
+                    i += 2
+                elif source[i] == quote:
+                    i += 1
+                    break
+                else:
+                    i += 1
+            else:
+                raise PreparationError('Unterminated Kotlin literal')
+        else:
+            i += 1
+            continue
+        for j in range(start, i):
+            if chars[j] != '\n':
+                chars[j] = ' '
+    return ''.join(chars)
+
+
+def closing(code, opening, left='{', right='}'):
+    depth = 0
+    for pos in range(opening, len(code)):
+        if code[pos] == left:
+            depth += 1
+        elif code[pos] == right:
+            depth -= 1
+            if depth == 0:
+                return pos
+    raise PreparationError(f'Unbalanced Kotlin {left}{right}')
+
+
+def replace_once(source, old, new, label):
+    count = source.count(old)
+    if count != 1:
+        raise PreparationError(f'{label}: expected one supported anchor, found {count}')
+    return source.replace(old, new, 1)
+
+
+INTERACTIONS = {
+    'performClick': 'showcaseClick',
+    'performTextInput': 'showcaseTextInput',
+    'performTextReplacement': 'showcaseTextReplacement',
+    'performTextClearance': 'showcaseTextClearance',
+    'performImeAction': 'showcaseImeAction',
+    'performScrollTo': 'showcaseScrollTo',
+    'performScrollToNode': 'showcaseScrollToNode',
+    'performScrollToIndex': 'showcaseScrollToIndex',
+    'performGlobalAction': 'showcaseGlobalAction',
+    'onBackPressed': 'showcaseBackPressed',
+}
+
+
+def instrument_interactions(source):
+    code = kotlin_code(source)
+    edits = []
+    for match in re.finditer(r'\.\s*(' + '|'.join(INTERACTIONS) + r')\s*(?=\()', code):
+        edits.append((match.start(1), match.end(1), INTERACTIONS[match.group(1)]))
+    for start, end, replacement in reversed(edits):
+        source = source[:start] + replacement + source[end:]
+    return source
+
+
+def instrument_fixture(source, name, methods):
+    """Wrap test bodies so finish precedes every @After and rule teardown."""
+    code = kotlin_code(source)
+    declaration = list(re.finditer(r'\bclass\s+' + re.escape(name) + r'\s*\{', code))
+    if len(declaration) != 1:
+        raise PreparationError(f'{name}: unsupported fixture declaration')
+    tests = list(re.finditer(r'@(?:org\.junit\.)?Test\s+fun\s+(\w+)\s*\(\s*\)\s*(?::\s*Unit\s*)?([={])', code))
+    found = {match.group(1) for match in tests}
+    if not methods <= found:
+        raise PreparationError(f'{name}: missing/unsupported @Test methods: {sorted(methods - found)}')
+    edits = []
+    for match in tests:
+        body = match.end() - 1
+        if code[body] == '{':
+            end = closing(code, body)
+            original = source[body + 1:end]
+        else:
+            # Expression-bodied fixture helpers are supported through balanced calls/lambdas.
+            end = body + 1
+            stack = []
+            for end in range(body + 1, len(code)):
+                char = code[end]
+                if char == '\n' and not stack:
+                    break
+                if char in '({[':
+                    stack.append(char)
+                elif char in ')}]':
+                    if not stack:
+                        raise PreparationError(f'{name}: unsupported expression body')
+                    stack.pop()
+            original = source[body + 1:end].strip()
+            end -= 1  # Replacement below includes a block's closing brace.
+        wrapped = ('{\n        ShowcaseScript.enterTest()\n        try {\n' + original +
+                   '\n        } catch (failure: Throwable) {\n'
+                   '            ShowcaseScript.fail(failure)\n            throw failure\n'
+                   '        } finally { ShowcaseScript.finish() }\n    }')
+        edits.append((body, end + 1, wrapped))
+    # An outer rule starts before fixture setup, and verifies teardown also succeeded.
+    offset = declaration[0].end()
+    edits.append((offset, offset, '\n    @get:org.junit.Rule(order = Int.MIN_VALUE)\n'
+                  '    val showcaseLifecycle = ShowcaseScript.lifecycleRule()\n'))
+    for start, end, replacement in sorted(edits, reverse=True):
+        source = source[:start] + replacement + source[end:]
+    return instrument_interactions(source)
+
+
+OFFLINE_FACTORY = '''
+
+// Generated only in this disposable checkout. Explicit fake transport; no bank access.
 private fun showcaseFirstUseClient(context: android.content.Context): com.santacruz.modern.network.MobileBankClient =
     com.santacruz.modern.network.MobileBankClient(
-        com.santacruz.modern.network.ClientSigningConfiguration("fictional-showcase", "fictional-key"),
-        com.santacruz.modern.network.DeviceIdentity("fictional-device", "Pixel", "Google", "Android"),
-        object : com.santacruz.modern.network.BankTransport {
-            override suspend fun execute(request: com.santacruz.modern.network.BankRequest): com.santacruz.modern.network.BankHttpResponse =
-                error("The first-use capture fixture cannot contact a bank")
-        })
-""")
-classes={scene['class'] for chapter in script['chapters'] for scene in chapter['scenes']}
-helpers={p.name for p in (root/'scripts/capture').glob('*.kt')}
-tests=out/'app/src/androidTest/java/com/santacruz/modern'
-for helper in (root/'scripts/capture').glob('*.kt'):shutil.copy2(helper,tests/helper.name)
-for p in tests.glob('*.kt'):
- s=p.read_text()
- if p.name not in helpers and p.stem in classes:
-  s=s.replace('.performClick()', '.showcaseClick()').replace('.performTextInput(', '.showcaseTextInput(')
- if p.stem in classes:
-  marker='class '+p.stem+' {'
-  assert marker in s, 'Unsupported fixture declaration: '+p.name
-  s=s.replace(marker,marker+'\n    @org.junit.Before fun showcaseStartScene() { ShowcaseScript.start() }\n    @org.junit.After fun showcaseEndScene() { ShowcaseScript.finish() }',1)
-  s=s.replace('@After fun close() {','@After fun close() { ShowcaseScript.finish();')
-  s=s.replace('@After fun cleanup() {','@After fun cleanup() { ShowcaseScript.finish();')
- if p.name=='FirstUseNoticeTest.kt':
-  s=s.replace('context.getSharedPreferences("santacruz_sms_settings", 0).edit().clear().commit()', 'context.getSharedPreferences("santacruz_sms_settings", 0).edit().clear().commit()\n        com.santacruz.modern.ui.SmsAccessSettings(context).setPreferredMedium("SMS")')
- if p.name=='LiveScreenTest.kt':
-  # A synthetic bank response pause keeps actual filled-code/automatic progress visible.
-  s=s.replace('                answeredChallenge = BankProtocol.json.parseToJsonElement(request.body)', '                kotlinx.coroutines.delay(1800)\n                answeredChallenge = BankProtocol.json.parseToJsonElement(request.body)')
-  s=s.replace('        compose.runOnIdle { savedLogin.pendingUnlock','        showcaseHold(6000)\n        compose.runOnIdle { savedLogin.pendingUnlock')
-  s=s.replace('        waitForText("Cuenta del simulador")\n        assertEquals(1, savedLogin.unlockRequests)','        waitForText("Cuenta del simulador")\n        showcaseBeat("receipt",8000)\n        assertEquals(1, savedLogin.unlockRequests)')
-  s=s.replace('        compose.runOnIdle { autofillTree.children.values.single().onFill!!(code) }','        showcaseBeforeSms()\n        compose.runOnIdle { autofillTree.children.values.single().onFill!!(code) }\n        compose.waitForIdle()\n        showcaseAfterSms()')
-  s=s.replace('        consent.pendingTarget = consent.target\n        consent.receive("Banco Santa Cruz: código 042719")', '        consent.pendingTarget = consent.target\n        consent.receive("Banco Santa Cruz: código 042719")')
-  s=s.replace('        compose.runOnIdle { receiveApprovedLoginSms(consent) }', '        showcaseBeforeSms()\n        showcaseBeat("sms-consent",4000)\n        compose.runOnIdle { receiveApprovedLoginSms(consent) }\n        compose.waitForIdle()\n        ShowcasePacing.log(org.json.JSONObject().put("type","sms-autofill").put("method","synthetic one-message consent result").put("manualTyping",false))\n        showcaseBeat("sms-login",2000)\n        compose.mainClock.advanceTimeBy(2000)\n        compose.waitForIdle()')
-  s=s.replace('        compose.runOnIdle { saved.pendingUnlock!!', '        showcaseBeat("consent",6000)\n        compose.runOnIdle { saved.pendingUnlock!!')
-  s=s.replace('        waitForText("Registrar este dispositivo")', '        waitForText("Registrar este dispositivo")\n        showcaseBeat("consent",10000)\n        compose.onNodeWithTag("live-enroll").performScrollTo().showcaseClick()\n        showcaseBeat("consent",10000)\n        compose.onNodeWithText("Cancelar").showcaseClick()')
- if p.name=='AutomaticOperationCodeTest.kt':
-  s=s.replace('        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }','        showcaseBeforeSms()\n        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }\n        compose.waitForIdle()\n        showcaseAfterSms()')
- if p.name in ('LiveCardsScreenTest.kt','NativeTokenScreenTest.kt'):
-  s=s.replace('        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }','        showcaseBeforeSms()\n        compose.runOnIdle { autofillTree.children.values.single().onFill!!("042719") }\n        compose.waitForIdle()\n        showcaseAfterSms()')
-  if p.name=='LiveCardsScreenTest.kt':s=s.replace('compose.onNodeWithTag("live-card-copy-number").showcaseClick()', 'compose.onNodeWithTag("live-card-copy-number").showcaseClick(); showcaseBeat("cards-readonly",8000)')
-  if p.name=='LiveCardsScreenTest.kt':s=s.replace('compose.onNodeWithText("Verificar cambio").showcaseClick()','compose.onNodeWithText("Verificar cambio").performScrollTo().showcaseClick()')
- if p.name=='NativeTokenScreenTest.kt':
-  s=s.replace('        bank.approved = true','        showcaseBeat("token",8000)\n        bank.approved = true')
- if p.name=='StatementSavingScreenTest.kt':
-  s=s.replace('        compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/tree/folder")) }','        showcaseBeat("review",5000)\n        compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/tree/folder")) }')
- p.write_text(s)
-assets=out/'app/src/androidTest/assets';assets.mkdir(exist_ok=True)
-shutil.copy2(root/'scripts/capture/video-scripts.json',assets/'showcase-script.json')
-print(out)
+        configuration = com.santacruz.modern.network.ClientSigningConfiguration("fictional-showcase", "fictional-key"),
+        device = com.santacruz.modern.network.DeviceIdentity("fictional-device", "Pixel", "Google", "Android"),
+        transport = com.santacruz.modern.network.BankTransport {
+            error("The first-use capture fixture cannot contact a bank")
+        },
+        tokenCode = { _, _, _ -> null },
+        tokenRecoveryMarker = { null })
+
+private object ShowcaseFirstUseTokenStore : com.santacruz.modern.security.TokenStore {
+    override fun read(): com.santacruz.modern.security.TokenRecord? = null
+    override fun write(record: com.santacruz.modern.security.TokenRecord) { error("First-use cannot enroll a token") }
+    override fun clear() { error("First-use cannot revoke a token") }
+}
+'''
+
+
+def prepare(root, output):
+    root, output = root.resolve(), output.resolve()
+    if output == root or root in output.parents or output in root.parents:
+        raise PreparationError('Capture checkout must be outside source, without overlapping paths')
+    if output.exists():
+        raise PreparationError('Refusing to replace an existing capture checkout')
+    policy_path = root / 'scripts/capture/video-scripts.json'
+    policy = json.loads(policy_path.read_text())
+    classes = {}
+    for chapter in policy['chapters']:
+        for scene in chapter['scenes']:
+            if not all(re.fullmatch(r'[A-Za-z_]\w*', scene[key]) for key in ('class', 'method')):
+                raise PreparationError('Unsupported scene class/method identifier')
+            classes.setdefault(scene['class'], set()).add(scene['method'])
+    # Validate every source and transform before creating an output directory.
+    activity_path = Path('app/src/main/java/com/santacruz/modern/MainActivity.kt')
+    activity = (root / activity_path).read_text()
+    activity = replace_once(activity, 'window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)',
+                            'window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)', 'capture window protection')
+    activity = replace_once(activity, 'LiveBankScreen(onExit = { finish() })',
+                            'LiveBankScreen(onExit = { finish() }, clientFactory = ::showcaseFirstUseClient, '
+                            'tokenStoreFactory = { ShowcaseFirstUseTokenStore })', 'first-use offline factory')
+    generated = {activity_path: activity + OFFLINE_FACTORY}
+    # The current credential and token surfaces use independent secure dialogs.
+    # Clearing only MainActivity's window flag leaves their recorded pixels black.
+    bank_path = Path('app/src/main/java/com/santacruz/modern/ui/LiveBankScreen.kt')
+    if (root / bank_path).is_file():
+        bank = (root / bank_path).read_text()
+        bank = replace_once(bank,
+                            'securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOn',
+                            'securePolicy = androidx.compose.ui.window.SecureFlagPolicy.SecureOff',
+                            'capture token dialog protection')
+        bank = replace_once(bank, 'securePolicy = SecureFlagPolicy.SecureOn',
+                            'securePolicy = SecureFlagPolicy.SecureOff',
+                            'capture credential dialog protection')
+        if re.search(r'\bSecureFlagPolicy\s*\.\s*SecureOn\b', kotlin_code(bank)):
+            raise PreparationError('Unsupported additional secure dialog in capture source')
+        generated[bank_path] = bank
+    helpers = {path.name: path for path in (root / 'scripts/capture').glob('*.kt')}
+    for name, methods in classes.items():
+        path = helpers.get(name + '.kt', root / TESTS / (name + '.kt'))
+        if not path.is_file():
+            raise PreparationError(f'Missing capture fixture: {name}')
+        generated[TESTS / path.name] = instrument_fixture(path.read_text(), name, methods)
+    # Shared production-test navigation must obey capture markers/quiet setup too.
+    support = root / TESTS / 'SpanishTestTheme.kt'
+    if support.exists():
+        generated[TESTS / support.name] = instrument_interactions(support.read_text())
+    def ignore(directory, names):
+        excluded = {'.git', '.gradle', '.kotlin', 'build', 'distribution', 'media-work', '__pycache__'}
+        # Private integration material must never enter a fictional capture APK.
+        return [name for name in names if name in excluded or name in ('bank-integration.json', 'client-config.json')
+                or name.startswith('.env') or Path(name).suffix in ('.jks', '.keystore', '.p12')
+                or Path(directory, name).is_symlink()]
+    try:
+        shutil.copytree(root, output, ignore=ignore)
+        for name, path in helpers.items():
+            source = path.read_text()
+            if name not in ('ShowcaseScript.kt', 'ShowcasePacing.kt'):
+                source = instrument_interactions(source)
+            (output / TESTS / name).write_text(source)
+        for path, source in generated.items():
+            (output / path).write_text(source)
+        assets = output / 'app/src/androidTest/assets'
+        assets.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(policy_path, assets / 'showcase-script.json')
+        (output / '.showcase-capture.json').write_text(json.dumps({'format': 1, 'source': str(root), 'fictional': True}) + '\n')
+    except Exception:
+        if output.exists():
+            shutil.rmtree(output)
+        raise
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        print(prepare(ROOT, args.output))
+    except (PreparationError, OSError, KeyError, json.JSONDecodeError) as error:
+        parser.exit(1, f'Capture preparation failed: {error}\n')
+
+
+if __name__ == '__main__':
+    main()

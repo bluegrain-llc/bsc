@@ -3,6 +3,7 @@ import argparse
 import importlib.util
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -10,6 +11,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 SCRIPTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SCRIPTS))
 
 
 def module(name, filename):
@@ -29,7 +31,7 @@ SUCCESS = subprocess.CompletedProcess([], 0, 'INSTRUMENTATION_STATUS_CODE: 0\nOK
 def events(mode='rehearsal'):
     return [
         {'type': 'configuration', 'epochMs': 1000, 'chapter': 'accounts', 'preferredMedium': 'SMS',
-         'recordingMode': mode, 'scriptSha256': 'hash'},
+         'recordingMode': mode, 'scriptSha256': 'hash', 'language': 'es'},
         {'type': 'scene-start', 'epochMs': 1100},
         {'type': 'tap', 'epochMs': 1200, 'action': 'balance-privacy', 'x': 20, 'y': 40},
         {'type': 'scene-end', 'epochMs': 2000, 'preferredMedium': 'SMS', 'smsAssistanceEnabled': True},
@@ -170,6 +172,13 @@ class ExampleTest {
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_recorded_language_cannot_be_relabelled_for_another_page(self):
+        self.assertEqual(capture.validate_result(SUCCESS, events(), 'accounts', SCENE,
+                                               'hash', rehearsal=True, language='es'), [])
+        self.assertIn('Recorded UI language does not match the requested language',
+                      capture.validate_result(SUCCESS, events(), 'accounts', SCENE,
+                                              'hash', rehearsal=True, language='uk'))
+
     def validate(self, evidence=None, result=SUCCESS, **kwargs):
         return capture.validate_result(result, evidence if evidence is not None else events(),
                                        'accounts', SCENE, 'hash', rehearsal=True, **kwargs)
@@ -291,7 +300,7 @@ class RunnerTests(unittest.TestCase):
     def test_rehearsal_never_records_video_or_writes_publication_success(self):
         for successful in (True, False):
             with self.subTest(successful=successful), tempfile.TemporaryDirectory() as folder:
-                args = argparse.Namespace(output=Path(folder), serial='emulator-5554', rehearsal=True, recording_budget=30)
+                args = argparse.Namespace(output=Path(folder), serial='emulator-5554', rehearsal=True, recording_budget=30, language='es')
                 dest = Path(folder) / 'accounts-01'
                 dest.mkdir()
                 (dest / 'complete.json').write_text('stale success')

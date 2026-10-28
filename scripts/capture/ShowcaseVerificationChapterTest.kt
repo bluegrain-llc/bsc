@@ -187,6 +187,9 @@ class ShowcaseVerificationChapterTest {
         compose.onNodeWithText("¿Cuál es tu color?", substring = false).showcaseScrollTo().assertIsDisplayed()
         showcaseBeat("question", 8000)
         compose.onNodeWithTag("live-challenge-answer").showcaseScrollTo().showcaseTextInput("azul")
+        // Longer translated guidance leaves less room above the keyboard. Close
+        // it explicitly before recording the separate empty/filled SMS field.
+        showcaseHideKeyboard()
         // Check enablement without moving away from the code before its empty/filled holds.
         compose.onNodeWithTag("live-challenge-submit").assertIsNotEnabled()
         compose.onNodeWithTag("live-challenge-token").showcaseScrollTo().assertIsDisplayed()

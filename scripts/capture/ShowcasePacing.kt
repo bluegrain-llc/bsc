@@ -37,6 +37,20 @@ object ShowcasePacing {
     // Called INSIDE performTouchInput, after Compose has synchronized the node.
     // No Compose/ Espresso idle wait can separate the ring from input dispatch.
     fun input(type: String, windowX: Float, windowY: Float, endWindowY: Float? = null, action: String = type) {
+        // Dialog dismissal can briefly leave every application window unfocused.
+        // Fast rehearsals expose that transition because reading holds are skipped.
+        // Wait for the real window rather than drawing a marker on a stale one.
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            val deadline = android.os.SystemClock.uptimeMillis() + 5000
+            var focused = false
+            while (!focused && android.os.SystemClock.uptimeMillis() < deadline) {
+                instrumentation.runOnMainSync {
+                    focused = WindowInspector.getGlobalWindowViews().any { it.isShown && it.hasWindowFocus() }
+                }
+                if (!focused) Thread.sleep(25)
+            }
+            check(focused) { "Capture requires a focused native window" }
+        }
         val draw = Runnable {
             val view = WindowInspector.getGlobalWindowViews().lastOrNull { it.isShown && it.hasWindowFocus() } as? ViewGroup
                 ?: error("Capture requires a focused native window")

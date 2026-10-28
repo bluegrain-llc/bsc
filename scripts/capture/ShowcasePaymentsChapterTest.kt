@@ -190,13 +190,14 @@ class ShowcasePaymentsChapterTest {
         compose.onNodeWithTag("live-payment-source").assertDoesNotExist()
         compose.onNodeWithText("Cuenta ficticia", substring = true).assertExists()
         showcaseBeat("payments-form", 3500)
-        if (servicePayment) compose.onNodeWithText("Servicios").showcaseScrollTo().showcaseClick()
+        if (servicePayment) compose.onNodeWithText(ShowcaseLocale.resources().getString(R.string.msg_services))
+            .showcaseScrollTo().showcaseClick()
 
         compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("live-payment-destination")))
             .showcaseScrollTo().showcaseClick()
         if (servicePayment) {
             compose.onNodeWithText("Agua ficticia / 7654321").assertDoesNotExist()
-            compose.onNodeWithText("Número de contrato: •••• 654321 · RD$").assertIsDisplayed()
+            compose.onNodeWithText("Número de contrato: •••• 654321 · RD$").showcaseScrollTo().assertIsDisplayed()
         }
         compose.onNode(hasText(bank.recipientName, substring = true) and hasClickAction()).showcaseClick()
         val balanceTag = if (servicePayment) "live-balance-duePayment" else "live-balance-minPayment"
@@ -222,9 +223,9 @@ class ShowcasePaymentsChapterTest {
         compose.onNodeWithTag("live-payment-next").showcaseScrollTo().showcaseClick()
         waitFor("live-payment-submit")
         compose.onNodeWithText("Revisar pago").showcaseScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Cuenta ficticia · •••• 0001 · DOP").assertIsDisplayed()
+        compose.onNodeWithText("Cuenta ficticia · •••• 0001 · DOP").showcaseScrollTo().assertIsDisplayed()
         compose.onNodeWithText("${bank.recipientName} · •••• ${if (servicePayment) "654321" else "0003"} · DOP")
-            .assertIsDisplayed()
+            .showcaseScrollTo().assertIsDisplayed()
         showcaseBeat("review-parties", 8000)
         compose.onNodeWithText(if (servicePayment) "DOP 101,70" else "DOP 16,70")
             .showcaseScrollTo().assertIsDisplayed()

@@ -196,7 +196,7 @@ class ShowcaseCardsChapterTest {
         compose.onNodeWithTag("live-card-manage").showcaseClick()
         // Global live-card-manage pacing holds this real information page for 12 seconds.
         compose.onNodeWithTag("live-card-services-unavailable").assertExists()
-        compose.onNodeWithText("No se ha enviado ninguna solicitud al banco.", substring = true).assertExists()
+        compose.onNodeWithText(ShowcaseLocale.resources().getString(R.string.card_services_unavailable)).assertExists()
         reveal(hasText("Abrir canal oficial") and hasClickAction())
         compose.onNode(hasText("Abrir canal oficial") and hasClickAction()).assertIsDisplayed()
         reveal(hasText("Reportar pérdida") and hasClickAction())

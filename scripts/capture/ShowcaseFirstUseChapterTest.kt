@@ -33,7 +33,7 @@ class ShowcaseFirstUseChapterTest {
         // Preserve the global capture invariant while leaving assistance unchosen.
         sms.setPreferredMedium("SMS")
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { AppLanguage.set("es") }
+        scenario.onActivity { AppLanguage.set(ShowcaseLocale.language) }
         waitFor("terms-open")
         assertFalse(terms.hasAccepted())
         assertFalse(sms.assistanceChosen())
@@ -115,12 +115,12 @@ class ShowcaseFirstUseChapterTest {
     }
 
     @Test fun languageChoiceOnNoticeDoesNotAcceptTerms() {
-        // Start this language demonstration in English so choosing Spanish has
-        // a visible effect. All other scenes start directly in Spanish.
-        scenario.onActivity { AppLanguage.set("en") }
+        // Keep the page language throughout the demonstration. Choosing a
+        // language is independent of accepting terms, even if already selected.
+        scenario.onActivity { AppLanguage.set(ShowcaseLocale.language) }
         compose.waitForIdle()
         compose.onNodeWithTag("language-setting").showcaseScrollTo().showcaseClick()
-        compose.onNodeWithTag("language-en").assertIsSelected()
+        compose.onNodeWithTag("language-${ShowcaseLocale.language}").assertIsSelected()
         compose.onNodeWithTag("language-system").showcaseScrollTo().assertIsDisplayed()
         showcaseBeat("language-list-and-system-option", 6000)
         // The dialog scrolls: existence alone cannot prove the recording shows
@@ -129,11 +129,11 @@ class ShowcaseFirstUseChapterTest {
             compose.onNodeWithTag("language-$tag").showcaseScrollTo().assertIsDisplayed()
             showcaseBeat("language-option-$tag", 3500)
         }
-        compose.onNodeWithTag("language-es").showcaseScrollTo().showcaseClick()
+        compose.onNodeWithTag("language-${ShowcaseLocale.language}").showcaseScrollTo().showcaseClick()
         compose.waitForIdle()
-        assertEquals("es", AppCompatDelegate.getApplicationLocales()[0]?.language)
+        assertEquals(ShowcaseLocale.language, AppCompatDelegate.getApplicationLocales()[0]?.language)
         compose.onNodeWithText("Esta no es una app oficial del banco").assertIsDisplayed()
-        compose.onNodeWithTag("language-setting").assertTextContains("Español", substring = true)
+        compose.onNodeWithTag("language-setting").assertTextContains(ShowcaseLocale.name, substring = true)
         assertFalse(terms.hasAccepted())
         assertFalse(sms.assistanceChosen())
         assertBankingClosed()

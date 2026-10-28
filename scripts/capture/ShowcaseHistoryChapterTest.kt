@@ -131,8 +131,9 @@ class ShowcaseHistoryChapterTest {
     }
 
     private fun assertCount(visible: Int, captured: Boolean = true) {
-        val label = if (visible == 1) "1 visible" else "$visible visibles"
-        val counts = "$label · 2 cargados de 5"
+        val resources = ShowcaseLocale.resources()
+        val counts = resources.getQuantityString(R.plurals.visible_count, visible, visible) + " · " +
+            resources.getQuantityString(R.plurals.loaded_count, 2, 2) + resources.getString(R.string.of_total, 5)
         scrollTo(hasText(counts), captured)
         compose.onNodeWithText(counts).assertIsDisplayed()
     }

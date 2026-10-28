@@ -64,11 +64,14 @@ object ShowcaseScript {
 
     fun enterTest() {
         check(initialized && !insideTest) { "Missing or duplicated capture lifecycle rule" }
+        ShowcaseLocale.verify()
+        com.santacruz.modern.i18n.DisplayLocale.current = ShowcaseLocale.locale
         insideTest = true
         // @Before fixtures may clear preferences; configure after them, before the body.
         settings.setPreferredMedium("SMS")
         if (chapter != "first-use") settings.setAssistanceEnabled(true)
         ShowcasePacing.log(JSONObject().put("type", "configuration").put("chapter", chapter)
+            .put("language", ShowcaseLocale.language)
             .put("preferredMedium", settings.preferredMedium()).put("smsAssistanceEnabled", settings.assistanceEnabled())
             .put("storyboardRevision", policy.getInt("revision")).put("scriptSha256", scriptHash)
             .put("recordingMode", if (fast) "rehearsal" else "recording"))
@@ -84,8 +87,8 @@ object ShowcaseScript {
     fun action(node: SemanticsNodeInteraction): String {
         val configuration = node.fetchSemanticsNode().config
         return configuration.getOrNull(SemanticsProperties.TestTag)
-            ?: configuration.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
-            ?: configuration.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")
+            ?: configuration.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }?.let(ShowcaseLocale::canonical)
+            ?: configuration.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")?.let(ShowcaseLocale::canonical)
             ?: "native-control"
     }
 

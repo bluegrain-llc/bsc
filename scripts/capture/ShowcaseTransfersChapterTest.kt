@@ -228,8 +228,8 @@ class ShowcaseTransfersChapterTest {
         compose.onNodeWithText("Comisión").assertExists()
         compose.onNodeWithText("Impuesto electrónico").assertExists()
         showcaseBeat("$beat-review-costs", 8000)
-        val consequence = "Enviarás ${quotedMoney("12.65")} desde $fixedPayer hacia " +
-            "${destination.title} · ${destination.mask} · DOP. Se debitarán los fondos de tu cuenta."
+        val consequence = ShowcaseLocale.resources().getString(R.string.msg_you_will_send_from_to_funds_will_be_debited,
+            quotedMoney("12.65"), fixedPayer, "${destination.title} · ${destination.mask} · DOP")
         reveal(hasText(consequence))
         compose.onNodeWithText(consequence).assertIsDisplayed()
         // The extra network controls make this review taller. Frame Send before

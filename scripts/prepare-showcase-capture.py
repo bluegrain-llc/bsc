@@ -8,6 +8,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from capture_localization import catalogue, localize_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = Path('app/src/androidTest/java/com/santacruz/modern')
@@ -217,15 +218,21 @@ def prepare(root, output):
             raise PreparationError('Unsupported additional secure dialog in capture source')
         generated[bank_path] = bank
     helpers = {path.name: path for path in (root / 'scripts/capture').glob('*.kt')}
+    localization = catalogue(root)
     for name, methods in classes.items():
         path = helpers.get(name + '.kt', root / TESTS / (name + '.kt'))
         if not path.is_file():
             raise PreparationError(f'Missing capture fixture: {name}')
-        generated[TESTS / path.name] = instrument_fixture(path.read_text(), name, methods)
+        generated[TESTS / path.name] = instrument_fixture(
+            localize_fixture(path.read_text(), localization['fixtures']), name, methods)
     # Shared production-test navigation must obey capture markers/quiet setup too.
     support = root / TESTS / 'SpanishTestTheme.kt'
     if support.exists():
-        generated[TESTS / support.name] = instrument_interactions(support.read_text())
+        support_source = support.read_text().replace('Locale.forLanguageTag("es-DO")', 'ShowcaseLocale.locale')
+        support_source = support_source.replace('setLocale(locale)', 'setLocale(ShowcaseLocale.locale)')
+        support_source = support_source.replace('val host = LocalContext.current',
+            'com.santacruz.modern.i18n.DisplayLocale.current = locale\n    val host = LocalContext.current')
+        generated[TESTS / support.name] = instrument_interactions(support_source)
     def ignore(directory, names):
         excluded = {'.git', '.gradle', '.kotlin', 'build', 'distribution', 'media-work', '__pycache__'}
         # Private integration material must never enter a fictional capture APK.
@@ -244,6 +251,7 @@ def prepare(root, output):
         assets = output / 'app/src/androidTest/assets'
         assets.mkdir(parents=True, exist_ok=True)
         shutil.copy2(policy_path, assets / 'showcase-script.json')
+        (assets / 'showcase-localization.json').write_text(json.dumps(localization, ensure_ascii=False) + '\n')
         (output / '.showcase-capture.json').write_text(json.dumps({'format': 1, 'source': str(root), 'fictional': True}) + '\n')
     except Exception:
         if output.exists():

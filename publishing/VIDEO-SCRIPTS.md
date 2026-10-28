@@ -1,4 +1,9 @@
-# Current native UI videos — revision 5
+# Current native UI videos — revision 6
+
+Record each chapter separately in all seven languages. Native interface text,
+fictional transport copy, narration, captions and surrounding page text must
+match the selected language. Revision 6 localizes the revision 5 scenarios;
+the independent chapter reviews below describe the revision 5 baseline.
 
 These recording scenarios follow the current Android implementation. All identities,
 accounts, documents, bank responses and system-result callbacks are fictional.
@@ -45,7 +50,7 @@ Start before consent. Open app terms and hold the opening explanation for 10 sec
 
 ### first-use-03 — Language selection
 
-Start on the first-use notice in English, before acceptance. Open its language list directly and hold the opening options, including Follow system, for 6 seconds. Scroll each of the seven language rows into view with a 3.5-second reading hold per row; the list need not fit on one screen. Return to Spanish, select it and hold the translated notice and Spanish setting for 5 seconds. Verify language choice left agreement unchecked, Continue disabled and banking closed. No demo entry or Settings navigation.
+Start on the first-use notice in the selected recording language, before acceptance. Open its language list directly and hold the opening options, including Follow system, for 6 seconds. Scroll each of the seven language rows into view with a 3.5-second reading hold per row; the list need not fit on one screen. Return to the selected recording language, select it and hold the matching notice and language setting for 5 seconds. Verify language choice left agreement unchecked, Continue disabled and banking closed. No demo entry or Settings navigation.
 
 Fixtures:
 

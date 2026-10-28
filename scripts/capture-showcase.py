@@ -53,7 +53,7 @@ def load_events(path):
 
 
 def validate_result(result, events, chapter, scene, script_hash, rehearsal=False,
-                    recording_epoch=None, raw_duration=None, recorder_stopped_early=False):
+                    recording_epoch=None, raw_duration=None, recorder_stopped_early=False, language=None):
     """Return concrete rejection reasons; test success alone never approves a video."""
     errors = []
     if result.returncode != 0:
@@ -76,6 +76,8 @@ def validate_result(result, events, chapter, scene, script_hash, rehearsal=False
         if any(config.get(key) != value for key, value in
                {'recordingMode': mode, 'preferredMedium': 'SMS', 'scriptSha256': script_hash, 'chapter': chapter}.items()):
             errors.append('Configuration mode, chapter, SMS preference, or storyboard hash mismatch')
+        if language is not None and config.get('language') != language:
+            errors.append('Recorded UI language does not match the requested language')
     if len(starts) != 1 or len(ends) != 1:
         errors.append('Expected exactly one scene-start and scene-end')
     elif starts[0]['epochMs'] > ends[0]['epochMs']:
@@ -153,8 +155,9 @@ def check_checkout(checkout, script_hash):
     return hashes
 
 
-def instrument(adb, chapter, scene, rehearsal, timeout):
+def instrument(adb, chapter, scene, rehearsal, timeout, language='es'):
     command = adb.base + ['shell', 'am', 'instrument', '-w', '-r', '-e', 'showcaseChapter', chapter,
+                          '-e', 'showcaseLanguage', language,
                           '-e', 'showcaseFast', 'true' if rehearsal else 'false', '-e', 'class',
                           f"{PACKAGE}.{scene['class']}#{scene['method']}",
                           PACKAGE + '.test/androidx.test.runner.AndroidJUnitRunner']
@@ -183,6 +186,7 @@ def capture_scene(adb, args, chapter, index, scene, policy, script_hash, hashes)
         dest.rename(attempts / f'{dest.name}-{time.time_ns()}')
     dest.mkdir(parents=True)
     info = {'chapter': chapter, 'scenario': index, 'test': scene['class'] + '#' + scene['method'],
+            'language': args.language,
             'passed': False, 'emulator': args.serial, 'fictional': True, 'nativeTapOverlay': not args.rehearsal,
             'inputMarkerVersion': 2, 'storyboardRevision': policy['revision'], 'scriptSha256': script_hash,
             'runnerVersion': RUNNER_VERSION, 'recordingBudgetSeconds': args.recording_budget, 'recordingMode': 'rehearsal' if args.rehearsal else 'recording',
@@ -195,7 +199,7 @@ def capture_scene(adb, args, chapter, index, scene, policy, script_hash, hashes)
     recorder_log = None
     try:
         adb.shell('pm', 'clear', PACKAGE)
-        adb.shell('cmd', 'locale', 'set-app-locales', PACKAGE, '--user', '0', '--locales', 'es')
+        adb.shell('cmd', 'locale', 'set-app-locales', PACKAGE, '--user', '0', '--locales', args.language)
         if not args.rehearsal:
             info['recordingStartEpochMs'] = int(adb.shell('date', '+%s%3N').stdout.strip())
             recorder_log = (dest / 'recorder.log').open('w')
@@ -205,7 +209,7 @@ def capture_scene(adb, args, chapter, index, scene, policy, script_hash, hashes)
             time.sleep(0.7)
             if recorder.poll() is not None:
                 raise RuntimeError('screenrecord failed to start; inspect recorder.log')
-        result = instrument(adb, chapter, scene, args.rehearsal, args.recording_budget)
+        result = instrument(adb, chapter, scene, args.rehearsal, args.recording_budget, args.language)
         (dest / 'instrumentation.txt').write_text(result.stdout + result.stderr)
         stopped_early = recorder is not None and recorder.poll() is not None
         if recorder is not None:
@@ -223,7 +227,7 @@ def capture_scene(adb, args, chapter, index, scene, policy, script_hash, hashes)
         duration = probe_duration(dest / 'raw.mp4') if (dest / 'raw.mp4').is_file() else None
         info['rawDurationSeconds'] = duration
         errors += validate_result(result, events, chapter, scene, script_hash, args.rehearsal,
-                                  info.get('recordingStartEpochMs'), duration, stopped_early)
+                                  info.get('recordingStartEpochMs'), duration, stopped_early, args.language)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         errors.append(str(error))
     finally:
@@ -273,6 +277,7 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--chapter', action='append')
     parser.add_argument('--only-test', action='append')
+    parser.add_argument('--language', choices=('es', 'en', 'de', 'fr', 'ru', 'uk', 'pt'), default='es')
     parser.add_argument('--rehearsal', action='store_true', help='Skip deliberate holds and video; write rehearsal.json only on success')
     parser.add_argument('--recording-budget', type=int, default=165,
                         help='Instrumentation deadline in seconds (1..170); screenrecord hard limit is 180. Split longer scenes.')

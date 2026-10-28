@@ -119,8 +119,46 @@ class ShowcaseStatementsChapterTest {
     }
 
     private companion object {
-        fun fictionalPdf(): ByteArray = InstrumentationRegistry.getInstrumentation().context.assets
-            .open("statements/plain.pdf").use { it.readBytes() }
+        // One stable byte array is both the mock bank response and the expected
+        // saved/shared document. Native PDF text follows the recording language.
+        private val pdfBytes: ByteArray by lazy {
+            val document = android.graphics.pdf.PdfDocument()
+            val paint = android.graphics.Paint().apply {
+                color = android.graphics.Color.BLACK
+                textSize = 14f
+                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            }
+            val pages = listOf(
+                listOf("ESTADO DE CUENTA FICTICIO", "Cuenta ficticia 001234 — Septiembre 2026",
+                    "Saldo inicial: DOP 100.00", "Compra ficticia: DOP 25.00", "Saldo final: DOP 75.00",
+                    "SOLO DATOS DE PRUEBA — SIN OPERACIONES REALES"),
+                listOf("ESTADO FICTICIO — SEGUNDA PÁGINA", "Esta página demuestra la navegación PDF nativa."),
+            )
+            pages.forEachIndexed { index, lines ->
+                val page = document.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(595, 842, index + 1).create())
+                var y = 60f
+                lines.forEach { text ->
+                    var line = ""
+                    ShowcaseLocale.text(text).split(" ").forEach { word ->
+                        val next = if (line.isEmpty()) word else "$line $word"
+                        if (paint.measureText(next) > 535f && line.isNotEmpty()) {
+                            page.canvas.drawText(line, 28f, y, paint)
+                            y += 22f
+                            line = word
+                        } else line = next
+                    }
+                    page.canvas.drawText(line, 28f, y, paint)
+                    y += 34f
+                }
+                document.finishPage(page)
+            }
+            java.io.ByteArrayOutputStream().use { stream ->
+                document.writeTo(stream)
+                document.close()
+                stream.toByteArray()
+            }
+        }
+        fun fictionalPdf(): ByteArray = pdfBytes.copyOf()
     }
 
     private fun load(bank: StatementsChapterBank): Pair<MobileBankClient, Account> {

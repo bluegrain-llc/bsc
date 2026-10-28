@@ -18,8 +18,13 @@ object ShowcasePacing {
     val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     val folder get() = File(instrumentation.targetContext.getExternalFilesDir(null), "showcase").apply { mkdirs() }
     var sequence = 0
+    @Synchronized
     fun log(event: JSONObject) { File(folder, "events.jsonl").appendText(event.put("epochMs", System.currentTimeMillis()).toString() + "\n") }
     fun screenshot() {
+        // A native tap can replace its Compose window. Synchronize globally rather
+        // than fetching the destroyed node, so a reading hold starts on drawn UI.
+        androidx.test.espresso.Espresso.onIdle()
+        instrumentation.waitForIdleSync()
         instrumentation.uiAutomation.takeScreenshot()?.let { bitmap ->
             val name = "screen-${sequence++.toString().padStart(3, '0')}.png"
             File(folder, name).outputStream().use {
@@ -31,15 +36,29 @@ object ShowcasePacing {
     }
     // Called INSIDE performTouchInput, after Compose has synchronized the node.
     // No Compose/ Espresso idle wait can separate the ring from input dispatch.
-    fun input(type: String, windowX: Float, windowY: Float, endWindowY: Float? = null) {
-        if(ShowcaseScript.fast)return
+    fun input(type: String, windowX: Float, windowY: Float, endWindowY: Float? = null, action: String = type) {
+        // Dialog dismissal can briefly leave every application window unfocused.
+        // Fast rehearsals expose that transition because reading holds are skipped.
+        // Wait for the real window rather than drawing a marker on a stale one.
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            val deadline = android.os.SystemClock.uptimeMillis() + 5000
+            var focused = false
+            while (!focused && android.os.SystemClock.uptimeMillis() < deadline) {
+                instrumentation.runOnMainSync {
+                    focused = WindowInspector.getGlobalWindowViews().any { it.isShown && it.hasWindowFocus() }
+                }
+                if (!focused) Thread.sleep(25)
+            }
+            check(focused) { "Capture requires a focused native window" }
+        }
         val draw = Runnable {
             val view = WindowInspector.getGlobalWindowViews().lastOrNull { it.isShown && it.hasWindowFocus() } as? ViewGroup
                 ?: error("Capture requires a focused native window")
             val origin = IntArray(2);view.getLocationOnScreen(origin)
-            val event = JSONObject().put("type",type).put("x",windowX + origin[0]).put("y",windowY + origin[1])
+            val event = JSONObject().put("type",type).put("action",action).put("x",windowX + origin[0]).put("y",windowY + origin[1])
             if (endWindowY != null) event.put("endX",windowX + origin[0]).put("endY",endWindowY + origin[1])
             log(event)
+            if (ShowcaseScript.fast) return@Runnable
             var progress = 0f
             val mark = object : Drawable() {
                 val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -72,49 +91,134 @@ object ShowcasePacing {
     }
 }
 
-fun SemanticsNodeInteraction.showcaseClick(): SemanticsNodeInteraction {
-    if(fetchSemanticsNode().boundsInWindow.isEmpty) performScrollTo()
-    assertIsDisplayed()
-    val action=ShowcaseScript.action(this)
-    if(ShowcaseScript.quietSetup(action)) { performClick();return this }
-    ShowcaseScript.before(action)
-    val point=fetchSemanticsNode().boundsInWindow.center
-    performTouchInput { ShowcasePacing.input("tap",point.x,point.y);click() }
-    try { fetchSemanticsNode() } catch (_: AssertionError) {
-    } catch (failure: IllegalStateException) {
-        if(failure.message?.startsWith("No compose hierarchies found")!=true)throw failure
+/** Hide only a visible IME; never send Back that could dismiss a dialog. */
+fun showcaseHideKeyboard() {
+    val instrumentation = ShowcasePacing.instrumentation
+    var hidden = false
+    val hide = Runnable {
+        val view = WindowInspector.getGlobalWindowViews().lastOrNull { it.isShown && it.hasWindowFocus() }
+        if (view != null && androidx.core.view.ViewCompat.getRootWindowInsets(view)
+                ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true) {
+            val manager = view.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            hidden = manager.hideSoftInputFromWindow(view.windowToken, 0)
+        }
     }
+    if (Looper.myLooper() == Looper.getMainLooper()) hide.run() else instrumentation.runOnMainSync(hide)
+    if (hidden && !ShowcaseScript.quietSetup("live-login")) {
+        ShowcasePacing.log(JSONObject().put("type", "keyboard-hide").put("method", "InputMethodManager"))
+    }
+    if (Looper.myLooper() != Looper.getMainLooper()) instrumentation.waitForIdleSync()
+}
+
+fun SemanticsNodeInteraction.showcaseClick(): SemanticsNodeInteraction {
+    val action = ShowcaseScript.action(this)
+    if (ShowcaseScript.quietSetup(action)) { performClick(); return this }
+    if (!fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsActions.SetText)) showcaseHideKeyboard()
+    assertIsDisplayed()
+    ShowcaseScript.before(action)
+    val point = fetchSemanticsNode().boundsInWindow.center
+    performTouchInput { ShowcasePacing.input("tap", point.x, point.y, action = action); click() }
+    // A click may legitimately destroy its node/window. Do not fetch it again.
     ShowcaseScript.after(action)
     return this
 }
-fun SemanticsNodeInteraction.showcaseTextInput(text: String): SemanticsNodeInteraction {
-    val action=ShowcaseScript.action(this)
-    if(ShowcaseScript.quietSetup(action)) { performTextInput(text);return this }
+
+private fun SemanticsNodeInteraction.captureText(text: String, replace: Boolean): SemanticsNodeInteraction {
+    val action = ShowcaseScript.action(this)
+    if (ShowcaseScript.quietSetup(action)) {
+        if (replace) performTextReplacement(text) else performTextInput(text)
+        return this
+    }
     ShowcaseScript.rejectManualSms(action)
     ShowcaseScript.before(action)
-    val paste=text.length>100 && text.startsWith("{")
-    ShowcasePacing.log(JSONObject().put("type",if(paste)"paste" else "typing").put("characters",text.length).put("action",action))
-    if(paste)performTextInput(text) else {
-        val original = fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text.orEmpty()
-        text.indices.forEach { index ->
-            performTextReplacement(original + text.take(index + 1))
-            fetchSemanticsNode() // Apply selection/composition before the next character; avoid stale IME cursors.
-            if(!ShowcaseScript.fast)Thread.sleep(130)
+    val paste = text.length > 100 && text.startsWith("{")
+    ShowcasePacing.log(JSONObject().put("type", if (paste) "paste" else "typing")
+        .put("characters", text.length).put("action", action).put("replacement", replace))
+    if (paste || ShowcaseScript.fast) {
+        if (replace) performTextReplacement(text) else performTextInput(text)
+    } else {
+        if (replace) performTextClearance()
+        // Preserve actual selection/cursor semantics; never replace a password with a guessed prefix.
+        text.forEach { character ->
+            performTextInput(character.toString())
+            fetchSemanticsNode() // Synchronize input/selection before sending the next character.
+            if (!ShowcaseScript.fast) Thread.sleep(130)
         }
     }
-    fetchSemanticsNode()
-    ShowcaseScript.hold(if(paste)"paste" else "read",ShowcaseScript.timing.getLong("afterTypingMs"))
+    ShowcaseScript.hold(if (paste) "paste" else "read", ShowcaseScript.timing.getLong("afterTypingMs"))
     return this
 }
-fun showcaseHold(millis: Long = 6000) { ShowcaseScript.begin();ShowcaseScript.hold("read",millis) }
+
+fun SemanticsNodeInteraction.showcaseTextInput(text: String) = captureText(text, false)
+fun SemanticsNodeInteraction.showcaseTextReplacement(text: String) = captureText(text, true)
+fun SemanticsNodeInteraction.showcaseTextClearance(): SemanticsNodeInteraction {
+    val action = ShowcaseScript.action(this)
+    if (ShowcaseScript.quietSetup(action)) { performTextClearance(); return this }
+    ShowcaseScript.before(action)
+    performTextClearance()
+    ShowcasePacing.log(JSONObject().put("type", "clear-text").put("action", action))
+    ShowcaseScript.after(action)
+    return this
+}
+fun SemanticsNodeInteraction.showcaseImeAction(): SemanticsNodeInteraction {
+    val action = ShowcaseScript.action(this)
+    if (ShowcaseScript.quietSetup(action)) { performImeAction(); return this }
+    ShowcaseScript.before(action)
+    ShowcasePacing.log(JSONObject().put("type", "ime-action").put("action", action))
+    performImeAction()
+    ShowcaseScript.after(action)
+    return this
+}
+
+// Compose's semantic scrolling has no physical touch path. Log it honestly, without a fake swipe ring.
+fun SemanticsNodeInteraction.showcaseScrollTo(): SemanticsNodeInteraction {
+    val action = ShowcaseScript.action(this)
+    if (ShowcaseScript.quietSetup(action)) return performScrollTo()
+    ShowcaseScript.begin()
+    performScrollTo()
+    ShowcasePacing.log(JSONObject().put("type", "semantic-scroll").put("action", action))
+    return this
+}
+fun SemanticsNodeInteraction.showcaseScrollToNode(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+    if (ShowcaseScript.quietSetup("native-control")) return performScrollToNode(matcher)
+    ShowcaseScript.begin()
+    performScrollToNode(matcher)
+    ShowcasePacing.log(JSONObject().put("type", "semantic-scroll").put("action", "scroll-to-node"))
+    return this
+}
+fun showcaseHold(millis: Long = 6000) { ShowcaseScript.begin(); ShowcaseScript.hold("read", millis) }
 fun SemanticsNodeInteraction.showcaseSwipe(up: Boolean): SemanticsNodeInteraction {
     ShowcaseScript.before("swipe")
-    val bounds=fetchSemanticsNode().boundsInWindow
-    val y=bounds.top+bounds.height*(if(up)0.72f else 0.38f)
-    val end=bounds.top+bounds.height*(if(up)0.38f else 0.72f)
+    val bounds = fetchSemanticsNode().boundsInWindow
+    val y = bounds.top + bounds.height * (if (up) 0.72f else 0.38f)
+    val end = bounds.top + bounds.height * (if (up) 0.38f else 0.72f)
     performTouchInput {
-        ShowcasePacing.input("swipe",bounds.center.x,y,end)
-        swipe(Offset(width/2f,height*(if(up)0.72f else 0.38f)),Offset(width/2f,height*(if(up)0.38f else 0.72f)),600L)
+        ShowcasePacing.input("swipe", bounds.center.x, y, end)
+        swipe(Offset(width / 2f, height * (if (up) 0.72f else 0.38f)), Offset(width / 2f, height * (if (up) 0.38f else 0.72f)), 600L)
     }
-    fetchSemanticsNode();ShowcaseScript.hold("navigation",3500);return this
+    ShowcaseScript.hold("navigation", 3500)
+    return this
+}
+
+fun SemanticsNodeInteraction.showcaseScrollToIndex(index: Int): SemanticsNodeInteraction {
+    if (ShowcaseScript.quietSetup("native-control")) return performScrollToIndex(index)
+    ShowcaseScript.begin()
+    performScrollToIndex(index)
+    ShowcasePacing.log(JSONObject().put("type", "semantic-scroll").put("action", "scroll-to-index").put("index", index))
+    return this
+}
+fun android.app.UiAutomation.showcaseGlobalAction(action: Int): Boolean {
+    ShowcaseScript.before("system-action")
+    val result = performGlobalAction(action)
+    ShowcasePacing.log(JSONObject().put("type", "system-action").put("actionId", action).put("accepted", result))
+    ShowcaseScript.after("system-action")
+    return result
+}
+fun androidx.activity.OnBackPressedDispatcher.showcaseBackPressed() {
+    val mainThread = Looper.myLooper() == Looper.getMainLooper()
+    if (mainThread) ShowcaseScript.begin() else ShowcaseScript.before("system-back")
+    onBackPressed()
+    ShowcasePacing.log(JSONObject().put("type", "system-back").put("method", "OnBackPressedDispatcher"))
+    // Main-thread callbacks must return so Compose can render the Back destination.
+    if (!mainThread) ShowcaseScript.after("system-back")
 }

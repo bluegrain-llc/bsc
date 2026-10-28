@@ -1,7 +1,7 @@
 {
-  "revision": 4,
-  "title": "Fewer steps: native UX feature demonstrations",
-  "language": "Spanish UI; localized captions in seven languages",
+  "revision": 6,
+  "title": "Current native UI: reviewed user journeys",
+  "language": "Native UI, fictional fixture copy, narration, captions and surrounding page copy match the explicitly selected language: es, en, de, fr, ru, uk or pt.",
   "smsPolicy": {
     "preferredMedium": "SMS",
     "manualBankSmsTypingAllowed": false,
@@ -9,12 +9,12 @@
     "fixture": "Synthetic bank SMS delivered through Android autofill or an approved one-message result. Show empty code, actual automatic fill, and continuation; never type or paste a bank SMS.",
     "configurationException": "settings: deliveryPreferenceReturnsToSms disables and re-enables assistance, and restores SMS delivery. First-use records the pre-consent choice.",
     "exemptions": [
-      "Offline DEMO authorization code 123456 is not SMS.",
-      "Native Token BSC generation is not SMS.",
+      "Offline DEMO authorization code 123456 is not SMS; financial showcase chapters use fake-bank native flows.",
+      "Native Token BSC generates codes internally; no generated code is displayed or entered in capture.",
       "Security-question and password entry remain explicit."
     ],
     "assistanceEnabled": true,
-    "automaticSubmission": "Only an approved one-message SMS-only login; keyboard autofill and operations retain Verify.",
+    "automaticSubmission": "Approved one-message SMS-only login and eligible Token BSC activation/confirmation may continue once; keyboard autofill, operations, combined questions and revocation retain explicit verification.",
     "loginVisibility": "Only authentication/device-setup chapters may show a login screen. All other chapters begin after authenticated fixture setup; setup footage is trimmed."
   },
   "timing": {
@@ -143,7 +143,8 @@
         "statement-next",
         "statement-zoom",
         "language-setting",
-        "language-es"
+        "language-es",
+        "live-balance-privacy"
       ],
       "afterMs": 5000,
       "cue": "read"
@@ -178,22 +179,22 @@
   "chapters": [
     {
       "id": "first-use",
-      "goal": "Understand the independent-app notice before accepting anything.",
+      "goal": "Understand the independent-app notice, privacy and separate choices before starting bank login.",
       "quietSetup": false,
       "scenes": [
         {
-          "class": "FirstUseNoticeTest",
-          "method": "privacyIsAvailableBeforeTermsAndNeverAcceptsThem",
+          "class": "ShowcaseFirstUseChapterTest",
+          "method": "privacyBeforeConsentLeavesBankingClosed",
           "requiresSmsAutofill": false
         },
         {
-          "class": "FirstUseNoticeTest",
-          "method": "bankingStaysBlockedUntilTermsOpenedAndExplicitlyAcceptedThenAcceptancePersists",
+          "class": "ShowcaseFirstUseChapterTest",
+          "method": "explicitTermsAcceptanceThenSeparateSmsChoice",
           "requiresSmsAutofill": false
         },
         {
-          "class": "ShowcaseExtraTest",
-          "method": "languageSelection",
+          "class": "ShowcaseFirstUseChapterTest",
+          "method": "languageChoiceOnNoticeDoesNotAcceptTerms",
           "requiresSmsAutofill": false
         }
       ],
@@ -201,34 +202,42 @@
         {
           "id": "first-use-01",
           "title": "Privacy before consent",
-          "direction": "Open the privacy policy; hold the opening explanation for 10 seconds. Return without accepting."
+          "direction": "Start on the independent-app notice, with agreement and Continue disabled. Hold the notice for 8 seconds. Open the offline privacy policy and hold its opening for 10 seconds. Return with Back; hold disabled Continue for 8 seconds. Privacy viewing must leave terms unaccepted and banking closed."
         },
         {
           "id": "first-use-02",
           "title": "Terms are a separate choice",
-          "direction": "Open terms; hold for 10 seconds. Return; pause 5 seconds with Continue disabled. Check agreement, pause 5 seconds, then Continue."
+          "direction": "Start before consent. Open app terms and hold the opening explanation for 10 seconds. Return with Back; hold unchecked agreement and disabled Continue for 5 seconds. Check agreement, pause 5 seconds, then explicitly Continue. Read the separate SMS-assistance choice for 10 seconds, including its manual alternative. Enable assistance explicitly and hold the signed-out welcome for 8 seconds. No login, biometric prompt, incoming SMS or Android message-sharing dialog is demonstrated."
         },
         {
           "id": "first-use-03",
           "title": "Language selection",
-          "direction": "Open the language list, hold 6 seconds, choose Spanish, and hold the selected setting for 5 seconds."
+          "direction": "Start on the first-use notice in the selected recording language, before acceptance. Open its language list directly and hold the opening options, including Follow system, for 6 seconds. Scroll each of the seven language rows into view with a 3.5-second reading hold per row; the list need not fit on one screen. Return to the selected recording language, select it and hold the matching notice and language setting for 5 seconds. Verify language choice left agreement unchecked, Continue disabled and banking closed. No demo entry or Settings navigation."
         }
       ],
-      "entry": "Authentication/setup only"
+      "entry": "First-use notice before consent; scenario 2 ends at signed-out welcome without opening login",
+      "notes": [
+        "Three scenarios remain in the original privacy / terms / language order; all original beat IDs retained.",
+        "Scenario 3 replaces obsolete demo nav-more language entry with current first-use language-setting; English start makes the Spanish selection visible. Existing overview scenario 3 language-es anchor remains valid.",
+        "Scenario 2 now includes current separate first-use SMS choice. Its local enable action is not Android one-message consent and does not grant inbox access.",
+        "App terms require opening and a checked agreement before Continue; the actual app does not gate this local notice on reaching the end. This scene previews opening terms only and makes no claim to read their full text or accept a bank contract.",
+        "Uses actual MainActivity. Existing disposable capture preparation injects showcaseFirstUseClient with fictional identity/signing values and a transport rejecting every request; it must stay enabled. No inherited private integration configuration is required.",
+        "Pacing uses shared wrappers plus explicit holds; estimated native-speed scenarios are about 45 / 105 / 70 seconds, each below the 175-second recorder budget. Scenario 3 now explicitly exposes every language option in the scrollable dialog. Parent must confirm measured durations during rehearsal."
+      ]
     },
     {
       "id": "login",
-      "goal": "Distinguish local remembered access, simulated biometrics, and bank approval.",
+      "goal": "Continue with approved SMS, or choose saved access and approve biometrics before bank login.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "LiveScreenTest",
-          "method": "approvedSmsMessageCompletesOnlyTheCurrentSmsLoginWithoutAnExtraVerifyTap",
+          "class": "ShowcaseLoginChapterTest",
+          "method": "approvedOneMessageSmsContinuesCurrentLoginOnce",
           "requiresSmsAutofill": true
         },
         {
-          "class": "LiveScreenTest",
-          "method": "savedLoginWaitsForBiometricsThenSubmitsAutomatically",
+          "class": "ShowcaseLoginChapterTest",
+          "method": "savedAccessStartsOnlyAfterExplicitTapThenBankLogin",
           "requiresSmsAutofill": false
         }
       ],
@@ -236,29 +245,38 @@
         {
           "id": "login-01",
           "title": "SMS arrives; access continues",
-          "direction": "Begin on the pending SMS field after credentials were supplied off-camera. Hold empty field 3 seconds; explain the synthetic one-message approval without fabricating an Android dialog. Deliver approved fake SMS; capture automatic verification and the resulting accounts. No keyboard typing or extra Verify tap."
+          "direction": "Begin at the current empty SMS-only challenge after quiet fictional credential entry in the native login dialog. Keep the code field and disabled Verify action visible for the opening hold plus 3 seconds; allow 4 seconds to explain the synthetic approved one-message result. Inject that actual callback, never type or paste a bank SMS. Let native automatic verification continue once, without tapping Verify; show the fictional accounts for at least 8 seconds. No Android consent dialog is shown or claimed. This approved one-message path differs from keyboard autofill, combined questions and operation challenges, which still require explicit Verify."
         },
         {
           "id": "login-02",
           "title": "Remembered biometric access",
-          "direction": "Show saved access once; approve the clearly simulated biometric callback and hold the resulting native accounts. Do not replay credentials or pretend bank approval was bypassed."
+          "direction": "Begin on the signed-out welcome with the saved fictional username in the primary login action and the separate other-account action. Hold before tapping; launch alone must neither request biometrics nor contact the bank. Tap the primary login action once. Hold its pending state for 6 seconds and identify the simulated SavedLogin biometric callback; do not draw or claim a native biometric prompt. Approve that callback, let one normal fake-bank login run, and hold the native fictional accounts for at least 8 seconds. No credential modal, extra login tap or automatic startup sign-in."
         }
       ],
-      "entry": "Authentication/setup only"
+      "entry": "Authentication/setup only",
+      "evidence": {
+        "scenarioMapping": "Two scenes and both beat IDs remain in original order: approved SMS-only login; explicit saved-access login. Replaces short generic LiveScreenTest methods with focused capture-only production-composable journeys.",
+        "testSource": "scripts/capture/ShowcaseLoginChapterTest.kt",
+        "productionEntry": "app/src/main/java/com/santacruz/modern/ui/LiveBankScreen.kt",
+        "smsBoundary": "SmsConsentSession.pendingTarget + receive reproduces the approved one-message result; neither keyboard suggestions nor a native consent dialog are filmed.",
+        "biometricBoundary": "SavedLogin.unlock callback is simulated. Android BiometricPrompt and encrypted credential storage are outside this footage.",
+        "budget": "Estimated 30\u201345 seconds per scene at native speed, including opening/ending and 8-second result holds; parent must compile, rehearse and measure.",
+        "setup": "quietSetup hides manual credential prelude in scene 1. Scene 2 explicitly starts before primary saved-access tap. Standalone fictional MobileBankClient, in-memory empty TokenStore and injected no-op SMS listener; unexpected method/path pairs fail and are asserted absent."
+      }
     },
     {
       "id": "verification",
-      "goal": "Show the independent security steps and who controls each outcome.",
+      "goal": "Answer the bank's security checks explicitly and sign in again after device registration.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "LiveScreenTest",
-          "method": "systemSmsAutofillKeepsCombinedQuestionAndWaitsForVerify",
+          "class": "ShowcaseVerificationChapterTest",
+          "method": "combinedQuestionSmsAutofillWaitsForExplicitVerify",
           "requiresSmsAutofill": true
         },
         {
-          "class": "LiveScreenTest",
-          "method": "registrationResumesThroughBiometricsWithoutExitingOrReusingPassword",
+          "class": "ShowcaseVerificationChapterTest",
+          "method": "registrationReturnsToLoginBeforeExplicitSavedAccess",
           "requiresSmsAutofill": false
         }
       ],
@@ -266,24 +284,24 @@
         {
           "id": "verification-01",
           "title": "Question plus SMS",
-          "direction": "Enter only the fictional security answer. Leave SMS code empty for 3 seconds; autofill it; hold 5 seconds before Verify. Assert no submission happened during autofill."
+          "direction": "Begin at the current combined security challenge after hidden fictional login. Bring the question text into view and read it for 8 seconds; enter only the fictional answer. Check that Verify is disabled without scrolling away to it, then bring the separate empty SMS-code field into view for 3 seconds. Inject the real current Android autofill callback, then hold the filled field for 5.5 seconds. The fields remain masked. Assert the answer stays intact and no bank verification or account read occurs during autofill. Tap Verify explicitly, then bring the resulting fictional native account card into view and hold for 8 seconds. This callback does not display an Android one-message consent dialog."
         },
         {
           "id": "verification-02",
           "title": "Registration return stays inside the app",
-          "direction": "Show device registration requirement, pause 10 seconds on consent. Request registration explicitly. Explain required fresh login, pause 6 seconds on biometric re-entry fixture. Approve biometric callback and hold accounts 8 seconds. No password is retained for silent replay."
+          "direction": "Begin at device validation after hidden fictional login. Bring the bank-controlled registration requirement text into view and hold for 8 seconds, open registration consent and read its visible explanation for 10 seconds before explicitly requesting registration. The synthetic bank response returns to the in-app login entry; hold it for 8 seconds and assert no automatic biometric request, new login or private-account read. Tap saved access explicitly, hold 6 seconds while the simulated biometric callback is pending, then approve it. No system biometric prompt is claimed. Bring the native fictional account card into view and hold for 8 seconds after the fresh bank login succeeds; assert registration alone never grants access and the Activity remains open."
         }
       ],
-      "entry": "Authentication/setup only"
+      "entry": "Begin at security challenge or device validation after hidden login; show returned login only to explain the required explicit fresh sign-in."
     },
     {
       "id": "accounts",
-      "goal": "Read balances and currency before taking action.",
+      "goal": "Read each account's available balance and currency, control balance privacy, and find account actions.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "ShowcaseExtraTest",
-          "method": "accountsAndPrivacy",
+          "class": "ShowcaseAccountsChapterTest",
+          "method": "accountsOverviewPrivacyCurrenciesAndDetails",
           "requiresSmsAutofill": false
         }
       ],
@@ -291,39 +309,48 @@
         {
           "id": "accounts-01",
           "title": "Orient",
-          "direction": "Start at fictional account overview, not another login. Hold for 5 seconds."
+          "direction": "Begin after quiet fictional bank login at the current live account catalogue. Hold 5 seconds on the account heading, Transfer and Pay above the list, and the first account's masked number and available DOP balance. Keep the compact token notice as supplied by the app; no setup detour."
         },
         {
           "id": "accounts-02",
           "title": "Privacy",
-          "direction": "Hide balances, hold 5 seconds; reveal, hold 5 seconds."
+          "direction": "Use toolbar balance privacy (live-balance-privacy). Hold hidden amounts 5 seconds, then reveal and hold 5 seconds. The separately masked account number stays masked throughout; privacy changes presentation without a bank request."
         },
         {
           "id": "accounts-03",
           "title": "Separate currencies",
-          "direction": "Choose USD and hold 6 seconds. Return to DOP and hold 6 seconds."
+          "direction": "Swipe up the real catalogue to the fictional USD account; continue real swipes until its direct History button is fully visible. Hold its own name, masked number, US$ balance, USD label and History button 6 seconds. Swipe down to the DOP account and hold its separate RD$ balance/DOP label 6 seconds. Each direction includes a recorded swipe even if the target was already visible. Current live UI uses currency-labelled cards, not currency tabs or a combined balance."
         },
         {
           "id": "accounts-04",
           "title": "Scroll and details",
-          "direction": "Show real swipe direction; pause after each scroll. Open account details and hold account identity/currency/actions for 8 seconds."
+          "direction": "Keep swipe direction and 3.5-second navigation pauses visible. Open the DOP account card; hold its name, available balance, DOP currency and separately masked number 8 seconds. Explicitly reveal the fictional full number for 5 seconds, then mask it again. Swipe as needed until History is fully visible; hold Transfer, Pay and History actions 8 seconds. Do not open History or submit an operation: detail entry alone must fetch no transaction history."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Authenticated live account catalogue under standalone fictional transport; quiet login completes before the first capture event",
+      "notes": [
+        "One scene and all four beat IDs/order preserved. accounts-03 replaces obsolete offline-demo currency tab taps with current live account-card reading and real swipes.",
+        "All account identities, balances, owner/device IDs and credentials are fictional. Production composables and MobileBankClient parse fixture responses; no result surface is fabricated.",
+        "Native-speed target below 175 seconds; ordinary actions/swipes use capture wrappers, 5/6-second reading holds and 8-second detail/action holds. Parent must confirm duration and framing in rehearsal.",
+        "No SMS, biometric, token activation, bank write, account refresh, history read, CSV export or external recipient delivery is demonstrated. Parent preparation supplies ShowcaseScript lifecycle.",
+        "Review cycle 1: wait for all six optional catalogue/context reads before capturing, then assert the complete request snapshot stays unchanged through privacy, currency browsing and number disclosure. Viewport-edge slivers do not satisfy capture targets; accounts-03 always records both swipe directions. No scene/beat IDs or order changed.",
+        "Shared merge request: change overview.excerpts accounts selector from tap/balance-privacy to hold/accounts-02-balances-hidden (or retain tap and use match=live-balance-privacy). Current shared tap events now include action; the legacy selector still matches neither the live control nor the explicit stable reading hold.",
+        "Review cycle 2: zero new scene/test defects after checking current composables, mapped assertions, all four beat directions, strict fixture routes, and in-memory capture preparation. Corrected stale tap-provenance note only; parent still owns the shared overview selector, compilation, runtime framing and duration checks."
+      ]
     },
     {
       "id": "history",
-      "goal": "Understand visible records and what the CSV contains.",
+      "goal": "Find activity in the loaded account history and share only the filtered rows, with the CSV scope clear.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "LiveScreenTest",
-          "method": "loadedHistorySearchDirectionAndAccountDetailsWorkWithoutExtraBankCalls",
+          "class": "ShowcaseHistoryChapterTest",
+          "method": "loadedHistorySearchDirectionAndRetainedFilters",
           "requiresSmsAutofill": false
         },
         {
-          "class": "ShowcaseExtraTest",
-          "method": "csvExport",
+          "class": "ShowcaseHistoryChapterTest",
+          "method": "exportOnlyVisibleLoadedRowsToAndroidSharesheet",
           "requiresSmsAutofill": false
         }
       ],
@@ -331,29 +358,38 @@
         {
           "id": "history-01",
           "title": "Read/search/filter",
-          "direction": "Start already signed into the fake bank. Reveal account identity, search and filter with 4-second pauses after changed results."
+          "direction": "Begin at authenticated fictional accounts; setup/login stays outside scene-start. Use the direct History action on the account card. Read the partial list count (2 loaded of 5) for 8 seconds; it is not complete account history. Reveal the fictional account number, pause 4 seconds, then mask it again. Search compra; hold the one visible result count for 4 seconds. Select incoming: read zero matches and disabled Export for 8 seconds. Select outgoing, swipe to the matching purchase and hold 8 seconds. Back returns to account details; reopen History, showing the retained query/direction/count for 8 seconds without a second history request."
         },
         {
           "id": "history-02",
           "title": "Export",
-          "direction": "Open the demo CSV Sharesheet, hold 8 seconds, then return. Do not claim an external recipient received it."
+          "direction": "A second fake-transport scene starts already in loaded current live history, not the offline demo. Hold loaded/total counts for 8 seconds. Select outgoing so only the fictional purchase is visible, then hide balances and swipe to its masked amount for 8 seconds. Return to Export visible movements; the account number remains masked. Open the real Android Sharesheet and hold 8 seconds, then dismiss with system Back and hold retained history/filter/count for 8 seconds. The emitted CSV contains only that one loaded outgoing row, with original account number, DOP currency and signed -25.75 amount despite screen privacy. Export makes no extra history read. No recipient is chosen and no external delivery, official statement, or complete-history claim is made."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Already in the feature; login excluded from exported footage",
+      "notes": [
+        "Initial revision preserves chapter ID, two scenes, scene order, beat IDs and titles for localized-caption mapping.",
+        "Scene 1 replaces LiveScreenTest.loadedHistorySearchDirectionAndAccountDetailsWorkWithoutExtraBankCalls with a paced capture-only current-UI journey and adds partial-history/retention assertions.",
+        "Scene 2 replaces ShowcaseExtraTest.csvExport (offline demo) with current live-history export under a standalone fictional transport. Android Sharesheet still launches normally; its actual outgoing intent/URI and CSV bytes are asserted.",
+        "Capture-only fake client/signing/device/login/token stores do not need private integration configuration. No SMS or money authorization occurs.",
+        "Estimated native-speed scene times: approximately 120 seconds and 90 seconds, including shared opening/ending holds; confirm from parent rehearsal events before recording.",
+        "Existing overview history typing anchor live-history-search remains present in scene 1.",
+        "Independent review cycle 1: visible semantic scrolling now uses showcaseScrollTo/showcaseScrollToNode, preserving provenance without inventing physical swipe events. Scene 2 keeps its initial history/count positioning quiet; scene counts, order and caption mapping are unchanged."
+      ]
     },
     {
       "id": "statements",
-      "goal": "Separate viewing, sharing, and persistent saving.",
+      "goal": "Browse available statements, read a PDF, and explicitly share or save chosen periods.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "StatementsScreenTest",
-          "method": "listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf",
+          "class": "ShowcaseStatementsChapterTest",
+          "method": "cataloguePreviewPagesZoomAndExplicitShare",
           "requiresSmsAutofill": false
         },
         {
-          "class": "StatementSavingScreenTest",
-          "method": "bulkSelectionDoesNotDownloadUntilFolderChosenAndKeepsExactBytesAndNames",
+          "class": "ShowcaseStatementsChapterTest",
+          "method": "selectedPeriodsCancelThenSaveExactPdfsAfterFolderCallback",
           "requiresSmsAutofill": false
         }
       ],
@@ -361,44 +397,50 @@
         {
           "id": "statements-01",
           "title": "Catalogue",
-          "direction": "Hold available/unavailable periods for 6 seconds before opening."
+          "direction": "Begin inside the authenticated account's statement catalogue. Hold privacy/retention guidance for 8 seconds, then show the unavailable period and its disabled checkbox/open action for 6 seconds. Use native swipes when needed. Opening the catalogue and selecting rows must not download a PDF; only opening an available period does."
         },
         {
           "id": "statements-02",
           "title": "PDF",
-          "direction": "Hold the synthetic PDF for 8 seconds. Pause 5 seconds after page/zoom actions. Explain sharing is explicit."
+          "direction": "Open the available fictional PDF; hold page 1 for 8 seconds, move to page 2, wait for its rendered page indicator, and zoom with 5-second action holds. Keep Save PDF and Share visible as separate explicit actions. Tap Share and hold the unchanged preview for 8 seconds: the Android chooser request is intercepted and its original PDF bytes/read grant are asserted; no chooser or receiving app is shown. Back closes the temporary preview and returns to the catalogue."
         },
         {
           "id": "statements-03",
           "title": "Save selection",
-          "direction": "Select available periods and hold the selection for 6 seconds. Press Save selected. Explain the folder callback is simulated; pause 5 seconds before it and 8 seconds after successful synthetic writes."
+          "direction": "In the second scenario, hold selection/retention help for 6 seconds, show the disabled unavailable period, then select all available periods and hold Save selected (2) for 6 seconds. Tap Save selected; inject a canceled folder callback and show that selection remains with no download. Retry, hold 5 seconds before the synthetic folder callback, then hold the app's saved 2 of 2 result for 8 seconds with selection cleared. Folder picker UI is not shown; destination writes are in memory with exact original PDF bytes and descriptive filenames asserted. Explain that real provider-saved copies persist independently of preview cleanup."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Authenticated fictional account prepared off-screen; both scenarios begin inside its statements catalogue.",
+      "notes": [
+        "Two scenarios and three beat IDs/titles retain their existing order for localized captions. Scenario 2 adds cancel-and-retry within the same saving journey.",
+        "Catalogue, viewer and save-result UI use current production composables. Synthetic PDFs and fake transports establish app behavior only, not current owner-account statement availability.",
+        "Share chooser and folder-picker callbacks are intercepted; no system picker, external recipient delivery or provider persistence is visually demonstrated.",
+        "Native-speed budget estimate including global pacing: scenario 1 about 100-140 seconds, scenario 2 about 100-150 seconds depending on required list swipes. Parent must verify timing in rehearsal."
+      ]
     },
     {
       "id": "transfers",
-      "goal": "Make the review, money confirmation and SMS verification readable.",
+      "goal": "Choose the exact recipient, review the total debit, and explicitly authorize the transfer.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "ShowcaseMoneyUxTest",
+          "class": "ShowcaseTransfersChapterTest",
           "method": "ownAccountsSms",
           "requiresSmsAutofill": true
         },
         {
-          "class": "ShowcaseMoneyUxTest",
+          "class": "ShowcaseTransfersChapterTest",
           "method": "sameBankSms",
           "requiresSmsAutofill": true
         },
         {
-          "class": "ShowcaseMoneyUxTest",
+          "class": "ShowcaseTransfersChapterTest",
           "method": "otherBankSms",
           "requiresSmsAutofill": true
         },
         {
-          "class": "LiveScreenTest",
-          "method": "beneficiaryPreloadWaitsOnlyWhenPickerOpensAndSearchSelectsExactRecipient",
+          "class": "ShowcaseTransfersChapterTest",
+          "method": "searchExactRecipientWithoutSubmitting",
           "requiresSmsAutofill": false
         }
       ],
@@ -406,39 +448,48 @@
         {
           "id": "transfers-01",
           "title": "Own accounts, SMS assisted",
-          "direction": "Start in the authenticated native transfer form, with no login footage. Select exact payer/payee, enter amount and show readable quote/fees and a separate money confirmation. Show the empty SMS field, let it fill automatically, pause to read, then explicitly Verify and hold the fake-bank receipt. No manual bank code or offline test-code detour."
+          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the own fictional reserve account from the unified destination list and enter 10.00 DOP. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review\u2019s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
         },
         {
           "id": "transfers-02",
           "title": "Same bank, SMS assisted",
-          "direction": "Start in the authenticated native transfer form, with no login footage. Select exact payer/payee, enter amount and show readable quote/fees and a separate money confirmation. Show the empty SMS field, let it fill automatically, pause to read, then explicitly Verify and hold the fake-bank receipt. No manual bank code or offline test-code detour."
+          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the saved fictional Santa Cruz recipient from the unified destination list and enter 10.00 DOP. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review\u2019s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
         },
         {
           "id": "transfers-03",
           "title": "Other bank, SMS assisted",
-          "direction": "Start in the authenticated native transfer form, with no login footage. Select exact payer/payee, enter amount and show readable quote/fees and a separate money confirmation. Show the empty SMS field, let it fill automatically, pause to read, then explicitly Verify and hold the fake-bank receipt. No manual bank code or offline test-code detour."
+          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the saved fictional other-bank recipient from the unified destination list and enter 10.00 DOP. Choose the fake bank-offered ACH network; Send stays disabled until selection. Read its supplied policy. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review\u2019s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
         },
         {
           "id": "transfers-04",
           "title": "Search the exact recipient",
-          "direction": "Begin at authenticated accounts. Open the destination picker and search by recipient name or digits. Pause on the exact matching recipient; no login and no transfer submission in this search-only example."
+          "direction": "Begin already authenticated in the general native transfer form with its source picker visible. Open the unified destination picker and type \u201cmaria 0003 RD\u201d. Hold the unique accented Mar\u00eda Ficticia result, supplied bank, masked account suffix and currency for about 8 seconds. Choose that exact result and hold the selected recipient for about 8 seconds. Assert no extra context read, quote, SMS delivery or transfer submission; this search-only scene leaves funding and amount unset."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Already in the feature; login excluded from exported footage",
+      "notes": [
+        "Four scenarios and beat IDs/order preserved; all scenes now use dedicated capture-only methods against current production composables.",
+        "Replaces obsolete separate money-confirmation footage with current review + Send. No generated Token BSC codes are displayed or requested.",
+        "Own/same-bank/other-bank fixtures have distinct recipient identities. initialKind does not filter the current unified destination list.",
+        "Search-only scene now starts directly in the authenticated transfer form instead of replaying accounts navigation and a deliberately stalled preload.",
+        "Capture uses fake transport and injected Android OTP autofill, not real bank access, inbox reading, keyboard SMS typing, a native SMS consent dialog, or settlement evidence. Budget target: each scenario below 175 seconds at native speed; parent rehearsal must confirm actual runtime and viewport.",
+        "Review 1: explicit 10-second money-consequence hold added to all three transfer scenes; fixed payer, selected ACH policy and search-result bank/mask/currency receive visibility assertions. Four scenario IDs/order and methods remain unchanged.",
+        "Review 2: capture swipes now select the vertical page scroller explicitly; the draft also contains a horizontal category scroller. Scene IDs/order, method bindings and current review/Send/SMS Verify behavior stay unchanged."
+      ]
     },
     {
       "id": "payments",
-      "goal": "Review the service and amount before authorization.",
+      "goal": "Choose a bank-provided payment amount, review the recipient and total debit, then explicitly authorize and verify.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "ShowcaseMoneyUxTest",
-          "method": "servicePaymentSms",
+          "class": "ShowcasePaymentsChapterTest",
+          "method": "servicePaymentBalanceReviewSmsAndExplicitVerify",
           "requiresSmsAutofill": true
         },
         {
-          "class": "ShowcaseMoneyUxTest",
-          "method": "creditCardPaymentSms",
+          "class": "ShowcasePaymentsChapterTest",
+          "method": "creditCardMinimumReviewSmsAndExplicitVerify",
           "requiresSmsAutofill": true
         }
       ],
@@ -446,34 +497,40 @@
         {
           "id": "payments-01",
           "title": "Service payment with autofill",
-          "direction": "Begin in the payment form, without login. Read the bank-supplied service/card balance and select the amount. Hold review and separate money confirmation, then show empty SMS, automatic fill, readable filled field, explicit Verify and the fictional receipt. Never type a bank or demo code."
+          "direction": "Begin in the authenticated account-scoped payment form; login stays outside footage and the source account is fixed. Switch to Services, choose Agua ficticia and read its separate masked contract number. Hold the fake bank's cutoff-balance choice for 8 seconds, tap it to fill DOP 100.00 without quoting or sending, then tap Pay to request the quote. Read recipient/source for 8 seconds and tax, commission and DOP 101.70 total debit for 8 seconds. The single Send payment action on review grants money consent. Show the empty SMS field, inject the current Android OTP autofill callback, hold the masked filled field, then explicitly Verify. Hold the fictional bank reference for 8 seconds and response for 8 seconds. Receipt records a fake bank response; it does not prove settlement. No manual SMS entry or Android consent-dialog claim."
         },
         {
           "id": "payments-02",
           "title": "Credit-card payment with autofill",
-          "direction": "Begin in the payment form, without login. Read the bank-supplied service/card balance and select the amount. Hold review and separate money confirmation, then show empty SMS, automatic fill, readable filled field, explicit Verify and the fictional receipt. Never type a bank or demo code."
+          "direction": "Begin in the authenticated account-scoped payment form; login stays outside footage and the source account is fixed. Choose Tarjeta ficticia with its four-digit mask. Scroll to the fake bank's DOP 150.00 total balance option and hold it for 8 seconds. Return to the DOP 15.00 minimum choice and hold it for 8 seconds, then tap it to fill the amount without quoting or sending. Tap Pay for the quote. Read recipient/source for 8 seconds and tax, commission and DOP 16.70 total debit for 8 seconds. Authorize with the single Send payment action on review. Show empty SMS, inject the actual current OTP autofill callback and hold the masked filled field; autofill leaves Verify explicit. Verify once, hold the fictional reference for 8 seconds and response for 8 seconds. No separate money dialog, manual bank code, claimed Android SMS consent UI or settlement claim."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Authenticated payment form with a fixed fictional source account; direct fake-client login completes before scene-start.",
+      "notes": [
+        "Two scenarios and payments-01/payments-02 IDs, titles and order remain stable. Service and card scene bindings now use dedicated current-UI capture methods.",
+        "Old separate money confirmation is replaced by the current review's single explicit Send payment action. Bank amount-choice buttons replace arbitrary typed amounts.",
+        "SMS comes through the production AutofillNode callback; this fixture does not display or claim Android one-message consent. Password-style masking stays intact.",
+        "Scripted native-speed baseline with current shared pacing: service 123 seconds; card 126 seconds, excluding async scheduling and screenshots. Card explicitly scrolls to and holds the total balance before returning to minimum payment. Parent must verify actual durations against the 175-second recorder limit during rehearsal."
+      ]
     },
     {
       "id": "beneficiaries",
-      "goal": "A scanned/pasted recipient is not automatically validated or saved.",
+      "goal": "Review recipient identity before validating, saving or deleting a saved destination.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "LiveScreenTest",
-          "method": "scannedOtherBankRecipientPrefillsBeneficiaryFormWithoutValidatingOrSavingAutomatically",
+          "class": "ShowcaseBeneficiariesChapterTest",
+          "method": "pastedRecipientNeedsReviewAndOnlyPrefillsOtherBankDraft",
           "requiresSmsAutofill": false
         },
         {
-          "class": "AutomaticOperationCodeTest",
-          "method": "beneficiaryDeletionRetainsReviewAndExplicitSmsVerification",
+          "class": "ShowcaseBeneficiariesChapterTest",
+          "method": "deletionReviewsIdentityThenSmsAutofillWaitsForVerify",
           "requiresSmsAutofill": true
         },
         {
-          "class": "ShowcaseExtraTest",
-          "method": "saveFictionalBeneficiary",
+          "class": "ShowcaseBeneficiariesChapterTest",
+          "method": "validatedRecipientReviewSavesOnceWithoutSecondDialog",
           "requiresSmsAutofill": false
         }
       ],
@@ -481,54 +538,71 @@
         {
           "id": "beneficiaries-01",
           "title": "Code review",
-          "direction": "Paste the long fictional recipient payload as one paste, not dozens of seconds of character typing. Hold the decoded recipient/currency for 8 seconds before continuation."
+          "direction": "Begin at the native scanner's manual fallback after an injected scanner cancellation; no camera capture is claimed. Paste one fictional other-bank USD recipient payload in one action. Bring the decoded account and holder fully into view, then hold their review for 8 seconds before explicit Continue to beneficiaries. Show the current other-bank form with matching bank and USD preselected, preserved leading-zero account and holder, and still-required account/document fields. Hold the unvalidated draft for 8 seconds. No validation, save or transfer request occurs."
         },
         {
           "id": "beneficiaries-02",
           "title": "Deletion with SMS",
-          "direction": "Read deletion review for 8 seconds; confirm separately. Use SMS autofill only, hold before Verify, then explain the fake bank response for 8 seconds."
+          "direction": "Begin at the authenticated fictional bank's native beneficiary list. Select Rosa Ficticia's listed destination, hold its deletion review for 8 seconds, then read and accept the separate deletion confirmation. Show the empty SMS code with Verify disabled, inject the actual current Android autofill callback, and hold the filled field for 5.5 seconds. Autofill sends nothing: tap Verify explicitly. Bring the native fictional bank acknowledgment fully into view and hold for 8 seconds; no money movement, transfer continuation or invented refreshed-list success is shown. This callback is not an Android one-message consent dialog."
         },
         {
           "id": "beneficiaries-03",
-          "title": "Local save",
-          "direction": "Create a clearly fictional other-bank recipient locally, then hold the saved result for 8 seconds. This is a separate offline scene."
+          "title": "Validate, review and save",
+          "direction": "Begin in the authenticated native same-bank beneficiary form. Enter a fictional account preserving leading zeros. Open Additional details and enter an optional alias. Tap Validate; bring the reviewed account and alias fully into view and hold for 8 seconds, then bring the returned fictional bank identity fully into view and hold for 8 seconds before Save. One explicit Save submits the staged registration directly, with no second confirmation dialog. Bring the actual native acknowledgment fully into view and hold for 8 seconds and show Continue transfer as a separate available action without tapping it. Registration does not send money or automatically add a guessed list row."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Already in the feature after fake-client authentication; login excluded from exported footage",
+      "notes": [
+        "Three scenes and beat IDs retain their original order. Scene 3 replaces the old demo-only Local save with the current native bank-validation/review/Save journey; localized website captions for that scene must change accordingly.",
+        "All screens are production composables driven by standalone fictional transports that reject unexpected routes. No private integration configuration is required.",
+        "Parent adds capture lifecycle and performs compilation, emulator rehearsals, five independent review/fix cycles and final recording. Native-speed budgets must be confirmed from recorded event timings."
+      ]
     },
     {
       "id": "cards",
-      "goal": "Useful masked card details and explicit copy, without unsupported service requests.",
+      "goal": "Read card details safely, copy a supplied number explicitly, and find official help for unavailable card services.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "LiveCardsScreenTest",
-          "method": "cardServicesExplainUnavailabilityWithoutAdministrationRequests",
+          "class": "ShowcaseCardsChapterTest",
+          "method": "maskedDetailsCopyAndUnavailableServices",
           "requiresSmsAutofill": false
         }
       ],
       "beats": [
         {
           "id": "cards-01",
-          "title": "Read-only details and unavailable services",
-          "direction": "Begin at authenticated cards, not login. Open details; show supplied holder and identifier. Keep the card number masked to its last four digits before, during and after explicit copying. Hold the unimplemented-services information for 12 seconds, then return to details. No card-write request."
+          "title": "Masked details, explicit copy and official help",
+          "direction": "Begin at authenticated accounts with the fictional linked debit-card preview visible; login stays outside the exported scene. Open the preview and read the bank-supplied status and four-digit mask for 8 seconds before scrolling. Bring the supplied holder name fully into view and read it for 8 seconds. Show details, then explicitly copy the supplied card identifier and full number as separate actions. The number stays masked on screen and in accessibility text throughout; copying does not reveal a PAN. Hold the masked number after copying for 8 seconds. Hide details and verify the app-owned clipboard is cleared. Scroll to Manage card; hold the actual unavailable-services page for 12 seconds. Read its no-request explanation and official-channel/loss-report choices for 8 seconds without opening an external channel. Return to masked details with toolbar Back. No history, payment, activation, blocking, loss/theft or travel request is sent."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Authenticated account catalogue with a linked fictional card preview; login excluded from exported footage",
+      "notes": [
+        "One scenario and cards-01 remain in their original order. Replaces LiveCardsScreenTest.cardServicesExplainUnavailabilityWithoutAdministrationRequests with a dedicated paced capture of the same read-only journey, adding explicit hide/clipboard-clear evidence.",
+        "Holder name is supplied by the fake bank and visible before Show details; the separate bank identifier is revealed by that action. A complete fictional PAN exists only in the fake response and sensitive clipboard, never the card UI.",
+        "Uses production LiveBankScreen, LiveCardDetails and UnavailableCardServices with standalone fake client configuration, no saved access and an empty fake token store. Unexpected routes fail and are asserted absent even when optional-read code catches failures.",
+        "Retains the live-card-copy-number tap used by the global overview excerpt. Native-speed duration must be measured in parent rehearsal against the approximately 175-second scenario budget; ordinary swipes use 3.5-second navigation holds.",
+        "Review cycle 1: quiet setup positions and checks the fully readable linked-card preview before scene start. Separate 8-second status/mask and holder holds prevent scrolling from consuming the promised artwork reading time; scene and beat counts/order are unchanged."
+      ]
     },
     {
       "id": "token",
-      "goal": "Consent and bank approval precede any active code.",
+      "goal": "Activate Token BSC after reading its contract and receiving bank approval; manage its status and revocation in Settings.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "NativeTokenScreenTest",
-          "method": "contractConsentAndBankProofPrecedeCodeDisplayAndUnlinkNeedsConfirmation",
+          "class": "ShowcaseTokenChapterTest",
+          "method": "contractEndAndBankProofPrecedeActivatedCompletion",
           "requiresSmsAutofill": false
         },
         {
-          "class": "NativeTokenScreenTest",
-          "method": "nativeTokenSmsAutofillStillRequiresVerify",
+          "class": "ShowcaseTokenChapterTest",
+          "method": "settingsStatusAndExplicitRevocationShowRevokedCompletion",
+          "requiresSmsAutofill": false
+        },
+        {
+          "class": "ShowcaseTokenChapterTest",
+          "method": "enrollmentKeyboardSmsAutofillWaitsForExplicitVerifyAndProof",
           "requiresSmsAutofill": true
         }
       ],
@@ -536,39 +610,47 @@
         {
           "id": "token-01",
           "title": "Contract and proof",
-          "direction": "Hold synthetic contract 10 seconds. Hold consent explanation 8 seconds before enrollment. Hold pending proof 10 seconds; a fixture approval is explicitly simulated."
+          "direction": "Begin at authenticated fictional accounts, then tap Set up Token BSC. The bank contract loads directly. Hold fictional original terms 10 seconds; show real swipes to the contract end and the now-enabled Agree and activate action. Hold the combined contract/encrypted-storage consent 10 seconds, then agree explicitly. The identity-page launch is intercepted by a fixture: no browser page or identity capture is shown. Hold pending proof 8 seconds, check once while the fictional bank still reports pending. Hold the bank-provided pending reason and paused-check explanation 8 seconds, then explicitly simulate bank approval and check again. Hold Activated and Done 8 seconds. Done returns to accounts, where token setup/help is now hidden. Generated token codes remain internal."
         },
         {
           "id": "token-02",
-          "title": "Active and unlink",
-          "direction": "Hold generated fictitious code/status 8 seconds. Hold unlink confirmation 8 seconds before accepting, and explain result for 8 seconds."
+          "title": "Active status and revocation",
+          "direction": "Use a separate authenticated fixture with an already active token. Show home without token setup prompts, then open the toolbar menu and Settings. Hold active status and Revoke 8 seconds; no code viewer or biometric code unlock exists. Open revocation confirmation and hold 8 seconds, cancel once to preserve the token, then reopen and confirm explicitly. Hold the distinct bank-confirmed Revoked completion and Done 8 seconds. Done returns to inactive status in Settings, without opening another contract."
         },
         {
           "id": "token-03",
           "title": "SMS enrollment step",
-          "direction": "A separate fake enrollment challenge uses SMS autofill, never typed SMS. Show empty/filled/Verify as in other banking scenes. Do not claim this scenario itself completed enrollment. A generated Token BSC code remains a token, not an SMS."
+          "direction": "Begin directly in the native token feature after hidden fake-bank authentication. Read and reach the end of the fictional contract, hold contract and storage consent, then agree. This separate fixture returns a direct SMS enrollment challenge. Show empty code and disabled Verify for 3 seconds. Inject the actual Android autofill callback, hold the masked filled field 5.5 seconds, and prove enrollment has not replayed. Keyboard autofill is not a native Android consent dialog and does not submit. Tap Verify explicitly; hold the resulting pending identity-proof state 8 seconds. This scenario does not finish activation or display a generated token code."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Authenticated fictional accounts for activation/Settings; authenticated native contract for SMS. Login excluded from exported footage.",
+      "notes": [
+        "Initial revision against the current Android UI. Keep token-01/token-02/token-03 beat IDs and order. Split the obsolete combined activation/code/unlink scene into two focused scenes to fit the native-speed recorder budget; SMS remains the third beat.",
+        "All three scenes use the production token composable and LiveTokenService with explicit fake responses. Activation and revocation scenes also exercise actual LiveBankScreen navigation. The SMS scene mounts the production token page directly so its real AutofillTree is captured from the correct Android root.",
+        "Identity verification is a simulated bank-status response and intercepted fictional HTTPS launch. No live-bank acceptance, external browser experience, identity capture, encrypted-vault test or automatic one-message SMS submission is claimed.",
+        "Contract uses four clearly fictional clauses plus an end marker, preserving the actual scroll-to-end gate. Consent is one Agree and activate action; no separate storage checkbox or contract-opening action.",
+        "Native-speed durations remain unmeasured. Parent must measure all three rehearsals/recordings against the 175-second limit, including shared lifecycle/pacing holds. The global native-token-check-proof rule already holds its result for 8 seconds.",
+        "Review cycle 1: contract/consent event cues now use their owning token-01 or token-03 beat ID; scenario count, methods, beat IDs and order stay unchanged."
+      ]
     },
     {
       "id": "qr",
-      "goal": "Review the request before sharing or acting on it.",
+      "goal": "Create a clear payment request and review scanned details before continuing.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "RecipientShareScreenTest",
-          "method": "savePreservesSelectedRequestAndCancelAllowsRetry",
+          "class": "ShowcaseQrChapterTest",
+          "method": "createRequestAndSaveAfterCanceledDestination",
           "requiresSmsAutofill": false
         },
         {
-          "class": "RecipientScanScreenTest",
-          "method": "paymentRequestShowsAmountAndPurposeBeforeExplicitRecipientReview",
+          "class": "ShowcaseQrChapterTest",
+          "method": "scannedPaymentNeedsExplicitContinuationToBeneficiaryDraft",
           "requiresSmsAutofill": false
         },
         {
-          "class": "RecipientShareScreenTest",
-          "method": "printOpensAndroidPrintPreview",
+          "class": "ShowcaseQrChapterTest",
+          "method": "accountQrOpensNativePrintPreviewThenReturns",
           "requiresSmsAutofill": false
         }
       ],
@@ -576,60 +658,73 @@
         {
           "id": "qr-01",
           "title": "Create and save",
-          "direction": "Hold account versus payment-request modes; type short fictional purpose/amount readably. Hold completed QR card/details 8 seconds. Demonstrate save cancellation and retry without pretending a bank payment occurred."
+          "direction": "Begin on native My QR with fictional DOP account details. Hold account mode 3.5 seconds; choose Request payment. Show Share/Save/Print disabled until purpose and amount are valid. Enter Servicio ficticio and 123.45; hide keyboard; hold entered details 8 seconds. Swipe to the completed QR and hold 8 seconds. Use Save; document cancellation/destination callbacks are injected and must be labeled simulated, with no Android picker footage claimed. Show canceled selection leaves Save enabled, retry, write the real PNG to a disposable destination, and hold native saved feedback 8 seconds. Return to Account details; hold 8 seconds and verify request fields are excluded. No bank operation."
         },
         {
           "id": "qr-02",
           "title": "Scanner review",
-          "direction": "Hold injected decoded amount/purpose/currency 8 seconds before explicit recipient review. No real camera capture is claimed."
+          "direction": "Begin on native recipient review after a synthetic scanner callback, with no real camera claim. Read fictional account/holder, purpose Servicio ficticio, exact USD amount 123.45 and retained USD currency; hold purpose/amount 8 seconds, use visible swipes for lower content. Before explicit Continue to beneficiaries, assert no beneficiary reads/validation/save or money request. Continue once; hold actual native prefilled beneficiary draft 8 seconds, then show Validate recipient remains a separate untapped action. Only fictional catalogue reads occur. Request amount never becomes an authorized payment."
         },
         {
           "id": "qr-03",
           "title": "Print",
-          "direction": "Hold Android print preview 8 seconds, return without claiming physical printing."
+          "direction": "Begin on native My QR account-details card. Open the actual Android print preview with the print icon, wait for print spooler, and hold 8 seconds. Return with system Back and hold enabled QR actions 3.5 seconds. No physical printing, selected printer or delivered document is claimed."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Already in the feature; login excluded from exported footage",
+      "notes": [
+        "Initial revision preserves three scenes, beat IDs qr-01/02/03, titles and order for existing localized captions. Scenes now bind to dedicated capture methods.",
+        "Native Android UI is rendered directly with fictional data and standalone fake transport; authenticated fixture login stays off camera. No real integration configuration is required.",
+        "File-picker outcomes and scanner decoded payload are synthetic callbacks, recorded as fixture-callback events. PNG generation/writing and Android print UI are real production paths.",
+        "Reading holds: review/result 8 seconds, ordinary navigation 3.5 seconds. Scene 1 targets about 150 seconds, scenes 2/3 under 100/50 seconds; parent must confirm native-speed budget in rehearsal.",
+        "No actual camera, document-provider selection, sharing to another app, bank validation, registration or payment completion is demonstrated."
+      ]
     },
     {
       "id": "settings",
-      "goal": "Show configuration once, restore SMS, and preserve uncertain outcomes.",
+      "goal": "Choose SMS assistance and delivery, read privacy and help, and acknowledge a checked uncertain operation without resending it.",
       "quietSetup": true,
       "scenes": [
         {
-          "class": "ShowcaseSmsSettingsTest",
+          "class": "ShowcaseSettingsChapterTest",
           "method": "deliveryPreferenceReturnsToSms",
           "requiresSmsAutofill": false
         },
         {
-          "class": "ShowcaseExtraTest",
-          "method": "settingsProfileHelpAndLogout",
+          "class": "ShowcaseSettingsChapterTest",
+          "method": "privacyFaqAndLogoutConfirmation",
           "requiresSmsAutofill": false
         },
         {
-          "class": "LiveScreenTest",
-          "method": "moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation",
+          "class": "ShowcaseSettingsChapterTest",
+          "method": "loadedHistoryAndExplicitReconciliation",
           "requiresSmsAutofill": false
         }
       ],
       "beats": [
         {
           "id": "settings-01",
-          "title": "Delivery configuration",
-          "direction": "Read one-message SMS consent guidance for 10 seconds. Switch SMS assistance off and hold 6 seconds; switch back on and hold 8 seconds. Then demonstrate Ask and Email delivery preferences with 6-second pauses and restore SMS delivery. All other chapters keep assistance enabled, except the initial pre-choice onboarding scene."
+          "title": "SMS assistance and delivery",
+          "direction": "From authenticated accounts, open toolbar menu \u2192 Settings. Show language and Token BSC status as actual Settings content. Scroll to and read the app\u2019s one-message SMS guidance for 10 seconds; this is guidance, not Android approval. Turn assistance off and hold 6 seconds, then on and hold 8 seconds. Choose Ask and Email with 6-second holds, restore SMS and read delivery guidance for 8 seconds. Preferences apply only when eligible: login and token activation still default to bank-offered SMS; other verification uses eligible remembered choices. No code is requested or typed. Restore assistance enabled and SMS before cleanup."
         },
         {
           "id": "settings-02",
-          "title": "Demo settings",
-          "direction": "Show profile, security, help and logout with 6-second explanation holds."
+          "title": "Privacy, help and logout choice",
+          "direction": "Use current banking toolbar Settings, not the offline demo More menu. Show Settings for 5 seconds, open privacy and read 10 seconds, scroll and hold 6 seconds. Return to accounts. Open Help from the toolbar, expand the fictional bank FAQ answer and hold 8 seconds. Open logout confirmation, read consequences for 8 seconds, choose Continue here and hold retained accounts 5 seconds. This scene demonstrates canceling logout; it does not claim logout completed or bank-profile editing. No login screen appears."
         },
         {
           "id": "settings-03",
-          "title": "Uncertain operation",
-          "direction": "Hold the blocked state/history for 10 seconds. Read reconciliation acknowledgement for 10 seconds before checking it. Confirm explicitly and hold result 8 seconds. Never imply retrying, cancelling or reversing the old operation."
+          "title": "Review an uncertain operation",
+          "direction": "Begin after quiet fixture login with a synthetic pre-existing uncertain-operation marker. Hold actual warning 10 seconds; acknowledgement must be absent before history loads. Open the fictional source account\u2019s history, read its loaded movement for 10 seconds. Open reconciliation, read both warnings and unchecked acknowledgement for 10 seconds while Confirm is disabled. Check only after reviewing with the bank, then confirm explicitly. Hold actual review-recorded feedback 8 seconds. This records the owner\u2019s review and allows a new operation; it does not retry, cancel, reverse or prove settlement of the old operation. No financial submission occurs."
         }
       ],
-      "entry": "Already in the feature; login excluded from exported footage"
+      "entry": "Authenticated fictional banking accounts; credential setup stays outside scene-start and exported footage.",
+      "notes": [
+        "Stable three-scene order and settings-01/settings-02/settings-03 beat IDs. All scenes now bind dedicated capture-only current-UI tests.",
+        "settings-02 substantive replacement: offline demo profile/security/help/logout tour \u2192 live Settings privacy, bank FAQ and canceled logout confirmation. Current live UI has no profile editor. Website captions must reflect this replacement; demo behavior remains separate.",
+        "No Android consent dialog or autofill is claimed in this chapter. Token activation/revocation journeys belong to token chapter; this chapter only observes actual inactive status.",
+        "Native-speed budget must be verified during parent rehearsal. Tests use bounded real swipe wrappers and deliberate reading holds; no long bank operation journey is combined here."
+      ]
     }
   ],
   "overview": {
@@ -676,8 +771,8 @@
       },
       {
         "chapter": "verification",
-        "eventType": "hold",
-        "match": "receipt",
+        "eventType": "fixture-callback",
+        "match": null,
         "scenario": 2,
         "beforeSeconds": 2,
         "seconds": 7
@@ -685,7 +780,7 @@
       {
         "chapter": "accounts",
         "eventType": "tap",
-        "match": "balance-privacy",
+        "match": "live-balance-privacy",
         "scenario": 1,
         "beforeSeconds": 2,
         "seconds": 7
@@ -710,6 +805,7 @@
         "chapter": "payments",
         "eventType": "hold",
         "match": "receipt",
+        "occurrence": 1,
         "scenario": 1,
         "beforeSeconds": 0,
         "seconds": 7
@@ -732,29 +828,31 @@
       },
       {
         "chapter": "token",
-        "eventType": "hold",
-        "match": "token",
+        "eventType": "tap",
+        "match": "native-token-check-proof",
+        "occurrence": 1,
         "scenario": 1,
-        "beforeSeconds": 0,
+        "beforeSeconds": 2,
         "seconds": 7
       },
       {
         "chapter": "qr",
         "eventType": "hold",
-        "match": "review",
-        "scenario": 1,
+        "match": "qr-02-request-review",
+        "scenario": 2,
         "beforeSeconds": 0,
         "seconds": 7
       },
       {
         "chapter": "settings",
-        "eventType": "hold",
-        "match": "settings-enabled",
+        "eventType": "tap",
+        "match": "sms-assistance-switch",
+        "occurrence": 1,
         "scenario": 1,
-        "beforeSeconds": 0,
+        "beforeSeconds": 2,
         "seconds": 7
       }
     ],
-    "direction": "Lead with real empty-SMS to approved auto-login and money SMS-fill/Verify/receipt sequences. Remaining clips demonstrate useful native interactions, not login or static compliance screens. Keep native speed; adjust only scripted anchor selection after reviewing actual events. Important reading remains in full chapters."
+    "direction": "Lead with the complete simulated approved SMS login and financial autofill/Verify/result. Remaining clips show current native language, login return, privacy, history, PDF, receipt, recipient, copy, token activation, QR and assistance interactions at original action speed."
   }
 }

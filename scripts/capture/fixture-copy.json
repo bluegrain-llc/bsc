@@ -1,0 +1,689 @@
+{
+  "context": "Fictional showcase transport and documents only. These translations never map live bank or user text. Proper names, account digits, codes, references, currencies and amounts are preserved.",
+  "phrases": [
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Ahorro ficticio en pesos",
+        "en": "Fictional peso savings",
+        "de": "Fiktives Peso-Sparkonto",
+        "fr": "Épargne fictive en pesos",
+        "ru": "Вымышленные сбережения в песо",
+        "uk": "Вигадані заощадження в песо",
+        "pt": "Poupança fictícia em pesos"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Ahorro ficticio en dólares",
+        "en": "Fictional dollar savings",
+        "de": "Fiktives Dollar-Sparkonto",
+        "fr": "Épargne fictive en dollars",
+        "ru": "Вымышленные сбережения в долларах",
+        "uk": "Вигадані заощадження в доларах",
+        "pt": "Poupança fictícia em dólares"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Ahorros ficticios",
+        "en": "Fictional savings",
+        "de": "Fiktives Sparkonto",
+        "fr": "Épargne fictive",
+        "ru": "Вымышленные сбережения",
+        "uk": "Вигадані заощадження",
+        "pt": "Poupança fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Ahorro ficticio",
+        "en": "Fictional savings",
+        "de": "Fiktives Sparkonto",
+        "fr": "Épargne fictive",
+        "ru": "Вымышленные сбережения",
+        "uk": "Вигадані заощадження",
+        "pt": "Poupança fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Cuenta ficticia de Ana",
+        "en": "Ana’s fictional account",
+        "de": "Anas fiktives Konto",
+        "fr": "Compte fictif d’Ana",
+        "ru": "Вымышленный счёт Аны",
+        "uk": "Вигаданий рахунок Ани",
+        "pt": "Conta fictícia de Ana"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Cuenta ficticia de Token",
+        "en": "Fictional token account",
+        "de": "Fiktives Token-Konto",
+        "fr": "Compte fictif du token",
+        "ru": "Вымышленный счёт токена",
+        "uk": "Вигаданий рахунок токена",
+        "pt": "Conta fictícia do token"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Cuenta ficticia de ajustes",
+        "en": "Fictional settings account",
+        "de": "Fiktives Einstellungskonto",
+        "fr": "Compte fictif des réglages",
+        "ru": "Вымышленный счёт настроек",
+        "uk": "Вигаданий рахунок налаштувань",
+        "pt": "Conta fictícia de configurações"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Cuenta ficticia de muestra",
+        "en": "Fictional sample account",
+        "de": "Fiktives Beispielkonto",
+        "fr": "Compte fictif de démonstration",
+        "ru": "Вымышленный пример счёта",
+        "uk": "Вигаданий приклад рахунку",
+        "pt": "Conta fictícia de exemplo"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Cuenta ficticia",
+        "en": "Fictional account",
+        "de": "Fiktives Konto",
+        "fr": "Compte fictif",
+        "ru": "Вымышленный счёт",
+        "uk": "Вигаданий рахунок",
+        "pt": "Conta fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Reserva ficticia",
+        "en": "Fictional reserve",
+        "de": "Fiktive Rücklage",
+        "fr": "Réserve fictive",
+        "ru": "Вымышленный резерв",
+        "uk": "Вигаданий резерв",
+        "pt": "Reserva fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Origen ficticio",
+        "en": "Fictional source",
+        "de": "Fiktives Ausgangskonto",
+        "fr": "Compte source fictif",
+        "ru": "Вымышленный источник",
+        "uk": "Вигадане джерело",
+        "pt": "Origem fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Destino ficticio",
+        "en": "Fictional destination",
+        "de": "Fiktives Zielkonto",
+        "fr": "Destination fictive",
+        "ru": "Вымышленное назначение",
+        "uk": "Вигадане призначення",
+        "pt": "Destino fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Gastos ficticios",
+        "en": "Fictional expenses",
+        "de": "Fiktive Ausgaben",
+        "fr": "Dépenses fictives",
+        "ru": "Вымышленные расходы",
+        "uk": "Вигадані витрати",
+        "pt": "Despesas fictícias"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Compra ficticia",
+        "en": "Fictional purchase",
+        "de": "Fiktiver Einkauf",
+        "fr": "Achat fictif",
+        "ru": "Вымышленная покупка",
+        "uk": "Вигадана купівля",
+        "pt": "Compra fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Ingreso ficticio",
+        "en": "Fictional deposit",
+        "de": "Fiktiver Geldeingang",
+        "fr": "Entrée fictive",
+        "ru": "Вымышленное поступление",
+        "uk": "Вигадане надходження",
+        "pt": "Entrada fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Movimiento ficticio de revisión",
+        "en": "Fictional review transaction",
+        "de": "Fiktive Prüfungsbuchung",
+        "fr": "Opération fictive à vérifier",
+        "ru": "Вымышленная операция для проверки",
+        "uk": "Вигадана операція для перевірки",
+        "pt": "Transação fictícia de revisão"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Banco ficticio del Caribe",
+        "en": "Fictional Caribbean Bank",
+        "de": "Fiktive Karibikbank",
+        "fr": "Banque fictive des Caraïbes",
+        "ru": "Вымышленный Карибский банк",
+        "uk": "Вигаданий Карибський банк",
+        "pt": "Banco fictício do Caribe"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Agua ficticia",
+        "en": "Fictional water service",
+        "de": "Fiktive Wasserversorgung",
+        "fr": "Service d’eau fictif",
+        "ru": "Вымышленное водоснабжение",
+        "uk": "Вигадане водопостачання",
+        "pt": "Água fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Servicio ficticio",
+        "en": "Fictional service",
+        "de": "Fiktiver Dienst",
+        "fr": "Service fictif",
+        "ru": "Вымышленная услуга",
+        "uk": "Вигадана послуга",
+        "pt": "Serviço fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Tarjeta ficticia",
+        "en": "Fictional card",
+        "de": "Fiktive Karte",
+        "fr": "Carte fictive",
+        "ru": "Вымышленная карта",
+        "uk": "Вигадана картка",
+        "pt": "Cartão fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Transferencia ficticia",
+        "en": "Fictional transfer",
+        "de": "Fiktive Überweisung",
+        "fr": "Virement fictif",
+        "ru": "Вымышленный перевод",
+        "uk": "Вигаданий переказ",
+        "pt": "Transferência fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Código de verificación ficticio",
+        "en": "Fictional verification code",
+        "de": "Fiktiver Bestätigungscode",
+        "fr": "Code de vérification fictif",
+        "ru": "Вымышленный код проверки",
+        "uk": "Вигаданий код перевірки",
+        "pt": "Código de verificação fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Código del banco ficticio",
+        "en": "Fictional bank code",
+        "de": "Fiktiver Bankcode",
+        "fr": "Code bancaire fictif",
+        "ru": "Код вымышленного банка",
+        "uk": "Код вигаданого банку",
+        "pt": "Código do banco fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Código enviado al teléfono ficticio",
+        "en": "Code sent to the fictional phone",
+        "de": "Code an das fiktive Telefon gesendet",
+        "fr": "Code envoyé au téléphone fictif",
+        "ru": "Код отправлен на вымышленный телефон",
+        "uk": "Код надіслано на вигаданий телефон",
+        "pt": "Código enviado ao telefone fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Código para eliminar destinatario ficticio",
+        "en": "Code to remove a fictional recipient",
+        "de": "Code zum Löschen des fiktiven Empfängers",
+        "fr": "Code pour supprimer le destinataire fictif",
+        "ru": "Код удаления вымышленного получателя",
+        "uk": "Код видалення вигаданого одержувача",
+        "pt": "Código para remover destinatário fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Código para la transferencia ficticia",
+        "en": "Code for the fictional transfer",
+        "de": "Code für die fiktive Überweisung",
+        "fr": "Code du virement fictif",
+        "ru": "Код вымышленного перевода",
+        "uk": "Код вигаданого переказу",
+        "pt": "Código para a transferência fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Código de verificación",
+        "en": "Verification code",
+        "de": "Bestätigungscode",
+        "fr": "Code de vérification",
+        "ru": "Код проверки",
+        "uk": "Код перевірки",
+        "pt": "Código de verificação"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "SMS ficticio",
+        "en": "Fictional SMS",
+        "de": "Fiktive SMS",
+        "fr": "SMS fictif",
+        "ru": "Вымышленное SMS",
+        "uk": "Вигадане SMS",
+        "pt": "SMS fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "SMS registrado",
+        "en": "Registered SMS",
+        "de": "Registrierte SMS",
+        "fr": "SMS enregistré",
+        "ru": "Зарегистрированное SMS",
+        "uk": "Зареєстроване SMS",
+        "pt": "SMS cadastrado"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "ACH ficticio",
+        "en": "Fictional ACH",
+        "de": "Fiktives ACH",
+        "fr": "ACH fictif",
+        "ru": "Вымышленная ACH",
+        "uk": "Вигадана ACH",
+        "pt": "ACH fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Horario simulado; confirma el estado en movimientos.",
+        "en": "Simulated schedule; check the status in history.",
+        "de": "Simulierter Zeitplan; prüfen Sie den Status im Verlauf.",
+        "fr": "Horaire simulé ; vérifiez l’état dans l’historique.",
+        "ru": "Имитированное расписание; проверьте статус в истории.",
+        "uk": "Імітований розклад; перевірте стан в історії.",
+        "pt": "Horário simulado; confira o estado no histórico."
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Aceptado por el banco ficticio",
+        "en": "Accepted by the fictional bank",
+        "de": "Von der fiktiven Bank angenommen",
+        "fr": "Accepté par la banque fictive",
+        "ru": "Принято вымышленным банком",
+        "uk": "Прийнято вигаданим банком",
+        "pt": "Aceito pelo banco fictício"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Eliminación ficticia recibida",
+        "en": "Fictional removal received",
+        "de": "Fiktiver Löschauftrag empfangen",
+        "fr": "Suppression fictive reçue",
+        "ru": "Вымышленное удаление получено",
+        "uk": "Вигадане видалення отримано",
+        "pt": "Remoção fictícia recebida"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Registro ficticio recibido",
+        "en": "Fictional registration received",
+        "de": "Fiktive Registrierung empfangen",
+        "fr": "Enregistrement fictif reçu",
+        "ru": "Вымышленная регистрация получена",
+        "uk": "Вигадану реєстрацію отримано",
+        "pt": "Cadastro fictício recebido"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Consulta ficticia de ayuda",
+        "en": "Fictional help question",
+        "de": "Fiktive Hilfefrage",
+        "fr": "Question d’aide fictive",
+        "ru": "Вымышленный вопрос справки",
+        "uk": "Вигадане запитання довідки",
+        "pt": "Pergunta fictícia de ajuda"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Respuesta ficticia para esta demostración. Consulta siempre los canales oficiales.",
+        "en": "Fictional answer for this demonstration. Always consult official channels.",
+        "de": "Fiktive Antwort für diese Vorführung. Nutzen Sie stets die offiziellen Kanäle.",
+        "fr": "Réponse fictive pour cette démonstration. Consultez toujours les canaux officiels.",
+        "ru": "Вымышленный ответ для демонстрации. Всегда обращайтесь к официальным каналам.",
+        "uk": "Вигадана відповідь для демонстрації. Завжди звертайтеся до офіційних каналів.",
+        "pt": "Resposta fictícia para esta demonstração. Consulte sempre os canais oficiais."
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "¿Cuál es tu color?",
+        "en": "What is your color?",
+        "de": "Welche Farbe mögen Sie?",
+        "fr": "Quelle est votre couleur ?",
+        "ru": "Какой ваш цвет?",
+        "uk": "Який ваш колір?",
+        "pt": "Qual é sua cor?"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Verificación ficticia pendiente de aprobación",
+        "en": "Fictional verification awaiting approval",
+        "de": "Fiktive Prüfung wartet auf Freigabe",
+        "fr": "Vérification fictive en attente d’accord",
+        "ru": "Вымышленная проверка ожидает одобрения",
+        "uk": "Вигадана перевірка очікує схвалення",
+        "pt": "Verificação fictícia aguardando aprovação"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Verifica esta activación ficticia",
+        "en": "Verify this fictional activation",
+        "de": "Prüfen Sie diese fiktive Aktivierung",
+        "fr": "Vérifiez cette activation fictive",
+        "ru": "Проверьте эту вымышленную активацию",
+        "uk": "Перевірте цю вигадану активацію",
+        "pt": "Verifique esta ativação fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Verificación ficticia",
+        "en": "Fictional verification",
+        "de": "Fiktive Prüfung",
+        "fr": "Vérification fictive",
+        "ru": "Вымышленная проверка",
+        "uk": "Вигадана перевірка",
+        "pt": "Verificação fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Fin del contrato ficticio.",
+        "en": "End of the fictional contract.",
+        "de": "Ende des fiktiven Vertrags.",
+        "fr": "Fin du contrat fictif.",
+        "ru": "Конец вымышленного договора.",
+        "uk": "Кінець вигаданого договору.",
+        "pt": "Fim do contrato fictício."
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Cláusula ficticia",
+        "en": "Fictional clause",
+        "de": "Fiktive Klausel",
+        "fr": "Clause fictive",
+        "ru": "Вымышленный пункт",
+        "uk": "Вигаданий пункт",
+        "pt": "Cláusula fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "El banco revisa esta solicitud de activación.",
+        "en": "The bank reviews this activation request.",
+        "de": "Die Bank prüft diesen Aktivierungsantrag.",
+        "fr": "La banque examine cette demande d’activation.",
+        "ru": "Банк проверяет эту заявку на активацию.",
+        "uk": "Банк перевіряє цю заявку на активацію.",
+        "pt": "O banco analisa esta solicitação de ativação."
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Solo su aprobación confirma el resultado; volver del navegador no lo confirma.",
+        "en": "Only its approval confirms the result; returning from the browser does not.",
+        "de": "Nur ihre Freigabe bestätigt das Ergebnis; die Rückkehr vom Browser genügt nicht.",
+        "fr": "Seul son accord confirme le résultat ; revenir du navigateur ne le confirme pas.",
+        "ru": "Результат подтверждает лишь одобрение; возврат из браузера его не подтверждает.",
+        "uk": "Результат підтверджує лише схвалення; повернення з браузера його не підтверджує.",
+        "pt": "Só sua aprovação confirma o resultado; voltar do navegador não confirma."
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Pesos dominicanos",
+        "en": "Dominican pesos",
+        "de": "Dominikanische Pesos",
+        "fr": "Pesos dominicains",
+        "ru": "Доминиканские песо",
+        "uk": "Домініканські песо",
+        "pt": "Pesos dominicanos"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "Dólares estadounidenses",
+        "en": "US dollars",
+        "de": "US-Dollar",
+        "fr": "Dollars américains",
+        "ru": "Доллары США",
+        "uk": "Долари США",
+        "pt": "Dólares americanos"
+      }
+    },
+    {
+      "context": "Context: fictional capture fixture data in native walkthroughs. Display: mock bank label, response or synthetic document; never real bank data. Source: scripts/capture/Showcase*ChapterTest.kt. Args: none; any names, identifiers and amounts are retained separately.",
+      "text": {
+        "es": "2 de 2",
+        "en": "2 of 2",
+        "de": "2 von 2",
+        "fr": "2 sur 2",
+        "ru": "2 из 2",
+        "uk": "2 із 2",
+        "pt": "2 de 2"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "compra",
+        "en": "purchase",
+        "de": "Einkauf",
+        "fr": "achat",
+        "ru": "покупка",
+        "uk": "купівля",
+        "pt": "compra"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "ESTADO DE CUENTA FICTICIO",
+        "en": "FICTIONAL BANK STATEMENT",
+        "de": "FIKTIVER KONTOAUSZUG",
+        "fr": "RELEVÉ DE COMPTE FICTIF",
+        "ru": "ВЫМЫШЛЕННАЯ ВЫПИСКА",
+        "uk": "ВИГАДАНА ВИПИСКА",
+        "pt": "EXTRATO BANCÁRIO FICTÍCIO"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "Cuenta ficticia 001234 — Septiembre 2026",
+        "en": "Fictional account 001234 — September 2026",
+        "de": "Fiktives Konto 001234 — September 2026",
+        "fr": "Compte fictif 001234 — Septembre 2026",
+        "ru": "Вымышленный счёт 001234 — Сентябрь 2026",
+        "uk": "Вигаданий рахунок 001234 — Вересень 2026",
+        "pt": "Conta fictícia 001234 — Setembro 2026"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "Saldo inicial: DOP 100.00",
+        "en": "Opening balance: DOP 100.00",
+        "de": "Anfangssaldo: DOP 100.00",
+        "fr": "Solde initial : DOP 100.00",
+        "ru": "Начальный остаток: DOP 100.00",
+        "uk": "Початковий залишок: DOP 100.00",
+        "pt": "Saldo inicial: DOP 100.00"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "Compra ficticia: DOP 25.00",
+        "en": "Fictional purchase: DOP 25.00",
+        "de": "Fiktiver Einkauf: DOP 25.00",
+        "fr": "Achat fictif : DOP 25.00",
+        "ru": "Вымышленная покупка: DOP 25.00",
+        "uk": "Вигадана купівля: DOP 25.00",
+        "pt": "Compra fictícia: DOP 25.00"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "Saldo final: DOP 75.00",
+        "en": "Closing balance: DOP 75.00",
+        "de": "Endsaldo: DOP 75.00",
+        "fr": "Solde final : DOP 75.00",
+        "ru": "Конечный остаток: DOP 75.00",
+        "uk": "Кінцевий залишок: DOP 75.00",
+        "pt": "Saldo final: DOP 75.00"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "SOLO DATOS DE PRUEBA — SIN OPERACIONES REALES",
+        "en": "TEST DATA ONLY — NO REAL BANKING",
+        "de": "NUR TESTDATEN — KEIN ECHTES BANKING",
+        "fr": "DONNÉES DE TEST — AUCUNE OPÉRATION RÉELLE",
+        "ru": "ТОЛЬКО ТЕСТОВЫЕ ДАННЫЕ — БЕЗ РЕАЛЬНЫХ ОПЕРАЦИЙ",
+        "uk": "ЛИШЕ ТЕСТОВІ ДАНІ — БЕЗ РЕАЛЬНИХ ОПЕРАЦІЙ",
+        "pt": "SÓ DADOS DE TESTE — SEM OPERAÇÕES REAIS"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "ESTADO FICTICIO — SEGUNDA PÁGINA",
+        "en": "FICTIONAL STATEMENT — SECOND PAGE",
+        "de": "FIKTIVER AUSZUG — ZWEITE SEITE",
+        "fr": "RELEVÉ FICTIF — DEUXIÈME PAGE",
+        "ru": "ВЫМЫШЛЕННАЯ ВЫПИСКА — ВТОРАЯ СТРАНИЦА",
+        "uk": "ВИГАДАНА ВИПИСКА — ДРУГА СТОРІНКА",
+        "pt": "EXTRATO FICTÍCIO — SEGUNDA PÁGINA"
+      }
+    },
+    {
+      "context": "Context: fictional showcase history query or two-page synthetic bank statement. Display: fixture text inside the native screen/PDF; no real bank content. Source: ShowcaseHistoryChapterTest and ShowcaseStatementsChapterTest.fictionalPdf. Args: fixed fictional identifiers and amounts are preserved.",
+      "text": {
+        "es": "Esta página demuestra la navegación PDF nativa.",
+        "en": "This page demonstrates native PDF navigation.",
+        "de": "Diese Seite zeigt die native PDF-Navigation.",
+        "fr": "Cette page montre la navigation PDF native.",
+        "ru": "Эта страница показывает навигацию по PDF.",
+        "uk": "Ця сторінка показує навігацію PDF.",
+        "pt": "Esta página demonstra a navegação PDF nativa."
+      }
+    },
+    {
+      "context": "Context: fictional bank-supplied debit-card status in read-only details. Display: uppercase status text on synthetic card; production bank status is never translated by this fixture. Source: ShowcaseCardsChapterTest.CardsChapterBank. Args: none.",
+      "text": {
+        "es": "ACTIVA",
+        "en": "ACTIVE",
+        "de": "AKTIV",
+        "fr": "ACTIVE",
+        "ru": "АКТИВНА",
+        "uk": "АКТИВНА",
+        "pt": "ATIVO"
+      }
+    }
+  ]
+}

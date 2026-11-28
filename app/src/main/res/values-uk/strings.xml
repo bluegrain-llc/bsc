@@ -675,8 +675,6 @@
     <string name="msg_the_accounts_movements_and_beneficiaries_are_fictitious_and_are">Рахунки, операції та одержувачі вигадані й зберігаються на пристрої. Їх можна видалити через «Скинути тестові дані».</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:415. -->
     <string name="msg_test_data_on_your_device">Тестові дані на вашому пристрої</string>
-    <!-- Context: Demo connection, privacy, security and help pages. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:413. -->
-    <string name="msg_clarity_about_your_data">Як використовуються ваші дані</string>
     <!-- Context: Demo More menu; Demo connection, privacy, security and help pages. Display: Settings/help navigation label and destination heading. Keep the same wording in the menu and on its page. Source: ui/BankingApp.kt:373, ui/BankingApp.kt:413. -->
     <string name="msg_security">Безпека</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/BankingApp.kt:411. -->

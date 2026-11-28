@@ -417,7 +417,7 @@ fun InformationScreen(type: String, onBack: () -> Unit, onLive: (() -> Unit)? = 
             }
             InfoBanner(message(R.string.msg_this_device_was_not_registered_as_a_banking_device))
         }
-        "security" -> Page(message(R.string.msg_security), message(R.string.msg_clarity_about_your_data), onBack) {
+        "security" -> Page(message(R.string.msg_security), onBack = onBack) {
             LocalizedIcon(Icons.Default.Shield, null, tint = Teal, modifier = Modifier.size(44.dp))
             SectionTitle(message(R.string.msg_test_data_on_your_device))
             LocalizedText(message(R.string.msg_the_accounts_movements_and_beneficiaries_are_fictitious_and_are), color = Muted)

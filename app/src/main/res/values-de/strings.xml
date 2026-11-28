@@ -1525,8 +1525,6 @@
     <string name="msg_to_other_banks">An andere Banken</string>
     <!-- Context: Demo transfer entry. Display: Transfer/beneficiary category chip: destination bank relationship, not a bank-selection confirmation. Source: ui/Operations.kt:73. -->
     <string name="msg_to_banco_santa_cruz">An Banco Santa Cruz</string>
-    <!-- Context: Demo transfer entry. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/Operations.kt:71. -->
-    <string name="msg_a_destiny_an_amount_everything_clear">Ein Empfänger. Ein Betrag. Alles klar.</string>
     <!-- Context: Share-account QR and scan-recipient screens. Display: Error banner in the current form; retain the recovery instruction and uncertainty. Source: ui/RecipientCodes.kt:329. -->
     <string name="msg_invalid_data">Ungültige Daten.</string>
     <!-- Context: My QR in live/demo account-details mode, beneath share/save/print actions. Display: Supporting text for sharing receiving-account information. It does not guarantee third-party bank compatibility or authorize a transfer. Source: ui/RecipientCodes.kt:328. Args: none. -->

@@ -68,7 +68,7 @@ fun TransferScreen(vm: AppViewModel, state: BankState, onBeneficiaries: () -> Un
             .map { AccountPickerOption(it.id, bankDisplayLabel(it.name, it.accountNumber), "${bankDisplayLabel(it.bank)} · •••• ${it.accountNumber.takeLast(6)} · ${if (it.currency == Currency.DOP) "RD$" else "USD"}", "${it.name} ${it.bank} ${it.accountNumber} ${it.currency.name}") }
     }
     LaunchedEffect(source.id, type) { if (options.none { it.id == destinationId }) destinationId = options.firstOrNull()?.id ?: "" }
-    Page(message(R.string.msg_transfer), message(R.string.msg_a_destiny_an_amount_everything_clear)) {
+    Page(message(R.string.msg_transfer)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("own" to message(R.string.msg_among_my_accounts), "same" to message(R.string.msg_to_banco_santa_cruz), "other" to message(R.string.msg_to_other_banks)).forEach { (id, label) ->
                 FilterChip(selected = type == id, onClick = { type = id; vm.clearError() }, label = { LocalizedText(label) })

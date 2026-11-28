@@ -1049,9 +1049,15 @@ flowchart TD
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="result-root"></a>result-root | — | [Transfer result](glossary.md#p-result) | [Page](glossary.md#w-page) | — | [Transfer result](glossary.md#p-result) | always |
 | <a id="result-back"></a>result-back | result-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
-| <a id="result-evidence"></a>result-evidence | result-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt) | always |
-| <a id="result-warning"></a>result-warning | result-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt) | always |
-| <a id="result-share"></a>result-share | result-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference. | always |
+| <a id="result-warning"></a>result-warning | result-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt); only supplied valid reference; retain settlement qualification both here and inside the PDF. | always |
+| <a id="result-pdf-save"></a>result-pdf-save | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Save receipt PDF](glossary.md#a-save-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); only with valid reference; enabled after PDF preparation while no picker or export is pending. | always |
+| <a id="result-share"></a>result-share | result-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference; enabled after PDF preparation while no picker or export is pending. | always |
+| <a id="result-pdf-status"></a>result-pdf-status | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf) · [Request feedback](glossary.md#c-feedback); only supplied valid reference; preparation/export progress, local save success or local failure when applicable; no monetary outcome claim. | always |
+| <a id="result-pdf-previous"></a>result-pdf-previous | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Previous receipt page](glossary.md#a-receipt-previous) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only for multiple pages; enabled after first page. | always |
+| <a id="result-pdf-page"></a>result-pdf-page | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf); current page and total only for a prepared PDF with multiple pages and a supplied valid reference. | always |
+| <a id="result-pdf-next"></a>result-pdf-next | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Next receipt page](glossary.md#a-receipt-next) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only for multiple pages; enabled before last page. | always |
+| <a id="result-pdf-zoom"></a>result-pdf-zoom | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Zoom receipt](glossary.md#a-receipt-zoom) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only after PDF preparation. | always |
+| <a id="result-evidence"></a>result-evidence | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [PDF preview](glossary.md#w-pdf) | — | [Bank evidence](glossary.md#c-receipt) · [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; current page when rendered, complete accessible text alternative | always |
 | <a id="result-accounts"></a>result-accounts | result-root | [Bank account](glossary.md#c-account) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Bank account](glossary.md#c-account) | always |
 | <a id="result-feedback"></a>result-feedback | result-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
@@ -1061,27 +1067,45 @@ flowchart TD
     n0["Transfer result"]
     n1["Bank session"]
     n2["Bank evidence"]
-    n3["Bank evidence"]
+    n3["Receipt PDF"]
     n4["Bank evidence"]
-    n5["Bank account"]
-    n6["Request feedback"]
+    n5["Receipt PDF"]
+    n6["Receipt PDF"]
+    n7["Receipt PDF"]
+    n8["Receipt PDF"]
+    n9["Receipt PDF"]
+    n10["Receipt PDF"]
+    n11["Bank account"]
+    n12["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4
     n0 --> n5
     n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
 ```
 
 | Node | Reference |
 | --- | --- |
 | n0 | [result-root](#result-root) · [Transfer result](glossary.md#p-result) · [Page](glossary.md#w-page) |
 | n1 | [result-back](#result-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
-| n2 | [result-evidence](#result-evidence) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
-| n3 | [result-warning](#result-warning) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n2 | [result-warning](#result-warning) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n3 | [result-pdf-save](#result-pdf-save) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
 | n4 | [result-share](#result-share) · [Bank evidence](glossary.md#c-receipt) · [Button](glossary.md#w-button) |
-| n5 | [result-accounts](#result-accounts) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
-| n6 | [result-feedback](#result-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n5 | [result-pdf-status](#result-pdf-status) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n6 | [result-pdf-previous](#result-pdf-previous) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n7 | [result-pdf-page](#result-pdf-page) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n8 | [result-pdf-next](#result-pdf-next) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n9 | [result-pdf-zoom](#result-pdf-zoom) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n10 | [result-evidence](#result-evidence) · [Receipt PDF](glossary.md#c-receipt-pdf) · [PDF preview](glossary.md#w-pdf) |
+| n11 | [result-accounts](#result-accounts) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n12 | [result-feedback](#result-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:result:end -->
 
 ## unknown
@@ -1091,8 +1115,14 @@ flowchart TD
 | <a id="unknown-root"></a>unknown-root | — | [Transfer result](glossary.md#p-result) | [Page](glossary.md#w-page) | — | [Transfer result](glossary.md#p-result) | always |
 | <a id="unknown-back"></a>unknown-back | unknown-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); unresolved money retains the durable guard and invalidates both cached and actively loaded history before leaving. | always |
 | <a id="unknown-explanation"></a>unknown-explanation | unknown-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker); entering this unresolved result invalidates cached and actively loaded [account activity](glossary.md#c-history) while the guard is outstanding, before any later checked acknowledgment can clear it. | always |
-| <a id="unknown-evidence"></a>unknown-evidence | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt); only actual received evidence if available. | always |
-| <a id="unknown-share"></a>unknown-share | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference, explicitly unresolved. | always |
+| <a id="unknown-pdf-save"></a>unknown-pdf-save | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Save receipt PDF](glossary.md#a-save-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); only with valid reference; enabled after PDF preparation while no picker or export is pending. | always |
+| <a id="unknown-share"></a>unknown-share | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference, explicitly unresolved; enabled after PDF preparation while no picker or export is pending. | always |
+| <a id="unknown-pdf-status"></a>unknown-pdf-status | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf) · [Request feedback](glossary.md#c-feedback); only supplied valid reference; preparation/export progress, local save success or local failure when applicable; no monetary outcome claim. | always |
+| <a id="unknown-pdf-previous"></a>unknown-pdf-previous | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Previous receipt page](glossary.md#a-receipt-previous) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only for multiple pages; enabled after first page. | always |
+| <a id="unknown-pdf-page"></a>unknown-pdf-page | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf); current page and total only for a prepared PDF with multiple pages and a supplied valid reference. | always |
+| <a id="unknown-pdf-next"></a>unknown-pdf-next | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Next receipt page](glossary.md#a-receipt-next) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only for multiple pages; enabled before last page. | always |
+| <a id="unknown-pdf-zoom"></a>unknown-pdf-zoom | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Zoom receipt](glossary.md#a-receipt-zoom) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only after PDF preparation. | always |
+| <a id="unknown-evidence"></a>unknown-evidence | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [PDF preview](glossary.md#w-pdf) | — | [Bank evidence](glossary.md#c-receipt) · [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; current page when rendered, complete accessible text alternative; only actual received evidence if available. | always |
 | <a id="unknown-warning"></a>unknown-warning | unknown-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker) · [Owner reconciliation](glossary.md#c-reconcile); persistent passive warning after any received [bank evidence](glossary.md#c-receipt): the request may have completed; do not send it again from this screen. Check source-account [activity](glossary.md#c-history) and reference or contact the bank. Remains after modal [feedback](glossary.md#c-feedback) is dismissed; no acknowledgment, settlement or retry is implied. | always |
 | <a id="unknown-accounts"></a>unknown-accounts | unknown-root | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history); only a payer known from the current reviewed submission and one exact current account-product match allow direct fresh history. Missing review provenance, absent or ambiguous matches return to accounts; a configured initial account never substitutes for missing evidence. | always |
 | <a id="unknown-inline-error"></a>unknown-inline-error | unknown-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); only when a local error exists, including failed reconciliation storage acknowledgment. Passive feedback leaves the money guard/result unresolved and never retries a write. | always |
@@ -1105,13 +1135,19 @@ flowchart TD
     n0["Transfer result"]
     n1["Bank session"]
     n2["Money uncertainty marker"]
-    n3["Bank evidence"]
+    n3["Receipt PDF"]
     n4["Bank evidence"]
-    n5["Money uncertainty marker"]
-    n6["Account activity"]
-    n7["Request feedback"]
-    n8["Owner reconciliation"]
-    n9["Request feedback"]
+    n5["Receipt PDF"]
+    n6["Receipt PDF"]
+    n7["Receipt PDF"]
+    n8["Receipt PDF"]
+    n9["Receipt PDF"]
+    n10["Receipt PDF"]
+    n11["Money uncertainty marker"]
+    n12["Account activity"]
+    n13["Request feedback"]
+    n14["Owner reconciliation"]
+    n15["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -1121,6 +1157,12 @@ flowchart TD
     n0 --> n7
     n0 --> n8
     n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+    n0 --> n13
+    n0 --> n14
+    n0 --> n15
 ```
 
 | Node | Reference |
@@ -1128,13 +1170,19 @@ flowchart TD
 | n0 | [unknown-root](#unknown-root) · [Transfer result](glossary.md#p-result) · [Page](glossary.md#w-page) |
 | n1 | [unknown-back](#unknown-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
 | n2 | [unknown-explanation](#unknown-explanation) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
-| n3 | [unknown-evidence](#unknown-evidence) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n3 | [unknown-pdf-save](#unknown-pdf-save) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
 | n4 | [unknown-share](#unknown-share) · [Bank evidence](glossary.md#c-receipt) · [Button](glossary.md#w-button) |
-| n5 | [unknown-warning](#unknown-warning) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
-| n6 | [unknown-accounts](#unknown-accounts) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
-| n7 | [unknown-inline-error](#unknown-inline-error) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
-| n8 | [unknown-reconcile](#unknown-reconcile) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
-| n9 | [unknown-feedback](#unknown-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n5 | [unknown-pdf-status](#unknown-pdf-status) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n6 | [unknown-pdf-previous](#unknown-pdf-previous) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n7 | [unknown-pdf-page](#unknown-pdf-page) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n8 | [unknown-pdf-next](#unknown-pdf-next) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n9 | [unknown-pdf-zoom](#unknown-pdf-zoom) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n10 | [unknown-evidence](#unknown-evidence) · [Receipt PDF](glossary.md#c-receipt-pdf) · [PDF preview](glossary.md#w-pdf) |
+| n11 | [unknown-warning](#unknown-warning) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n12 | [unknown-accounts](#unknown-accounts) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n13 | [unknown-inline-error](#unknown-inline-error) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n14 | [unknown-reconcile](#unknown-reconcile) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
+| n15 | [unknown-feedback](#unknown-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:unknown:end -->
 
 ## reconcile

@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
@@ -207,28 +206,23 @@ fun ReviewScreen(vm: AppViewModel, state: BankState) {
 
 @Composable
 fun ReceiptScreen(receipt: Receipt, state: BankState, onFinish: () -> Unit) {
-    val context = LocalContext.current
     val source = state.accounts.find { it.id == receipt.sourceAccountId }
     Page(message(R.string.msg_everything_ready), message(R.string.msg_test_operation_completed)) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(74.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
             LocalizedIcon(Icons.Default.Check, null, tint = Forest, modifier = Modifier.size(36.dp))
         }
         LocalizedText(Money.format(receipt.amountMinor, receipt.currency), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.align(Alignment.CenterHorizontally))
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-            Column(Modifier.padding(20.dp)) {
-                DetailLine(message(R.string.msg_operation), demoText(receipt.title))
-                DetailLine(message(R.string.msg_from), source?.let { joinedText(accountDisplayName(it, demo = true), " · •••• ${it.number.takeLast(4)}") } ?: receipt.sourceAccountId)
-                DetailLine(message(R.string.msg_destination), bankDisplayLabel(receipt.destination))
-                DetailLine(message(R.string.msg_date), dateText(receipt.timestamp, true))
-                DetailLine(message(R.string.msg_test_reference), receipt.reference)
-                if (receipt.note.isNotBlank()) DetailLine(message(R.string.msg_concept), receipt.note)
-                DetailLine(message(R.string.msg_testing_commission), Money.format(receipt.feeMinor, receipt.currency))
-            }
-        }
         InfoBanner(message(R.string.msg_fictitious_receipt_no_real_money_was_moved))
-        LargeButton(message(R.string.msg_share_receipt), {
-            shareText(context, message(R.string.msg_test_receipt), message(R.string.msg_test_mode_no_real_money_moved_amount_destination_date, demoText(receipt.title), Money.format(receipt.amountMinor, receipt.currency), receipt.destination, dateText(receipt.timestamp, true), receipt.reference, receipt.note, Money.format(receipt.feeMinor, receipt.currency)))
-        })
+        ReceiptPdf(message(R.string.msg_test_receipt), demoText(receipt.title), buildList {
+            add(message(R.string.msg_operation) to demoText(receipt.title))
+            add(message(R.string.msg_from) to (source?.let { joinedText(accountDisplayName(it, demo = true), " · •••• ${it.number.takeLast(4)}") } ?: receipt.sourceAccountId))
+            add(message(R.string.msg_destination) to receipt.destination)
+            add(message(R.string.msg_date) to dateText(receipt.timestamp, true))
+            add(message(R.string.msg_test_reference) to receipt.reference)
+            add(message(R.string.msg_original_amount) to Money.format(receipt.amountMinor, receipt.currency))
+            if (receipt.note.isNotBlank()) add(message(R.string.msg_concept) to receipt.note)
+            add(message(R.string.msg_testing_commission) to Money.format(receipt.feeMinor, receipt.currency))
+        }, message(R.string.msg_fictitious_receipt_no_real_money_was_moved))
         OutlinedButton(onClick = onFinish, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_back_to_top)) }
     }
 }

@@ -13,6 +13,12 @@ Banking-edition launches enter live banking after terms acceptance and ignore st
 - **Demo:** fictional local accounts, history/search, own/saved-beneficiary transfers, service/card payments, review + test authorization, receipts/share, beneficiary management, profile editing, balance privacy and CSV export. Transactions persist atomically and cannot debit twice for the same operation ID. Demo code `123456` applies only to this mode.
 - **Live:** compatible signed mobile transport, real personal login (including combined security question/token), bank challenges/device enrollment and approval, explicit bank-offered OTP delivery, memory-only session, native account/history reads and live public FAQ. History supports search, direction filters, privacy, account-number disclosure/copy and CSV attachments. Same-bank/other-bank beneficiaries support lookup, validation, review, save and delete. Transfers and card/service payments use server-selected payer/payee data, bank balances/preflight, reviewed amounts/costs, explicit real-money confirmation and bank authorization. No live operation silently falls back to fixtures.
 
+Transaction receipts use a formatted PDF preview with page navigation and zoom.
+**Save PDF** opens Android’s file picker; **Share PDF** sends the same document as
+an attachment. PDFs retain bank-reported status, references, amounts and costs,
+with explicit unresolved-result or demo warnings. Saving and sharing make no
+bank requests. Saved copies persist at the selected location.
+
 Personal account stages require validation on the owner's device. Anonymous session and FAQ were verified against the actual server; this does **not** establish that personal authentication, device enrollment, account reads or money transfers work for a particular account. The bank's exchange-rate endpoint returned an internal error during research. Additional original workflows (Express, international/SIP, scheduled operations, loans, NCF and others) are documented in the research inventory; documentation does not imply implemented native support.
 
 The signed-out home opens manual username/password entry when no credentials are saved. With saved access, its primary login action names the saved username when a preview is available; otherwise it uses a generic login label. Both saved-access labels request biometrics only after an explicit tap; approval submits login once. A separate other-account action opens blank manual entry with remembering off. Startup never prompts or logs in; closing the dialog discards manual credentials.

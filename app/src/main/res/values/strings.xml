@@ -1248,8 +1248,6 @@
     <string name="msg_test_name">Nombre de prueba</string>
     <!-- Context: Demo profile and beneficiaries. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/People.kt:100. -->
     <string name="msg_this_is_a_fictitious_profile_changing_it_does_not">Este es un perfil ficticio. Cambiarlo no modifica tus datos en Banco Santa Cruz.</string>
-    <!-- Context: Demo profile and beneficiaries. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/People.kt:99. -->
-    <string name="msg_customize_your_test_space">Personaliza tu espacio de prueba.</string>
     <!-- Context: Demo saved-beneficiary row or native travel-notice destination draft. Display: Remove/delete button. Demo removal changes fictional local data; travel removal only edits the unsent draft and makes no bank request. Source: ui/LiveCardOperationsScreen.kt:101, ui/People.kt:87. Args: none. -->
     <string name="msg_delete">Eliminar</string>
     <!-- Context: Demo profile and beneficiaries. Display: Dialog body or explanatory copy. Allow wrapping and preserve the action’s consequences. Source: ui/People.kt:86. Args: %1$s = beneficiary name entered by the user; do not translate or inflect. -->

@@ -96,7 +96,7 @@ fun ProfileScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit) {
     var phone by rememberSaveable { mutableStateOf(state.profile.phone) }
     var saved by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    Page(message(R.string.msg_my_profile), message(R.string.msg_customize_your_test_space), onBack) {
+    Page(message(R.string.msg_my_profile), onBack = onBack) {
         InfoBanner(message(R.string.msg_this_is_a_fictitious_profile_changing_it_does_not))
         OutlinedTextField(name, { name = it; saved = false; vm.clearError() }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_test_name)) }, singleLine = true, shape = RoundedCornerShape(17.dp))
         OutlinedTextField(email, { email = it; saved = false; vm.clearError() }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_test_email)) }, singleLine = true, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))

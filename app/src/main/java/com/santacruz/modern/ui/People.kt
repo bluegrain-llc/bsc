@@ -35,7 +35,7 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
     var deleting by remember { mutableStateOf<Beneficiary?>(null) }
     val focus = LocalFocusManager.current
     if (adding) {
-        Page(message(R.string.msg_new_beneficiary), message(R.string.msg_save_a_test_destination), { if (!vm.busy) { adding = false; vm.clearError() } }) {
+        Page(message(R.string.msg_new_beneficiary), onBack = { if (!vm.busy) { adding = false; vm.clearError() } }) {
             InfoBanner(message(R.string.msg_use_a_fictitious_name_and_account_this_data_is))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = kind == "SAME_BANK", onClick = { kind = "SAME_BANK" }, label = { LocalizedText("Banco Santa Cruz") })
@@ -57,7 +57,7 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
             }, enabled = !vm.busy)
         }
     } else {
-        Page(message(R.string.msg_beneficiaries), message(R.string.msg_your_trusted_destinations_in_one_place), onBack) {
+        Page(message(R.string.msg_beneficiaries), onBack = onBack) {
             if (savedRecipient != null && onTransfer != null) TransferActionButton({ onTransfer(savedRecipient!!) }, onScan)
             if (onScan != null) OutlinedButton(onClick = onScan, modifier = Modifier.fillMaxWidth()) { LocalizedText(message(R.string.msg_add_by_qr_or_barcode)) }
             LargeButton(message(R.string.msg_add_beneficiary), { vm.clearError(); adding = true })

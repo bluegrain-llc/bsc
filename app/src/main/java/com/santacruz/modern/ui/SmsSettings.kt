@@ -39,7 +39,7 @@ fun SmsSettingsScreen(onBack: () -> Unit) {
     var privacy by remember { mutableStateOf(false) }
     if (privacy) { PrivacyPolicyScreen { privacy = false }; return }
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        Page(message(R.string.msg_settings), message(R.string.msg_banco_santa_cruz_codes), onBack) {
+        Page(message(R.string.msg_settings), onBack = onBack) {
             LanguageSetting()
             TokenBscSettings()
             LocalizedText(message(R.string.sms_autofill_title), style = MaterialTheme.typography.titleMedium)

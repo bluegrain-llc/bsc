@@ -887,8 +887,6 @@
     <string name="msg_read_and_verify_the_code_of_the_current_step">The app does not read your SMS inbox or open message-sharing approval dialogs. Android’s autofill service or keyboard may suggest or fill the code depending on your phone and settings. Review or edit the code, then tap the verification button to send it to the bank. Autofill never submits the code by itself; manual entry is always available.</string>
     <!-- Context: Historical SMS UI, unused since system OTP autofill replaced inbox reading in 1.11.0. Display: Retained text resource; not presented by the current app. Source: unused; no current production reference. Args: none. -->
     <string name="msg_check_codes_by_sms">Automatically verify SMS codes</string>
-    <!-- Context: SMS access setup and settings. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/SmsSettings.kt:36. -->
-    <string name="msg_banco_santa_cruz_codes">Banco Santa Cruz codes</string>
     <!-- Context: Live banking overflow menu and SMS/language settings. Display: Menu item opens settings; also the settings page heading. Source: ui/SmsSettings.kt:42, ui/LiveBankScreen.kt:1030. Args: none. -->
     <string name="msg_settings">Settings</string>
     <!-- Context: Historical SMS UI, unused since system OTP autofill replaced inbox reading in 1.11.0. Display: Retained text resource; not presented by the current app. Source: unused; no current production reference. Args: none. -->

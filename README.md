@@ -47,21 +47,23 @@ login, token and read-only account/statement checks against the exact installed 
 
 ## Website and public distribution
 
-The public showcase is [dk-bluegrain.github.io/bsc-pages](https://dk-bluegrain.github.io/bsc-pages/)
-([English](https://dk-bluegrain.github.io/bsc-pages/en/)). Its source lives in the
-separate [bsc-pages repository](https://github.com/dk-bluegrain/bsc-pages), checked
+The public showcase is [bsc.apps.bluegrain.org](https://bsc.apps.bluegrain.org/)
+([English](https://bsc.apps.bluegrain.org/en/)). Its source lives in the
+separate [bsc-pages repository](https://github.com/bluegrain-private/bsc-pages), checked
 out locally alongside this repository at `../bsc-pages`.
 
 This `bsc` repository owns the Android application, builds and banking behavior.
 `bsc-pages` owns the seven-language website, fictional walkthrough videos,
 screenshots, captions and public download links. Historical signed APKs and checksums were
 distributed through [bsc-pages Releases](https://github.com/dk-bluegrain/bsc-pages/releases),
-outside website Git history. New CI candidates and releases stay in this private
-repository until a separately authorized public handoff. The site has no banking login or backend and is not
+outside website Git history. Candidates and verification evidence stay private.
+Release promotion publishes the verified signed APK, public manifest, notes and
+checksums through the website handoff in [publishing/UPDATES.md](publishing/UPDATES.md#signed-website-publication).
+The site has no banking login or backend and is not
 an Android build dependency.
 
-The connection is an explicit publishing handoff: prepare and verify Android
-artifacts here, then update the website's version/download metadata and media in
+The connection is a signed publishing handoff: prepare and verify Android
+artifacts here, then update the website's version/download metadata in
 `bsc-pages`. App privacy pages originate in the seven-language Android resources;
 `scripts/export-privacy-policy.py` exports them to `publishing/privacy/` for
 synchronization with `bsc-pages/docs/privacy/app/`. Capture provenance records
@@ -73,6 +75,9 @@ GitHub Pages serves `bsc-pages/docs/` from its `main` branch. Build/check with
 The repositories have separate Git histories: committing Android changes does
 not update the site. Follow the [website build, verification and publishing guide](https://github.com/dk-bluegrain/bsc-pages#readme)
 for deployment; a website-only update preserves existing APK releases and tags.
+The publisher rejects unsigned, differently signed, debuggable or mismatched APKs
+before any public asset or download-link write. This does not remove Android's
+installation-source permission or certify Google developer-registration status.
 
 ## Build and run
 

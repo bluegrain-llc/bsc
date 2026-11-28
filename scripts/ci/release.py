@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 from common import ROOT, PACKAGE, digest, module, policy, read, run, sdk, version, write, gradle, EXPECTED_REJECTIONS
 
-REPO = 'dk-bluegrain/bsc'
+REPO = 'bluegrain-private/bsc'
 updater = module('release_updater', 'scripts/update-app.py')
 packaging = module('release_packaging', 'scripts/check-play-release.py')
 
@@ -90,11 +90,12 @@ def download(release, folder, *, asset=None):
     run(command)
 
 
-def verify_apk(path, v, configuration=None):
+def verify_apk(path, v, configuration=None, *, release_policy=None):
+    selected_policy = release_policy or policy()
     _, aapt, signer = updater.tools()
     identity = updater.identity(path, aapt, signer)
     if (identity.package != PACKAGE or identity.name != v['versionName'] or identity.code != v['versionCode']
-            or identity.certificates != {policy()['certificateSha256']}):
+            or identity.certificates != {selected_policy['certificateSha256']}):
         raise ValueError('Release APK identity differs from the committed release contract.')
     if configuration is not None and identity.configuration != configuration:
         raise ValueError('Release APK does not contain the explicitly supplied configuration.')
@@ -129,16 +130,17 @@ def verify_upgrade_test_apk(path):
             raise ValueError('Upgrade instrumentation must not package test assets or connection configuration.')
 
 
-def validate_lock(folder, lock, sha, v):
+def validate_lock(folder, lock, sha, v, *, release_policy=None):
+    selected_policy = release_policy or policy()
     if (lock['schema'] != 1 or lock['sourceSha'] != sha or lock['version'] != v
-            or lock['package'] != PACKAGE or lock['certificateSha256'] != policy()['certificateSha256']):
+            or lock['package'] != PACKAGE or lock['certificateSha256'] != selected_policy['certificateSha256']):
         raise ValueError('Archived candidate conflicts with the requested source/version.')
     if set(lock['assets']) != {lock['apk'], 'upgrade-test.apk', 'RELEASE-NOTES.md', 'packaging.json'}:
         raise ValueError('Candidate lock asset inventory is invalid.')
     for name, expected in lock['assets'].items():
         if Path(name).name != name or digest(folder / name) != expected:
             raise ValueError('Archived candidate bytes differ from the immutable lock.')
-    verify_apk(folder / lock['apk'], v)
+    verify_apk(folder / lock['apk'], v, release_policy=selected_policy)
     verify_upgrade_test_apk(folder / 'upgrade-test.apk')
 
 
@@ -240,9 +242,9 @@ def prepare(folder, sha, ci_run):
     return lock
 
 
-def evidence(folder, lock, run_id=None):
+def evidence(folder, lock, run_id=None, *, release_policy=None):
     reports = []
-    for b in policy()['baselines']:
+    for b in (release_policy or policy())['baselines']:
         for api_level in [26, 35, 36]:
             for phase in ['PROOF', 'ACTIVE']:
                 name = f"upgrade-{b['id']}-{api_level}-{phase}.json"
@@ -286,18 +288,19 @@ def seal(folder):
     print('Verified private candidate. Promotion manifest SHA-256: ' + digest(folder / 'release-manifest.json'))
 
 
-def verify_bundle(folder, expected):
+def verify_bundle(folder, expected, *, release_policy=None):
+    selected_policy = release_policy or policy()
     path = folder / 'release-manifest.json'
     if not re.fullmatch('[0-9a-f]{64}', expected) or digest(path) != expected:
         raise ValueError('Release manifest SHA-256 differs from the explicitly approved value.')
     m = read(path)
     lock = read(folder / 'candidate-lock.json')
-    validate_lock(folder, lock, m['sourceSha'], m['version'])
-    if (m['schema'] != 1 or m['status'] != 'verified' or m['certificates'] != [policy()['certificateSha256']]
-            or m['testedBaselines'] != policy()['baselines'] or m['workflowRunIds']['ci'] != lock['ciRunId']
+    validate_lock(folder, lock, m['sourceSha'], m['version'], release_policy=selected_policy)
+    if (m['schema'] != 1 or m['status'] != 'verified' or m['certificates'] != [selected_policy['certificateSha256']]
+            or m['testedBaselines'] != selected_policy['baselines'] or m['workflowRunIds']['ci'] != lock['ciRunId']
             or m['workflowRunIds']['build'] != lock['buildRunId'] or m['apk'] != lock['apk'] or m['package'] != PACKAGE):
         raise ValueError('Manifest identity, baseline contract or provenance conflicts.')
-    reports = evidence(folder, lock, str(m['workflowRunIds']['verification']))
+    reports = evidence(folder, lock, str(m['workflowRunIds']['verification']), release_policy=selected_policy)
     expected_names = set(lock['assets']) | {'candidate-lock.json', *reports}
     if set(m['assets']) != expected_names:
         raise ValueError('Manifest asset inventory differs from the required evidence.')

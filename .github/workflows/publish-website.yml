@@ -1,0 +1,69 @@
+name: Publish signed APK to website
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Verified private release tag
+        required: true
+        type: string
+      manifest_sha256:
+        description: Approved private release-manifest.json SHA-256
+        required: true
+        type: string
+      dry_run:
+        description: Verify and prepare locally without publishing
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+      manifest_sha256:
+        required: true
+        type: string
+      dry_run:
+        required: true
+        type: boolean
+    secrets:
+      BSC_WEBSITE_TOKEN:
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: signed-website-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: bluegrain-private/bsc-pages
+          ref: main
+          path: website
+          token: ${{ secrets.BSC_WEBSITE_TOKEN }}
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install signature verification tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"'
+      - name: Verify signed release and publish website
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_WEBSITE_TOKEN: ${{ secrets.BSC_WEBSITE_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          MANIFEST_SHA: ${{ inputs.manifest_sha256 }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=()
+          if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
+          python3 scripts/ci/publish-website.py --tag "$RELEASE_TAG" --manifest-sha256 "$MANIFEST_SHA" --website-checkout "$GITHUB_WORKSPACE/website" "${args[@]}"

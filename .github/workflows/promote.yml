@@ -1,4 +1,4 @@
-name: Promote private release
+name: Promote signed website release
 on:
   workflow_dispatch:
     inputs:
@@ -64,3 +64,12 @@ jobs:
           if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
           if [[ "$STABLE" == true ]]; then args+=(--stable); fi
           python3 scripts/ci/release.py promote --tag "$RELEASE_TAG" --manifest-sha256 "$MANIFEST_SHA" "${args[@]}"
+  publish-website:
+    needs: promote
+    uses: ./.github/workflows/publish-website.yml
+    with:
+      tag: ${{ inputs.tag }}
+      manifest_sha256: ${{ inputs.manifest_sha256 }}
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      BSC_WEBSITE_TOKEN: ${{ secrets.BSC_WEBSITE_TOKEN }}

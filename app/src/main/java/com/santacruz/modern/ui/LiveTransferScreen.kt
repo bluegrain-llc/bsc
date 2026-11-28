@@ -36,6 +36,7 @@ import com.santacruz.modern.network.*
 import java.math.BigDecimal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 
@@ -174,7 +175,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         val kinds = if (paymentMode) listOf(kind) else listOf(LiveTransferKind.OWN, LiveTransferKind.SAME_BANK, LiveTransferKind.OTHER_BANK)
         var loaded = contexts
         var failed = emptyMap<LiveTransferKind, CharSequence>()
-        for (requestedKind in kinds) {
+        coroutineScope { for (requestedKind in kinds) launch {
             try {
                 val bankOptions = service.options(requestedKind)
                 loaded = loaded + (requestedKind to if (initialCard != null) cardPaymentOptions(initialCard, bankOptions) else bankOptions)
@@ -183,8 +184,10 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
                 if (failure is BankApiException && failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "INVALID_SESSION", "LOGIN_REQUIRED")) {
-                    securityError = joinedText(plainBankText(failure.displayMessage), " (${failure.code})")
-                    onSessionExpired?.invoke()
+                    if (securityError == null) {
+                        securityError = joinedText(plainBankText(failure.displayMessage), " (${failure.code})")
+                        onSessionExpired?.invoke()
+                    }
                     throw failure
                 }
                 loaded = loaded - requestedKind
@@ -192,7 +195,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     else message(R.string.msg_the_bank_query_could_not_be_completed_check_your)
                 failed = failed + (requestedKind to detail)
             }
-        }
+        } }
         contexts = loaded; contextFailures = failed
         pendingBeneficiary?.let { target ->
             val candidates = loaded.values.mapNotNull { choice -> beneficiaryTransferKey(target, choice)?.let { choice to it } }

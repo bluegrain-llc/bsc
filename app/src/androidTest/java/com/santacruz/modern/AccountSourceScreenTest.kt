@@ -5,6 +5,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -23,6 +25,9 @@ import com.santacruz.modern.network.*
 import com.santacruz.modern.ui.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Rule
@@ -36,16 +41,21 @@ class AccountSourceScreenTest {
     private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false, val quoteCosts: QuoteCosts = QuoteCosts.ZERO,
         val codedPayerType: Boolean = false, val secondService: Boolean = false, val servicePayerNumber: String? = null,
         val packedServiceLabel: Boolean = false, val delayedRoute: String? = null,
-        val readGate: CompletableDeferred<Unit>? = null) : BankTransport {
+        val readGate: CompletableDeferred<Unit>? = null, val completeAfterCancellation: Boolean = false) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         var remainingFailures = if (failingContext != null) 1 else 0
         var cancelledReads = 0
+        var completedDelayedReads = 0
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val route = java.net.URI(request.url).path.substringAfterLast('/')
             routes += route
             if (route == delayedRoute) try { readGate?.await() }
-                catch (cancelled: kotlinx.coroutines.CancellationException) { cancelledReads++; throw cancelled }
+                catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    cancelledReads++
+                    if (!completeAfterCancellation) throw cancelled
+                    withContext(NonCancellable) { withTimeout(5_000) { readGate?.await() } }
+                }
             if (route == failingContext && remainingFailures-- > 0) return BankHttpResponse(503, "{\"Code\":\"UNAVAILABLE\",\"Message\":\"<p>Destinos ficticios temporalmente no disponibles.</p>\"}")
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-anonymous"}}"""
@@ -95,17 +105,29 @@ class AccountSourceScreenTest {
                 }
                 else -> error("Unexpected fake route $route")
             }
+            if (route == delayedRoute) completedDelayedReads++
             return BankHttpResponse(200, body)
         }
     }
     private fun launch(bank: Bank, payment: Boolean = false, scoped: Boolean = true, language: State<String>? = null, textScale: State<Float>? = null,
         loggedIn: Boolean = true, onSessionExpired: (() -> Unit)? = null, accountProducts: List<LiveAccountProduct> = emptyList(),
-        onBack: () -> Unit = {}): MobileBankClient {
+        onBack: () -> Unit = {}, cachedRecipients: Boolean = false): MobileBankClient {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
         if (loggedIn) runBlocking { client.login("fake-user", "fake-password") }
         PersistentSubmissionGuard(compose.activity).acknowledgeReconciled()
         compose.setContent {
+            val sessionScope = rememberCoroutineScope()
+            val cache = remember(client) { if (cachedRecipients) LiveTransferOptionsCache(client, sessionScope) else null }
+            val cacheReady = remember { mutableStateOf(!cachedRecipients) }
+            LaunchedEffect(cache) {
+                if (cache != null) {
+                    cache.get(LiveTransferKind.SAME_BANK)
+                    cache.get(LiveTransferKind.OTHER_BANK)
+                    cache.preload()
+                    cacheReady.value = true
+                }
+            }
             val tag = language?.value ?: "es"
             val scale = textScale?.value ?: 1f
             val locale = remember(tag) { Locale.forLanguageTag(tag) }
@@ -116,9 +138,10 @@ class AccountSourceScreenTest {
             CompositionLocalProvider(LocalContext provides translated, LocalConfiguration provides config, LocalAppLocale provides locale,
                 LocalDensity provides Density(LocalDensity.current.density, scale)) {
                 val visible = remember { mutableStateOf(true) }
-                SantaCruzTheme { if (visible.value) LiveTransferScreen(client, { visible.value = false; onBack() }, {}, paymentMode = payment,
+                SantaCruzTheme { if (!cacheReady.value) Text("Preparing fictional session cache")
+                    else if (visible.value) LiveTransferScreen(client, { visible.value = false; onBack() }, {}, paymentMode = payment,
                     initialSourceAccount = if (scoped) Account("selected", "Chosen summary account", "000123456", Currency.DOP, 1000000) else null,
-                    onSessionExpired = onSessionExpired, accountProducts = accountProducts)
+                    onSessionExpired = onSessionExpired, accountProducts = accountProducts, optionsCache = cache)
                     else Text("Returned to accounts", Modifier.testTag("returned-to-accounts")) }
             }
         }
@@ -441,6 +464,49 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("returned-to-accounts").assertIsDisplayed()
         compose.waitUntil(5_000) { bank.cancelledReads == 1 }
         assertTrue(bank.quotes.isEmpty())
+    }
+
+    @Test fun toolbarBackRejectsAnActualLateOptionsResponse() {
+        val gate = CompletableDeferred<Unit>()
+        val bank = Bank(delayedRoute = "getMyAccountsPayees", readGate = gate, completeAfterCancellation = true)
+        try {
+            launch(bank)
+            compose.waitUntil(5_000) { bank.routes.contains("getMyAccountsPayees") }
+            compose.onNodeWithText("Volver").performScrollTo().performClick()
+            compose.onNodeWithTag("returned-to-accounts").assertIsDisplayed()
+            compose.waitUntil(5_000) { bank.cancelledReads == 1 }
+            assertEquals(0, bank.completedDelayedReads)
+            gate.complete(Unit)
+            compose.waitUntil(5_000) { bank.completedDelayedReads == 1 }
+            compose.onNodeWithTag("returned-to-accounts").assertIsDisplayed()
+            compose.onNodeWithTag("live-transfer-amount").assertDoesNotExist()
+            assertTrue(bank.quotes.isEmpty())
+            assertFalse(bank.routes.contains("submitTransaction"))
+        } finally { gate.complete(Unit) }
+    }
+
+    @Test fun cachedRecipientChoicesStayUsableWhileOwnReadIsPending() {
+        val gate = CompletableDeferred<Unit>()
+        val bank = Bank(delayedRoute = "getMyAccountsPayees", readGate = gate)
+        try {
+            launch(bank, cachedRecipients = true)
+            compose.waitUntil(5_000) { bank.routes.contains("getMyAccountsPayees") }
+            compose.onNodeWithTag("live-transfer-options-loading").assertIsDisplayed()
+            compose.onNodeWithText("Banco Santa Cruz").performScrollTo().performClick()
+            compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+            compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+            compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("12.34")
+            compose.onNodeWithTag("live-transfer-next").performScrollTo().assertIsNotEnabled()
+            assertEquals(0, bank.completedDelayedReads)
+            gate.complete(Unit)
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("live-transfer-options-loading").fetchSemanticsNodes().isEmpty() }
+            pickerInput("live-transfer-destination").performScrollTo().assertTextContains("Fictional destination", substring = true)
+            compose.onNodeWithTag("live-transfer-amount").assertTextContains("12.34")
+            compose.onNodeWithTag("live-transfer-next").performScrollTo().assertIsEnabled()
+            assertEquals(1, bank.routes.count { it == "getAccountsThirdPartyPayees" })
+            assertEquals(1, bank.routes.count { it == "getInterbankingPayees" })
+            assertTrue(bank.quotes.isEmpty())
+        } finally { gate.complete(Unit) }
     }
 
     @Test fun completedChoicesAndAmountStayUsableWhileAnotherCategoryLoads() {

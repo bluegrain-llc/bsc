@@ -31,6 +31,8 @@
     "AccountSourceScreenTest#generalEntryStillOffersSourceSelection",
     "AccountSourceScreenTest#initialOptionsShowInlineProgressAndToolbarBackCancelsTheRead",
     "AccountSourceScreenTest#androidBackLeavesWhileInitialOptionsAreStillPending",
+    "AccountSourceScreenTest#toolbarBackRejectsAnActualLateOptionsResponse",
+    "AccountSourceScreenTest#cachedRecipientChoicesStayUsableWhileOwnReadIsPending",
     "AccountSourceScreenTest#completedChoicesAndAmountStayUsableWhileAnotherCategoryLoads",
     "AccountSourceScreenTest#addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney",
     "AccountSourceScreenTest#cardBalanceButtonsFillExactAmountsWithoutSubmitting",

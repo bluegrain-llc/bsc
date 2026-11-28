@@ -155,17 +155,22 @@ class LivePaymentService internal constructor(
         result = LivePaymentResult.Idle
     }
 
-    suspend fun options(kind: LiveTransferKind): LiveTransferOptions = requests.withLock {
+    suspend fun options(kind: LiveTransferKind): LiveTransferOptions {
         val generation = synchronized(lock) { revision }
-        val options = optionsCache?.get(kind) ?: readLiveTransferOptions(kind) {
-            request("GET", BankProtocol.API + "payee/${kind.contextRoute}", null)
+        // Session preloads are independent reads; a pending category must not block completed ones.
+        val cached = optionsCache?.get(kind)
+        return requests.withLock {
+            synchronized(lock) { ensureRevision(generation) }
+            val options = cached ?: readLiveTransferOptions(kind) {
+                request("GET", BankProtocol.API + "payee/${kind.contextRoute}", null)
+            }
+            synchronized(lock) {
+                ensureRevision(generation)
+                contexts = contexts + (kind to options)
+                balances = balances.filterKeys { it.kind != kind }
+            }
+            options
         }
-        synchronized(lock) {
-            ensureRevision(generation)
-            contexts = contexts + (kind to options)
-            balances = balances.filterKeys { it.kind != kind }
-        }
-        options
     }
 
     /** Bank-owned balances and recipient metadata, never a locally calculated payment limit. */

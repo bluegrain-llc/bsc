@@ -769,15 +769,13 @@
     <string name="msg_return_to_your_movements">Return to your transactions.</string>
     <!-- Context: Demo transaction detail and sharing. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:335. -->
     <string name="msg_movement_not_available">Transaction unavailable</string>
-    <!-- Context: Demo account history and CSV sharing. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:321. -->
-    <string name="msg_the_movements_of_this_account_will_appear_here">The transactions of this account will appear here.</string>
     <!-- Context: Demo transaction history with search and filters; Demo account history and CSV sharing. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:264, ui/BankingApp.kt:321. -->
     <string name="msg_no_moves">No transactions</string>
     <!-- Context: Demo account history and CSV sharing. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/BankingApp.kt:319. -->
     <string name="msg_share_csv_status">Share CSV statement</string>
     <!-- Context: Demo account history and CSV sharing; Live account details and history export. Display: Failure text surfaced through an error banner/dialog or sharing feedback. Preserve the named failure and the available recovery action. Source: ui/BankingApp.kt:317, ui/LiveAccountTools.kt:110. -->
     <string name="msg_the_file_could_not_be_shared_try_again">The file could not be shared. Try again.</string>
-    <!-- Context: Demo account history and CSV sharing; Live login, accounts and history. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/BankingApp.kt:319, ui/LiveBankScreen.kt:1173. -->
+    <!-- Context: Live account history under the selected account name. Display: Section heading identifying the transaction list. Source: ui/LiveBankScreen.kt:1246. -->
     <string name="msg_movements_of_this_account">Transactions of this account</string>
     <!-- Context: Demo account history and CSV sharing. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:310. Args: %1$s = localized demo account name. -->
     <string name="msg_test_data">%1$s · Test data</string>

@@ -173,8 +173,8 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
 }
 
 @Composable
-fun Page(title: CharSequence, subtitle: CharSequence? = null, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 22.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
+fun Page(title: CharSequence, subtitle: CharSequence? = null, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 22.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
         if (onBack != null) TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
             LocalizedIcon(Icons.Default.ArrowBack, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
@@ -314,8 +314,8 @@ fun AccountHistoryScreen(state: BankState, accountId: String, hidden: Boolean, o
     var exportError by remember { mutableStateOf<CharSequence?>(null) }
     if (account == null) { Page(message(R.string.msg_account_not_available), onBack = onBack) { EmptyState(message(R.string.msg_account_not_available), message(R.string.msg_return_to_your_accounts)) }; return }
     val ledger = state.transactions.filter { it.accountId == account.id }.sortedByDescending { it.timestamp }
-    Page(message(R.string.msg_movements), message(R.string.msg_test_data, accountDisplayName(account, demo = true)), onBack) {
-        LocalizedText(message(R.string.msg_movements_of_this_account), style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("account-history"))
+    Page(message(R.string.msg_movements), message(R.string.msg_test_data, accountDisplayName(account, demo = true)), onBack,
+        modifier = Modifier.testTag("account-history")) {
         OutlinedButton(onClick = {
             try {
                 shareMovementCsv(context, account, ledger, ExportOrigin.DEMO)
@@ -325,7 +325,7 @@ fun AccountHistoryScreen(state: BankState, accountId: String, hidden: Boolean, o
             }
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedIcon(Icons.Default.IosShare, null); Spacer(Modifier.width(8.dp)); LocalizedText(message(R.string.msg_share_csv_status)) }
         ErrorBanner(exportError)
-        if (ledger.isEmpty()) EmptyState(message(R.string.msg_no_moves), message(R.string.msg_the_movements_of_this_account_will_appear_here))
+        if (ledger.isEmpty()) EmptyState(message(R.string.msg_no_moves))
         else Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 16.dp)) {
             ledger.forEachIndexed { index, tx ->
                 if (index > 0) HorizontalDivider(color = Border)

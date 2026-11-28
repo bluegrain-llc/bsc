@@ -460,7 +460,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                 val payee = options?.payees?.let { uniqueTransferParty(it, payeeKey) }
                 val recipientCurrency = (if (kind == LiveTransferKind.SERVICE) selectedBalance?.liveString("currency")?.takeIf { it.isNotBlank() } ?: payee?.currency else payee?.currency)
                     ?.let(::normalizeLiveCurrency)
-                Page(if (paymentMode) message(R.string.msg_payment_dcc07) else message(R.string.msg_transfer_bd4f8), if (paymentMode) message(R.string.msg_your_cards_and_services_sent_by_the_bank) else message(R.string.msg_accounts_and_beneficiaries_sent_by_the_bank), onBack = ::leave) {
+                Page(if (paymentMode) message(R.string.msg_payment_dcc07) else message(R.string.msg_transfer_bd4f8), if (paymentMode) message(R.string.msg_your_cards_and_services_sent_by_the_bank) else null, onBack = ::leave) {
                     if (optionsLoading) Row(Modifier.fillMaxWidth().testTag("$tagPrefix-options-loading")
                         .semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {

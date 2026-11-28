@@ -1223,8 +1223,6 @@
     <string name="msg_save_a_dummy_destination_for_your_test_transfers">Save a dummy destination for your test transfers.</string>
     <!-- Context: Demo profile and beneficiaries. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/People.kt:65. -->
     <string name="msg_there_are_no_beneficiaries_yet">There are no beneficiaries yet</string>
-    <!-- Context: Demo profile and beneficiaries. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/People.kt:60. -->
-    <string name="msg_your_trusted_destinations_in_one_place">Your trusted destinations, in one place.</string>
     <!-- Context: Demo profile and beneficiaries. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/People.kt:50. -->
     <string name="msg_save_beneficiary">Save beneficiary</string>
     <!-- Context: Demo profile and beneficiaries; Share-account QR and scan-recipient screens. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/People.kt:48, ui/RecipientCodes.kt:174. -->
@@ -1241,8 +1239,6 @@
     <string name="msg_other_bank">Other bank</string>
     <!-- Context: Demo profile and beneficiaries. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/People.kt:39. -->
     <string name="msg_use_a_fictitious_name_and_account_this_data_is">Use a fictitious name and account. This data is saved only on the device.</string>
-    <!-- Context: Demo profile and beneficiaries. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/People.kt:38. -->
-    <string name="msg_save_a_test_destination">Save a test destination.</string>
     <!-- Context: Live login, accounts and history; Live card/service balance and payment amount choices; Live card details with bank-provided balances and actions. Display: Account/card/receipt data label or fallback title. Distinguish available deposit funds, available credit and fees; values are separate. Source: ui/LiveBankScreen.kt:1231, ui/LiveBankScreen.kt:1670, ui/LiveCardsUi.kt:100. -->
     <string name="msg_credit_available">Credit available</string>
     <!-- Context: Normal configured signed-out home, below the centered login actions. Display: Small supporting independent-app notice; preserve the bank-code and device-approval requirements. Source: ui/SignedOutWelcome.kt:33. Args: none. -->

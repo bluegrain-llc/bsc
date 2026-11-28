@@ -34,14 +34,6 @@
     <string name="ux_payment_destinations">Tarjetas y servicios</string>
     <!-- Context: Live and demo registered-service picker. Display: Secondary row label for the actual bank-provided service contract identifier, with its masked number and currency separate from the service or holder name; never a registration ID or legal-terms contract. Source: ui/AccountPicker.kt:221, ui/Operations.kt:116. Args: none. -->
     <string name="ux_service_contract_number">Número de contrato</string>
-    <!-- Context: Passive compact sage welcome above the centered login action group on normal configured home. Display: Bank name as an institutional label; keep Banco Santa Cruz unchanged. The independent-client notice remains on this page. Source: ui/SignedOutWelcome.kt:24. Args: none. -->
+    <!-- Context: Passive compact sage welcome above the centered login action group on normal configured home. Display: Banco Santa Cruz bank-name heading; keep the name unchanged and allow natural wrapping at large text sizes. The independent-client notice remains below the actions. Source: ui/SignedOutWelcome.kt:24. Args: none. -->
     <string name="ux_welcome_bank">Banco Santa Cruz</string>
-    <!-- Context: Passive compact sage welcome above the centered login action group on normal configured home. Display: 20sp heading about banking evolving with everyday life; preserve intentional paragraph break and allow wrapping, including large text. This is app copy, not a claim of official client status or technological ranking. Source: ui/SignedOutWelcome.kt:25. Args: none. -->
-    <string name="ux_welcome_headline">Tu día avanza.\nTu banca también.</string>
-    <!-- Context: Passive compact sage welcome above the centered login action group. Display: Supporting bank slogan; Spanish follows the public Banco Santa Cruz homepage wording and other locales are app translations, not claimed official localized slogans. No product, availability or performance guarantee is implied. Source: ui/SignedOutWelcome.kt:28. Args: none. -->
-    <string name="ux_welcome_tagline">Soluciones financieras a tu medida.</string>
-    <!-- Context: Passive signed-out digital-services introduction below the centered login action group, before the independent-client explanation. Display: Short section heading expressing innovation for everyday banking; no technical leadership, unsupported feature or security guarantee. Source: ui/SignedOutWelcome.kt:37. Args: none. -->
-    <string name="ux_welcome_digital_title">Innovación que conecta</string>
-    <!-- Context: Passive signed-out digital-services introduction below the centered login action group, before the independent-client explanation. Display: Supporting copy about BSC digital channels and services, consistent with its public channel descriptions; does not promise universal availability or endorse this independent app as the bank’s official client. Source: ui/SignedOutWelcome.kt:39. Args: none. -->
-    <string name="ux_welcome_digital_body">BSC acerca la banca a ti con canales y servicios digitales.</string>
 </resources>

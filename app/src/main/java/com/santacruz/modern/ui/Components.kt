@@ -253,29 +253,6 @@ fun WelcomeScreen(onEnter: () -> Unit, onOnline: () -> Unit, onLive: (() -> Unit
         Spacer(Modifier.height(12.dp))
         BrandMark()
         Spacer(Modifier.height(6.dp))
-        Box(Modifier.fillMaxWidth().height(215.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawCircle(Lime.copy(alpha = .65f), radius = 92.dp.toPx(), center = Offset(size.width * .72f, size.height * .5f))
-                drawCircle(Border, radius = 77.dp.toPx(), center = Offset(size.width * .34f, size.height * .46f), style = Stroke(width = 1.dp.toPx()))
-            }
-            Card(Modifier.fillMaxWidth(.9f).height(165.dp), shape = RoundedCornerShape(25.dp), colors = CardDefaults.cardColors(containerColor = Forest)) {
-                Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                    BrandMark(dark = true)
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            LocalizedText(message(R.string.msg_a_new_perspective), color = Lime, style = MaterialTheme.typography.bodySmall)
-                            LocalizedText(message(R.string.msg_your_money_your_rhythm), color = Color.White, style = MaterialTheme.typography.titleLarge)
-                        }
-                        LocalizedIcon(Icons.Default.Contactless, null, tint = Lime, modifier = Modifier.size(32.dp))
-                    }
-                }
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            LocalizedText(message(R.string.msg_your_bank_more_calmly), style = MaterialTheme.typography.displaySmall)
-            LocalizedText(message(R.string.msg_everything_you_need_in_one_clear_place_accounts_payments), color = Muted, style = MaterialTheme.typography.bodyLarge)
-        }
-        Spacer(Modifier.height(4.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (onLive != null) LargeButton(message(R.string.msg_connect_my_account), onLive, Modifier.testTag("welcome-live"))
             LargeButton(message(R.string.msg_explore_with_test_data), onEnter, Modifier.testTag("welcome-enter"))

@@ -21,27 +21,17 @@ internal fun SignedOutWelcome() {
     Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth().testTag("live-welcome")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LocalizedText(message(R.string.ux_welcome_bank), color = Teal, style = MaterialTheme.typography.labelLarge)
-            LocalizedText(message(R.string.ux_welcome_headline), color = Forest,
+            LocalizedText(message(R.string.ux_welcome_bank), color = Forest,
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.testTag("live-welcome-headline").semantics { heading() })
-            LocalizedText(message(R.string.ux_welcome_tagline), color = Muted,
-                style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
 @Composable
 internal fun SignedOutSupportingText() {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LocalizedText(message(R.string.ux_welcome_digital_title), color = Forest,
-            style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
-        LocalizedText(message(R.string.ux_welcome_digital_body), color = Muted,
-            style = MaterialTheme.typography.bodySmall)
-        Spacer(Modifier.height(10.dp))
-        LocalizedText(message(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may),
-            style = MaterialTheme.typography.bodySmall, color = Muted)
-    }
+    LocalizedText(message(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may),
+        style = MaterialTheme.typography.bodySmall, color = Muted)
 }
 
 /** The host supplies the viewport minimum height, with the list's padding removed.

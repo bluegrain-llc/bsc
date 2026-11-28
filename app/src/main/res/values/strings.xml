@@ -702,7 +702,7 @@
     <string name="msg_local_demo_information">Información local de la demostración</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/BankingApp.kt:400. -->
     <string name="msg_native_banking_setup_is_pending_the_demo_does_not">La configuración bancaria nativa está pendiente. La demostración no solicita tu usuario ni contraseña.</string>
-    <!-- Context: Demo connection, privacy, security and help pages; Demo welcome screen. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/BankingApp.kt:407, ui/Components.kt:280. -->
+    <!-- Context: Demo connection, privacy, security and help pages; Demo welcome screen. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/BankingApp.kt:407, ui/Components.kt:257. -->
     <string name="msg_connect_my_account">Conectar mi cuenta</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Explanatory paragraph on the demo information/help page. Distinguish demo features, bank login and the official external website. Source: ui/BankingApp.kt:398. -->
     <string name="msg_access_this_app_to_check_your_accounts_and_carry">Accede en esta app para consultar tus cuentas y realizar operaciones. El banco puede solicitar validar este dispositivo. Puedes guardar tu acceso cifrado con biometría si lo eliges.</string>
@@ -710,7 +710,7 @@
     <string name="msg_native_connection">Conexión nativa</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Explanatory paragraph on the demo information/help page. Distinguish demo features, bank login and the official external website. Source: ui/BankingApp.kt:395. -->
     <string name="msg_open_the_official_banco_santa_cruz_portal_in_your">Abre el portal oficial de Banco Santa Cruz en tu navegador para acceder a tu cuenta personal.</string>
-    <!-- Context: Demo connection, privacy, security and help pages; Demo welcome screen. Display: Settings/help navigation label and destination heading. Keep the same wording in the menu and on its page. Source: ui/BankingApp.kt:402, ui/Components.kt:283. -->
+    <!-- Context: Demo connection, privacy, security and help pages; Demo welcome screen. Display: Settings/help navigation label and destination heading. Keep the same wording in the menu and on its page. Source: ui/BankingApp.kt:402, ui/Components.kt:260. -->
     <string name="msg_online_banking">Banca en línea</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/BankingApp.kt:393. -->
     <string name="msg_you_are_using_test_data_no_balance_shown_comes">Estás usando datos de prueba. Ningún saldo mostrado proviene de tu cuenta bancaria.</string>
@@ -908,20 +908,12 @@
     <string name="msg_android_will_ask_you_for_access_to_sms_with">La app no lee tu bandeja SMS ni abre solicitudes para compartir mensajes. El servicio de autocompletado o teclado de Android puede sugerir o rellenar el código según tu teléfono y configuración. Revisa o edita el código y pulsa el botón de verificación para enviarlo al banco. Autocompletar nunca envía el código por sí solo; la entrada manual siempre está disponible.</string>
     <!-- Context: Historical SMS UI, unused since system OTP autofill replaced inbox reading in 1.11.0. Display: Retained text resource; not presented by the current app. Source: unused; no current production reference. Args: none. -->
     <string name="msg_optional_permission">Permiso opcional</string>
-    <!-- Context: Demo welcome screen. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/Components.kt:289. -->
-    <string name="msg_independent_concept_not_an_official_app">Concepto independiente · No es una app oficial</string>
-    <!-- Context: Demo welcome screen. Display: Demo welcome disclaimer below the entry actions. Keep fictional data/no-real-money and official-browser distinctions. Source: ui/Components.kt:287. -->
-    <string name="msg_the_demo_uses_dummy_data_it_does_not_ask">La demostración usa datos ficticios. No solicita tus credenciales ni mueve dinero real. Banca en línea abre el portal oficial.</string>
-    <!-- Context: Demo welcome screen. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/Components.kt:281. -->
-    <string name="msg_explore_with_test_data">Explorar con datos de prueba</string>
-    <!-- Context: Demo welcome screen. Display: Welcome supporting paragraph beneath the main headline; allow natural wrapping. Source: ui/Components.kt:276. -->
-    <string name="msg_everything_you_need_in_one_clear_place_accounts_payments">Todo lo que necesitas, en un lugar claro. Cuentas, pagos y transferencias a tu ritmo.</string>
-    <!-- Context: Demo welcome screen. Display: Large welcome/login headline with an intentional line break. Preserve a natural short phrase on each line. Source: ui/Components.kt:275. -->
-    <string name="msg_your_bank_more_calmly">Tu banca,\ncon más calma.</string>
-    <!-- Context: Demo welcome screen. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/Components.kt:267. -->
-    <string name="msg_your_money_your_rhythm">Tu dinero. Tu ritmo.</string>
     <!-- Context: Demo welcome screen. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/Components.kt:266. -->
-    <string name="msg_a_new_perspective">Una nueva perspectiva</string>
+    <string name="msg_independent_concept_not_an_official_app">Concepto independiente · No es una app oficial</string>
+    <!-- Context: Demo welcome screen. Display: Demo welcome disclaimer below the entry actions. Keep fictional data/no-real-money and official-browser distinctions. Source: ui/Components.kt:264. -->
+    <string name="msg_the_demo_uses_dummy_data_it_does_not_ask">La demostración usa datos ficticios. No solicita tus credenciales ni mueve dinero real. Banca en línea abre el portal oficial.</string>
+    <!-- Context: Demo welcome screen. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/Components.kt:258. -->
+    <string name="msg_explore_with_test_data">Explorar con datos de prueba</string>
     <!-- Context: Shared navigation, account cards and demo welcome. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/Components.kt:232. -->
     <string name="msg_transfer_with_qr_or_code">Transferir con QR o código</string>
     <!-- Context: Shared navigation, account cards and demo welcome; Demo transfer entry. Display: Main segment of the transfer action button. The separate QR icon has its own spoken label. Source: ui/BankingApp.kt:238, ui/Components.kt:227, ui/LiveBankScreen.kt:1198, ui/Operations.kt:62, ui/Operations.kt:71. -->
@@ -1284,7 +1276,7 @@
     <string name="msg_save_a_test_destination">Guarda un destino de prueba.</string>
     <!-- Context: Live login, accounts and history; Live card/service balance and payment amount choices; Live card details with bank-provided balances and actions. Display: Account/card/receipt data label or fallback title. Distinguish available deposit funds, available credit and fees; values are separate. Source: ui/LiveBankScreen.kt:1231, ui/LiveBankScreen.kt:1670, ui/LiveCardsUi.kt:100. -->
     <string name="msg_credit_available">Crédito disponible</string>
-    <!-- Context: Normal configured signed-out home, below the centered login actions and digital-services introduction. Display: Small supporting independent-app notice; preserve the bank-code and device-approval requirements. Source: ui/SignedOutWelcome.kt:42. Args: none. -->
+    <!-- Context: Normal configured signed-out home, below the centered login actions. Display: Small supporting independent-app notice; preserve the bank-code and device-approval requirements. Source: ui/SignedOutWelcome.kt:33. Args: none. -->
     <string name="msg_independent_application_of_banco_santa_cruz_the_bank_may">Aplicación independiente de Banco Santa Cruz. El banco puede solicitar un código o la aprobación de tu dispositivo.</string>
     <!-- Context: Live login. Display: Button opening the official password recovery page in the browser. Source: ui/LiveBankScreen.kt:1562. Args: none. -->
     <string name="msg_recover_access_to_bsc_online">Recuperar acceso en BSC en Línea</string>

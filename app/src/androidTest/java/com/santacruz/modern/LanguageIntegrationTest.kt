@@ -620,8 +620,7 @@ class LanguageIntegrationTest {
                 assertHomeRegionGeometry("$tag/$size/collapsed")
                 compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 capture(tag, size, "login")
-                val headline = displayContext.getString(R.string.ux_welcome_headline)
-                assertFalse("Intentional breaks must compile as newlines", headline.contains("\\n"))
+                val headline = displayContext.getString(R.string.ux_welcome_bank)
                 compose.onNodeWithTag("live-welcome-headline").performScrollTo().assertIsDisplayed().assertTextEquals(headline)
                 val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 compose.onNodeWithTag("live-welcome-headline").performSemanticsAction(
@@ -643,9 +642,8 @@ class LanguageIntegrationTest {
                     assertTrue("Clipped headline height: $tag/$size", layout.getLineBottom(layout.lineCount - 1) <= layout.size.height + 1f)
                 }
                 capture(tag, size, "headline")
-                compose.onNodeWithText(displayContext.getString(R.string.ux_welcome_digital_body)).performScrollTo().assertIsDisplayed()
                 compose.onNodeWithText(displayContext.getString(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may)).performScrollTo()
-                // Large welcome content spans a viewport; finish with the same
+                // At large text sizes the notice can exceed a viewport; use the same
                 // upward gesture a reader uses to reach the independent notice.
                 compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
                 compose.onNodeWithText(displayContext.getString(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may)).assertIsDisplayed()
@@ -657,6 +655,27 @@ class LanguageIntegrationTest {
                 compose.onNodeWithTag("live-login-close").performClick()
                 compose.onNodeWithTag("live-password").assertDoesNotExist()
                 assertTrue("Rendering welcome content must never call the bank", bank.requests.isEmpty())
+            }
+        }
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                WelcomeScreen(onEnter = {}, onOnline = {}, onLive = {})
+            }
+        }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.onNodeWithTag("welcome-live").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("welcome-enter").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                capture("$tag-demo", size, "actions")
+                compose.onNodeWithText(displayContext.getString(R.string.msg_the_demo_uses_dummy_data_it_does_not_ask))
+                    .performScrollTo().assertIsDisplayed()
+                compose.onNodeWithText(displayContext.getString(R.string.msg_independent_concept_not_an_official_app))
+                    .performScrollTo().assertIsDisplayed()
+                capture("$tag-demo", size, "footer")
+                assertTrue("Rendering demo welcome must never call the bank", bank.requests.isEmpty())
             }
         }
     }

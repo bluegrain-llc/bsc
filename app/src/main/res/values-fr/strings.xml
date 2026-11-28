@@ -1327,7 +1327,7 @@
     <string name="msg_the_bank_needs_to_confirm_that_it_is_you">La banque doit confirmer qu\'il s\'agit bien de vous.</string>
     <!-- Context: Live login, accounts and history. Display: Live login/device-validation or card-authorization step heading. State the step without implying that verification has succeeded. Source: ui/LiveBankScreen.kt:1322. -->
     <string name="msg_validate_this_device">Valider cet appareil</string>
-    <!-- Context: Live account details and history, while an account is selected. Display: Supporting explanation identifying the independent app and the bank mobile channel; absent from the accounts home. Source: ui/LiveBankScreen.kt:1379. -->
+    <!-- Context: Live account history while an account is selected. Display: Supporting explanation identifying the independent app and bank mobile channel; absent from accounts home and account details. Source: ui/LiveBankScreen.kt:1379. -->
     <string name="msg_this_independent_application_checks_your_account_through_the_bank">Cette application indépendante vérifie votre compte via le canal mobile de la banque.</string>
     <!-- Context: Live login, accounts and history. Display: History pagination action loading more transactions, not expanding details of one transaction. Source: ui/LiveBankScreen.kt:1303. -->
     <string name="msg_see_more_movements">Voir plus d’opérations</string>

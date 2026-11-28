@@ -325,7 +325,7 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
             if (editHolder) OutlinedTextField(holder, { holder = it; error = null }, Modifier.fillMaxWidth().testTag("recipient-share-holder"),
                 label = { LocalizedText(message(R.string.msg_owner_s_name_optional)) }, singleLine = true)
             else TextButton(onClick = { editHolder = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("recipient-share-edit-holder")) { LocalizedText(message(R.string.msg_add_owner_name)) }
-            LocalizedText(message(if (paymentMode) R.string.qr_payment_review else R.string.msg_share_this_qr_to_receive_transfers), color = Muted, style = MaterialTheme.typography.bodySmall)
+            if (paymentMode) LocalizedText(message(R.string.qr_payment_review), color = Muted, style = MaterialTheme.typography.bodySmall)
             encoded.exceptionOrNull()?.takeIf { !paymentMode || service.isNotBlank() && amount.isNotBlank() }?.let { ErrorBanner(it.displayMessage ?: message(R.string.msg_invalid_data)) }
             ErrorBanner(error)
         }

@@ -1529,8 +1529,6 @@
     <string name="msg_a_destiny_an_amount_everything_clear">Um destinatário. Um valor. Tudo claro.</string>
     <!-- Context: Share-account QR and scan-recipient screens. Display: Error banner in the current form; retain the recovery instruction and uncertainty. Source: ui/RecipientCodes.kt:329. -->
     <string name="msg_invalid_data">Dados inválidos.</string>
-    <!-- Context: My QR in live/demo account-details mode, beneath share/save/print actions. Display: Supporting text for sharing receiving-account information. It does not guarantee third-party bank compatibility or authorize a transfer. Source: ui/RecipientCodes.kt:328. Args: none. -->
-    <string name="msg_share_this_qr_to_receive_transfers">Compartilhe este QR para receber transferências.</string>
     <!-- Context: Share-account QR and scan-recipient screens. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/RecipientCodes.kt:327. -->
     <string name="msg_add_owner_name">Adicionar nome do titular</string>
     <!-- Context: Share-account QR and scan-recipient screens. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/RecipientCodes.kt:326. -->

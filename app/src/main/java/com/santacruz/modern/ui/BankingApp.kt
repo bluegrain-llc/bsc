@@ -426,7 +426,7 @@ fun InformationScreen(type: String, onBack: () -> Unit, onLive: (() -> Unit)? = 
             SectionTitle(message(R.string.msg_biometrics_and_wallets))
             LocalizedText(message(R.string.msg_biometric_access_and_onboarding_to_google_wallet_requires_an), color = Muted)
         }
-        else -> Page(message(R.string.msg_we_are_here_to_help_you), message(R.string.msg_always_use_official_channels), onBack) {
+        else -> Page(message(R.string.msg_help), message(R.string.msg_always_use_official_channels), onBack) {
             LocalizedIcon(Icons.Default.SupportAgent, null, tint = Teal, modifier = Modifier.size(44.dp))
             LocalizedText(message(R.string.msg_find_contact_branches_and_assistance_on_the_official_banco), color = Muted)
             LargeButton(message(R.string.msg_visit_official_site), { openOfficial(context, BANK_WEBSITE) })

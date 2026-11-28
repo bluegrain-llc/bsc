@@ -671,8 +671,6 @@
     <string name="msg_find_contact_branches_and_assistance_on_the_official_banco">Знайдіть контакти, відділення та допомогу на офіційному сайті Banco Santa Cruz.</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:422. -->
     <string name="msg_always_use_official_channels">Завжди використовуйте офіційні канали.</string>
-    <!-- Context: Demo help page. Display: Help-page heading. Source: ui/BankingApp.kt:430. Args: none. -->
-    <string name="msg_we_are_here_to_help_you">Ми тут, щоб допомогти вам</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Explanatory paragraph on the demo information/help page. Distinguish demo features, bank login and the official external website. Source: ui/BankingApp.kt:420. -->
     <string name="msg_biometric_access_and_onboarding_to_google_wallet_requires_an">Для біометричного входу та додавання карток до Google Wallet потрібна авторизована інтеграція з банком. У демоверсії ці функції недоступні.</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:419. -->
@@ -725,7 +723,7 @@
     <string name="msg_close_trial_session">Закрити тестову сесію</string>
     <!-- Context: Demo More menu. Display: Settings/help navigation label and destination heading. Keep the same wording in the menu and on its page. Source: ui/BankingApp.kt:380. -->
     <string name="msg_official_channels_of_the_bank">Офіційні канали банку</string>
-    <!-- Context: Demo More menu. Display: Settings/help navigation label and destination heading. Keep the same wording in the menu and on its page. Source: ui/BankingApp.kt:380. -->
+    <!-- Context: Demo More menu and Help page. Display: Help navigation label and destination page heading; keep the same wording in both places. Source: ui/BankingApp.kt:387, ui/BankingApp.kt:429. -->
     <string name="msg_help">Допомога</string>
     <!-- Context: Demo More menu. Display: Secondary description beneath a demo More-menu item; describes the destination, not a button action. Source: ui/BankingApp.kt:378. -->
     <string name="msg_access_to_your_personal_account">Доступ до особистого кабінету</string>

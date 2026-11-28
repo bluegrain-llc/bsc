@@ -1313,8 +1313,6 @@
     <string name="msg_the_bank_needs_to_confirm_that_it_is_you">Банку необходимо подтвердить, что это вы.</string>
     <!-- Context: Live login, accounts and history. Display: Live login/device-validation or card-authorization step heading. State the step without implying that verification has succeeded. Source: ui/LiveBankScreen.kt:1322. -->
     <string name="msg_validate_this_device">Подтвердить это устройство</string>
-    <!-- Context: Live account history while an account is selected. Display: Supporting explanation identifying the independent app and bank mobile channel; absent from accounts home and account details. Source: ui/LiveBankScreen.kt:1379. -->
-    <string name="msg_this_independent_application_checks_your_account_through_the_bank">Это независимое приложение проверяет ваш счет через мобильный канал банка.</string>
     <!-- Context: Live login, accounts and history. Display: History pagination action loading more transactions, not expanding details of one transaction. Source: ui/LiveBankScreen.kt:1303. -->
     <string name="msg_see_more_movements">Показать ещё операции</string>
     <!-- Context: Live login, accounts and history. Display: Empty-state explanation for filtered history, a period without transactions, no returned accounts or no matching FAQ questions. Source: ui/LiveBankScreen.kt:1297. -->

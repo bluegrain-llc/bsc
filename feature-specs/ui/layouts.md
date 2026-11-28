@@ -533,7 +533,6 @@ flowchart TD
 | <a id="history-export-error"></a>history-export-error | history-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Activity CSV export](glossary.md#c-export) · [Request feedback](glossary.md#c-feedback); passive local file/share failure only when present, without dismissal. Retained across filter edits and history refresh in the same component/account; cleared by a successful export or component/account recreation, independently of bank modal feedback. Retry through the enabled export button. | always |
 | <a id="history-rows"></a>history-rows | history-root | [Account activity](glossary.md#c-history) | [List](glossary.md#w-list) | — | [Account activity](glossary.md#c-history) | always |
 | <a id="history-more"></a>history-more | history-root | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history); only when bank total exceeds loaded count. | [History loaded](glossary.md#s-history) |
-| <a id="history-independent"></a>history-independent | history-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
 | <a id="history-feedback"></a>history-feedback | history-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
 <!-- ui-diagram:history:start -->
@@ -564,8 +563,7 @@ flowchart TD
     n22["Request feedback"]
     n23["Account activity"]
     n24["Account activity"]
-    n25["Independent-app consent"]
-    n26["Request feedback"]
+    n25["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -591,7 +589,6 @@ flowchart TD
     n0 --> n23
     n0 --> n24
     n0 --> n25
-    n0 --> n26
 ```
 
 | Node | Reference |
@@ -621,8 +618,7 @@ flowchart TD
 | n22 | [history-export-error](#history-export-error) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
 | n23 | [history-rows](#history-rows) · [Account activity](glossary.md#c-history) · [List](glossary.md#w-list) |
 | n24 | [history-more](#history-more) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
-| n25 | [history-independent](#history-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n26 | [history-feedback](#history-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n25 | [history-feedback](#history-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:history:end -->
 
 ## transfer

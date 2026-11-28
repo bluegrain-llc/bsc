@@ -1376,8 +1376,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                             modifier = Modifier.fillMaxWidth()) { LocalizedText(message(R.string.msg_see_more_movements)) }
                     }
                 }
-                if (account != null && historyOpen) item { LocalizedText(message(R.string.msg_this_independent_application_checks_your_account_through_the_bank),
-                    style = MaterialTheme.typography.bodySmall, color = Muted) }
             } else if (loginSetup != null) {
                 item {
                     LoginSetupFields(loginSetup!!.password, setupQuestions, busy,

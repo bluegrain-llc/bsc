@@ -236,12 +236,12 @@ fun TransferActionButton(onTransfer: () -> Unit, onScan: (() -> Unit)?, modifier
 }
 
 @Composable
-fun MenuRow(title: CharSequence, description: CharSequence, icon: ImageVector, onClick: () -> Unit) {
+fun MenuRow(title: CharSequence, description: CharSequence?, icon: ImageVector, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
         Box(Modifier.size(43.dp).clip(RoundedCornerShape(14.dp)).background(Ivory), contentAlignment = Alignment.Center) { LocalizedIcon(icon, null, tint = Forest, modifier = Modifier.size(21.dp)) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             LocalizedText(title, style = MaterialTheme.typography.titleMedium)
-            LocalizedText(description, style = MaterialTheme.typography.bodySmall, color = Muted)
+            if (description != null) LocalizedText(description, style = MaterialTheme.typography.bodySmall, color = Muted)
         }
         LocalizedIcon(Icons.Default.ChevronRight, null, tint = Muted, modifier = Modifier.size(18.dp))
     }

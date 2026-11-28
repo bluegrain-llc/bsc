@@ -365,7 +365,7 @@ fun TransactionScreen(state: BankState, id: String, onBack: () -> Unit, onReceip
 fun MoreScreen(state: BankState, onExtra: (String) -> Unit, onLogout: () -> Unit, onReset: () -> Unit) {
     val context = LocalContext.current
     val versionName = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
-    Page(message(R.string.msg_your_space), message(R.string.msg_everything_that_makes_your_banking_more_yours)) {
+    Page(message(R.string.msg_your_space)) {
         LanguageSetting()
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp)).background(Forest).padding(22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp)) {
             Box(Modifier.size(52.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
@@ -376,7 +376,7 @@ fun MoreScreen(state: BankState, onExtra: (String) -> Unit, onLogout: () -> Unit
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(horizontal = 16.dp)) {
             MenuRow(message(R.string.msg_my_profile), message(R.string.msg_test_name_and_contact), Icons.Default.PersonOutline) { onExtra("profile") }
             HorizontalDivider(color = Border)
-            MenuRow(message(R.string.msg_beneficiaries), message(R.string.msg_your_saved_destinations), Icons.Default.PeopleOutline) { onExtra("beneficiaries") }
+            MenuRow(message(R.string.msg_beneficiaries), null, Icons.Default.PeopleOutline) { onExtra("beneficiaries") }
             HorizontalDivider(color = Border)
             MenuRow(message(R.string.msg_security), message(R.string.msg_privacy_and_local_data), Icons.Default.Shield) { onExtra("security") }
             HorizontalDivider(color = Border)

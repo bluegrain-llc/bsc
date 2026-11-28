@@ -770,8 +770,6 @@
     <string name="msg_return_to_your_movements">Vuelve a tus movimientos.</string>
     <!-- Context: Demo transaction detail and sharing. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:335. -->
     <string name="msg_movement_not_available">Movimiento no disponible</string>
-    <!-- Context: Demo account history and CSV sharing. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:321. -->
-    <string name="msg_the_movements_of_this_account_will_appear_here">Los movimientos de esta cuenta aparecerán aquí.</string>
     <!-- Context: Demo transaction history with search and filters; Demo account history and CSV sharing. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:264, ui/BankingApp.kt:321. -->
     <string name="msg_no_moves">Sin movimientos</string>
     <!-- Context: Demo account history and CSV sharing. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/BankingApp.kt:319. -->

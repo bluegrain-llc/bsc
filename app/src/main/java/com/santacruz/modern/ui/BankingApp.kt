@@ -326,7 +326,7 @@ fun AccountHistoryScreen(state: BankState, accountId: String, hidden: Boolean, o
             }
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedIcon(Icons.Default.IosShare, null); Spacer(Modifier.width(8.dp)); LocalizedText(message(R.string.msg_share_csv_status)) }
         ErrorBanner(exportError)
-        if (ledger.isEmpty()) EmptyState(message(R.string.msg_no_moves), message(R.string.msg_the_movements_of_this_account_will_appear_here))
+        if (ledger.isEmpty()) EmptyState(message(R.string.msg_no_moves))
         else Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 16.dp)) {
             ledger.forEachIndexed { index, tx ->
                 if (index > 0) HorizontalDivider(color = Border)

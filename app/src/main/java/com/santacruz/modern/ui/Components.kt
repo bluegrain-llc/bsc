@@ -118,11 +118,11 @@ fun ErrorBanner(text: CharSequence?, onDismiss: (() -> Unit)? = null) {
 }
 
 @Composable
-fun EmptyState(title: CharSequence, description: CharSequence) {
+fun EmptyState(title: CharSequence, description: CharSequence? = null) {
     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         LocalizedIcon(Icons.Default.Inbox, null, tint = Muted, modifier = Modifier.size(36.dp))
         LocalizedText(title, style = MaterialTheme.typography.titleMedium)
-        LocalizedText(description, color = Muted, style = MaterialTheme.typography.bodyMedium)
+        if (description != null) LocalizedText(description, color = Muted, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

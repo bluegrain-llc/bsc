@@ -17,8 +17,7 @@ permissions or inbox access. After message approval an SMS-only login or Token B
 The normal configured home has a compact sage welcome above the primary Log in
 action and optional other-account action. Token status and setup/recovery appear above accounts after login, without a login-time warning modal. The three regions
 are measured to center the complete action group within the content viewport,
-reserving space for welcome and supporting digital-services/independent-app
-text. Content that exceeds the viewport scrolls at its natural text size. The account-home token notice retains its existing disclosure and help action; expanding it makes no bank request. Signed-out home and missing-configuration entry have no token notice or login shortcut.
+reserving space for the bank-name heading and independent-app explanation. Content that exceeds the viewport scrolls at its natural text size. The account-home token notice retains its existing disclosure and help action; expanding it makes no bank request. Signed-out home and missing-configuration entry have no token notice or login shortcut.
 The explicit Set up Token BSC action in Settings or bank-verification help opens the same manual/saved-access entry when sign-in is needed or reveals a pending bank challenge. Trusted authentication returns to token management, loading the actual contract automatically for new or bank-reconciled seedless setup; cancelling manual entry cancels that return. Startup alone never prompts or submits login. Normal login returns to accounts even when token recovery is pending. A confirmed local token hides setup/help on authenticated home. Settings alone shows status/revocation; local phase presentation neither discloses the owner nor grants bank authentication.
 Fresh trusted login also retains the optional bank enrollment status, bound to
 the token attempt ID/phase read before login began. Native token recovery can
@@ -36,8 +35,7 @@ separate other-account action opens blank manual entry with remembering off.
 Closing the dialog discards manual secrets; launch alone never prompts or logs in.
 The normal configured signed-out home presents a passive Banco Santa Cruz
 welcome above the action group, with any status feedback and the independent-app
-explanation in the supporting region below. Its slogan and digital-services
-introduction follow the app language,
+explanation in the supporting region below. The bank-name heading and explanation
 wrap at large text sizes and never start requests or biometrics. The welcome is
 absent from missing-configuration, FAQ, pending challenge/setup and authenticated
 views; it adds no step to login.

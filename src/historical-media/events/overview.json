@@ -1,0 +1,526 @@
+{
+  "coordinateSpace": {
+    "width": 540,
+    "height": 1200
+  },
+  "events": [
+    {
+      "type": "screenshot",
+      "timeSeconds": 0.756,
+      "epochMs": 1792198660886,
+      "scenario": 1,
+      "file": "screen-003.png",
+      "sourceChapter": "login"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 0.845,
+      "epochMs": 1792198660975,
+      "scenario": 1,
+      "file": "screen-004.png",
+      "sourceChapter": "login"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 0.845,
+      "epochMs": 1792198660975,
+      "scenario": 1,
+      "cue": "sms-consent",
+      "durationMs": 4000,
+      "sourceChapter": "login"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 4.952,
+      "epochMs": 1792198665082,
+      "scenario": 1,
+      "file": "screen-005.png",
+      "sourceChapter": "login"
+    },
+    {
+      "type": "sms-autofill",
+      "timeSeconds": 5.213,
+      "epochMs": 1792198665343,
+      "scenario": 1,
+      "method": "synthetic one-message consent result",
+      "manualTyping": false,
+      "sourceChapter": "login"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 5.403,
+      "epochMs": 1792198665533,
+      "scenario": 1,
+      "file": "screen-006.png",
+      "sourceChapter": "login"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 5.403,
+      "epochMs": 1792198665533,
+      "scenario": 1,
+      "cue": "sms-login",
+      "durationMs": 2000,
+      "sourceChapter": "login"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 7.504,
+      "epochMs": 1792198667634,
+      "scenario": 1,
+      "file": "screen-007.png",
+      "sourceChapter": "login"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 7.924,
+      "epochMs": 1792198668054,
+      "scenario": 1,
+      "file": "screen-008.png",
+      "sourceChapter": "login"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 7.924,
+      "epochMs": 1792198668054,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 6000,
+      "sourceChapter": "login"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 15.957,
+      "epochMs": 1792197849395,
+      "scenario": 1,
+      "file": "screen-019.png",
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "sms-autofill",
+      "timeSeconds": 16.0,
+      "epochMs": 1792197849438,
+      "scenario": 1,
+      "method": "synthetic Android autofill callback",
+      "manualTyping": false,
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 16.094,
+      "epochMs": 1792197849532,
+      "scenario": 1,
+      "file": "screen-020.png",
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 16.094,
+      "epochMs": 1792197849532,
+      "scenario": 1,
+      "cue": "sms-filled",
+      "durationMs": 5500,
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 21.716,
+      "epochMs": 1792197855154,
+      "scenario": 1,
+      "file": "screen-021.png",
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 21.824,
+      "epochMs": 1792197855262,
+      "scenario": 1,
+      "file": "screen-022.png",
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 21.825,
+      "epochMs": 1792197855263,
+      "scenario": 1,
+      "cue": "verify",
+      "durationMs": 5000,
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 26.952,
+      "epochMs": 1792197860390,
+      "scenario": 1,
+      "file": "screen-023.png",
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 26.953,
+      "epochMs": 1792197860391,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 1081.5,
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 27.773,
+      "epochMs": 1792197861211,
+      "scenario": 1,
+      "file": "screen-024.png",
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 27.774,
+      "epochMs": 1792197861212,
+      "scenario": 1,
+      "cue": "receipt",
+      "durationMs": 8000,
+      "sourceChapter": "transfers"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 32.489,
+      "epochMs": 1792198097200,
+      "scenario": 3,
+      "file": "screen-009.png",
+      "sourceChapter": "first-use"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 34.0,
+      "epochMs": 1792198098711,
+      "scenario": 3,
+      "x": 270.0,
+      "y": 413.25,
+      "sourceChapter": "first-use"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 34.385,
+      "epochMs": 1792198099096,
+      "scenario": 3,
+      "file": "screen-010.png",
+      "sourceChapter": "first-use"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 34.389,
+      "epochMs": 1792198099100,
+      "scenario": 3,
+      "cue": "read",
+      "durationMs": 5000,
+      "sourceChapter": "first-use"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 40.573,
+      "epochMs": 1792197507408,
+      "scenario": 2,
+      "file": "screen-009.png",
+      "sourceChapter": "verification"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 40.996,
+      "epochMs": 1792197507831,
+      "scenario": 2,
+      "file": "screen-010.png",
+      "sourceChapter": "verification"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 41.0,
+      "epochMs": 1792197507835,
+      "scenario": 2,
+      "cue": "read",
+      "durationMs": 6000,
+      "sourceChapter": "verification"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 46.42,
+      "epochMs": 1792197525199,
+      "scenario": 1,
+      "file": "screen-001.png",
+      "sourceChapter": "accounts"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 47.933,
+      "epochMs": 1792197526712,
+      "scenario": 1,
+      "x": 479.75,
+      "y": 165.75,
+      "sourceChapter": "accounts"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 48.485,
+      "epochMs": 1792197527264,
+      "scenario": 1,
+      "file": "screen-002.png",
+      "sourceChapter": "accounts"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 48.486,
+      "epochMs": 1792197527265,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 5000,
+      "sourceChapter": "accounts"
+    },
+    {
+      "type": "typing",
+      "timeSeconds": 53.866,
+      "epochMs": 1792197613364,
+      "scenario": 1,
+      "characters": 6,
+      "action": "live-history-search",
+      "sourceChapter": "history"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 55.823,
+      "epochMs": 1792197615321,
+      "scenario": 1,
+      "file": "screen-008.png",
+      "sourceChapter": "history"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 55.824,
+      "epochMs": 1792197615322,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 2000,
+      "sourceChapter": "history"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 57.913,
+      "epochMs": 1792197617411,
+      "scenario": 1,
+      "file": "screen-009.png",
+      "sourceChapter": "history"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 59.477,
+      "epochMs": 1792197618975,
+      "scenario": 1,
+      "x": 190.0,
+      "y": 247.0,
+      "sourceChapter": "history"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 60.287,
+      "epochMs": 1792198430394,
+      "scenario": 1,
+      "file": "screen-005.png",
+      "sourceChapter": "statements"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 61.799,
+      "epochMs": 1792198431906,
+      "scenario": 1,
+      "x": 325.0,
+      "y": 338.75,
+      "sourceChapter": "statements"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 62.577,
+      "epochMs": 1792198432684,
+      "scenario": 1,
+      "file": "screen-006.png",
+      "sourceChapter": "statements"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 62.578,
+      "epochMs": 1792198432685,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 5000,
+      "sourceChapter": "statements"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 66.799,
+      "epochMs": 1792197445992,
+      "scenario": 1,
+      "cue": "receipt",
+      "durationMs": 8000,
+      "sourceChapter": "payments"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 75.797,
+      "epochMs": 1792197601535,
+      "scenario": 1,
+      "file": "screen-013.png",
+      "sourceChapter": "beneficiaries"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 75.799,
+      "epochMs": 1792197601537,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 831.0,
+      "sourceChapter": "beneficiaries"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 76.369,
+      "epochMs": 1792197602107,
+      "scenario": 1,
+      "file": "screen-014.png",
+      "sourceChapter": "beneficiaries"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 76.369,
+      "epochMs": 1792197602107,
+      "scenario": 1,
+      "cue": "review",
+      "durationMs": 8000,
+      "sourceChapter": "beneficiaries"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 81.216,
+      "epochMs": 1792197813850,
+      "scenario": 1,
+      "file": "screen-011.png",
+      "sourceChapter": "cards"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 82.732,
+      "epochMs": 1792197815366,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 878.75,
+      "sourceChapter": "cards"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 83.32,
+      "epochMs": 1792197815954,
+      "scenario": 1,
+      "file": "screen-012.png",
+      "sourceChapter": "cards"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 83.32,
+      "epochMs": 1792197815954,
+      "scenario": 1,
+      "cue": "navigation",
+      "durationMs": 3500,
+      "sourceChapter": "cards"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 86.933,
+      "epochMs": 1792197819567,
+      "scenario": 1,
+      "file": "screen-013.png",
+      "sourceChapter": "cards"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 87.027,
+      "epochMs": 1792197819661,
+      "scenario": 1,
+      "file": "screen-014.png",
+      "sourceChapter": "cards"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 87.027,
+      "epochMs": 1792197819661,
+      "scenario": 1,
+      "cue": "cards-readonly",
+      "durationMs": 8000,
+      "sourceChapter": "cards"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 87.665,
+      "epochMs": 1792197942614,
+      "scenario": 1,
+      "cue": "token",
+      "durationMs": 8000,
+      "sourceChapter": "token"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 94.598,
+      "epochMs": 1792198158940,
+      "scenario": 2,
+      "cue": "review",
+      "durationMs": 4000,
+      "sourceChapter": "qr"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 98.696,
+      "epochMs": 1792198163038,
+      "scenario": 2,
+      "file": "screen-003.png",
+      "sourceChapter": "qr"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 98.703,
+      "epochMs": 1792198163045,
+      "scenario": 2,
+      "x": 270.0,
+      "y": 1019.5,
+      "sourceChapter": "qr"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 99.574,
+      "epochMs": 1792198163916,
+      "scenario": 2,
+      "file": "screen-004.png",
+      "sourceChapter": "qr"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 99.582,
+      "epochMs": 1792198163924,
+      "scenario": 2,
+      "cue": "review",
+      "durationMs": 8000,
+      "sourceChapter": "qr"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 101.531,
+      "epochMs": 1792198242125,
+      "scenario": 1,
+      "file": "screen-010.png",
+      "sourceChapter": "settings"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 101.531,
+      "epochMs": 1792198242125,
+      "scenario": 1,
+      "cue": "settings-enabled",
+      "durationMs": 8000,
+      "sourceChapter": "settings"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# Private releases and data-preserving updates
+# Signed releases and data-preserving updates
 
 The committed `release/version.json` is the sole version source. The first
 pipeline version is **1.12.4 (33)**, above registered owner build 32 and shipped
@@ -6,7 +6,7 @@ pipeline version is **1.12.4 (33)**, above registered owner build 32 and shipped
 advance both fields and add `release/notes/<versionName>.md`. Never derive a
 release version from an individual phone. Register every out-of-band owner build
 in `release/baselines.json` before preparing another release. The pipeline also
-checks all existing private drafts and publications; unknown/incomplete version
+checks all existing app archive drafts; unknown/incomplete version
 records fail closed. A reserved code is never reused for different source/bytes.
 
 The current registry also requires the promoted **1.12.7 (36)** APK as the
@@ -81,15 +81,16 @@ Code 46 is consumed; the next committed candidate is **1.12.18 (47)**.
 
 ## Source reconciliation
 
-`release/reconciliation.json` identifies the local history and private GitHub
+`release/reconciliation.json` identifies the local history and original private GitHub
 `main`/adjacent distribution checkout. The histories originally differed: this
 workspace retained 1.11.0 plus local changes; GitHub/distribution retained 1.12.x.
 Application and feature contracts are reconciled here, including SMS consent,
 card disclosure, all seven languages, account-source selection and picker work.
-The adjacent checkout and its outstanding edits are preserved. The public signed
-APK website has an explicit promotion handoff; media production remains separate.
-This process does not publish to Google Play. Changes must enter the private
-repository through a PR based on its existing `main`; do not force-push the older
+The historical adjacent checkout is preserved. Website source, generators and
+approved media are now in this repository, with original capture provenance.
+The public signed APK website has an explicit approval and publication handoff.
+This process does not publish to Google Play. Changes enter the public
+`bluegrain-llc/bsc` repository through a PR based on its existing `main`; do not force-push the older
 local history over GitHub.
 
 ## CI and its verification boundary
@@ -208,9 +209,10 @@ remaining disk space before any APK or fictional state is installed.
 ## One-time private setup
 
 Enable Actions and allow read/write workflow permissions for the candidate and
-promotion jobs. Repository writers remain trusted. GitHub Free private repositories
-cannot enforce the chosen branch/environment approval policy; workflow eligibility
-checks and the separate manual promotion provide the release gate. See
+promotion jobs. Repository writers remain trusted. Signing runs only for the
+exact successful main source; manual approval verifies the complete archive before
+public publication. Actions logs are public, so signing inputs remain masked and
+configured build trees and private test logs are not uploaded. See
 [GitHub environment availability](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
 and [workflow-run security boundaries](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run).
 Never change the trigger to run private signing on PR code.
@@ -303,80 +305,79 @@ file. Missing checks/reports, altered assets, wrong configuration and reused
 versions block advancement. Review the dry-run result, then dispatch with the
 same tag/hash/channel and `dry_run=false` for the single explicit publishing step.
 
-Promotion publishes the existing private draft in the selected channel. It never
-builds or signs. A published retry succeeds only if source, selected channel,
-notes and every asset still match. The APK is therefore byte-for-byte the tested archived APK.
+Promotion records structured approval on the existing draft: original source,
+manifest SHA-256 and stable/preview channel. The complete archive stays a draft
+permanently. It never builds or signs. Public publication uses a separate tag and
+the exact tested APK bytes. Promotion always executes the current main validator
+against the released source’s original baseline policy, including historical tags.
 Successful promotion continues with **Publish signed APK to website**, described
 below. It copies the same verified APK bytes; it does not upload to Google Play.
 
 ## Signed website publication
 
 The public destination is **https://bsc.apps.bluegrain.org/**, served from
-`bluegrain-private/bsc-pages` on `main:/docs`. `release/website.json` pins the
-destination. The site source generates its `CNAME`, canonical and language URLs
-for this domain. Spaceship DNS needs a CNAME with host `bsc.apps` and target
-`bluegrain-private.github.io`; the DNS value has no protocol or repository path.
-Configure the Pages domain and DNS before enabling HTTPS enforcement.
+`bluegrain-llc/bsc` on `main:/docs`. `release/website.json` pins this destination.
+Spaceship DNS uses Type `CNAME`, Host `bsc.apps`, Value `bluegrain-llc.github.io`.
+The generated `docs/CNAME`, canonical URLs and language alternates retain the
+custom hostname. Enable HTTPS enforcement after its certificate is ready.
 
-Configure `BSC_WEBSITE_TOKEN` in this private repository. Prefer a fine-grained
-GitHub token restricted to `bluegrain-private/bsc-pages`, with Contents and Pages
-write permissions and metadata read access. An explicitly authorized existing
-GitHub CLI credential can also be reused; its original scopes remain unchanged. The token permits immutable Release asset
-publication, a website source push and Pages deployment. It is separate from the
-distribution signing key and is never included in the public release.
+The website and Android source share one checkout and repository. The publishing
+workflow uses its repository `GITHUB_TOKEN` with Contents/Pages write and Actions
+read permissions; no cross-repository token or signing key is given to the public
+publisher. `BSC_WEBSITE_TOKEN` from the former split setup is no longer needed.
 
-```sh
-gh secret set BSC_WEBSITE_TOKEN --repo bluegrain-private/bsc
-```
+The original `v<version>` app tag identifies the immutable Android source. Its
+full archive, instrumentation and upgrade evidence remain a draft. Approval
+records the verified original source, expected private manifest hash and selected
+channel. Real website publication rejects an unapproved or published archive.
+Dry runs can verify an unapproved draft without recording approval or publishing.
+The bridge independently rechecks the original committed version/baseline policy,
+all archive hashes, APK signature/package/packaging, signed upgrade reports and
+exact successful original CI/candidate runs. Later baseline edits do not relabel
+an older release’s evidence.
 
-Promotion passes the immutable tag and approved private manifest hash to the
-website job. The job checks the original source's committed version and baseline
-policy, full private asset hashes, actual APK signature/package/version/packaging,
-signed upgrade evidence and the exact successful CI/candidate runs. Baseline
-changes on later `main` revisions do not relabel an older release's evidence.
-The website job receives no signing key and does not build or sign another APK.
+Public releases use `website-v<version>` tags, separate from app tags. Their exact
+four-file payload is the signed application APK, `RELEASE-NOTES.md`, sanitized
+`release-manifest.json` and `SHA256SUMS`. The sanitized manifest retains the
+original app source tag and hash; download metadata derives the public namespace.
+Locks, instrumentation, upgrade reports, keys and private configuration are
+excluded. Historical demo downloads use their own namespaced tag and unchanged
+signed bytes. Media and installer captures retain their original source/version.
 
-The public payload contains exactly the application APK, `RELEASE-NOTES.md`,
-`release-manifest.json` and `SHA256SUMS`. Its sanitized manifest records the
-version, app source, package, certificate and public payload hashes. Test APKs,
-private upgrade reports, locks and private configuration files are excluded.
-The website independently runs `apksigner` and APK manifest checks against its
-pinned certificate for every advertised edition before any public mutation.
+The importer copies privacy notices from the released Android source, generates
+all seven languages and checks the site. Every advertised APK must pass actual
+`apksigner`, manifest identity and byte checks. The publisher compares immutable
+assets and never overwrites them. It makes verified APK assets public before
+pushing their download links, then checks deployed files and downloads anonymously.
 
-The importer updates the live download and copies all seven privacy pages from
-the released app source. Historical demo downloads and installation/video capture
-provenance keep their original versions and tags. The site is generated and
-checked, then its prepared commit is published only after matching public APK
-assets are available. Existing release assets are compared and never overwritten.
-Unsigned, changed, wrong-key, debuggable, downgraded or mismatched APKs block the
-handoff. Publication verifies anonymously served site files and APK hashes.
+Dispatch **Promote signed website release** on `main` with the original app tag,
+approved archive manifest hash, desired channel and `dry_run=true`. After review,
+use identical inputs with `dry_run=false` to record approval and publish. The
+separate **Publish signed APK to website** workflow can rehearse or recover an
+approved archive. Neither path builds or signs a second APK.
 
-The first promotion rehearsal uses `dry_run=true`; neither private promotion nor
-website rehearsal publishes. The separate **Publish signed APK to website**
-workflow can also rehearse or recover an already promoted private release without
-building or signing it again. Keep its default `dry_run=true` for review, then
-use the same tag and approved manifest hash with `dry_run=false` to publish.
-An interrupted handoff is resumed by reconciling the existing public release and
-website state. Never delete a reservation, overwrite an asset or move a tag to
-bypass a failure. If private promotion succeeded but website publication failed,
-rerun only the website handoff with the same verified inputs.
-
-The same process can run locally with the existing GitHub CLI login and Android
-SDK tools. Use a clean website checkout matching its remote `main`; the command
-prepares a local website commit during its rehearsal and makes no remote writes:
+Local publication uses the existing GitHub CLI login and Android SDK tools from
+a clean checkout matching current remote `main`:
 
 ```sh
+python3 scripts/ci/release.py promote --tag v1.12.18 \
+  --manifest-sha256 APPROVED_ARCHIVE_MANIFEST_SHA256 --stable --dry-run
 python3 scripts/ci/publish-website.py --tag v1.12.18 \
-  --manifest-sha256 APPROVED_PRIVATE_MANIFEST_SHA256 \
-  --website-checkout /private/clean-bsc-pages --dry-run
+  --manifest-sha256 APPROVED_ARCHIVE_MANIFEST_SHA256 --channel stable --dry-run
 ```
 
-Review the prepared diff before publication. A second run requires a fresh clean
-checkout at remote `main`, or a verified recovery of the prepared state; preserve
-any existing edits. Remove `--dry-run` to perform the authorized handoff. The
-private release's preview/stable channel is preserved. Registration of package
-names and signing certificates in Google Console remains a separate account
-step; a valid signature does not remove Android's install-source permission.
+Review the prepared diff. Rehearsal can prepare a local website commit; use a fresh
+clean checkout at remote `main` before a second bridge run. Remove `--dry-run` from
+promotion to record approval and from the bridge to publish that approved channel.
+For a website-only change, run `python3 scripts/publish.py --website-only` with an
+explicit `--apk-directory` containing verified signed APKs. Preserve edits and
+reconcile existing tags/assets before resuming an interrupted write. After assets
+and source are published, `scripts/publish.py --verify-only` resumes anonymous
+checks without changing releases or deployment. Never delete reservations, move
+tags or overwrite assets to bypass a failure.
+
+Google package/certificate registration remains separate. A valid APK signature
+does not remove Android’s installation-source permission.
 
 ## Owner installation
 

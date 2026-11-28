@@ -13,7 +13,7 @@ import release
 
 class ReleaseMetadataTest(unittest.TestCase):
     def test_asset_selection_and_complete_archive_download_are_explicit(self):
-        record = {'tag_name': 'v1.2.3', 'assets': [{'name': 'candidate-lock.json'}, {'name': 'candidate.apk'}]}
+        record = {'tag_name': 'v1.2.3', 'draft': True, 'assets': [{'name': 'candidate-lock.json'}, {'name': 'candidate.apk'}]}
         with tempfile.TemporaryDirectory() as temp, patch.object(release, 'run') as run:
             folder = Path(temp)
             release.download(record, folder, asset='candidate-lock.json')
@@ -28,7 +28,7 @@ class ReleaseMetadataTest(unittest.TestCase):
                       ['candidate-lock.json', 'candidate-lock.json']]:
             with self.subTest(names=names), tempfile.TemporaryDirectory() as temp, \
                     patch.object(release, 'run') as run, self.assertRaises(ValueError):
-                release.download({'tag_name': 'v1.2.3', 'assets': [{'name': name} for name in names]},
+                release.download({'tag_name': 'v1.2.3', 'draft': True, 'assets': [{'name': name} for name in names]},
                                  Path(temp), asset='candidate-lock.json')
             run.assert_not_called()
 
@@ -36,7 +36,7 @@ class ReleaseMetadataTest(unittest.TestCase):
         current = release.version()
         # A distinct older name with the current code catches code reuse independently.
         older_name = '0.0.1'
-        record = {'tag_name': 'v' + older_name, 'assets': [{'name': 'candidate-lock.json'}, {'name': 'candidate.apk'}]}
+        record = {'tag_name': 'v' + older_name, 'draft': True, 'assets': [{'name': 'candidate-lock.json'}, {'name': 'candidate.apk'}]}
         for content, error in [(json.dumps({'version': {'versionName': older_name, 'versionCode': current['versionCode']}}), ValueError),
                                ('malformed', json.JSONDecodeError)]:
             with self.subTest(content=content), tempfile.TemporaryDirectory() as temp:
@@ -54,7 +54,7 @@ class ReleaseMetadataTest(unittest.TestCase):
                         return ''
                     raise AssertionError('Unexpected external command')
 
-                with patch.object(release, 'private_repository'), patch.object(release, 'successful_run'), \
+                with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
                         patch.object(release, 'run', side_effect=run), patch.object(release, 'pages', return_value=[record]), \
                         patch.object(release, 'download', side_effect=download), patch.object(release, 'api') as api, \
                         patch.dict(os.environ, GITHUB_RUN_ID='42'), self.assertRaises(error):

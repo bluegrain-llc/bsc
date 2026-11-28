@@ -44,7 +44,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
                         baseline=b['id'], baselineSha256=b['sha256'], candidateSha256=self.lock['assets']['candidate.apk'],
                         testApkSha256=self.lock['assets']['upgrade-test.apk'], workflowRunId='22', uidPreserved=True,
                         networkBlocked=True, rejections=EXPECTED_REJECTIONS))
-        with patch.object(release, 'find_release', return_value={'assets': []}), patch.object(release, 'run'), patch('builtins.print'):
+        with patch.object(release, 'trusted_repository'), patch.object(release, 'find_release',
+                return_value={'tag_name': 'v' + self.lock['version']['versionName'], 'draft': True, 'assets': []}), \
+                patch.object(release, 'run'), patch('builtins.print'):
             release.seal(self.folder)
         self.expected = digest(self.folder / 'release-manifest.json')
         self.report = reports[0]
@@ -103,7 +105,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
                 release.validate_lock(self.folder, self.lock, sha, version)
 
     def test_failed_or_wrong_source_checks_block(self):
-        run = dict(head_sha='a'*40, head_branch='main', head_repository={'full_name': release.REPO},
+        run = dict(head_sha='a'*40, head_branch='main', head_repository={'full_name': release.REPO, 'id': release.REPO_ID},
+            repository={'full_name': release.REPO, 'id': release.REPO_ID},
             path='.github/workflows/ci.yml', conclusion='success', status='completed', event='push')
         with patch.object(release, 'pages', return_value=[{'name':'gate','conclusion':'success'}]):
             for key, value in [('head_sha', 'b'*40), ('head_branch', 'feature'), ('conclusion','failure'),
@@ -114,7 +117,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
                 release.successful_run(11, 'a'*40, 'ci.yml')
 
     def test_missing_ci_gate_blocks(self):
-        run = dict(head_sha='a'*40, head_branch='main', head_repository={'full_name': release.REPO},
+        run = dict(head_sha='a'*40, head_branch='main', head_repository={'full_name': release.REPO, 'id': release.REPO_ID},
+            repository={'full_name': release.REPO, 'id': release.REPO_ID},
             path='.github/workflows/ci.yml', conclusion='success', status='completed', event='push')
         with patch.object(release, 'api', return_value=run), patch.object(release, 'pages', return_value=[]), self.assertRaises(ValueError):
             release.successful_run(11, 'a'*40, 'ci.yml')
@@ -132,51 +136,66 @@ class ReleaseWorkflowTest(unittest.TestCase):
             release.verify_apk(self.folder / 'candidate.apk', release.version(), {'appId':'fixture','signingSecret':'fixture'})
         self.apk_check.start()
 
-    def test_promotion_rehearsal_and_retry_never_rebuild_or_publish(self):
-        tag = 'v' + self.lock['version']['versionName']
-        for draft, stable in [(True, False), (False, False), (True, True), (False, True)]:
-            r = dict(tag_name=tag, draft=draft, prerelease=not stable,
-                name=tag if stable else tag + ' private preview', body=(self.folder / 'RELEASE-NOTES.md').read_text())
-            with patch.object(release, 'private_repository'), patch.object(release,'find_release',return_value=r), patch.object(release,'api') as gh, \
-                    patch.object(release,'download',side_effect=lambda _, out: __import__('shutil').copytree(self.folder,out,dirs_exist_ok=True)), \
-                    patch.object(release,'successful_run'), patch.object(release,'check_tag'), \
-                    patch.object(release,'run',return_value='a'*40+'\n'):
-                release.promote(tag, self.expected, True, stable=stable)
-                self.assertEqual(0, gh.call_count)
+    def promotion_patches(self, record):
+        return [patch.object(release, 'trusted_repository'), patch.object(release, 'find_release', return_value=record),
+            patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)),
+            patch.object(release, 'successful_run'), patch.object(release, 'check_tag'),
+            patch.object(release, 'source_metadata', return_value=(policy(), self.lock['version']))]
 
-    def test_promotion_publishes_only_verified_bytes_in_the_requested_channel(self):
+    def test_promotion_rehearsal_and_approved_retry_never_publish_archives(self):
+        tag = 'v' + self.lock['version']['versionName']
+        for approved, stable in [(False, False), (True, False), (False, True), (True, True)]:
+            r = dict(id=123, tag_name=tag, draft=True, prerelease=not stable,
+                body=json.dumps(release.approval_body('a'*40, self.expected, stable)) if approved else 'Unapproved draft')
+            mocks = self.promotion_patches(r)
+            for mock in mocks:
+                mock.start()
+            try:
+                with patch.object(release, 'api') as gh, patch('builtins.print'):
+                    release.promote(tag, self.expected, not approved, stable=stable)
+                    gh.assert_not_called()
+            finally:
+                for mock in reversed(mocks):
+                    mock.stop()
+
+    def test_promotion_records_approval_only_and_uses_the_original_source_policy(self):
         tag = 'v' + self.lock['version']['versionName']
         for stable in [False, True]:
-            r = dict(id=123, tag_name=tag, draft=True)
-            with patch.object(release, 'private_repository'), patch.object(release, 'find_release', return_value=r), \
-                    patch.object(release, 'api') as gh, \
+            r = dict(id=123, tag_name=tag, draft=True, body='Unapproved')
+            approved = r | {'prerelease': not stable, 'body': json.dumps(release.approval_body('a'*40, self.expected, stable))}
+            with patch.object(release, 'trusted_repository'), patch.object(release, 'find_release', side_effect=[r, approved]), \
+                    patch.object(release, 'api') as gh, patch.object(release, 'successful_run') as checks, \
                     patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)), \
-                    patch.object(release, 'successful_run') as checks, patch.object(release, 'check_tag'), \
-                    patch.object(release, 'run', return_value='a'*40+'\n'):
+                    patch.object(release, 'source_metadata', return_value=(policy(), self.lock['version'])), \
+                    patch.object(release, 'check_tag'), patch.object(release, 'verify_bundle', wraps=release.verify_bundle) as verify, patch('builtins.print'):
                 release.promote(tag, self.expected, False, stable=stable)
                 self.assertEqual(2, checks.call_count)
-                gh.assert_called_once_with('releases/123', 'PATCH', dict(draft=False, prerelease=not stable,
-                    name=tag if stable else tag + ' private preview',
-                    body=(self.folder / 'RELEASE-NOTES.md').read_text(), make_latest='true' if stable else 'false'))
+                self.assertEqual(policy(), verify.call_args.kwargs['release_policy'])
+                gh.assert_called_once_with('releases/123', 'PATCH', dict(draft=True, prerelease=not stable,
+                    name=tag + ' (approved private archive)', body=json.dumps(release.approval_body('a'*40, self.expected, stable), sort_keys=True)))
 
-    def test_published_channel_cannot_change_during_a_retry(self):
+    def test_approved_channel_cannot_change_during_a_retry(self):
         tag = 'v' + self.lock['version']['versionName']
         for stable in [False, True]:
-            r = dict(tag_name=tag, draft=False, prerelease=stable,
-                name=tag + ' private preview' if stable else tag, body=(self.folder / 'RELEASE-NOTES.md').read_text())
-            with patch.object(release, 'private_repository'), patch.object(release, 'find_release', return_value=r), \
-                    patch.object(release, 'api') as gh, \
-                    patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)), \
-                    patch.object(release, 'successful_run'), patch.object(release, 'check_tag'), \
-                    patch.object(release, 'run', return_value='a'*40+'\n'), self.assertRaisesRegex(ValueError, 'channel'):
-                release.promote(tag, self.expected, False, stable=stable)
-            gh.assert_not_called()
+            r = dict(tag_name=tag, draft=True, prerelease=stable,
+                body=json.dumps(release.approval_body('a'*40, self.expected, not stable)))
+            mocks = self.promotion_patches(r)
+            for mock in mocks:
+                mock.start()
+            try:
+                with patch.object(release, 'api') as gh, self.assertRaisesRegex(ValueError, 'channel'):
+                    release.promote(tag, self.expected, False, stable=stable)
+                gh.assert_not_called()
+            finally:
+                for mock in reversed(mocks):
+                    mock.stop()
 
     def test_stable_promotion_rejects_missing_evidence_before_publishing(self):
         (self.folder / self.report).unlink()
-        with patch.object(release, 'private_repository'), patch.object(release, 'find_release', return_value={'draft': True}), \
+        with patch.object(release, 'trusted_repository'), patch.object(release, 'find_release', return_value={'draft': True, 'tag_name': 'v' + self.lock['version']['versionName']}), \
                 patch.object(release, 'api') as gh, \
                 patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)), \
+                patch.object(release, 'source_metadata', return_value=(policy(), self.lock['version'])), \
                 self.assertRaises(FileNotFoundError):
             release.promote('v' + self.lock['version']['versionName'], self.expected, False, stable=True)
         gh.assert_not_called()
@@ -226,6 +245,55 @@ class DraftReleaseLookupTest(unittest.TestCase):
             self.assertEqual(draft, release.find_release('v1.12.4'))
             with self.assertRaisesRegex(ValueError, 'not found'):
                 release.find_release('v1.12.5')
+
+
+class PublicRepositoryBoundaryTest(unittest.TestCase):
+    def test_repository_identity_is_pinned_when_public_or_private(self):
+        identity = dict(id=release.REPO_ID, full_name=release.REPO, default_branch='main', private=False)
+        with patch.dict(os.environ, {}, clear=True):
+            for private in (False, True):
+                with patch.object(release, 'run', return_value=json.dumps(identity | {'private': private})):
+                    release.trusted_repository()
+            for changed in ({'id': 1}, {'full_name': 'other/bsc'}, {'default_branch': 'feature'}):
+                with patch.object(release, 'run', return_value=json.dumps(identity | changed)), self.assertRaises(ValueError):
+                    release.trusted_repository()
+            for changed in ({'GITHUB_REPOSITORY': 'other/bsc'}, {'GITHUB_REPOSITORY_ID': '1'}):
+                with patch.dict(os.environ, changed), patch.object(release, 'run', return_value=json.dumps(identity)), self.assertRaises(ValueError):
+                    release.trusted_repository()
+
+    def test_archive_api_cannot_publish_private_assets(self):
+        for endpoint, value in [('releases', {'draft': False}), ('releases/123', {'draft': False}),
+                ('releases/123', {'body': 'accidentally omitted privacy flag'})]:
+            with self.subTest(endpoint=endpoint), patch.object(release, 'run') as run, self.assertRaisesRegex(ValueError, 'private drafts'):
+                release.api(endpoint, 'PATCH', value)
+            run.assert_not_called()
+        for record in [{'draft': False, 'tag_name': 'v1.2.3'}, {'draft': True, 'tag_name': 'website-v1.2.3'},
+                {'draft': True, 'tag_name': 'v-not-a-version'}]:
+            with self.assertRaisesRegex(ValueError, 'private drafts'):
+                release.private_archive(record)
+
+    def test_historical_ci_alias_requires_the_original_repository_id(self):
+        run = dict(head_sha='a'*40, head_branch='main', repository={'full_name': release.REPO, 'id': release.REPO_ID},
+            head_repository={'full_name': 'bluegrain-private/bsc', 'id': release.REPO_ID},
+            path='.github/workflows/ci.yml', conclusion='success', status='completed', event='push')
+        with patch.object(release, 'pages', return_value=[{'name': 'gate', 'conclusion': 'success'}]):
+            with patch.object(release, 'api', return_value=run):
+                release.successful_run('11', 'a'*40, 'ci.yml')
+            for head in [{'full_name': 'bluegrain-private/bsc', 'id': 1},
+                    {'full_name': 'unrelated/bsc', 'id': release.REPO_ID}]:
+                with patch.object(release, 'api', return_value=run | {'head_repository': head}), self.assertRaises(ValueError):
+                    release.successful_run('11', 'a'*40, 'ci.yml')
+
+    def test_approval_is_pinned_to_manifest_source_channel_and_private_draft(self):
+        expected = 'b'*64
+        record = dict(tag_name='v1.2.3', draft=True, prerelease=False,
+            body=json.dumps(release.approval_body('a'*40, expected, True)))
+        self.assertTrue(release.archive_approval(record, expected, 'a'*40))
+        for changed in ({'body': 'unapproved'}, {'draft': False}, {'prerelease': True},
+                {'body': json.dumps(release.approval_body('c'*40, expected, True))},
+                {'body': json.dumps(release.approval_body('a'*40, 'd'*64, True))}):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                release.archive_approval(record | changed, expected, 'a'*40)
 
 
 class OfflineInventoryTest(unittest.TestCase):

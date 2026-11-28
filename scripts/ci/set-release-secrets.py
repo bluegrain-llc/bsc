@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Install the existing distribution inputs as private repository Actions secrets (explicit setup)."""
+"""Install existing distribution inputs as private Actions secrets (explicit setup)."""
 import argparse
 import base64
 import json
 from pathlib import Path
 from common import run
-from release import REPO, private_repository
+from release import REPO, trusted_repository
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--environment', type=Path, required=True)
 a = p.parse_args()
-private_repository()
+trusted_repository()
 config = json.loads(a.environment.read_text())
 values = {
     'BSC_DISTRIBUTION_KEYSTORE_BASE64': base64.b64encode(Path(config['BSC_DISTRIBUTION_KEYSTORE']).read_bytes()).decode(),

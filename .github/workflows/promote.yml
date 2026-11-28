@@ -21,6 +21,7 @@ on:
 permissions:
   contents: write
   actions: read
+  pages: write
 concurrency:
   group: private-release
   cancel-in-progress: false
@@ -44,7 +45,9 @@ jobs:
           printf 'source=%s\n' "$source" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ steps.tag.outputs.source }}
+          # Use current approval rules even for historical app tags.
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
@@ -52,7 +55,7 @@ jobs:
           java-version: '17'
       - run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
-      - name: Verify and promote archived bytes
+      - name: Verify and approve archived bytes
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
@@ -71,5 +74,4 @@ jobs:
       tag: ${{ inputs.tag }}
       manifest_sha256: ${{ inputs.manifest_sha256 }}
       dry_run: ${{ inputs.dry_run }}
-    secrets:
-      BSC_WEBSITE_TOKEN: ${{ secrets.BSC_WEBSITE_TOKEN }}
+      stable: ${{ inputs.stable }}

@@ -1,6 +1,6 @@
 # Santa Cruz Modern — Android
 
-This private repository owns the Android source and private release workflow.
+This public repository owns the Android source, signed-release workflow and website.
 See [DISTRIBUTION.md](DISTRIBUTION.md) for integration and distribution boundaries,
 and [publishing/UPDATES.md](publishing/UPDATES.md) for verified owner updates.
 
@@ -48,41 +48,39 @@ login, token and read-only account/statement checks against the exact installed 
 ## Website and public distribution
 
 The public showcase is [bsc.apps.bluegrain.org](https://bsc.apps.bluegrain.org/)
-([English](https://bsc.apps.bluegrain.org/en/)). Its source lives in the
-separate [bsc-pages repository](https://github.com/bluegrain-private/bsc-pages), checked
-out locally alongside this repository at `../bsc-pages`.
+([English](https://bsc.apps.bluegrain.org/en/)). The Android application and the
+seven-language website live together in [bluegrain-llc/bsc](https://github.com/bluegrain-llc/bsc).
+Website content is in `src/`, generators and checks are in `scripts/`, and GitHub
+Pages serves `docs/` from `main`. The site has no banking login or backend and is
+not an Android build dependency.
 
-This `bsc` repository owns the Android application, builds and banking behavior.
-`bsc-pages` owns the seven-language website, fictional walkthrough videos,
-screenshots, captions and public download links. Historical signed APKs and checksums were
-distributed through [bsc-pages Releases](https://github.com/dk-bluegrain/bsc-pages/releases),
-outside website Git history. Candidates and verification evidence stay private.
-Release promotion publishes the verified signed APK, public manifest, notes and
-checksums through the website handoff in [publishing/UPDATES.md](publishing/UPDATES.md#signed-website-publication).
-The site has no banking login or backend and is not
-an Android build dependency.
+```sh
+python3 scripts/build.py
+python3 scripts/check.py
+```
 
-The connection is a signed publishing handoff: prepare and verify Android
-artifacts here, then update the website's version/download metadata in
-`bsc-pages`. App privacy pages originate in the seven-language Android resources;
-`scripts/export-privacy-policy.py` exports them to `publishing/privacy/` for
-synchronization with `bsc-pages/docs/privacy/app/`. Capture provenance records
-the Android source and QA APK hashes separately from the distributed APKs.
+[Website build and media guidance](website/README.md) covers fictional captures,
+localized narration and browser checks. App privacy pages originate in the Android
+resources; `scripts/export-privacy-policy.py` exports the released strings for
+`docs/privacy/app/`. Capture provenance records the original Android source and
+QA APK hashes separately from distributed APKs.
 
-Website source and generators live under `bsc-pages/src/` and `bsc-pages/scripts/`;
-GitHub Pages serves `bsc-pages/docs/` from its `main` branch. Build/check with
-`python3 scripts/build.py` and `python3 scripts/check.py` from that checkout.
-The repositories have separate Git histories: committing Android changes does
-not update the site. Follow the [website build, verification and publishing guide](https://github.com/dk-bluegrain/bsc-pages#readme)
-for deployment; a website-only update preserves existing APK releases and tags.
-The publisher rejects unsigned, differently signed, debuggable or mismatched APKs
-before any public asset or download-link write. This does not remove Android's
-installation-source permission or certify Google developer-registration status.
+Only signed APKs, release notes, a sanitized manifest and checksums are published
+as [public release downloads](https://github.com/bluegrain-llc/bsc/releases).
+Public download tags use `website-v<version>`; original app-source `v<version>`
+tags and their complete verification archives remain drafts. Signing keys,
+integration inputs, test APKs and upgrade reports do not enter public releases.
+The website publisher verifies every advertised APK's actual signature, package,
+version and bytes before publishing assets or links. See
+[publishing/UPDATES.md](publishing/UPDATES.md#signed-website-publication) for the
+single-repository approval, publication and recovery process. This does not
+remove Android's installation-source permission or establish Google registration.
 
 ## Build and run
 
-The next private release source is **1.12.18 (47)** in `release/version.json`.
-[Private release and update workflow](publishing/UPDATES.md) documents CI, exact
+The committed release version is **1.12.18 (47)** in `release/version.json`.
+That version is already released; newer source requires a new version/code.
+[Signed release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
 promotion. Prepare versions and release notes through a PR. Owner installation
 uses `update-app.py` with a pinned manifest and preserves existing data. The

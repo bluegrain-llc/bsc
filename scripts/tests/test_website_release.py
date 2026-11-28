@@ -55,21 +55,23 @@ class PublicPayloadTest(unittest.TestCase):
 
 
 class CredentialBoundaryTest(unittest.TestCase):
-    def test_public_child_receives_only_the_website_credential(self):
-        env = {'GH_TOKEN': 'private-token', 'GITHUB_TOKEN': 'also-private', 'GH_WEBSITE_TOKEN': 'website-token',
+    def test_public_child_receives_only_the_same_repository_credential(self):
+        env = {'GH_TOKEN': 'repo-token', 'GITHUB_TOKEN': 'alternate-token', 'GH_WEBSITE_TOKEN': 'obsolete-token',
             'BSC_DISTRIBUTION_KEYSTORE_BASE64': 'private-key', 'BSC_SIDELOAD_INTEGRATION_JSON': 'private-config',
             'GITHUB_ACTIONS': 'true', 'PATH': '/tools'}
         with patch.dict(os.environ, env, clear=True):
             actual = website.website_environment()
-        self.assertEqual('website-token', actual['GH_TOKEN'])
+        self.assertEqual('repo-token', actual['GH_TOKEN'])
+        self.assertEqual(website.release.REPO, actual['GITHUB_REPOSITORY'])
         self.assertEqual('/tools', actual['PATH'])
         self.assertFalse(any(k.startswith('BSC_') for k in actual))
         self.assertNotIn('GITHUB_TOKEN', actual)
         self.assertNotIn('GH_WEBSITE_TOKEN', actual)
-        self.assertNotIn('private-token', actual.values())
+        self.assertNotIn('alternate-token', actual.values())
+        self.assertNotIn('obsolete-token', actual.values())
 
-    def test_workflow_fails_before_download_when_website_secret_is_missing(self):
-        with patch.dict(os.environ, {'GITHUB_ACTIONS': 'true'}, clear=True), self.assertRaisesRegex(ValueError, 'BSC_WEBSITE_TOKEN'):
+    def test_workflow_fails_before_download_when_repository_token_is_missing(self):
+        with patch.dict(os.environ, {'GITHUB_ACTIONS': 'true'}, clear=True), self.assertRaisesRegex(ValueError, 'GH_TOKEN'):
             website.website_environment()
 
 
@@ -78,7 +80,7 @@ class SourcePolicyTest(unittest.TestCase):
         previous = copy.deepcopy(policy())
         previous['ownerBuildFloor'] += 1
         outputs = [json.dumps(previous), json.dumps({'versionName': '1.2.3', 'versionCode': 9})]
-        with tempfile.TemporaryDirectory() as temp, patch.object(website, 'run', side_effect=outputs) as commands:
+        with tempfile.TemporaryDirectory() as temp, patch.object(website.release, 'run', side_effect=outputs) as commands:
             selected, version = website.source_metadata('a' * 40, Path(temp))
         self.assertEqual(previous, selected)
         self.assertEqual(9, version['versionCode'])
@@ -89,7 +91,7 @@ class SourcePolicyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp, self.assertRaises(ValueError):
             website.source_metadata('main', Path(temp))
         previous = copy.deepcopy(policy()) | {'certificateSha256': 'f' * 64}
-        with tempfile.TemporaryDirectory() as temp, patch.object(website, 'run', side_effect=[json.dumps(previous), '{}']), self.assertRaisesRegex(ValueError, 'certificate'):
+        with tempfile.TemporaryDirectory() as temp, patch.object(website.release, 'run', side_effect=[json.dumps(previous), '{}']), self.assertRaisesRegex(ValueError, 'certificate'):
             website.source_metadata('a' * 40, Path(temp))
 
 
@@ -102,19 +104,21 @@ class PublicationBoundaryTest(unittest.TestCase):
         self.private.mkdir()
         write(self.private / 'release-manifest.json', {'sourceSha': 'a' * 40})
         self.expected = digest(self.private / 'release-manifest.json')
+        self.record = dict(tag_name='v1.2.3', draft=True, prerelease=False,
+            body=json.dumps(website.release.approval_body('a' * 40, self.expected, True)))
         self.patches = [patch.object(website, 'website_environment', return_value={}),
-            patch.object(website, 'check_website'), patch.object(website.release, 'private_repository'),
-            patch.object(website.release, 'find_release', return_value={'draft': False, 'prerelease': False}),
+            patch.object(website, 'check_website'), patch.object(website.release, 'trusted_repository'),
+            patch.object(website.release, 'find_release', return_value=self.record),
             patch.object(website.release, 'download', side_effect=lambda _, folder: shutil.copytree(self.private, folder)),
             patch.object(website, 'source_metadata', return_value=(policy(), {'versionName': '1.2.3', 'versionCode': 9}))]
         for mock in self.patches:
             mock.start()
             self.addCleanup(mock.stop)
 
-    def test_draft_cannot_be_made_public(self):
-        with patch.object(website.release, 'find_release', return_value={'draft': True}), \
-                patch.object(website.release, 'download') as download, self.assertRaisesRegex(ValueError, 'private candidate'):
-            website.publish('v1.2.3', self.expected, self.root)
+    def test_published_archive_is_rejected_before_download(self):
+        with patch.object(website.release, 'find_release', return_value=self.record | {'draft': False}), \
+                patch.object(website.release, 'download') as download, self.assertRaisesRegex(ValueError, 'private drafts'):
+            website.publish('v1.2.3', self.expected)
         download.assert_not_called()
 
     def test_bad_pin_or_failed_signature_or_upgrade_evidence_prevents_site_execution(self):
@@ -122,7 +126,7 @@ class PublicationBoundaryTest(unittest.TestCase):
                 (self.expected, ValueError('Missing exact-APK upgrade evidence'))]:
             with self.subTest(failure=failure), patch.object(website.release, 'verify_bundle', side_effect=failure) as verify, \
                     patch.object(website, 'run') as site, self.assertRaises(ValueError):
-                website.publish('v1.2.3', expected, self.root)
+                website.publish('v1.2.3', expected)
             site.assert_not_called()
             if failure is None:
                 verify.assert_not_called()
@@ -140,13 +144,54 @@ class PublicationBoundaryTest(unittest.TestCase):
                 patch.object(website, 'public_payload', return_value='c' * 64), \
                 patch.object(website, 'export_privacy', return_value=self.root / 'privacy'), \
                 patch.object(website, 'run', side_effect=site), patch('builtins.print'):
-            website.publish('v1.2.3', self.expected, self.root, dry_run=True)
+            website.publish('v1.2.3', self.expected, dry_run=True)
         self.assertEqual(('11', 'a' * 40, 'ci.yml'), events[0])
         self.assertEqual(('22', 'a' * 40, 'candidate.yml'), events[1])
         self.assertEqual(policy(), verify.call_args.kwargs['release_policy'])
         self.assertIn('--dry-run', events[-1])
         self.assertIn('--stable', events[-1])
         self.assertFalse(any(isinstance(e, list) and 'push' in e for e in events))
+
+    def test_unapproved_archive_cannot_execute_public_site_tools(self):
+        manifest = dict(sourceSha='a' * 40, version={'versionName': '1.2.3', 'versionCode': 9},
+            workflowRunIds={'ci': '11', 'verification': '22'})
+        with patch.object(website.release, 'find_release', return_value=self.record | {'body': 'Not approved'}), \
+                patch.object(website.release, 'verify_bundle', return_value=manifest), patch.object(website.release, 'check_tag'), \
+                patch.object(website.release, 'successful_run'), patch.object(website, 'run') as site, \
+                self.assertRaisesRegex(ValueError, 'publication approval'):
+            website.publish('v1.2.3', self.expected)
+        site.assert_not_called()
+
+    def test_approved_channel_cannot_change_and_unapproved_dry_run_is_explicit(self):
+        manifest = dict(sourceSha='a' * 40, version={'versionName': '1.2.3', 'versionCode': 9},
+            workflowRunIds={'ci': '11', 'verification': '22'})
+        with patch.object(website.release, 'verify_bundle', return_value=manifest), patch.object(website.release, 'check_tag'), \
+                patch.object(website.release, 'successful_run'), patch.object(website, 'run') as site, \
+                self.assertRaisesRegex(ValueError, 'channel differs'):
+            website.publish('v1.2.3', self.expected, channel='preview')
+        site.assert_not_called()
+        with patch.object(website.release, 'find_release', return_value=self.record | {'body': 'Not approved', 'prerelease': True}), \
+                patch.object(website.release, 'verify_bundle', return_value=manifest), patch.object(website.release, 'check_tag'), \
+                patch.object(website.release, 'successful_run'), patch.object(website, 'public_payload', return_value='c' * 64), \
+                patch.object(website, 'export_privacy', return_value=self.root / 'privacy'), patch.object(website, 'run', return_value='') as site, \
+                patch('builtins.print'):
+            website.publish('v1.2.3', self.expected, dry_run=True, channel='stable')
+        self.assertIn('--stable', site.call_args.args[0])
+        self.assertIn('--dry-run', site.call_args.args[0])
+
+
+class CheckoutBoundaryTest(unittest.TestCase):
+    def test_preparation_requires_clean_canonical_current_main(self):
+        checkout = Path('/temporary/combined')
+        configuration = dict(repository=website.release.REPO, branch='main')
+        canonical = 'git@github.com:' + website.release.REPO + '.git\n'
+        good = [canonical, '', 'a' * 40 + '\n', 'a' * 40 + '\trefs/heads/main\n']
+        for output in [[canonical.replace(website.release.REPO, 'other/bsc')], [canonical, ' M src/release.json\n'],
+                [canonical, '', 'a' * 40, 'b' * 40 + '\trefs/heads/main\n']]:
+            with self.subTest(output=output), patch.object(website, 'run', side_effect=output), self.assertRaises(ValueError):
+                website.check_website(checkout, configuration, {})
+        with patch.object(website, 'run', side_effect=good):
+            website.check_website(checkout, configuration, {})
 
 
 if __name__ == '__main__':

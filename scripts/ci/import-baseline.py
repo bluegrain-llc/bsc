@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 import tempfile
 from common import digest, policy, run
-from release import REPO, api, download, private_repository, updater
+from release import REPO, api, download, trusted_repository, private_archive, updater
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--baseline-id', required=True)
@@ -19,7 +19,7 @@ if (digest(a.apk) != b['sha256'] or i.package != policy()['package'] or i.name !
     p.error('Original baseline does not match its exact committed identity/checksum.')
 print('Original baseline checksum, configuration, package, version and certificate verified; source provenance: ' + b['source']['kind'])
 if a.upload:
-    private_repository()
+    trusted_repository()
     from release import pages
     existing = next((r for r in pages('releases?per_page=100') if r['tag_name'] == b['releaseTag']), None)
     if existing is None:
@@ -27,6 +27,7 @@ if a.upload:
         api('git/refs', 'POST', {'ref': 'refs/tags/' + b['releaseTag'], 'sha': run(['git', 'rev-parse', 'HEAD']).strip()})
         existing = api('releases', 'POST', {'tag_name': b['releaseTag'], 'name': 'Private upgrade baselines', 'draft': True,
             'body': 'Retained originals. APK provenance is recorded in release/baselines.json; the container tag does not claim reproducible APK source.'})
+    private_archive(existing)
     with tempfile.TemporaryDirectory(prefix='bsc-baseline-import-') as temp:
         folder = Path(temp)
         if any(asset['name'] == b['asset'] for asset in existing['assets']):

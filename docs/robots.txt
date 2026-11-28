@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bsc.apps.bluegrain.org/sitemap.xml

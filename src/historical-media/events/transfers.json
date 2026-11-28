@@ -1,0 +1,1405 @@
+{
+  "coordinateSpace": {
+    "width": 540,
+    "height": 1200
+  },
+  "timing": "Epoch events retained; MP4 offsets aligned to the first observed native ring at30fps. Android records each actual input and native marker. A persistent one-second overlay follows those same events across native window handoffs.",
+  "events": [
+    {
+      "type": "scene-start",
+      "timeSeconds": 0,
+      "epochMs": 1792197785725,
+      "scenario": 1,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 0.114,
+      "epochMs": 1792197785889,
+      "scenario": 1,
+      "file": "screen-000.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 0.114,
+      "epochMs": 1792197785889,
+      "scenario": 1,
+      "cue": "opening",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 5.217,
+      "epochMs": 1792197790992,
+      "scenario": 1,
+      "file": "screen-001.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 6.73,
+      "epochMs": 1792197792505,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 486.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 7.787,
+      "epochMs": 1792197793562,
+      "scenario": 1,
+      "file": "screen-002.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 7.788,
+      "epochMs": 1792197793563,
+      "scenario": 1,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 11.392,
+      "epochMs": 1792197797167,
+      "scenario": 1,
+      "file": "screen-003.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 12.903,
+      "epochMs": 1792197798678,
+      "scenario": 1,
+      "x": 241.0,
+      "y": 52.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 14.04,
+      "epochMs": 1792197799815,
+      "scenario": 1,
+      "file": "screen-004.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 14.04,
+      "epochMs": 1792197799815,
+      "scenario": 1,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 17.642,
+      "epochMs": 1792197803417,
+      "scenario": 1,
+      "file": "screen-005.png"
+    },
+    {
+      "type": "typing",
+      "timeSeconds": 19.145,
+      "epochMs": 1792197804920,
+      "scenario": 1,
+      "characters": 5,
+      "action": "live-transfer-amount"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 20.603,
+      "epochMs": 1792197806378,
+      "scenario": 1,
+      "file": "screen-006.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 20.604,
+      "epochMs": 1792197806379,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 2000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 22.71,
+      "epochMs": 1792197808485,
+      "scenario": 1,
+      "file": "screen-007.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 24.216,
+      "epochMs": 1792197809991,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 1034.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 24.896,
+      "epochMs": 1792197810671,
+      "scenario": 1,
+      "file": "screen-008.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 24.897,
+      "epochMs": 1792197810672,
+      "scenario": 1,
+      "cue": "review",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 32.984,
+      "epochMs": 1792197818759,
+      "scenario": 1,
+      "file": "screen-009.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 33.136,
+      "epochMs": 1792197818911,
+      "scenario": 1,
+      "file": "screen-010.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 33.136,
+      "epochMs": 1792197818911,
+      "scenario": 1,
+      "cue": "review",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 39.237,
+      "epochMs": 1792197825012,
+      "scenario": 1,
+      "file": "screen-011.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 39.239,
+      "epochMs": 1792197825014,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 1164.5
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 40.167,
+      "epochMs": 1792197825942,
+      "scenario": 1,
+      "file": "screen-012.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 40.167,
+      "epochMs": 1792197825942,
+      "scenario": 1,
+      "cue": "review",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 48.253,
+      "epochMs": 1792197834028,
+      "scenario": 1,
+      "file": "screen-013.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 48.348,
+      "epochMs": 1792197834123,
+      "scenario": 1,
+      "file": "screen-014.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 48.348,
+      "epochMs": 1792197834123,
+      "scenario": 1,
+      "cue": "confirm",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 56.447,
+      "epochMs": 1792197842222,
+      "scenario": 1,
+      "file": "screen-015.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 56.45,
+      "epochMs": 1792197842225,
+      "scenario": 1,
+      "x": 352.25,
+      "y": 724.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 56.835,
+      "epochMs": 1792197842610,
+      "scenario": 1,
+      "file": "screen-016.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 56.836,
+      "epochMs": 1792197842611,
+      "scenario": 1,
+      "cue": "confirm",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 60.441,
+      "epochMs": 1792197846216,
+      "scenario": 1,
+      "file": "screen-017.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 60.531,
+      "epochMs": 1792197846306,
+      "scenario": 1,
+      "file": "screen-018.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 60.531,
+      "epochMs": 1792197846306,
+      "scenario": 1,
+      "cue": "sms-wait",
+      "durationMs": 3000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 63.62,
+      "epochMs": 1792197849395,
+      "scenario": 1,
+      "file": "screen-019.png"
+    },
+    {
+      "type": "sms-autofill",
+      "timeSeconds": 63.663,
+      "epochMs": 1792197849438,
+      "scenario": 1,
+      "method": "synthetic Android autofill callback",
+      "manualTyping": false
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 63.757,
+      "epochMs": 1792197849532,
+      "scenario": 1,
+      "file": "screen-020.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 63.757,
+      "epochMs": 1792197849532,
+      "scenario": 1,
+      "cue": "sms-filled",
+      "durationMs": 5500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 69.379,
+      "epochMs": 1792197855154,
+      "scenario": 1,
+      "file": "screen-021.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 69.487,
+      "epochMs": 1792197855262,
+      "scenario": 1,
+      "file": "screen-022.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 69.488,
+      "epochMs": 1792197855263,
+      "scenario": 1,
+      "cue": "verify",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 74.615,
+      "epochMs": 1792197860390,
+      "scenario": 1,
+      "file": "screen-023.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 74.616,
+      "epochMs": 1792197860391,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 1081.5
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 75.436,
+      "epochMs": 1792197861211,
+      "scenario": 1,
+      "file": "screen-024.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 75.437,
+      "epochMs": 1792197861212,
+      "scenario": 1,
+      "cue": "receipt",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 83.529,
+      "epochMs": 1792197869304,
+      "scenario": 1,
+      "file": "screen-025.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 83.609,
+      "epochMs": 1792197869384,
+      "scenario": 1,
+      "file": "screen-026.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 83.61,
+      "epochMs": 1792197869385,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 89.706,
+      "epochMs": 1792197875481,
+      "scenario": 1,
+      "file": "screen-027.png"
+    },
+    {
+      "type": "scene-end",
+      "timeSeconds": 89.707,
+      "epochMs": 1792197875482,
+      "scenario": 1,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "scene-start",
+      "timeSeconds": 89.8,
+      "epochMs": 1792197882615,
+      "scenario": 2,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 89.953,
+      "epochMs": 1792197882818,
+      "scenario": 2,
+      "file": "screen-000.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 89.954,
+      "epochMs": 1792197882819,
+      "scenario": 2,
+      "cue": "opening",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 95.096,
+      "epochMs": 1792197887961,
+      "scenario": 2,
+      "file": "screen-001.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 96.62,
+      "epochMs": 1792197889485,
+      "scenario": 2,
+      "x": 270.0,
+      "y": 486.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 97.767,
+      "epochMs": 1792197890632,
+      "scenario": 2,
+      "file": "screen-002.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 97.768,
+      "epochMs": 1792197890633,
+      "scenario": 2,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 101.382,
+      "epochMs": 1792197894247,
+      "scenario": 2,
+      "file": "screen-003.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 102.896,
+      "epochMs": 1792197895761,
+      "scenario": 2,
+      "x": 241.0,
+      "y": 52.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 103.884,
+      "epochMs": 1792197896749,
+      "scenario": 2,
+      "file": "screen-004.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 103.884,
+      "epochMs": 1792197896749,
+      "scenario": 2,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 107.494,
+      "epochMs": 1792197900359,
+      "scenario": 2,
+      "file": "screen-005.png"
+    },
+    {
+      "type": "typing",
+      "timeSeconds": 108.997,
+      "epochMs": 1792197901862,
+      "scenario": 2,
+      "characters": 5,
+      "action": "live-transfer-amount"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 110.458,
+      "epochMs": 1792197903323,
+      "scenario": 2,
+      "file": "screen-006.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 110.458,
+      "epochMs": 1792197903323,
+      "scenario": 2,
+      "cue": "read",
+      "durationMs": 2000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 112.578,
+      "epochMs": 1792197905443,
+      "scenario": 2,
+      "file": "screen-007.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 114.091,
+      "epochMs": 1792197906956,
+      "scenario": 2,
+      "x": 270.0,
+      "y": 1034.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 114.703,
+      "epochMs": 1792197907568,
+      "scenario": 2,
+      "file": "screen-008.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 114.704,
+      "epochMs": 1792197907569,
+      "scenario": 2,
+      "cue": "review",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 122.806,
+      "epochMs": 1792197915671,
+      "scenario": 2,
+      "file": "screen-009.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 122.929,
+      "epochMs": 1792197915794,
+      "scenario": 2,
+      "file": "screen-010.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 122.929,
+      "epochMs": 1792197915794,
+      "scenario": 2,
+      "cue": "review",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 129.029,
+      "epochMs": 1792197921894,
+      "scenario": 2,
+      "file": "screen-011.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 129.031,
+      "epochMs": 1792197921896,
+      "scenario": 2,
+      "x": 270.0,
+      "y": 1164.5
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 129.685,
+      "epochMs": 1792197922550,
+      "scenario": 2,
+      "file": "screen-012.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 129.685,
+      "epochMs": 1792197922550,
+      "scenario": 2,
+      "cue": "review",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 137.779,
+      "epochMs": 1792197930644,
+      "scenario": 2,
+      "file": "screen-013.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 137.878,
+      "epochMs": 1792197930743,
+      "scenario": 2,
+      "file": "screen-014.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 137.879,
+      "epochMs": 1792197930744,
+      "scenario": 2,
+      "cue": "confirm",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 145.979,
+      "epochMs": 1792197938844,
+      "scenario": 2,
+      "file": "screen-015.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 145.981,
+      "epochMs": 1792197938846,
+      "scenario": 2,
+      "x": 352.25,
+      "y": 724.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 146.37,
+      "epochMs": 1792197939235,
+      "scenario": 2,
+      "file": "screen-016.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 146.376,
+      "epochMs": 1792197939241,
+      "scenario": 2,
+      "cue": "confirm",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 150.058,
+      "epochMs": 1792197942923,
+      "scenario": 2,
+      "file": "screen-017.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 150.239,
+      "epochMs": 1792197943104,
+      "scenario": 2,
+      "file": "screen-018.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 150.24,
+      "epochMs": 1792197943105,
+      "scenario": 2,
+      "cue": "sms-wait",
+      "durationMs": 3000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 153.345,
+      "epochMs": 1792197946210,
+      "scenario": 2,
+      "file": "screen-019.png"
+    },
+    {
+      "type": "sms-autofill",
+      "timeSeconds": 153.407,
+      "epochMs": 1792197946272,
+      "scenario": 2,
+      "method": "synthetic Android autofill callback",
+      "manualTyping": false
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 153.512,
+      "epochMs": 1792197946377,
+      "scenario": 2,
+      "file": "screen-020.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 153.512,
+      "epochMs": 1792197946377,
+      "scenario": 2,
+      "cue": "sms-filled",
+      "durationMs": 5500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 159.126,
+      "epochMs": 1792197951991,
+      "scenario": 2,
+      "file": "screen-021.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 159.239,
+      "epochMs": 1792197952104,
+      "scenario": 2,
+      "file": "screen-022.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 159.24,
+      "epochMs": 1792197952105,
+      "scenario": 2,
+      "cue": "verify",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 164.357,
+      "epochMs": 1792197957222,
+      "scenario": 2,
+      "file": "screen-023.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 164.359,
+      "epochMs": 1792197957224,
+      "scenario": 2,
+      "x": 270.0,
+      "y": 1081.5
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 165.06,
+      "epochMs": 1792197957925,
+      "scenario": 2,
+      "file": "screen-024.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 165.065,
+      "epochMs": 1792197957930,
+      "scenario": 2,
+      "cue": "receipt",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 173.162,
+      "epochMs": 1792197966027,
+      "scenario": 2,
+      "file": "screen-025.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 173.254,
+      "epochMs": 1792197966119,
+      "scenario": 2,
+      "file": "screen-026.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 173.254,
+      "epochMs": 1792197966119,
+      "scenario": 2,
+      "cue": "read",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 179.364,
+      "epochMs": 1792197972229,
+      "scenario": 2,
+      "file": "screen-027.png"
+    },
+    {
+      "type": "scene-end",
+      "timeSeconds": 179.364,
+      "epochMs": 1792197972229,
+      "scenario": 2,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "scene-start",
+      "timeSeconds": 179.467,
+      "epochMs": 1792197978318,
+      "scenario": 3,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 179.588,
+      "epochMs": 1792197978489,
+      "scenario": 3,
+      "file": "screen-000.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 179.589,
+      "epochMs": 1792197978490,
+      "scenario": 3,
+      "cue": "opening",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 184.703,
+      "epochMs": 1792197983604,
+      "scenario": 3,
+      "file": "screen-001.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 186.216,
+      "epochMs": 1792197985117,
+      "scenario": 3,
+      "x": 270.0,
+      "y": 486.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 187.302,
+      "epochMs": 1792197986203,
+      "scenario": 3,
+      "file": "screen-002.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 187.303,
+      "epochMs": 1792197986204,
+      "scenario": 3,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 190.902,
+      "epochMs": 1792197989803,
+      "scenario": 3,
+      "file": "screen-003.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 192.418,
+      "epochMs": 1792197991319,
+      "scenario": 3,
+      "x": 241.0,
+      "y": 52.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 193.552,
+      "epochMs": 1792197992453,
+      "scenario": 3,
+      "file": "screen-004.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 193.555,
+      "epochMs": 1792197992456,
+      "scenario": 3,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 197.163,
+      "epochMs": 1792197996064,
+      "scenario": 3,
+      "file": "screen-005.png"
+    },
+    {
+      "type": "typing",
+      "timeSeconds": 198.669,
+      "epochMs": 1792197997570,
+      "scenario": 3,
+      "characters": 5,
+      "action": "live-transfer-amount"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 200.121,
+      "epochMs": 1792197999022,
+      "scenario": 3,
+      "file": "screen-006.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 200.121,
+      "epochMs": 1792197999022,
+      "scenario": 3,
+      "cue": "read",
+      "durationMs": 2000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 202.249,
+      "epochMs": 1792198001150,
+      "scenario": 3,
+      "file": "screen-007.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 203.759,
+      "epochMs": 1792198002660,
+      "scenario": 3,
+      "x": 270.0,
+      "y": 1034.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 204.403,
+      "epochMs": 1792198003304,
+      "scenario": 3,
+      "file": "screen-008.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 204.407,
+      "epochMs": 1792198003308,
+      "scenario": 3,
+      "cue": "review",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 212.496,
+      "epochMs": 1792198011397,
+      "scenario": 3,
+      "file": "screen-009.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 212.613,
+      "epochMs": 1792198011514,
+      "scenario": 3,
+      "file": "screen-010.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 212.614,
+      "epochMs": 1792198011515,
+      "scenario": 3,
+      "cue": "review",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 218.709,
+      "epochMs": 1792198017610,
+      "scenario": 3,
+      "file": "screen-011.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 218.711,
+      "epochMs": 1792198017612,
+      "scenario": 3,
+      "x": 270.0,
+      "y": 1164.5
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 219.25,
+      "epochMs": 1792198018151,
+      "scenario": 3,
+      "file": "screen-012.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 219.257,
+      "epochMs": 1792198018158,
+      "scenario": 3,
+      "cue": "review",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 227.365,
+      "epochMs": 1792198026266,
+      "scenario": 3,
+      "file": "screen-013.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 227.453,
+      "epochMs": 1792198026354,
+      "scenario": 3,
+      "file": "screen-014.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 227.454,
+      "epochMs": 1792198026355,
+      "scenario": 3,
+      "cue": "confirm",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 235.548,
+      "epochMs": 1792198034449,
+      "scenario": 3,
+      "file": "screen-015.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 235.55,
+      "epochMs": 1792198034451,
+      "scenario": 3,
+      "x": 352.25,
+      "y": 724.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 235.934,
+      "epochMs": 1792198034835,
+      "scenario": 3,
+      "file": "screen-016.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 235.935,
+      "epochMs": 1792198034836,
+      "scenario": 3,
+      "cue": "confirm",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 239.527,
+      "epochMs": 1792198038428,
+      "scenario": 3,
+      "file": "screen-017.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 239.62,
+      "epochMs": 1792198038521,
+      "scenario": 3,
+      "file": "screen-018.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 239.621,
+      "epochMs": 1792198038522,
+      "scenario": 3,
+      "cue": "sms-wait",
+      "durationMs": 3000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 242.723,
+      "epochMs": 1792198041624,
+      "scenario": 3,
+      "file": "screen-019.png"
+    },
+    {
+      "type": "sms-autofill",
+      "timeSeconds": 242.773,
+      "epochMs": 1792198041674,
+      "scenario": 3,
+      "method": "synthetic Android autofill callback",
+      "manualTyping": false
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 242.866,
+      "epochMs": 1792198041767,
+      "scenario": 3,
+      "file": "screen-020.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 242.867,
+      "epochMs": 1792198041768,
+      "scenario": 3,
+      "cue": "sms-filled",
+      "durationMs": 5500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 248.451,
+      "epochMs": 1792198047352,
+      "scenario": 3,
+      "file": "screen-021.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 248.546,
+      "epochMs": 1792198047447,
+      "scenario": 3,
+      "file": "screen-022.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 248.547,
+      "epochMs": 1792198047448,
+      "scenario": 3,
+      "cue": "verify",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 253.655,
+      "epochMs": 1792198052556,
+      "scenario": 3,
+      "file": "screen-023.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 253.657,
+      "epochMs": 1792198052558,
+      "scenario": 3,
+      "x": 270.0,
+      "y": 1081.5
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 253.925,
+      "epochMs": 1792198052826,
+      "scenario": 3,
+      "file": "screen-024.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 253.926,
+      "epochMs": 1792198052827,
+      "scenario": 3,
+      "cue": "receipt",
+      "durationMs": 8000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 262.041,
+      "epochMs": 1792198060942,
+      "scenario": 3,
+      "file": "screen-025.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 262.179,
+      "epochMs": 1792198061080,
+      "scenario": 3,
+      "file": "screen-026.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 262.179,
+      "epochMs": 1792198061080,
+      "scenario": 3,
+      "cue": "read",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 268.274,
+      "epochMs": 1792198067175,
+      "scenario": 3,
+      "file": "screen-027.png"
+    },
+    {
+      "type": "scene-end",
+      "timeSeconds": 268.274,
+      "epochMs": 1792198067175,
+      "scenario": 3,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "scene-start",
+      "timeSeconds": 268.333,
+      "epochMs": 1792198076522,
+      "scenario": 4,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 268.547,
+      "epochMs": 1792198076786,
+      "scenario": 4,
+      "file": "screen-000.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 268.55,
+      "epochMs": 1792198076789,
+      "scenario": 4,
+      "cue": "opening",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 273.635,
+      "epochMs": 1792198081874,
+      "scenario": 4,
+      "file": "screen-001.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 275.144,
+      "epochMs": 1792198083383,
+      "scenario": 4,
+      "x": 270.0,
+      "y": 475.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 275.919,
+      "epochMs": 1792198084158,
+      "scenario": 4,
+      "file": "screen-002.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 275.92,
+      "epochMs": 1792198084159,
+      "scenario": 4,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 279.529,
+      "epochMs": 1792198087768,
+      "scenario": 4,
+      "file": "screen-003.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 281.04,
+      "epochMs": 1792198089279,
+      "scenario": 4,
+      "x": 229.75,
+      "y": 735.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 281.83,
+      "epochMs": 1792198090069,
+      "scenario": 4,
+      "file": "screen-004.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 281.834,
+      "epochMs": 1792198090073,
+      "scenario": 4,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 285.445,
+      "epochMs": 1792198093684,
+      "scenario": 4,
+      "file": "screen-005.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 286.954,
+      "epochMs": 1792198095193,
+      "scenario": 4,
+      "x": 318.5,
+      "y": 239.5
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 287.433,
+      "epochMs": 1792198095672,
+      "scenario": 4,
+      "file": "screen-006.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 287.437,
+      "epochMs": 1792198095676,
+      "scenario": 4,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 291.052,
+      "epochMs": 1792198099291,
+      "scenario": 4,
+      "file": "screen-007.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 292.559,
+      "epochMs": 1792198100798,
+      "scenario": 4,
+      "x": 270.0,
+      "y": 486.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 293.588,
+      "epochMs": 1792198101827,
+      "scenario": 4,
+      "file": "screen-008.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 293.589,
+      "epochMs": 1792198101828,
+      "scenario": 4,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 297.181,
+      "epochMs": 1792198105420,
+      "scenario": 4,
+      "file": "screen-009.png"
+    },
+    {
+      "type": "typing",
+      "timeSeconds": 299.272,
+      "epochMs": 1792198107511,
+      "scenario": 4,
+      "characters": 13,
+      "action": "Destino Seleccionar o buscar Escribe para buscar y elige un resultado"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 302.074,
+      "epochMs": 1792198110313,
+      "scenario": 4,
+      "file": "screen-010.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 302.075,
+      "epochMs": 1792198110314,
+      "scenario": 4,
+      "cue": "read",
+      "durationMs": 2000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 304.164,
+      "epochMs": 1792198112403,
+      "scenario": 4,
+      "file": "screen-011.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 305.671,
+      "epochMs": 1792198113910,
+      "scenario": 4,
+      "x": 241.0,
+      "y": 52.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 306.739,
+      "epochMs": 1792198114978,
+      "scenario": 4,
+      "file": "screen-012.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 306.742,
+      "epochMs": 1792198114981,
+      "scenario": 4,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 310.478,
+      "epochMs": 1792198118717,
+      "scenario": 4,
+      "file": "screen-013.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 310.641,
+      "epochMs": 1792198118880,
+      "scenario": 4,
+      "file": "screen-014.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 310.641,
+      "epochMs": 1792198118880,
+      "scenario": 4,
+      "cue": "read",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 316.895,
+      "epochMs": 1792198125134,
+      "scenario": 4,
+      "file": "screen-015.png"
+    },
+    {
+      "type": "scene-end",
+      "timeSeconds": 316.896,
+      "epochMs": 1792198125135,
+      "scenario": 4,
+      "preferredMedium": "SMS"
+    }
+  ]
+}

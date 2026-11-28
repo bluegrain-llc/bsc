@@ -1,0 +1,281 @@
+{
+  "coordinateSpace": {
+    "width": 540,
+    "height": 1200
+  },
+  "timing": "Epoch events retained; MP4 offsets aligned to the first observed native ring at30fps. Android records each actual input and native marker. A persistent one-second overlay follows those same events across native window handoffs.",
+  "events": [
+    {
+      "type": "scene-start",
+      "timeSeconds": 0,
+      "epochMs": 1792197519778,
+      "scenario": 1,
+      "preferredMedium": "SMS"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 0.282,
+      "epochMs": 1792197520110,
+      "scenario": 1,
+      "file": "screen-000.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 0.282,
+      "epochMs": 1792197520110,
+      "scenario": 1,
+      "cue": "opening",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 5.371,
+      "epochMs": 1792197525199,
+      "scenario": 1,
+      "file": "screen-001.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 6.884,
+      "epochMs": 1792197526712,
+      "scenario": 1,
+      "x": 479.75,
+      "y": 165.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 7.436,
+      "epochMs": 1792197527264,
+      "scenario": 1,
+      "file": "screen-002.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 7.437,
+      "epochMs": 1792197527265,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 12.52,
+      "epochMs": 1792197532348,
+      "scenario": 1,
+      "file": "screen-003.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 14.031,
+      "epochMs": 1792197533859,
+      "scenario": 1,
+      "x": 479.75,
+      "y": 165.75
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 14.299,
+      "epochMs": 1792197534127,
+      "scenario": 1,
+      "file": "screen-004.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 14.299,
+      "epochMs": 1792197534127,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 19.404,
+      "epochMs": 1792197539232,
+      "scenario": 1,
+      "file": "screen-005.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 20.926,
+      "epochMs": 1792197540754,
+      "scenario": 1,
+      "x": 472.75,
+      "y": 262.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 21.227,
+      "epochMs": 1792197541055,
+      "scenario": 1,
+      "file": "screen-006.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 21.228,
+      "epochMs": 1792197541056,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 26.333,
+      "epochMs": 1792197546161,
+      "scenario": 1,
+      "file": "screen-007.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 27.841,
+      "epochMs": 1792197547669,
+      "scenario": 1,
+      "x": 385.25,
+      "y": 262.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 28.183,
+      "epochMs": 1792197548011,
+      "scenario": 1,
+      "file": "screen-008.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 28.19,
+      "epochMs": 1792197548018,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 5000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 33.291,
+      "epochMs": 1792197553119,
+      "scenario": 1,
+      "file": "screen-009.png"
+    },
+    {
+      "type": "swipe",
+      "timeSeconds": 34.796,
+      "epochMs": 1792197554624,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 864.0,
+      "endX": 270.0,
+      "endY": 456.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 35.107,
+      "epochMs": 1792197554935,
+      "scenario": 1,
+      "file": "screen-010.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 35.108,
+      "epochMs": 1792197554936,
+      "scenario": 1,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 38.746,
+      "epochMs": 1792197558574,
+      "scenario": 1,
+      "file": "screen-011.png"
+    },
+    {
+      "type": "swipe",
+      "timeSeconds": 40.25,
+      "epochMs": 1792197560078,
+      "scenario": 1,
+      "x": 270.0,
+      "y": 456.0,
+      "endX": 270.0,
+      "endY": 864.0
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 40.949,
+      "epochMs": 1792197560777,
+      "scenario": 1,
+      "file": "screen-012.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 40.954,
+      "epochMs": 1792197560782,
+      "scenario": 1,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 44.608,
+      "epochMs": 1792197564436,
+      "scenario": 1,
+      "file": "screen-013.png"
+    },
+    {
+      "type": "tap",
+      "timeSeconds": 46.123,
+      "epochMs": 1792197565951,
+      "scenario": 1,
+      "x": 227.25,
+      "y": 430.25
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 47.213,
+      "epochMs": 1792197567041,
+      "scenario": 1,
+      "file": "screen-014.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 47.213,
+      "epochMs": 1792197567041,
+      "scenario": 1,
+      "cue": "navigation",
+      "durationMs": 3500
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 50.816,
+      "epochMs": 1792197570644,
+      "scenario": 1,
+      "file": "screen-015.png"
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 54.919,
+      "epochMs": 1792197574747,
+      "scenario": 1,
+      "file": "screen-016.png"
+    },
+    {
+      "type": "hold",
+      "timeSeconds": 54.919,
+      "epochMs": 1792197574747,
+      "scenario": 1,
+      "cue": "read",
+      "durationMs": 6000
+    },
+    {
+      "type": "screenshot",
+      "timeSeconds": 61.01,
+      "epochMs": 1792197580838,
+      "scenario": 1,
+      "file": "screen-017.png"
+    },
+    {
+      "type": "scene-end",
+      "timeSeconds": 61.011,
+      "epochMs": 1792197580839,
+      "scenario": 1,
+      "preferredMedium": "SMS"
+    }
+  ]
+}

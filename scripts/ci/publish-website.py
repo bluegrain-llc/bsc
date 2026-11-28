@@ -9,24 +9,14 @@ import shutil
 import sys
 import tempfile
 
-from common import ROOT, PACKAGE, digest, policy, read, run, version, write
+from common import ROOT, PACKAGE, digest, read, run, write
 import release
 
 LANGUAGES = ('es', 'en', 'de', 'fr', 'ru', 'uk', 'pt')
 
 
 def source_metadata(source, directory):
-    """Use the released source's baseline contract even after main advances."""
-    if not re.fullmatch('[0-9a-f]{40}', source):
-        raise ValueError('A full immutable app source commit is required.')
-    for name in ('release/baselines.json', 'release/version.json'):
-        target = directory / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(run(['git', 'show', source + ':' + name], cwd=ROOT))
-    selected = policy(directory)
-    if selected['certificateSha256'] != policy()['certificateSha256']:
-        raise ValueError('Website publication must preserve the existing distribution certificate.')
-    return selected, version(directory)
+    return release.source_metadata(source, directory)
 
 
 def export_privacy(source, directory):
@@ -69,15 +59,15 @@ def public_payload(private, destination, manifest):
 
 
 def website_environment():
-    # The public publisher receives only its repository-scoped credential.
+    # Public source tools receive only the same-repository publishing credential.
     env = {k: v for k, v in os.environ.items()
         if not k.startswith('BSC_') and k not in ('GH_TOKEN', 'GITHUB_TOKEN', 'GH_WEBSITE_TOKEN')}
-    token = os.environ.get('GH_WEBSITE_TOKEN')
+    token = os.environ.get('GH_TOKEN')
     if os.environ.get('GITHUB_ACTIONS') == 'true' and not token:
-        raise ValueError('Configure the website-scoped BSC_WEBSITE_TOKEN release secret first.')
+        raise ValueError('The workflow requires its same-repository GH_TOKEN publishing credential.')
     if token:
         env['GH_TOKEN'] = token
-    env['GITHUB_REPOSITORY'] = 'bluegrain-private/bsc-pages'
+    env['GITHUB_REPOSITORY'] = release.REPO
     return env
 
 
@@ -93,19 +83,21 @@ def check_website(checkout, configuration, env):
         raise ValueError('Website checkout must match the current published main before preparing a handoff.')
 
 
-def publish(tag, expected, checkout, *, dry_run=False):
+def publish(tag, expected, *, dry_run=False, channel=None):
+    checkout = ROOT
     configuration = read(ROOT / 'release/website.json')
-    if configuration != {'schema': 1, 'repository': 'bluegrain-private/bsc-pages', 'branch': 'main',
+    if configuration != {'schema': 1, 'repository': release.REPO, 'branch': 'main',
             'url': 'https://bsc.apps.bluegrain.org/'}:
         raise ValueError('Website destination differs from the reviewed release configuration.')
     if not re.fullmatch(r'v\d+\.\d+\.\d+', tag) or not re.fullmatch('[0-9a-f]{64}', expected):
         raise ValueError('Supply the immutable release tag and approved private manifest SHA-256.')
     env = website_environment()
     check_website(checkout, configuration, env)
-    release.private_repository()
+    release.trusted_repository()
     record = release.find_release(tag)
-    if record['draft'] and not dry_run:
-        raise ValueError('Publish the verified private candidate before making it available on the website.')
+    release.private_archive(record)
+    if channel not in (None, 'stable', 'preview'):
+        raise ValueError('Select the stable or preview public release channel.')
     with tempfile.TemporaryDirectory(prefix='bsc-website-release-') as temp:
         directory = Path(temp)
         directory.chmod(0o700)
@@ -122,6 +114,13 @@ def publish(tag, expected, checkout, *, dry_run=False):
         release.check_tag(tag, source)
         release.successful_run(manifest['workflowRunIds']['ci'], source, 'ci.yml')
         release.successful_run(manifest['workflowRunIds']['verification'], source, 'candidate.yml')
+        if dry_run:
+            # A promotion rehearsal deliberately does not write an approval.
+            stable = channel == 'stable' if channel is not None else not record['prerelease']
+        else:
+            stable = release.archive_approval(record, expected, source)
+            if channel is not None and stable != (channel == 'stable'):
+                raise ValueError('Requested public channel differs from the approved private archive.')
         payload = directory / 'public'
         public_hash = public_payload(private, payload, manifest)
         privacy = export_privacy(source, metadata)
@@ -139,7 +138,7 @@ def publish(tag, expected, checkout, *, dry_run=False):
         command = [sys.executable, checkout / 'scripts/publish.py', '--apk-directory', payload]
         if dry_run:
             command.append('--dry-run')
-        if not record['prerelease']:
+        if stable:
             command.append('--stable')
         output = run(command, cwd=checkout, env=env, timeout=1800)
         print(output.strip())
@@ -150,10 +149,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tag', required=True)
     parser.add_argument('--manifest-sha256', required=True)
-    parser.add_argument('--website-checkout', type=Path, required=True)
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--channel', choices=('stable', 'preview'), help='Require this public release channel; otherwise derive it from the archive approval.')
     args = parser.parse_args()
-    publish(args.tag, args.manifest_sha256, args.website_checkout.resolve(), dry_run=args.dry_run)
+    publish(args.tag, args.manifest_sha256, dry_run=args.dry_run, channel=args.channel)
 
 
 if __name__ == '__main__':

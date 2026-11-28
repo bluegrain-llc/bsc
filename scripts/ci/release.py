@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare immutable private candidates, seal upgrade evidence, and promote without rebuilding."""
+"""Keep full archives as drafts and approve verified bytes for public website releases."""
 import argparse
 import base64
 import json
@@ -11,12 +11,17 @@ import subprocess
 import tempfile
 from common import ROOT, PACKAGE, digest, module, policy, read, run, sdk, version, write, gradle, EXPECTED_REJECTIONS
 
-REPO = 'bluegrain-private/bsc'
+REPO = 'bluegrain-llc/bsc'
+REPO_ID = 1422669658
+HISTORICAL_REPOSITORIES = {REPO, 'bluegrain-private/bsc', 'dk-bluegrain/bsc'}
 updater = module('release_updater', 'scripts/update-app.py')
 packaging = module('release_packaging', 'scripts/check-play-release.py')
 
 
 def api(endpoint, method='GET', value=None):
+    if method in ('POST', 'PATCH', 'PUT') and re.fullmatch(r'releases(?:/\d+)?', endpoint):
+        if not isinstance(value, dict) or value.get('draft') is not True:
+            raise ValueError('Full release archives must remain private drafts; publish only the website payload.')
     command = ['gh', 'api', 'repos/' + REPO + '/' + endpoint, '--method', method]
     if value is None:
         return json.loads(run(command))
@@ -39,21 +44,65 @@ def pages(endpoint, key=None):
 def find_release(tag):
     # GitHub's by-tag endpoint exposes published releases; drafts are listed by
     # authenticated repository writers and addressed by their immutable release ID.
-    result = next((r for r in pages('releases?per_page=100') if r['tag_name'] == tag), None)
-    if result is None:
-        raise ValueError('Required private release draft or publication was not found.')
-    return result
+    matches = [r for r in pages('releases?per_page=100') if r['tag_name'] == tag]
+    if len(matches) != 1:
+        raise ValueError('Required unique private release archive was not found.')
+    return matches[0]
 
 
-def private_repository():
+def trusted_repository():
     info = json.loads(run(['gh', 'api', 'repos/' + REPO]))
-    if not info['private'] or info['default_branch'] != 'main' or os.environ.get('GITHUB_REPOSITORY', REPO) != REPO:
-        raise ValueError('Release operations require the configured private repository and main branch.')
+    if (info.get('id') != REPO_ID or info.get('full_name') != REPO or info.get('default_branch') != 'main'
+            or os.environ.get('GITHUB_REPOSITORY', REPO) != REPO
+            or os.environ.get('GITHUB_REPOSITORY_ID', str(REPO_ID)) != str(REPO_ID)):
+        raise ValueError('Release operations require the configured repository identity and main branch.')
+    return info
+
+
+def private_archive(record):
+    if (record.get('draft') is not True or not isinstance(record.get('tag_name'), str)
+            or not (record['tag_name'] == 'upgrade-baselines' or re.fullmatch(r'v\d+\.\d+\.\d+', record['tag_name']))):
+        raise ValueError('Full release and baseline archives must remain private drafts.')
+    return record
+
+
+def source_metadata(source, directory):
+    """Load the immutable source's policy/version while retaining the current signing identity."""
+    if not re.fullmatch('[0-9a-f]{40}', source):
+        raise ValueError('A full immutable app source commit is required.')
+    for name in ('release/baselines.json', 'release/version.json'):
+        target = directory / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(run(['git', 'show', source + ':' + name], cwd=ROOT))
+    selected = policy(directory)
+    if selected['certificateSha256'] != policy()['certificateSha256']:
+        raise ValueError('Website publication must preserve the existing distribution certificate.')
+    return selected, version(directory)
+
+
+def approval_body(source, expected, stable):
+    return dict(schema=1, status='approved-for-website', sourceSha=source,
+        manifestSha256=expected, stable=stable)
+
+
+def archive_approval(record, expected, source):
+    private_archive(record)
+    try:
+        approval = json.loads(record.get('body') or '')
+    except (json.JSONDecodeError, TypeError):
+        raise ValueError('Private archive has no matching website publication approval.') from None
+    if (not isinstance(approval, dict) or type(approval.get('stable')) is not bool
+            or approval != approval_body(source, expected, approval['stable'])
+            or record.get('prerelease') is not (not approval['stable'])):
+        raise ValueError('Private archive has no matching website publication approval.')
+    return approval['stable']
 
 
 def successful_run(run_id, sha, workflow):
     value = api(f'actions/runs/{int(run_id)}')
-    if (value['head_sha'] != sha or value['head_branch'] != 'main' or value['head_repository']['full_name'] != REPO
+    repositories = (value.get('repository', {}), value.get('head_repository', {}))
+    if (value['head_sha'] != sha or value['head_branch'] != 'main'
+            or any(r.get('id') != REPO_ID or r.get('full_name') not in HISTORICAL_REPOSITORIES for r in repositories)
             or value['path'] != '.github/workflows/' + workflow or value['conclusion'] != 'success'
             or value['status'] != 'completed' or (workflow == 'ci.yml' and value['event'] != 'push')):
         raise ValueError('Required workflow did not succeed for this exact trusted main source.')
@@ -77,6 +126,7 @@ def check_tag(tag, sha):
 
 
 def download(release, folder, *, asset=None):
+    private_archive(release)
     folder.mkdir(parents=True, exist_ok=True)
     names = [a['name'] for a in release['assets']]
     if len(names) != len(set(names)) or any(Path(n).name != n or not re.fullmatch(r'[A-Za-z0-9_.-]+', n) for n in names):
@@ -145,7 +195,7 @@ def validate_lock(folder, lock, sha, v, *, release_policy=None):
 
 
 def prepare(folder, sha, ci_run):
-    private_repository()
+    trusted_repository()
     successful_run(ci_run, sha, 'ci.yml')
     if run(['git', 'rev-parse', 'HEAD'], cwd=ROOT).strip() != sha:
         raise ValueError('Checkout is not the exact successful main source.')
@@ -159,6 +209,7 @@ def prepare(folder, sha, ci_run):
     releases = pages('releases?per_page=100')
     existing = next((r for r in releases if r['tag_name'] == tag), None)
     if existing:
+        private_archive(existing)
         check_tag(tag, sha)
         download(existing, folder)
         if not (folder / 'candidate-lock.json').exists():
@@ -171,6 +222,7 @@ def prepare(folder, sha, ci_run):
     for release in releases:
         if not release['tag_name'].startswith('v'):
             continue
+        private_archive(release)
         with tempfile.TemporaryDirectory(prefix='bsc-version-floor-') as temp:
             previous = Path(temp)
             download(release, previous, asset='candidate-lock.json')
@@ -196,12 +248,14 @@ def prepare(folder, sha, ci_run):
         raise ValueError('Distribution keystore secret is empty.')
     for b in policy()['baselines']:
         retained = find_release(b['releaseTag'])
+        private_archive(retained)
         if not any(a['name'] == b['asset'] for a in retained['assets']):
             raise ValueError('Required original baseline has not been imported privately.')
     # Ref creation fails on existing tags, even when there is no corresponding release.
     api('git/refs', 'POST', {'ref': 'refs/tags/' + tag, 'sha': sha})
     release = api('releases', 'POST', {'tag_name': tag, 'target_commitish': sha, 'name': tag + ' (verification pending)',
         'body': 'Private candidate archive. Promotion is blocked until release-manifest.json and upgrade reports exist.', 'draft': True, 'prerelease': True})
+    private_archive(release)
     folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='bsc-signing-') as temp:
         private = Path(temp)
@@ -238,6 +292,7 @@ def prepare(folder, sha, ci_run):
     lock = dict(schema=1, sourceSha=sha, version=v, package=PACKAGE, certificateSha256=policy()['certificateSha256'],
         apk=name, assets=assets, ciRunId=str(ci_run), buildRunId=os.environ['GITHUB_RUN_ID'])
     write(folder / 'candidate-lock.json', lock)
+    private_archive(find_release(tag))
     run(['gh', 'release', 'upload', tag, '--repo', REPO, *(folder / n for n in [*assets, 'candidate-lock.json'])])
     return lock
 
@@ -260,6 +315,7 @@ def evidence(folder, lock, run_id=None, *, release_policy=None):
 
 
 def seal(folder):
+    trusted_repository()
     lock = read(folder / 'candidate-lock.json')
     validate_lock(folder, lock, lock['sourceSha'], version())
     reports = evidence(folder, lock)
@@ -273,6 +329,7 @@ def seal(folder):
     (folder / 'SHA256SUMS').write_text(''.join(f'{value}  {name}\n' for name, value in sorted(sums.items())))
     tag = 'v' + lock['version']['versionName']
     current = find_release(tag)
+    private_archive(current)
     names = {a['name'] for a in current['assets']}
     additions = [*reports, 'release-manifest.json', 'SHA256SUMS']
     if names & set(additions):
@@ -316,32 +373,40 @@ def verify_bundle(folder, expected, *, release_policy=None):
 
 
 def promote(tag, expected, dry_run, stable=False):
-    private_repository()
+    trusted_repository()
     r = find_release(tag)
+    private_archive(r)
     with tempfile.TemporaryDirectory(prefix='bsc-promotion-') as temp:
-        folder = Path(temp)
+        root = Path(temp)
+        folder = root / 'archive'
         download(r, folder)
-        m = verify_bundle(folder, expected)
-        if tag != 'v' + m['version']['versionName']:
+        if digest(folder / 'release-manifest.json') != expected:
+            raise ValueError('Release manifest SHA-256 differs from the explicitly approved value.')
+        source = read(folder / 'release-manifest.json')['sourceSha']
+        selected, committed_version = source_metadata(source, root / 'source')
+        m = verify_bundle(folder, expected, release_policy=selected)
+        if tag != 'v' + committed_version['versionName'] or m['version'] != committed_version:
             raise ValueError('Tag and committed release version differ.')
         check_tag(tag, m['sourceSha'])
-        if read(ROOT / 'release/version.json') != m['version'] or run(['git', 'rev-parse', 'HEAD'], cwd=ROOT).strip() != m['sourceSha']:
-            raise ValueError('Promotion must use the exact candidate source and baseline policy.')
         successful_run(m['workflowRunIds']['ci'], m['sourceSha'], 'ci.yml')
         successful_run(m['workflowRunIds']['verification'], m['sourceSha'], 'candidate.yml')
-        name = tag if stable else tag + ' private preview'
-        channel = 'stable release' if stable else 'private preview'
-        if not r['draft']:
-            if (r['prerelease'] != (not stable) or r['name'] != name
-                    or r['body'] != (folder / 'RELEASE-NOTES.md').read_text()):
-                raise ValueError('Existing publication does not match the requested release channel.')
-            print('Already published ' + channel + ' matches the approved manifest and all bytes.')
+        desired = approval_body(source, expected, stable)
+        try:
+            previous = json.loads(r.get('body') or '')
+        except (json.JSONDecodeError, TypeError):
+            previous = None
+        if isinstance(previous, dict) and previous.get('status') == 'approved-for-website':
+            if archive_approval(r, expected, source) is not stable:
+                raise ValueError('Existing approval does not match the requested release channel.')
+            print('Existing website approval matches the verified bytes; archive remains a private draft.')
         elif dry_run:
             print('Promotion rehearsal passed; draft remains unpublished.')
         else:
-            api('releases/' + str(r['id']), 'PATCH', {'draft': False, 'prerelease': not stable, 'name': name,
-                'body': (folder / 'RELEASE-NOTES.md').read_text(), 'make_latest': 'true' if stable else 'false'})
-            print('Published the existing verified bytes as a ' + channel + '.')
+            api('releases/' + str(r['id']), 'PATCH', {'draft': True, 'prerelease': not stable,
+                'name': tag + ' (approved private archive)', 'body': json.dumps(desired, sort_keys=True)})
+            if archive_approval(find_release(tag), expected, source) is not stable:
+                raise ValueError('Website approval outcome did not reconcile; inspect the retained draft.')
+            print('Approved verified bytes for the website; full archive remains a private draft.')
 
 
 def main():
@@ -357,7 +422,7 @@ def main():
     promote_p.add_argument('--tag', required=True)
     promote_p.add_argument('--manifest-sha256', required=True)
     promote_p.add_argument('--dry-run', action='store_true')
-    promote_p.add_argument('--stable', action='store_true', help='Publish a stable release and mark it Latest.')
+    promote_p.add_argument('--stable', action='store_true', help='Approve the website copy as a stable public release.')
     a = p.parse_args()
     if a.command == 'prepare':
         prepare(a.directory, a.source, a.ci_run)

@@ -149,7 +149,7 @@ the original frames. `--chapter overview` renders one preview. For new captures,
 rebuild all original media, commit the source export, and pass that commit with
 `--source-ref`. Partial raw/caption regeneration over narrated exports is blocked
 because it would mix timelines. Voice selection, free alternatives and editing
-rules are recorded in [VIDEO-SCRIPTS.md](VIDEO-SCRIPTS.md#narrated-presentation).
+rules are recorded in [VIDEO-SCRIPTS.md](../VIDEO-SCRIPTS.md#narrated-presentation).
 
 `docs/media/provenance.json` records the final capture source, script and exact
 QA APK digests. The release APK source commit is recorded separately when the

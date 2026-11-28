@@ -115,7 +115,7 @@ tracks and 133 synchronized cues per language (931 total). Ordered transcripts
 match every timed cue, including consequential actions repeated in distinct flows.
 Edge neural voices use `edge-tts==7.3.1`; no paid account/API key was used. Visitors
 receive pre-rendered local media in the selected language after Play. Reproduction
-is documented in [VIDEO-SCRIPTS.md](VIDEO-SCRIPTS.md#narrated-presentation) and
+is documented in [VIDEO-SCRIPTS.md](../VIDEO-SCRIPTS.md#narrated-presentation) and
 [README.md](README.md).
 
 The voiced English overview is 1.17 MB; the largest narrated file is 2.12 MB.
@@ -275,8 +275,8 @@ authorization, current live compatibility, real owner-device SMS consent and
 owner-account validation remain unresolved. No independent legal/native-speaker
 certification or Google Play submission is claimed.
 
-Machine-readable results: [verification.json](docs/verification.json).
-Repeatable commands: [README.md](README.md) and [VIDEO-SCRIPTS.md](VIDEO-SCRIPTS.md).
+Machine-readable results: [verification.json](../docs/verification.json).
+Repeatable commands: [README.md](README.md) and [VIDEO-SCRIPTS.md](../VIDEO-SCRIPTS.md).
 
 ## Historical video loading and size audit
 

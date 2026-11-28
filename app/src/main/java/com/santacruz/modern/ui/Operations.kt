@@ -207,7 +207,7 @@ fun ReviewScreen(vm: AppViewModel, state: BankState) {
 @Composable
 fun ReceiptScreen(receipt: Receipt, state: BankState, onFinish: () -> Unit) {
     val source = state.accounts.find { it.id == receipt.sourceAccountId }
-    Page(message(R.string.msg_everything_ready), message(R.string.msg_test_operation_completed)) {
+    Page(message(R.string.msg_test_operation_completed)) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(74.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
             LocalizedIcon(Icons.Default.Check, null, tint = Forest, modifier = Modifier.size(36.dp))
         }

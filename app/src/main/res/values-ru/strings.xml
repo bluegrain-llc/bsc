@@ -1101,7 +1101,7 @@
     <string name="msg_the_request_may_have_been_completed_do_not_send">Запрос мог быть выполнен. Не отправляйте его снова с этого экрана. Откройте операции по счёту списания и проверьте номер операции или свяжитесь с банком.</string>
     <!-- Context: Retained legacy plain-text receipt export resource after PDF receipts replaced text sharing. Display: Unused by the app; retained for compiled translation regression checks. Source: unused; legacy receipt text. Args: none. -->
     <string name="msg_share_reference_received">Поделиться полученным номером операции</string>
-    <!-- Context: Live transfer/payment unknown outcome with a reference received from the bank. PDF usage: Receipt preview text alternative and selectable-text exported PDF; keep bank/user values and demo/unresolved/settlement meaning intact. Display: Android share chooser title for the uncertain-reference text; outcome remains unconfirmed even though the reference itself was received. Source: ui/ReceiptPdf.kt:146, ui/LiveTransferScreen.kt:425. Args: none. -->
+    <!-- Context: Live transfer/payment unknown outcome with a valid reference received from the bank. Display: PDF document heading and preview text alternative; the operation outcome remains unconfirmed even though the reference was received. Source: ui/LiveTransferScreen.kt:435, ui/ReceiptPdf.kt:133. Args: none. -->
     <string name="msg_bank_reference_to_be_confirmed">Номер операции в банке требует подтверждения</string>
     <!-- Context: Retained legacy plain-text receipt export resource after PDF receipts replaced text sharing. Display: Unused by the app; retained for compiled translation regression checks. Source: unused; legacy receipt text. Args: none; preserve the literal line break and final space using Android quote delimiters. -->
     <string name="msg_result_pending_reconciliation_reference_received">"РЕЗУЛЬТАТ ОЖИДАЕТ СВЕРКИ\nПолучен номер операции: "</string>
@@ -1111,7 +1111,7 @@
     <string name="msg_reference_received_from_bank">Номер операции, полученный от банка</string>
     <!-- Context: Live transfer/payment result is unknown and the duplicate-submission guard remains active. Display: Page subtitle instructs checking existing account transactions before another operation request; never suggests sending the history rows again. Source: ui/LiveTransferScreen.kt:412. Args: none. -->
     <string name="msg_review_your_movements_before_sending_again">Проверьте операции по счёту перед повторной отправкой.</string>
-    <!-- Context: Live transfer and payment flow. PDF usage: Receipt preview text alternative and selectable-text exported PDF; keep bank/user values and demo/unresolved/settlement meaning intact. Display: Android share-sheet title/subject for the corresponding CSV, reference, receipt or account QR export. Preserve demo/uncertain-result distinctions. Source: ui/ReceiptPdf.kt:146, ui/LiveTransferScreen.kt:391, ui/LiveTransferScreen.kt:406. -->
+    <!-- Context: Live transfer/payment response with bank receipt evidence. Display: Parent result-page heading and PDF document heading, also included in the preview text alternative. Receipt evidence does not establish final settlement. Source: ui/LiveTransferScreen.kt:411, ui/LiveTransferScreen.kt:418, ui/ReceiptPdf.kt:133. Args: none. -->
     <string name="msg_bank_receipt">Банковская квитанция</string>
     <!-- Context: Retained legacy plain-text receipt export resource after PDF receipts replaced text sharing. Display: Unused by the app; retained for compiled translation regression checks. Source: unused; legacy receipt text. Args: none. -->
     <string name="msg_response_code">"\nКод ответа: "</string>
@@ -1441,10 +1441,8 @@
     <string name="msg_testing_commission">Тестовая комиссия</string>
     <!-- Context: Completed demo operation receipt. PDF usage: Receipt preview text alternative and selectable-text exported PDF; keep bank/user values and demo/unresolved/settlement meaning intact. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/ReceiptPdf.kt:146, ui/Operations.kt:221. -->
     <string name="msg_test_reference">Тестовый номер</string>
-    <!-- Context: Completed demo operation receipt. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/Operations.kt:210. -->
+    <!-- Context: Completed demo operation receipt after explicit test authorization. Display: Page heading stating that the fictional operation completed; retain the test-mode outcome. Source: ui/Operations.kt:210. -->
     <string name="msg_test_operation_completed">Тестовая операция завершена.</string>
-    <!-- Context: Completed demo operation receipt. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/Operations.kt:210. -->
-    <string name="msg_everything_ready">Всё готово!</string>
     <!-- Context: Demo operation review and test-code authorization. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/Operations.kt:201. -->
     <string name="msg_saving_operation">Сохранение операции…</string>
     <!-- Context: Demo operation review and test-code authorization. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/Operations.kt:197. -->

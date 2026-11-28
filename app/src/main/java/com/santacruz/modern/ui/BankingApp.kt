@@ -396,7 +396,7 @@ fun MoreScreen(state: BankState, onExtra: (String) -> Unit, onLogout: () -> Unit
 fun InformationScreen(type: String, onBack: () -> Unit, onLive: (() -> Unit)? = null) {
     val context = LocalContext.current
     when (type) {
-        "connection" -> Page(message(R.string.msg_connection), message(R.string.msg_your_account_here_or_in_bsc_online), onBack) {
+        "connection" -> Page(message(R.string.msg_connection), onBack = onBack) {
             InfoBanner(message(R.string.msg_you_are_using_test_data_no_balance_shown_comes))
             SectionTitle(message(R.string.msg_online_banking))
             LocalizedText(message(R.string.msg_open_the_official_banco_santa_cruz_portal_in_your), color = Muted)

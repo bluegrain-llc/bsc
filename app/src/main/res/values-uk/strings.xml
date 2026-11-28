@@ -705,8 +705,6 @@
     <string name="msg_online_banking">Інтернет-банкінг</string>
     <!-- Context: Demo connection, privacy, security and help pages. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/BankingApp.kt:393. -->
     <string name="msg_you_are_using_test_data_no_balance_shown_comes">Ви використовуєте тестові дані. Жоден показаний баланс не походить із вашого банківського рахунку.</string>
-    <!-- Context: Demo connection, privacy, security and help pages. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:392. -->
-    <string name="msg_your_account_here_or_in_bsc_online">Ваш рахунок — тут або в BSC en Línea.</string>
     <!-- Context: Demo More menu; Demo connection, privacy, security and help pages. Display: Settings/help navigation label and destination heading. Keep the same wording in the menu and on its page. Source: ui/BankingApp.kt:378, ui/BankingApp.kt:392. -->
     <string name="msg_connection">Підключення</string>
     <!-- Context: Demo More menu. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/BankingApp.kt:384. Args: %1$s = app version number. -->

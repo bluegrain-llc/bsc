@@ -55,11 +55,7 @@ fun FirstUseNotice(onAccepted: () -> Boolean) {
             Page(message(R.string.msg_this_is_not_an_official_bank_app), message(R.string.msg_before_you_start)) {
                 LanguageSetting()
                 LocalizedIcon(Icons.Default.Info, null, Modifier.size(48.dp), tint = Forest)
-                LocalizedText(message(R.string.msg_it_was_created_by_a_single_developer_who_wanted),
-                    style = MaterialTheme.typography.bodyLarge)
-                LocalizedText(message(R.string.msg_i_have_put_my_best_effort_into_offering_a),
-                    style = MaterialTheme.typography.bodyLarge)
-                LocalizedText(message(R.string.msg_is_something_missing_share_your_suggestions_in_a_review),
+                LocalizedText(message(R.string.notice_independent_disclosure),
                     style = MaterialTheme.typography.bodyLarge)
                 OutlinedButton(onClick = { termsOpened = true; termsOpen = true },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("terms-open")) {

@@ -1165,7 +1165,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 }
             } else if (faqOpen) {
                 item {
-                    LiveIntro(message(R.string.msg_we_are_here_to_help_you), message(R.string.msg_responses_from_banco_santa_cruz))
+                    LiveIntro(message(R.string.msg_bank_faq), message(R.string.msg_responses_from_banco_santa_cruz))
                     Spacer(Modifier.height(20.dp))
                     OutlinedTextField(
                         value = faqSearch,

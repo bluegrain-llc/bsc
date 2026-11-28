@@ -819,8 +819,6 @@
     <string name="msg_all_accounts">All accounts</string>
     <!-- Context: Demo transaction history with search and filters. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/BankingApp.kt:254. -->
     <string name="msg_search_movements">Search transactions</string>
-    <!-- Context: Demo transaction history with search and filters. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:253. -->
-    <string name="msg_every_movement_clearly">Every transaction at a glance.</string>
     <!-- Context: Demo home: account cards, card summary and recent transactions. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/BankingApp.kt:239. -->
     <string name="msg_dummy_data_saved_on_this_device">Dummy data saved on this device.</string>
     <!-- Context: Demo home: account cards, card summary and recent transactions. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:231. -->

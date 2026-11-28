@@ -258,7 +258,7 @@ fun HistoryScreen(state: BankState, hidden: Boolean, onTransaction: (String) -> 
         (accountId.isBlank() || accountId == it.accountId) && (kind.isBlank() || kind == it.kind.name) &&
             (search.isBlank() || "${it.title} ${it.detail} ${it.reference}".contains(search, ignoreCase = true))
     }
-    Page(message(R.string.msg_movements), message(R.string.msg_every_movement_clearly)) {
+    Page(message(R.string.msg_movements)) {
         OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_search_movements)) },
             leadingIcon = { LocalizedIcon(Icons.Default.Search, null) }, singleLine = true, shape = RoundedCornerShape(16.dp))
         AccountPicker(message(R.string.msg_account), accountId, listOf(AccountPickerOption("", message(R.string.msg_all_accounts), "", "")) +

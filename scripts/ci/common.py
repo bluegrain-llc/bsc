@@ -52,9 +52,9 @@ def version(root=ROOT):
     return value
 
 
-def policy():
+def policy(root=ROOT):
     import re
-    value = read(ROOT / 'release/baselines.json')
+    value = read(root / 'release/baselines.json')
     if (value['schema'] != 1 or value['package'] != PACKAGE or not value['baselines']
             or not re.fullmatch('[0-9a-f]{64}', value['certificateSha256'])
             or type(value['ownerBuildFloor']) is not int or value['ownerBuildFloor'] < 1):

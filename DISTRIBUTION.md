@@ -1,6 +1,6 @@
 # Distribution boundaries
 
-The private `dk-bluegrain/bsc` repository owns the application, committed release
+The private `bluegrain-private/bsc` repository owns the application, committed release
 version, automated checks, private APK candidates and explicit release promotion.
 Follow [publishing/UPDATES.md](publishing/UPDATES.md) for setup, source reconciliation,
 baseline maintenance, release recovery and guarded owner updates.
@@ -17,10 +17,20 @@ non-debuggable packaging and the existing distribution certificate. Play `releas
 signing remains independent. The `demo` package is separate and offline. Ordinary
 CI has no private key/configuration and cannot prepare a live distribution.
 
-The public showcase, fictional videos and historical public APK releases belong
-to `dk-bluegrain/bsc-pages`. Website updates, media capture/publication and Google
-Play delivery are outside this private pipeline. No source or CI change here
-implicitly publishes any website or public APK.
+The public website at https://bsc.apps.bluegrain.org/ belongs to
+`bluegrain-private/bsc-pages`. Distribution is through its signed APK downloads;
+this process does not submit an app to Google Play. Promotion verifies the private
+archive, then publishes an allowlisted public copy and updates the website.
+The website verifies actual APK signatures against the retained distribution
+certificate before publishing assets or download links. Historical signed demo
+downloads retain their own version, tag and checksum.
+
+Private signing inputs, configuration files, signed test instrumentation and
+upgrade reports remain in the private pipeline. Only the application APK,
+release notes, a public release manifest and checksums cross the public handoff.
+Website/media-only updates reuse immutable signed APK assets. See
+[publishing/UPDATES.md](publishing/UPDATES.md#signed-website-publication) for the
+cross-repository token, rehearsal and recovery commands.
 
 Never replace an owner's installed application using historical build/install
 scripts. Use the verified release APK and pinned manifest with `update-app.py`;

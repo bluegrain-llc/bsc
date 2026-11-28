@@ -86,8 +86,9 @@ Code 46 is consumed; the next committed candidate is **1.12.18 (47)**.
 workspace retained 1.11.0 plus local changes; GitHub/distribution retained 1.12.x.
 Application and feature contracts are reconciled here, including SMS consent,
 card disclosure, all seven languages, account-source selection and picker work.
-The adjacent checkout and its outstanding edits are preserved. Public website,
-media publication and Google Play remain separate. Changes must enter the private
+The adjacent checkout and its outstanding edits are preserved. The public signed
+APK website has an explicit promotion handoff; media production remains separate.
+This process does not publish to Google Play. Changes must enter the private
 repository through a PR based on its existing `main`; do not force-push the older
 local history over GitHub.
 
@@ -292,7 +293,7 @@ payload/report hash, tested baseline records and CI/build/verification run IDs.
 It contains no private configuration or credentials. The manifest hash printed by
 the trusted job is the explicit promotion input.
 
-Dispatch **Promote private release** on `main` with the release tag and expected
+Dispatch **Promote signed website release** on `main` with the release tag and expected
 manifest SHA-256. Keep `stable=true` for a stable release marked Latest; select
 `stable=false` only for an explicitly requested preview. Leave `dry_run=true`
 for the first rehearsal. Validation checks
@@ -305,7 +306,77 @@ same tag/hash/channel and `dry_run=false` for the single explicit publishing ste
 Promotion publishes the existing private draft in the selected channel. It never
 builds or signs. A published retry succeeds only if source, selected channel,
 notes and every asset still match. The APK is therefore byte-for-byte the tested archived APK.
-This implementation does not publish a public website release or upload to Play.
+Successful promotion continues with **Publish signed APK to website**, described
+below. It copies the same verified APK bytes; it does not upload to Google Play.
+
+## Signed website publication
+
+The public destination is **https://bsc.apps.bluegrain.org/**, served from
+`bluegrain-private/bsc-pages` on `main:/docs`. `release/website.json` pins the
+destination. The site source generates its `CNAME`, canonical and language URLs
+for this domain. Spaceship DNS needs a CNAME with host `bsc.apps` and target
+`bluegrain-private.github.io`; the DNS value has no protocol or repository path.
+Configure the Pages domain and DNS before enabling HTTPS enforcement.
+
+Configure `BSC_WEBSITE_TOKEN` in this private repository. Prefer a fine-grained
+GitHub token restricted to `bluegrain-private/bsc-pages`, with Contents and Pages
+write permissions and metadata read access. An explicitly authorized existing
+GitHub CLI credential can also be reused; its original scopes remain unchanged. The token permits immutable Release asset
+publication, a website source push and Pages deployment. It is separate from the
+distribution signing key and is never included in the public release.
+
+```sh
+gh secret set BSC_WEBSITE_TOKEN --repo bluegrain-private/bsc
+```
+
+Promotion passes the immutable tag and approved private manifest hash to the
+website job. The job checks the original source's committed version and baseline
+policy, full private asset hashes, actual APK signature/package/version/packaging,
+signed upgrade evidence and the exact successful CI/candidate runs. Baseline
+changes on later `main` revisions do not relabel an older release's evidence.
+The website job receives no signing key and does not build or sign another APK.
+
+The public payload contains exactly the application APK, `RELEASE-NOTES.md`,
+`release-manifest.json` and `SHA256SUMS`. Its sanitized manifest records the
+version, app source, package, certificate and public payload hashes. Test APKs,
+private upgrade reports, locks and private configuration files are excluded.
+The website independently runs `apksigner` and APK manifest checks against its
+pinned certificate for every advertised edition before any public mutation.
+
+The importer updates the live download and copies all seven privacy pages from
+the released app source. Historical demo downloads and installation/video capture
+provenance keep their original versions and tags. The site is generated and
+checked, then its prepared commit is published only after matching public APK
+assets are available. Existing release assets are compared and never overwritten.
+Unsigned, changed, wrong-key, debuggable, downgraded or mismatched APKs block the
+handoff. Publication verifies anonymously served site files and APK hashes.
+
+The first promotion rehearsal uses `dry_run=true`; neither private promotion nor
+website rehearsal publishes. The separate **Publish signed APK to website**
+workflow can also rehearse or recover an already promoted private release without
+building or signing it again. Keep its default `dry_run=true` for review, then
+use the same tag and approved manifest hash with `dry_run=false` to publish.
+An interrupted handoff is resumed by reconciling the existing public release and
+website state. Never delete a reservation, overwrite an asset or move a tag to
+bypass a failure. If private promotion succeeded but website publication failed,
+rerun only the website handoff with the same verified inputs.
+
+The same process can run locally with the existing GitHub CLI login and Android
+SDK tools. Use a clean website checkout matching its remote `main`; the command
+prepares a local website commit during its rehearsal and makes no remote writes:
+
+```sh
+python3 scripts/ci/publish-website.py --tag v1.12.18 \
+  --manifest-sha256 APPROVED_PRIVATE_MANIFEST_SHA256 \
+  --website-checkout /private/clean-bsc-pages --dry-run
+```
+
+Review the prepared diff before publication. A second run requires a fresh clean
+checkout at remote `main`, or a verified recovery of the prepared state; preserve
+any existing edits. Remove `--dry-run` to perform the authorized handoff. The
+private release's preview/stable channel is preserved. Registration of package
+names and signing certificates in Google Console remains a separate account
+step; a valid signature does not remove Android's install-source permission.
 
 ## Owner installation
 

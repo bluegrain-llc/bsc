@@ -1435,8 +1435,6 @@
     <string name="msg_no_real_money_will_be_moved_this_authorization_only">Es wird kein echtes Geld bewegt. Durch diese Berechtigung werden lediglich die fiktiven Daten auf dem Gerät verändert.</string>
     <!-- Context: Demo operation review and test-code authorization. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/Operations.kt:191. -->
     <string name="msg_test_total">Testsumme</string>
-    <!-- Context: Demo operation review and test-code authorization. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/Operations.kt:181. -->
-    <string name="msg_one_last_look_before_confirming">Ein letzter Blick vor der Bestätigung.</string>
     <!-- Context: Demo service/card payment entry. Display: Demo paid-services list row. Checkmark and wording indicate payment only in the fictional local data. Source: ui/Operations.kt:169. Args: %1$s = service provider name. -->
     <string name="msg_paid_on_trial">✓ %1$s · Im Testmodus bezahlt</string>
     <!-- Context: Demo service/card payment entry. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/Operations.kt:168. -->

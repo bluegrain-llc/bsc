@@ -179,7 +179,7 @@ fun ReviewScreen(vm: AppViewModel, state: BankState) {
     var code by rememberSaveable(pending) { mutableStateOf("") }
     val focus = LocalFocusManager.current
     val transfer = pending is PendingOperation.Transfer
-    Page(if (transfer) message(R.string.msg_review_transfer) else message(R.string.msg_review_payment), message(R.string.msg_one_last_look_before_confirming), vm::cancelPending) {
+    Page(if (transfer) message(R.string.msg_review_transfer) else message(R.string.msg_review_payment), onBack = vm::cancelPending) {
         LocalizedText(Money.format(pending.amountMinor, source.currency), style = MaterialTheme.typography.headlineLarge)
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
             Column(Modifier.fillMaxWidth().padding(20.dp)) {

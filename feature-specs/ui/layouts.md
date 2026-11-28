@@ -297,7 +297,6 @@ flowchart TD
 | <a id="accounts-other-cards"></a>accounts-other-cards | accounts-root | [Journey boundary](glossary.md#c-boundary) | [List](glossary.md#w-list) | [Open another journey](glossary.md#a-other) | [Cards](glossary.md#s-cards); unlinked cards, when supplied. | always |
 | <a id="accounts-recipients"></a>accounts-recipients | accounts-root | [Recipients](glossary.md#c-recipients) | [Named section](glossary.md#w-section) | — | [Recipients](glossary.md#c-recipients); visible final entry-group heading after the [account catalogue](glossary.md#c-account). | always |
 | <a id="accounts-beneficiaries"></a>accounts-beneficiaries | accounts-recipients | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Journey boundary](glossary.md#c-boundary) | always |
-| <a id="accounts-independent"></a>accounts-independent | accounts-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
 | <a id="accounts-feedback"></a>accounts-feedback | accounts-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
 <!-- ui-diagram:accounts:start -->
@@ -330,8 +329,7 @@ flowchart TD
     n24["Journey boundary"]
     n25["Recipients"]
     n26["Journey boundary"]
-    n27["Independent-app consent"]
-    n28["Request feedback"]
+    n27["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -359,7 +357,6 @@ flowchart TD
     n0 --> n25
     n25 --> n26
     n0 --> n27
-    n0 --> n28
 ```
 
 | Node | Reference |
@@ -391,8 +388,7 @@ flowchart TD
 | n24 | [accounts-other-cards](#accounts-other-cards) · [Journey boundary](glossary.md#c-boundary) · [List](glossary.md#w-list) |
 | n25 | [accounts-recipients](#accounts-recipients) · [Recipients](glossary.md#c-recipients) · [Named section](glossary.md#w-section) |
 | n26 | [accounts-beneficiaries](#accounts-beneficiaries) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n27 | [accounts-independent](#accounts-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n28 | [accounts-feedback](#accounts-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n27 | [accounts-feedback](#accounts-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:accounts:end -->
 
 ## details

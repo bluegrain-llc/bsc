@@ -123,7 +123,7 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
             amount = initial?.let { BigDecimal.valueOf(it, 2).toPlainString() } ?: ""
         }
     }
-    Page(message(R.string.msg_payments), message(R.string.msg_your_commitments_up_to_date)) {
+    Page(message(R.string.msg_payments)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = type == "services", onClick = { type = "services"; vm.clearError() }, label = { LocalizedText(message(R.string.msg_services)) }, leadingIcon = { LocalizedIcon(Icons.Default.ReceiptLong, null, Modifier.size(17.dp)) })
             FilterChip(selected = type == "cards", onClick = { type = "cards"; vm.clearError() }, label = { LocalizedText(message(R.string.msg_my_cards)) }, leadingIcon = { LocalizedIcon(Icons.Default.CreditCard, null, Modifier.size(17.dp)) })

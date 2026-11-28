@@ -833,8 +833,6 @@
     <string name="msg_hide_balances">Ocultar saldos</string>
     <!-- Context: Demo home: account cards, card summary and recent transactions; Live login, accounts and history. Display: Privacy/reveal toggle label or icon accessibility description. Name the action available now, not the current visibility state. Source: ui/BankingApp.kt:202, ui/LiveBankScreen.kt:1021. -->
     <string name="msg_show_balances">Mostrar saldos</string>
-    <!-- Context: Demo home: account cards, card summary and recent transactions. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/BankingApp.kt:198. -->
-    <string name="msg_everything_in_its_place">Tudo em seu lugar.</string>
     <!-- Context: Demo settings and live banking overflow/logout confirmation. Display: Menu item requests logout confirmation; the confirmation action closes the session. Does not delete remembered credentials or reset bank data. Source: ui/BankingApp.kt:170, ui/LiveBankScreen.kt:845, ui/LiveBankScreen.kt:1036. Args: none. -->
     <string name="msg_sign_out">Sair</string>
     <!-- Context: Demo accounts, history and settings. Display: Confirmation-dialog action for signing out or resetting demo data. Do not confuse logout with deleting saved credentials. Source: ui/BankingApp.kt:169. -->

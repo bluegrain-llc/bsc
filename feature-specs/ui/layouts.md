@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="notice-root"></a>notice-root | — | [Independent-app notice](glossary.md#p-notice) | [Page](glossary.md#w-page) | — | [Independent-app notice](glossary.md#p-notice) | always |
 | <a id="notice-language"></a>notice-language | notice-root | [Language](glossary.md#c-language) | [Button](glossary.md#w-button) | [Choose language](glossary.md#a-language) | [Language](glossary.md#c-language) | always |
-| <a id="notice-explanation"></a>notice-explanation | notice-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
+| <a id="notice-explanation"></a>notice-explanation | notice-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent); independent-project disclosure without bank sponsorship or endorsement. | always |
 | <a id="notice-terms"></a>notice-terms | notice-root | [Independent-app consent](glossary.md#c-consent) | [Button](glossary.md#w-button) | [Open terms](glossary.md#a-open-terms) | [Independent-app consent](glossary.md#c-consent) | always |
 | <a id="notice-privacy"></a>notice-privacy | notice-root | [Privacy policy](glossary.md#c-privacy) | [Button](glossary.md#w-button) | [Open privacy](glossary.md#a-privacy) | [Privacy policy](glossary.md#c-privacy) | always |
 | <a id="notice-agree"></a>notice-agree | notice-root | [Independent-app consent](glossary.md#c-consent) | [Checkbox](glossary.md#w-check) | [Toggle choice](glossary.md#a-toggle) | [Independent-app consent](glossary.md#c-consent); enabled after [Open terms](glossary.md#a-open-terms). | always |

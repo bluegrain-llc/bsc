@@ -269,7 +269,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
             is LiveBeneficiaryResult.Review -> {
                 val review = current.review
                 val deleting = review.operation == LiveBeneficiaryOperation.DELETE
-                Page(if (deleting) message(R.string.msg_delete_beneficiary) else message(R.string.msg_review_recipient), message(R.string.msg_your_bank_account_details), onBack = ::editAgain) {
+                Page(if (deleting) message(R.string.msg_delete_beneficiary) else message(R.string.msg_review_recipient), onBack = ::editAgain) {
                     if (review.beneficiary != null) BeneficiaryRow(review.beneficiary, null)
                     review.draft?.let { draft ->
                         if (draft.kind == LiveBeneficiaryKind.OTHER_BANK && review.validated == null) InfoBanner(message(R.string.msg_the_name_and_id_of_this_recipient_are_data))
@@ -364,7 +364,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
             }
             is LiveBeneficiaryResult.Contract -> BeneficiaryContract(current, busy, error, ::leave,
                 { request(message(R.string.msg_loading_bank_terms)) { service.contractTerms() } }, { request(message(R.string.msg_confirming_acceptance_with_the_bank)) { service.acceptContract() } })
-            is LiveBeneficiaryResult.Completed -> Page(message(R.string.msg_bank_response), message(R.string.msg_beneficiary_management), onBack = ::leave) {
+            is LiveBeneficiaryResult.Completed -> Page(message(R.string.msg_bank_response), onBack = ::leave) {
                 LocalizedText(if (current.operation == LiveBeneficiaryOperation.DELETE) message(R.string.msg_the_bank_responded_to_the_recipient_s_deletion) else message(R.string.msg_the_bank_responded_to_the_recipient_s_registration), style = MaterialTheme.typography.titleLarge)
                 current.bankCode?.let { DetailLine(message(R.string.msg_bank_response_code), it) }
                 if (current.partial) InfoBanner(message(R.string.msg_the_result_includes_different_answers_for_several_records_review))
@@ -376,7 +376,6 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                         Modifier.testTag("live-beneficiaries-transfer"), enabled = !busy)
                 }
                 LargeButton(message(R.string.msg_back_to_my_accounts), ::leave)
-                LocalizedText(message(R.string.msg_recipient_lists_are_consulted_again_when_opening_this_section), color = Muted, style = MaterialTheme.typography.bodySmall)
             }
             is LiveBeneficiaryResult.Unknown -> Page(message(R.string.msg_result_to_be_confirmed), message(R.string.msg_do_not_repeat_the_procedure_without_checking_the_bank), onBack = ::leave) {
                 ErrorBanner(current.message)
@@ -401,7 +400,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
             }
             else -> {
                 if (adding) {
-                    Page(message(R.string.msg_new_beneficiary), message(R.string.msg_recipient_of_your_bank_account), onBack = ::cancelAdding) {
+                    Page(message(R.string.msg_new_beneficiary), onBack = ::cancelAdding) {
                         if (initialRecipient != null) InfoBanner(message(R.string.msg_data_received_from_a_code_check_bank_account_type))
                         BeneficiaryKinds(kind, !busy) { selected ->
                             service.cancel(); result = service.snapshot(); kind = selected; options = null; bankKey = ""; accountTypeKey = ""; currencyKeys = emptySet(); identificationKey = ""; error = null

@@ -509,6 +509,31 @@ class AccountSourceScreenTest {
         } finally { gate.complete(Unit) }
     }
 
+    @Test fun filteredPendingDestinationWaitsForItsOwnCategoryBeforeOpening() {
+        val gate = CompletableDeferred<Unit>()
+        val bank = Bank(delayedRoute = "getAccountsThirdPartyPayees", readGate = gate)
+        try {
+            launch(bank)
+            compose.waitUntil(5_000) { bank.routes.contains("getAccountsThirdPartyPayees") }
+            compose.onNodeWithTag("live-transfer-amount").assertExists()
+            compose.onNodeWithText("Banco Santa Cruz").performScrollTo().performClick()
+            pickerInput("live-transfer-destination").performScrollTo().performClick()
+            compose.onNodeWithText("No hay opciones disponibles").assertDoesNotExist()
+            compose.onAllNodes(hasText("Fictional destination", substring = true) and hasClickAction()).assertCountEquals(0)
+            compose.onNodeWithTag("live-transfer-options-loading").performScrollTo().assertIsDisplayed()
+            assertEquals(0, bank.completedDelayedReads)
+            gate.complete(Unit)
+            compose.waitUntil(5_000) {
+                compose.onAllNodes(hasText("Fictional destination", substring = true) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+            pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
+            assertEquals(1, bank.routes.count { it == "getAccountsThirdPartyPayees" })
+            assertTrue(bank.quotes.isEmpty())
+            assertFalse(bank.routes.contains("submitTransaction"))
+        } finally { gate.complete(Unit) }
+    }
+
     @Test fun completedChoicesAndAmountStayUsableWhileAnotherCategoryLoads() {
         val gate = CompletableDeferred<Unit>()
         val bank = Bank(delayedRoute = "getAccountsThirdPartyPayees", readGate = gate)

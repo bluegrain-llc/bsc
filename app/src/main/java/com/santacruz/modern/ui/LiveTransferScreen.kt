@@ -523,7 +523,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                         }
                                         error = null; selectionError = null; selectedBalance = null; balanceError = null
                                     } },
-                                    Modifier.weight(1f).testTag("$tagPrefix-destination"), ready = if (paymentMode) options != null else contexts.isNotEmpty(), onLoad = ::openPicker, enabled = !busy)
+                                    Modifier.weight(1f).testTag("$tagPrefix-destination"), ready = if (paymentMode) options != null else destinationContexts.isNotEmpty(), onLoad = ::openPicker, enabled = !busy)
                                 if (!paymentMode) IconButton(onClick = {
                                     focus.clearFocus()
                                     optionsLoadJob?.cancel()

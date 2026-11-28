@@ -1,6 +1,7 @@
 package com.santacruz.modern.ui
 
 import com.santacruz.modern.i18n.spanish
+import com.santacruz.modern.i18n.joinedText
 import com.santacruz.modern.data.Account
 import com.santacruz.modern.data.Currency
 import com.santacruz.modern.network.LiveParty
@@ -11,6 +12,42 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AccountPickerTest {
+    @Test fun packedOwnAccountLabelRemovesRepeatedHolderAndExactFormattedIdentity() {
+        val account = Account("fictional", "Alex Rivera / ALEX RIVERA / 000-123 456 / DOP / RD$",
+            "00123456", Currency.DOP, 12345)
+        assertEquals("Alex Rivera", accountDisplayName(account).spanish())
+        assertEquals("Alex Rivera · •••• 123456", ownAccountOption(account.id, account).title.spanish())
+        assertEquals("Alex Rivera / ALEX RIVERA / 000-123 456 / DOP / RD$", account.name)
+        assertEquals("Alex Rivera · 99123456", bankDisplayLabel("Alex Rivera/99123456", account.number))
+        assertEquals("Alex Rivera · Joint holder", bankDisplayLabel("Alex Rivera/Joint holder"))
+        assertEquals("Alex Rivera · ABC123", bankDisplayLabel("Alex Rivera/ABC123", "abc123"))
+        val party = LiveParty(buildJsonObject {
+            put("number", account.number); put("currency", "RD$"); put("alias", account.name)
+        })
+        assertEquals("Alex Rivera · •••• 123456", liveAccountOption("payer", party, own = true).title.spanish())
+        assertEquals("Alex Rivera · •••• 3456 · RD$", livePartySummary(party))
+    }
+
+    @Test fun nestedSearchTextIsRenderedOnceAndEmptyQueryDoesNotReadIt() {
+        var renders = 0
+        val leaf = object : CharSequence {
+            override fun toString(): String {
+                check(++renders <= 20) { "Search repeatedly rendered nested account text" }
+                return "María Pérez 123456 DOP"
+            }
+            override val length get() = toString().length
+            override fun get(index: Int) = toString()[index]
+            override fun subSequence(startIndex: Int, endIndex: Int) = toString().subSequence(startIndex, endIndex)
+        }
+        var text: CharSequence = leaf
+        repeat(5) { text = joinedText(" ", text, " ") }
+        val option = AccountPickerOption("fictional", "María Pérez", "RD$", text)
+        assertEquals(listOf(option), filterAccountOptions(listOf(option), " "))
+        assertEquals(0, renders)
+        assertEquals(listOf(option), filterAccountOptions(listOf(option), "maria 123456"))
+        assertEquals(1, renders)
+    }
+
     @Test fun repeatedRecipientNameIsCollapsedOnlyForDisplay() {
         listOf("Dino chiti/Dino chiti", "Dino chiti / Dino chiti").forEach { name ->
             val party = LiveParty(buildJsonObject {

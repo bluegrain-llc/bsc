@@ -24,6 +24,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -62,6 +65,8 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     var quoteDetails by remember { mutableStateOf(false) }
     var optionsGeneration by remember { mutableStateOf(0) }
     var optionsLoadJob by remember { mutableStateOf<Job?>(null) }
+    var optionsLoading by remember { mutableStateOf(true) }
+    var optionsLoadRevision by remember { mutableIntStateOf(0) }
     var optionsLoadFailed by remember { mutableStateOf(false) }
     var sourceKey by remember { mutableStateOf("") }
     var retainedSource by remember { mutableStateOf<LiveParty?>(null) }
@@ -173,6 +178,8 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
             try {
                 val bankOptions = service.options(requestedKind)
                 loaded = loaded + (requestedKind to if (initialCard != null) cardPaymentOptions(initialCard, bankOptions) else bankOptions)
+                contexts = loaded
+                if (requestedKind == kind) applyContext(loaded.getValue(requestedKind))
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
                 if (failure is BankApiException && failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "INVALID_SESSION", "LOGIN_REQUIRED")) {
@@ -194,16 +201,29 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
             val targetKind = if (target.kind == LiveBeneficiaryKind.OTHER_BANK) LiveTransferKind.OTHER_BANK else LiveTransferKind.SAME_BANK
             if (targetKind in loaded) pendingBeneficiary = null
         }
-        loaded[kind]?.let(::applyContext) ?: run { options = null }
+        val activeOptions = loaded[kind]
+        if (activeOptions == null) options = null
+        else if (options !== activeOptions) applyContext(activeOptions)
         optionsLoadFailed = failed.isNotEmpty()
     }
-    restoreDraft = { request(message(R.string.msg_loading_accounts_and_recipients)) { loadOptions() } }
+
+    fun startOptionsLoad() {
+        val revision = ++optionsLoadRevision
+        optionsLoadJob?.cancel()
+        optionsLoading = true
+        optionsLoadJob = scope.launch {
+            try { loadOptions() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { optionsLoadFailed = true }
+            finally { if (optionsLoadRevision == revision) optionsLoading = false }
+        }
+    }
+    restoreDraft = ::startOptionsLoad
 
     fun openPicker() {
-        if (options == null) request(message(R.string.msg_loading_accounts_and_recipients)) {
-            optionsLoadJob?.join()
-            if (options == null) loadOptions()
-        }
+        // The picker retains its opening intent while the inline read progresses.
+        // Preparing read-only choices must never trap Back behind the request modal.
+        if (options == null && !optionsLoading && !optionsLoadFailed) startOptionsLoad()
     }
 
     DisposableEffect(service) {
@@ -222,11 +242,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
 
     LaunchedEffect(if (paymentMode) kind else null, beneficiaryRevision) {
         if (result is LivePaymentResult.Unknown || result is LivePaymentResult.Completed) return@LaunchedEffect
-        optionsLoadJob = scope.launch {
-            try { loadOptions() }
-            catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { optionsLoadFailed = true }
-        }
+        startOptionsLoad()
     }
 
     LaunchedEffect(result is LivePaymentResult.Contract) {
@@ -448,6 +464,12 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                 val recipientCurrency = (if (kind == LiveTransferKind.SERVICE) selectedBalance?.liveString("currency")?.takeIf { it.isNotBlank() } ?: payee?.currency else payee?.currency)
                     ?.let(::normalizeLiveCurrency)
                 Page(if (paymentMode) message(R.string.msg_payment_dcc07) else message(R.string.msg_transfer_bd4f8), if (paymentMode) message(R.string.msg_your_cards_and_services_sent_by_the_bank) else message(R.string.msg_accounts_and_beneficiaries_sent_by_the_bank), onBack = ::leave) {
+                    if (optionsLoading) Row(Modifier.fillMaxWidth().testTag("$tagPrefix-options-loading")
+                        .semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CircularProgressIndicator(Modifier.size(24.dp), color = Forest)
+                        LocalizedText(message(R.string.msg_loading_accounts_and_recipients), Modifier.weight(1f))
+                    }
                     if (current is LivePaymentResult.Rejected) ErrorBanner(joinedText(plainBankText(current.message), " (${current.bankCode})"))
                     ErrorBanner(error)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -498,7 +520,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                         }
                                         error = null; selectionError = null; selectedBalance = null; balanceError = null
                                     } },
-                                    Modifier.weight(1f).testTag("$tagPrefix-destination"), ready = contexts.isNotEmpty(), onLoad = ::openPicker, enabled = !busy)
+                                    Modifier.weight(1f).testTag("$tagPrefix-destination"), ready = if (paymentMode) options != null else contexts.isNotEmpty(), onLoad = ::openPicker, enabled = !busy)
                                 if (!paymentMode) IconButton(onClick = {
                                     focus.clearFocus()
                                     optionsLoadJob?.cancel()
@@ -515,12 +537,12 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         contextFailures.forEach { (failed, detail) ->
                             ErrorBanner(joinedText(message(R.string.ux_destination_load_failed, when (failed) { LiveTransferKind.OWN -> message(R.string.msg_among_my_accounts); LiveTransferKind.SAME_BANK -> "Banco Santa Cruz"; LiveTransferKind.OTHER_BANK -> message(R.string.msg_other_banks); else -> message(R.string.ux_payment_destinations) }), "\n", detail))
                         }
-                        TextButton(onClick = { restoreDraft() }, enabled = !busy, modifier = Modifier.testTag("$tagPrefix-retry-destinations")) { LocalizedText(message(R.string.ux_retry_destinations)) }
+                        TextButton(onClick = { restoreDraft() }, enabled = !busy && !optionsLoading, modifier = Modifier.testTag("$tagPrefix-retry-destinations")) { LocalizedText(message(R.string.ux_retry_destinations)) }
                     }
                     if (options != null) {
                         if ((accountSourceLocked || sourceExplicitlySelected) && source == null) ErrorBanner(message(R.string.msg_selected_source_unavailable))
                         val destinationReadFailed = contextFailures.keys.any { paymentMode || destinationFilter == null || it == destinationFilter }
-                        if (options!!.accounts.isEmpty() || (destinationOptions.isEmpty() && !destinationReadFailed)) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
+                        if (options!!.accounts.isEmpty() || (destinationOptions.isEmpty() && !destinationReadFailed && !optionsLoading)) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
                         if (paymentMode && payee != null) {
                             LiveBalanceCard(selectedBalance, balanceError, recipientCurrency ?: payee.currency, kind == LiveTransferKind.CREDIT_CARD, !busy,
                                 { request(message(R.string.msg_checking_destination_balance)) { selectedBalance = checkedPaymentBalance(kind, payee, service.balance(kind, payee)); balanceError = null } },
@@ -550,7 +572,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                     request(message(R.string.msg_consulting_amount_charges_and_quote)) { service.preflight(draft); answer = ""; tokenInfo = null }
                                 } catch (failure: Exception) { error = failure.displayMessage ?: message(R.string.msg_check_the_amount_of_the_operation) }
                             }
-                        }, Modifier.testTag("$tagPrefix-next"), enabled = !busy && (!accountSourceLocked || source != null) && (!paymentMode || selectedBalance != null), loading = busy)
+                        }, Modifier.testTag("$tagPrefix-next"), enabled = !busy && !optionsLoading && (!accountSourceLocked || source != null) && (!paymentMode || selectedBalance != null), loading = busy)
                     }
                 }
             }
@@ -577,7 +599,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         sourceExplicitlySelected = false
                         payeeKey = ""; amount = ""; note = ""; selectedBalance = null; error = null
                         confirmingReconciliation = false
-                        request(message(R.string.msg_loading_accounts_and_recipients)) { loadOptions() }
+                        startOptionsLoad()
                     } catch (failure: BankApiException) { error = joinedText(plainBankText(failure.displayMessage), " (${failure.code})"); confirmingReconciliation = false }
                 }, enabled = !busy && reconciliationChecked, modifier = Modifier.testTag("live-reconciliation-confirm")) { LocalizedText(message(R.string.msg_confirm_review)) }
             }, dismissButton = { TextButton(onClick = { confirmingReconciliation = false }, modifier = Modifier.testTag("live-reconciliation-cancel")) { LocalizedText(message(R.string.msg_cancel)) } })

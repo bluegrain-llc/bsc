@@ -18,7 +18,9 @@ data class ResourceText(@StringRes val id: Int, val arguments: List<Any> = empty
 }
 
 data class JoinedText(val parts: List<CharSequence>) : CharSequence {
-    override fun toString(): String = parts.joinToString("")
+    // StringBuilder otherwise reads nested CharSequences one character at a time,
+    // and each get() renders the entire child again.
+    override fun toString(): String = parts.joinToString("") { it.toString() }
     override val length: Int get() = toString().length
     override fun get(index: Int): Char = toString()[index]
     override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = toString().subSequence(startIndex, endIndex)

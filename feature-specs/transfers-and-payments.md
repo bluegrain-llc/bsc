@@ -130,11 +130,15 @@ Editing clears identity until a result is chosen; pending preselection cannot
 overwrite an active search.
 
 Own/same-bank/other-bank contexts preload after accounts load, sharing pending
-reads with an opened picker. Preloading/form entry shows no loading modal; opening
-a pending picker shows it only while waiting. The requested opening remains
-pending until options are ready, controls are enabled and the Activity window
-has regained focus after blocking feedback closes, so loading cannot consume
-the tap or expose a disabled list. Background preload failures stay quiet;
+reads with an opened picker. Background preloading stays quiet. Form entry,
+renewal and explicit retry show inline progress while choices load, without a
+blocking modal. Back remains available and cancels the form read without waiting
+for the bank or accepting a late response; session-owned preloads retain their
+own lifetime. Completed categories become selectable while the remaining reads
+continue, and loaded amount/memo fields stay editable. Quote continuation waits
+until preparation finishes. A requested picker opening remains pending until its
+options are ready, controls are enabled and the Activity window has focus, so
+loading cannot consume the tap or expose a disabled list. Background preload failures stay quiet;
 form preparation shows failed categories inline with explicit retry. Account
 refresh or exit from beneficiary management invalidates contexts;
 logout cancels them. Once active options load, empty funding remains a separate
@@ -229,10 +233,10 @@ protection survives closure and no response is treated as a retryable form error
 
 | From | Trigger | Element | Outcome | To |
 | --- | --- | --- | --- | --- |
-| transfer-general | [Open picker](ui/glossary.md#a-picker) | [transfer-source](ui/layouts.md#transfer-source) | [Funding account](ui/glossary.md#c-source) | [transfer-general](#transfer-general) |
+| transfer-general | [Open picker](ui/glossary.md#a-picker) | [transfer-source](ui/layouts.md#transfer-source) | [Funding account](ui/glossary.md#c-source); pending [choices](ui/glossary.md#c-options-loading) retain opening intent with visible inline progress and active Back. | [transfer-general](#transfer-general) |
 | transfer-general | [Search choices](ui/glossary.md#a-search) | [transfer-source](ui/layouts.md#transfer-source) | [Funding account](ui/glossary.md#c-source) | [transfer-general](#transfer-general) |
 | transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-source](ui/layouts.md#transfer-source) | [Funding account](ui/glossary.md#c-source) | [transfer-general](#transfer-general) |
-| transfer-general | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-general](#transfer-general) |
+| transfer-general | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); pending [choices](ui/glossary.md#c-options-loading) retain opening intent with visible inline progress and active Back. | [transfer-general](#transfer-general) |
 | transfer-general | [Search choices](ui/glossary.md#a-search) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-general](#transfer-general) |
 | transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) · [Journey boundary](ui/glossary.md#c-boundary); selected same-bank/other-bank result retains its raw context; saved-recipient journey remains outside this modeled flow. | [transfer-other](#transfer-other) |
 | transfer-general | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); selected result is an own-account bank context; preserve the selected [funding account](ui/glossary.md#c-source) when the loaded context is unchanged. | [transfer-general](#transfer-general) |
@@ -246,7 +250,7 @@ protection survives closure and no response is treated as a retryable form error
 | transfer-general | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](bank-authorization.md#auth-quote-contract) |
 | transfer-general | [Restore unresolved operation](ui/glossary.md#e-restore) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. Immediately invalidate cached and active [account activity](ui/glossary.md#c-history) while the guard remains, before any later acknowledgment. | [transfer-unknown](#transfer-unknown) |
 | transfer-general | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
-| transfer-general | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); General entry: leave without completed result and restore the account list. | [accounts-list](accounts-and-history.md#accounts-list) |
+| transfer-general | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); General entry: leave without completed result and restore the account list. During [choice loading](ui/glossary.md#c-options-loading), leave immediately, cancel the form read and reject late results; no funds are submitted. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-general | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) | [transfer-general](#transfer-general) |
 | transfer-general | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); the visible Other banks filter seeds the add-form category only. Ordinary Back/cancellation refreshes bank choices and retains the visible prior recipient when still offered, uniquely matched payer, amount and memo without quoting or sending. Only explicit Continue after full registration requests a new target and clears the prior recipient before unique fresh matching. Missing or ambiguous requested identity blocks quoting until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
 
@@ -308,7 +312,7 @@ flowchart TD
 
 | From | Trigger | Element | Outcome | To |
 | --- | --- | --- | --- | --- |
-| transfer-fixed | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Open picker](ui/glossary.md#a-picker) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); pending [choices](ui/glossary.md#c-options-loading) retain opening intent with visible inline progress and active Back. | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Search choices](ui/glossary.md#a-search) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination) · [Journey boundary](ui/glossary.md#c-boundary); selected same-bank/other-bank result retains its raw context; saved-recipient journey remains outside this modeled flow. | [transfer-other](#transfer-other) |
 | transfer-fixed | [Choose account](ui/glossary.md#a-select) | [transfer-destination](ui/layouts.md#transfer-destination) | [Destination account](ui/glossary.md#c-destination); selected result is an own-account bank context; preserve the selected [funding account](ui/glossary.md#c-source) when the loaded context is unchanged. | [transfer-fixed](#transfer-fixed) |
@@ -318,7 +322,7 @@ flowchart TD
 | transfer-fixed | [Edit value](ui/glossary.md#a-edit) | [transfer-memo](ui/layouts.md#transfer-memo) | [Transfer memo](ui/glossary.md#c-memo) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); the visible Other banks filter seeds the add-form category only. Ordinary Back/cancellation refreshes bank choices and retains the visible prior recipient when still offered, uniquely matched payer, amount and memo without quoting or sending. Only explicit Continue after full registration requests a new target and clears the prior recipient before unique fresh matching. Missing or ambiguous requested identity blocks quoting until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
-| transfer-fixed | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); Account-scoped entry: leave without completed result; retain the selected account and restore its details. | [accounts-detail](accounts-and-history.md#accounts-detail) |
+| transfer-fixed | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); Account-scoped entry: leave without completed result; retain the selected account and restore its details. During [choice loading](ui/glossary.md#c-options-loading), leave immediately, cancel the form read and reject late results; no funds are submitted. | [accounts-detail](accounts-and-history.md#accounts-detail) |
 | transfer-fixed | [Request quote](ui/glossary.md#a-quote) | [transfer-next](ui/layouts.md#transfer-next) | [Bank quote](ui/glossary.md#c-quote); Draft validation and preflight succeed; bank-returned quote only. Errors remain on draft; authorization resumes preflight, never submission. | [own-transfer-review](#own-transfer-review) |
 | transfer-fixed | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [authorize-quote](bank-authorization.md#authorize-quote) |
@@ -589,6 +593,9 @@ Verify bank choice labels, search and missing-balance handling.
 
 #### Test cases
 
+- Nested label rendering/search visits each text leaf once per render; blank search does not render metadata: app/src/test/java/com/santacruz/modern/i18n/JoinedTextTest.kt:nestedTextRendersEachLeafOnceRatherThanOncePerCharacter
+- Picker normalization renders nested text once and skips metadata for a blank query: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:nestedSearchTextIsRenderedOnceAndEmptyQueryDoesNotReadIt
+- Own headings omit duplicate case variants and exact formatted account/currency fields while raw bank text remains unchanged: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:packedOwnAccountLabelRemovesRepeatedHolderAndExactFormattedIdentity
 - Own/recipient summaries preserve masked identity/currency and accent-insensitive search: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:ownAccountShowsShortTypeMaskedDigitsCurrencyAndAvailableMoney,beneficiaryUsesNameBankCurrencyAndMaskedNumberWithAccentInsensitiveSearch,missingOrMalformedBalanceNeverInventsMoney
 - Repeated display names collapse and distinct slash-delimited words receive readable separators without changing raw bank records: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:repeatedRecipientNameIsCollapsedOnlyForDisplay
 - Recipient display/search distinguishes the destination from its registration ID while preserving the supplied bank mask: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:recipientDisplayAndSearchUseActualAccountInsteadOfRegistrationId,bankMaskIsRetainedForNonnumericPaymentIdentifiers
@@ -615,10 +622,12 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 
 #### Test cases
 
+- Pending choices show inline progress in all seven languages at normal/150% text without repeating reads; toolbar/system Back leave and cancel a blocked read, late completion cannot restore the form, and finished choices/amount editing remain usable while another category loads: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:initialOptionsShowInlineProgressAndToolbarBackCancelsTheRead,androidBackLeavesWhileInitialOptionsAreStillPending,completedChoicesAndAmountStayUsableWhileAnotherCategoryLoads
 - Real service/payment forms show balances despite zero-padding and currency aliases, separate packed holder/contract text while quoting original bank IDs, and keep presentation stable across seven languages and 150% text without extra reads: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:paymentPayerShowsAvailableSummaryBalanceDespitePaddingAndCurrencyAlias,servicePickerSeparatesPackedHolderAndContractAndQuotesOriginalBankIdentity,serviceAndPayerIdentitiesFitAllLanguagesAndLargeTextWithoutRepeatingReads
 - Service-payment entry has no unchosen-source warning, retains fixed DOP funding with bank type codes and retains explicit funding across service changes; genuinely unavailable selected funding still blocks without substitution or submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:serviceEntryDoesNotWarnAboutAnAccountTheOwnerHasNotChosen,fixedDopPayerWithTypeCodeAndNameSurvivesSwitchingToServices,changingRegisteredServiceKeepsTheExplicitlyChosenPayer,explicitlyChosenPayerMissingFromServicesStillWarnsWithoutSubstitution
 - Account-scoped form entry hides the payer picker, preserves it across transfer/payment kinds and blocks unavailable funding: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers,accountEntryKeepsSamePayerForCardAndServicePayments,unavailableAccountBlocksQuoteAndNeverFallsBackToOtherPayer,generalEntryStillOffersSourceSelection
 - Adding a beneficiary opens its form, returns with the transfer amount intact and never submits money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney
+- Nested search metadata resolves into the current display language, and type-name search/selection stays responsive through all seven languages: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:nestedLocalizedSearchMetadataFollowsAllSevenLanguages
 - Typing invalidates selected identity and pending preselection cannot overwrite search: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:typingClearsSelectionAndOnlyChoosingAResultRestoresIt,pendingInitialSelectionCannotOverrideAnActiveSearch
 - Pending picker opening waits for ready options and the end of blocking feedback: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:pendingPickerOpensOnlyAfterOptionsAndBusyModalAreReady
 - Destination currency follows transfers and resolved payment targets: app/src/androidTest/java/com/santacruz/modern/AmountCurrencyScreenTest.kt:ownTransferUsesRecipientCurrencyAndUpdatesOnSelection,cardPaymentShowsCardCurrencyInsteadOfFundingCurrency,servicePaymentUsesCurrencyResolvedByBillBalance,emptyAmountKeepsCurrencyVisibleAtLargeFontSize

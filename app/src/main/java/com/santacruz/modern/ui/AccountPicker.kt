@@ -31,11 +31,12 @@ data class AccountPickerOption(val id: String, val title: CharSequence, val deta
     override fun toString() = "AccountPickerOption([redacted])"
 }
 
-private fun searchable(value: CharSequence): String = Normalizer.normalize(value, Normalizer.Form.NFD)
+private fun searchable(value: CharSequence): String = Normalizer.normalize(value.toString(), Normalizer.Form.NFD)
     .replace(Regex("\\p{M}+"), "").replace('/', ' ').lowercase(Locale.ROOT)
 
 fun filterAccountOptions(options: List<AccountPickerOption>, query: String): List<AccountPickerOption> {
     val terms = searchable(query).trim().split(Regex("\\s+")).filter(String::isNotEmpty)
+    if (terms.isEmpty()) return options
     return options.filter { option ->
         val text = searchable(option.searchText)
         terms.all(text::contains)
@@ -56,7 +57,10 @@ fun AccountPicker(label: CharSequence, selected: String, options: List<AccountPi
     val choice = options.find { it.id == selected }
     val context = androidx.compose.ui.platform.LocalContext.current
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    val results = remember(options, query, configuration) { filterAccountOptions(options.map { it.copy(searchText = joinedText(it.searchText, " ", it.title.resolve(context), " ", it.detail.resolve(context))) }, query) }
+    val searchableOptions = remember(options, context, configuration) {
+        options.map { it.copy(searchText = joinedText(it.searchText, " ", it.title, " ", it.detail).resolve(context)) }
+    }
+    val results = remember(searchableOptions, query) { filterAccountOptions(searchableOptions, query) }
 
     fun open() {
         if (!editing) query = ""
@@ -118,19 +122,25 @@ private fun JsonObject.pickerText(vararg keys: String): String? = keys.firstNotN
 
 /** Present packed bank labels as distinct parts; raw names, search data and wire records stay intact. */
 internal fun bankDisplayLabel(value: String, vararg identifiers: String): String {
-    fun identity(text: String) = transferNumber(text.trim())
+    fun identity(text: String): String {
+        val trimmed = text.trim()
+        val number = trimmed.replace(Regex("[\\s-]"), "")
+        return if (number.matches(Regex("[0-9]+"))) transferNumber(number) else trimmed
+    }
     val known = identifiers.filter(String::isNotBlank).map(::identity).toSet()
     return value.split('/').map(String::trim).filter(String::isNotBlank)
-        .filterNot { identity(it) in known }.distinct().joinToString(" · ")
+        .filterNot { identity(it) in known }.distinctBy { it.lowercase(Locale.ROOT) }.joinToString(" · ")
 }
 
 internal fun accountDisplayName(account: Account, demo: Boolean = false): CharSequence =
-    bankDisplayLabel(account.name, account.number).takeIf(String::isNotBlank)
+    bankDisplayLabel(account.name, account.number, account.currency.name,
+        if (account.currency.name == "DOP") "RD$" else "US$").takeIf(String::isNotBlank)
         ?.let { if (demo) demoText(it) else it } ?: message(R.string.msg_account)
 
 private fun LiveParty.displayIdentifiers(): Array<String> = listOfNotNull(number,
     raw.pickerText("accountNumber"), raw.pickerText("payeeNumber"), raw.pickerText("contractNumber"),
-    raw.pickerText("maskedNumber")).toTypedArray()
+    raw.pickerText("maskedNumber"), currency, transferCurrency(currency),
+    if (transferCurrency(currency) == "DOP") "RD$" else if (transferCurrency(currency) == "USD") "US$" else null).toTypedArray()
 
 internal fun compactAccountType(value: CharSequence): CharSequence = when (searchable(value).trim()) {
     "savings", "ahorros", "cuenta de ahorro", "cuenta de ahorros" -> message(R.string.msg_savings)

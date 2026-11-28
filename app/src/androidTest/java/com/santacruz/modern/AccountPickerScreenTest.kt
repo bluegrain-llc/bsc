@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.santacruz.modern.ui.*
 import com.santacruz.modern.data.Account
 import com.santacruz.modern.data.Currency
+import com.santacruz.modern.i18n.joinedText
 import androidx.test.platform.app.InstrumentationRegistry
 import android.graphics.Bitmap
 import java.io.File
@@ -66,6 +67,39 @@ class AccountPickerScreenTest {
         compose.onNodeWithText("Ahorros · •••• 567890").assertDoesNotExist()
         compose.onNodeWithText("Corriente · •••• 543210").performClick()
         compose.onNode(input).assertTextContains("Corriente · •••• 543210")
+    }
+
+    @Test fun nestedLocalizedSearchMetadataFollowsAllSevenLanguages() {
+        val language = mutableStateOf("es")
+        val original = ownAccountOption("dop", Account("dop", "Cuenta de ahorro", "001234567890", Currency.DOP, 12345))
+        val options = listOf(original.copy(searchText = joinedText(" ", joinedText(original.searchText, " "))))
+        compose.setContent {
+            val host = androidx.compose.ui.platform.LocalContext.current
+            val locale = java.util.Locale.forLanguageTag(language.value)
+            val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
+            val context = remember(language.value) { host.createConfigurationContext(configuration) }
+            CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalContext provides context,
+                androidx.compose.ui.platform.LocalConfiguration provides configuration,
+                com.santacruz.modern.i18n.LocalAppLocale provides locale,
+            ) { SantaCruzTheme { Column(Modifier.safeDrawingPadding()) {
+                var selected by remember { mutableStateOf("dop") }
+                AccountPicker("Source", selected, options, { selected = it }, Modifier.testTag("picker"))
+            } } }
+        }
+        val input = hasSetTextAction() and hasAnyAncestor(hasTestTag("picker"))
+        for (tag in listOf("es", "en", "de", "fr", "ru", "uk", "pt")) {
+            language.value = tag
+            compose.waitForIdle()
+            val configuration = android.content.res.Configuration(compose.activity.resources.configuration).apply {
+                setLocale(java.util.Locale.forLanguageTag(tag))
+            }
+            val translatedType = compose.activity.createConfigurationContext(configuration).getString(R.string.msg_savings)
+            compose.onNode(input).performClick()
+            compose.onNode(input).performTextInput(translatedType)
+            compose.onNodeWithText("$translatedType · •••• 567890").performClick()
+            compose.onNode(input).assertTextContains("$translatedType · •••• 567890")
+        }
     }
 
     @Test fun typingClearsSelectionAndOnlyChoosingAResultRestoresIt() {

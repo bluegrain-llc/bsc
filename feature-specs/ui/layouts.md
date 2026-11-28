@@ -647,11 +647,12 @@ flowchart TD
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="transfer-root"></a>transfer-root | — | [Own-account transfer](glossary.md#p-transfer) | [Page](glossary.md#w-page) | — | [Own-account transfer](glossary.md#p-transfer) | always |
 | <a id="transfer-back"></a>transfer-back | transfer-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back) | always |
+| <a id="transfer-options-loading"></a>transfer-options-loading | transfer-root | [Transfer choices loading](glossary.md#c-options-loading) | [Inline progress](glossary.md#w-progress) | — | [Transfer choices loading](glossary.md#c-options-loading); inline spinner and localized polite status while initial, renewed or retried preparation is pending. No modal; completed category choices and editing remain usable. | always |
 | <a id="transfer-kind"></a>transfer-kind | transfer-root | [Transfer kind](glossary.md#c-kind) | [Choice group](glossary.md#w-choice) | [Choose transfer kind](glossary.md#a-kind) | [Transfer kind](glossary.md#c-kind); optional All/Own/Santa Cruz/Other category filters above the selectors; filtering changes neither draft kind nor selected identity. | always |
 | <a id="transfer-source"></a>transfer-source | transfer-root | [Funding account](glossary.md#c-source) | [Account picker](glossary.md#w-picker) | [Open picker](glossary.md#a-picker) · [Search choices](glossary.md#a-search) · [Choose account](glossary.md#a-select) | [Funding account](glossary.md#c-source); [account label](glossary.md#c-party-label) uses readable name/type and masked digits, with available funds on the secondary row and selected-field supporting text; full-number/currency normalization accepts leading zeros and bank currency aliases without suffix or ambiguous matches. Privacy masks funds and missing values stay absent. Sole eligible initial payer preselected and visible; multiple choices require explicit selection. Choosing a different [destination](glossary.md#c-destination) within the same loaded context leaves funding unchanged. Retained funding uses one compatible full-account/currency match, preserving previously known bank/type/record constraints across missing metadata; conflict or ambiguity clears the displayed selection and blocks quoting until explicitly corrected. | [General transfer draft](glossary.md#s-transfer-general) |
 | <a id="transfer-fixed-source"></a>transfer-fixed-source | transfer-root | [Funding account](glossary.md#c-source) | [Text](glossary.md#w-text) | — | [Funding account](glossary.md#c-source); [account label](glossary.md#c-party-label) and locked payer identity shown when exactly resolved in the current bank context. Passive bank-mask text and missing-name fallback are bounded to six digits for accounts and four for cards; explicit bank names/aliases and raw request identity remain intact. | [Account-scoped transfer draft](glossary.md#s-transfer-fixed) |
 | <a id="transfer-selected-destination"></a>transfer-selected-destination | transfer-root | [Destination account](glossary.md#c-destination) | [Text](glossary.md#w-text) | — | [Destination account](glossary.md#c-destination); only when a valid selected recipient is outside the filtered picker results. Keep its explicit bank label and currency visible with a bounded account mask (at most six digits, four for a card); never display an unsafe raw mask as the missing-name fallback. | always |
-| <a id="transfer-destination"></a>transfer-destination | transfer-root | [Destination account](glossary.md#c-destination) | [Account picker](glossary.md#w-picker) | [Open picker](glossary.md#a-picker) · [Search choices](glossary.md#a-search) · [Choose account](glossary.md#a-select) | [Destination account](glossary.md#c-destination); [account labels](glossary.md#c-party-label) separate packed holder/name text from known masked destination identifiers; unified own/same-bank/other-bank results retain kind and raw registration/destination identities; search uses the actual bank destination number and display preserves safe bounded bank masks and remasks plain or overlong values, with card suffixes capped at four digits and deposit suffixes at six. Category and bank names are not repeated when identical. Typing clears identity until selection; a pending opening waits for ready options, enabled input and restored Activity window focus. | always |
+| <a id="transfer-destination"></a>transfer-destination | transfer-root | [Destination account](glossary.md#c-destination) | [Account picker](glossary.md#w-picker) | [Open picker](glossary.md#a-picker) · [Search choices](glossary.md#a-search) · [Choose account](glossary.md#a-select) | [Destination account](glossary.md#c-destination); [account labels](glossary.md#c-party-label) separate packed holder/name text from known masked destination identifiers; unified own/same-bank/other-bank results retain kind and raw registration/destination identities; search uses the actual bank destination number and display preserves safe bounded bank masks and remasks plain or overlong values, with card suffixes capped at four digits and deposit suffixes at six. Category and bank names are not repeated when identical. Typing clears identity until selection; a pending opening waits for ready options in the selected [category filter](glossary.md#c-kind), enabled input and restored Activity window focus. | always |
 | <a id="transfer-add"></a>transfer-add | transfer-root | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Add beneficiary](glossary.md#a-beneficiary) | [Journey boundary](glossary.md#c-boundary); visible Other banks [filter](glossary.md#c-kind) seeds the add-form default only, without selecting a transfer recipient or quoting/submitting money. | always |
 | <a id="transfer-destination-unavailable"></a>transfer-destination-unavailable | transfer-root | [Destination account](glossary.md#c-destination) · [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); only when the requested target could not be uniquely offered or a retained destination key does not currently resolve. Existing bank-list selection remains explicit; no fallback. Applies to own, saved-recipient, card or service destinations where this shared form is used. | always |
 | <a id="transfer-catalogue"></a>transfer-catalogue | transfer-root | [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) | [Text](glossary.md#w-text) | — | [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination); unavailable fixed or explicitly chosen source explained inline only after active options load; an untouched general picker shows no selected-source error. Per-category read failure explained inline with its actual readable bank message/code when supplied and localized category label; other read failures use localized query feedback. Bank text stays unchanged on language changes, which do not repeat reads; explicit retry is available without changing valid selections. After active options load, empty funding is reported independently. Destination emptiness uses the filtered unique merged choices only when no relevant category read failed; failed reads retain Retry without claiming an empty destination list. | always |
@@ -661,7 +662,7 @@ flowchart TD
 | <a id="transfer-memo-toggle"></a>transfer-memo-toggle | transfer-root | [Optional details](glossary.md#c-disclosure) | [Button](glossary.md#w-button) | [Toggle choice](glossary.md#a-toggle) | [Transfer memo](glossary.md#c-memo); initially collapsed, preserves text when closed. | always |
 | <a id="transfer-memo"></a>transfer-memo | transfer-root | [Transfer memo](glossary.md#c-memo) | [Field](glossary.md#w-field) | [Edit value](glossary.md#a-edit) | [Transfer memo](glossary.md#c-memo); after options load and only while optional memo is expanded. | always |
 | <a id="transfer-quote-help"></a>transfer-quote-help | transfer-root | [Bank quote](glossary.md#c-quote) | [Text](glossary.md#w-text) | — | [Bank quote](glossary.md#c-quote) | always |
-| <a id="transfer-next"></a>transfer-next | transfer-root | [Bank quote](glossary.md#c-quote) | [Button](glossary.md#w-button) | [Request quote](glossary.md#a-quote) | [Funding account](glossary.md#c-source) · [Bank quote](glossary.md#c-quote); requires options and eligible fixed payer. | always |
+| <a id="transfer-next"></a>transfer-next | transfer-root | [Bank quote](glossary.md#c-quote) | [Button](glossary.md#w-button) | [Request quote](glossary.md#a-quote) | [Funding account](glossary.md#c-source) · [Bank quote](glossary.md#c-quote); requires finished [choice preparation](glossary.md#c-options-loading), options and eligible fixed payer. | always |
 | <a id="transfer-feedback"></a>transfer-feedback | transfer-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | — | [Bank request pending](glossary.md#s-busy); correctable errors use inline [request feedback](glossary.md#c-feedback). | always |
 
 <!-- ui-diagram:transfer:start -->
@@ -669,22 +670,23 @@ flowchart TD
 flowchart TD
     n0["Own-account transfer"]
     n1["Bank session"]
-    n2["Transfer kind"]
-    n3["Funding account"]
+    n2["Transfer choices loading"]
+    n3["Transfer kind"]
     n4["Funding account"]
-    n5["Destination account"]
+    n5["Funding account"]
     n6["Destination account"]
-    n7["Journey boundary"]
-    n8["Destination account / Request feedback"]
-    n9["Funding account / Destination account"]
-    n10["Request feedback"]
+    n7["Destination account"]
+    n8["Journey boundary"]
+    n9["Destination account / Request feedback"]
+    n10["Funding account / Destination account"]
     n11["Request feedback"]
-    n12["Principal amount"]
-    n13["Optional details"]
-    n14["Transfer memo"]
-    n15["Bank quote"]
+    n12["Request feedback"]
+    n13["Principal amount"]
+    n14["Optional details"]
+    n15["Transfer memo"]
     n16["Bank quote"]
-    n17["Request feedback"]
+    n17["Bank quote"]
+    n18["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -702,28 +704,30 @@ flowchart TD
     n0 --> n15
     n0 --> n16
     n0 --> n17
+    n0 --> n18
 ```
 
 | Node | Reference |
 | --- | --- |
 | n0 | [transfer-root](#transfer-root) · [Own-account transfer](glossary.md#p-transfer) · [Page](glossary.md#w-page) |
 | n1 | [transfer-back](#transfer-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
-| n2 | [transfer-kind](#transfer-kind) · [Transfer kind](glossary.md#c-kind) · [Choice group](glossary.md#w-choice) |
-| n3 | [transfer-source](#transfer-source) · [Funding account](glossary.md#c-source) · [Account picker](glossary.md#w-picker) |
-| n4 | [transfer-fixed-source](#transfer-fixed-source) · [Funding account](glossary.md#c-source) · [Text](glossary.md#w-text) |
-| n5 | [transfer-selected-destination](#transfer-selected-destination) · [Destination account](glossary.md#c-destination) · [Text](glossary.md#w-text) |
-| n6 | [transfer-destination](#transfer-destination) · [Destination account](glossary.md#c-destination) · [Account picker](glossary.md#w-picker) |
-| n7 | [transfer-add](#transfer-add) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n8 | [transfer-destination-unavailable](#transfer-destination-unavailable) · [Destination account](glossary.md#c-destination) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
-| n9 | [transfer-catalogue](#transfer-catalogue) · [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) · [Text](glossary.md#w-text) |
-| n10 | [transfer-retry](#transfer-retry) · [Request feedback](glossary.md#c-feedback) · [Button](glossary.md#w-button) |
-| n11 | [transfer-inline-feedback](#transfer-inline-feedback) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
-| n12 | [transfer-amount](#transfer-amount) · [Principal amount](glossary.md#c-amount) · [Field](glossary.md#w-field) |
-| n13 | [transfer-memo-toggle](#transfer-memo-toggle) · [Optional details](glossary.md#c-disclosure) · [Button](glossary.md#w-button) |
-| n14 | [transfer-memo](#transfer-memo) · [Transfer memo](glossary.md#c-memo) · [Field](glossary.md#w-field) |
-| n15 | [transfer-quote-help](#transfer-quote-help) · [Bank quote](glossary.md#c-quote) · [Text](glossary.md#w-text) |
-| n16 | [transfer-next](#transfer-next) · [Bank quote](glossary.md#c-quote) · [Button](glossary.md#w-button) |
-| n17 | [transfer-feedback](#transfer-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n2 | [transfer-options-loading](#transfer-options-loading) · [Transfer choices loading](glossary.md#c-options-loading) · [Inline progress](glossary.md#w-progress) |
+| n3 | [transfer-kind](#transfer-kind) · [Transfer kind](glossary.md#c-kind) · [Choice group](glossary.md#w-choice) |
+| n4 | [transfer-source](#transfer-source) · [Funding account](glossary.md#c-source) · [Account picker](glossary.md#w-picker) |
+| n5 | [transfer-fixed-source](#transfer-fixed-source) · [Funding account](glossary.md#c-source) · [Text](glossary.md#w-text) |
+| n6 | [transfer-selected-destination](#transfer-selected-destination) · [Destination account](glossary.md#c-destination) · [Text](glossary.md#w-text) |
+| n7 | [transfer-destination](#transfer-destination) · [Destination account](glossary.md#c-destination) · [Account picker](glossary.md#w-picker) |
+| n8 | [transfer-add](#transfer-add) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
+| n9 | [transfer-destination-unavailable](#transfer-destination-unavailable) · [Destination account](glossary.md#c-destination) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n10 | [transfer-catalogue](#transfer-catalogue) · [Funding account](glossary.md#c-source) · [Destination account](glossary.md#c-destination) · [Text](glossary.md#w-text) |
+| n11 | [transfer-retry](#transfer-retry) · [Request feedback](glossary.md#c-feedback) · [Button](glossary.md#w-button) |
+| n12 | [transfer-inline-feedback](#transfer-inline-feedback) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n13 | [transfer-amount](#transfer-amount) · [Principal amount](glossary.md#c-amount) · [Field](glossary.md#w-field) |
+| n14 | [transfer-memo-toggle](#transfer-memo-toggle) · [Optional details](glossary.md#c-disclosure) · [Button](glossary.md#w-button) |
+| n15 | [transfer-memo](#transfer-memo) · [Transfer memo](glossary.md#c-memo) · [Field](glossary.md#w-field) |
+| n16 | [transfer-quote-help](#transfer-quote-help) · [Bank quote](glossary.md#c-quote) · [Text](glossary.md#w-text) |
+| n17 | [transfer-next](#transfer-next) · [Bank quote](glossary.md#c-quote) · [Button](glossary.md#w-button) |
+| n18 | [transfer-feedback](#transfer-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:transfer:end -->
 
 ## review

@@ -39,7 +39,7 @@ Language selection is in Settings, reached from the banking toolbar overflow.
 The first-use notice retains its language choice before consent.
 
 Use accessible labels, reachable controls, keyboard-safe forms and readable 150%
-text layouts. Blocking bank work uses the shared loading modal. Correctable form validation and account, history, FAQ, destination and balance
+text layouts. Blocking bank work uses the shared loading modal. Read-only transfer/payment choice preparation instead shows inline progress and keeps Back and loaded fields responsive. Nested message rendering and picker search resolve text without repeated per-character reconstruction; search metadata uses the current display locale. Correctable form validation and account, history, FAQ, destination and balance
 read failures use inline feedback with explicit retry; session
 closure and uncertain operation outcomes remain prominent and announceable. Optional card
 read presentation follows its separate quiet-read contract. Automated structural
@@ -111,6 +111,7 @@ Verify locale fallback/support and lossless translation text partitioning.
 #### Test cases
 
 - System preferences preserve supported regions and unsupported languages fall back: app/src/test/java/com/santacruz/modern/i18n/AppLanguageTest.kt:systemPreferencesUseFirstSupportedLanguageAndPreserveRegion,unsupportedOrEmptyListsFallBackToSpanish,onlyTheDeclaredLanguagesAreSupported
+- Nested joined labels render each leaf once per render rather than reconstructing it for every character: app/src/test/java/com/santacruz/modern/i18n/JoinedTextTest.kt:nestedTextRendersEachLeafOnceRatherThanOncePerCharacter
 - Long contract partitioning loses no text or Unicode: app/src/test/java/com/santacruz/modern/translation/ContractTranslationPartsTest.kt:longContractHasNoDroppedTextOrBrokenUnicode
 
 ### android-instrumentation (Compose flows and Android platform integration)

@@ -1059,7 +1059,7 @@
     <string name="msg_checking_destination_balance">Zielguthaben prüfen…</string>
     <!-- Context: Live card/service payment form with bank-provided balances. Display: Short heading introducing balance amount-choice buttons; choosing one fills the amount field without making a request or payment. Source: ui/LiveTransferScreen.kt:588. Args: none. -->
     <string name="msg_balance_sent_by_the_bank">Betrag auswählen</string>
-    <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:199, ui/LiveTransferScreen.kt:202, ui/LiveTransferScreen.kt:576. -->
+    <!-- Context: Live transfer and payment choice preparation on entry, renewal or explicit retry. Display: Inline spinner status while accounts and recipients load; Back and loaded fields remain usable, with no blocking modal. Source: ui/LiveTransferScreen.kt:474. Args: none. -->
     <string name="msg_loading_accounts_and_recipients">Konten und Empfänger werden geladen…</string>
     <!-- Context: Live transfer and payment flow. Display: Reconciliation checkbox: user attests to checking an uncertain operation or card-setting change with the bank. Source: ui/LiveTransferScreen.kt:564. -->
     <string name="msg_i_have_already_verified_the_result_of_the_previous">Ich habe das Ergebnis der vorherigen Transaktion bereits bei der Bank überprüft</string>

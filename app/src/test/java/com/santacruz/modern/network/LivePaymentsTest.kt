@@ -4,11 +4,51 @@ import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
 
 class LivePaymentsTest {
+    @Test fun completedCachedCategoryDoesNotWaitForPendingOwnRead() = runBlocking {
+        withTimeout(5_000) {
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val cache = LiveTransferOptionsCache(this) { kind ->
+                if (kind == LiveTransferKind.OWN) { entered.complete(Unit); release.await() }
+                readLiveTransferOptions(kind) { context() }
+            }
+            val service = LivePaymentService({ _, _, _, _ -> error("Cached options must not repeat bank reads") }, optionsCache = cache)
+            val own = async { service.options(LiveTransferKind.OWN) }
+            try {
+                entered.await()
+                assertEquals(LiveTransferKind.SAME_BANK, service.options(LiveTransferKind.SAME_BANK).kind)
+                assertFalse(own.isCompleted)
+            } finally { release.complete(Unit) }
+            assertEquals(LiveTransferKind.OWN, own.await().kind)
+        }
+    }
+
+    @Test fun canceledServiceRejectsLateCachedOptions() = runBlocking {
+        withTimeout(5_000) {
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val cache = LiveTransferOptionsCache(this) { kind ->
+                entered.complete(Unit); release.await()
+                readLiveTransferOptions(kind) { context() }
+            }
+            val service = LivePaymentService({ _, _, _, _ -> error("Cached options must not repeat bank reads") }, optionsCache = cache)
+            val response = async {
+                try { service.options(LiveTransferKind.OWN); fail("Canceled service accepted cached options") }
+                catch (failure: BankApiException) { assertEquals("PAYMENT_CANCELED", failure.code) }
+            }
+            try { entered.await(); service.cancel() }
+            finally { release.complete(Unit) }
+            response.await()
+            assertEquals(LivePaymentResult.Idle, service.snapshot())
+        }
+    }
+
     @Test
     fun loadsExactBankContextsWithoutInventingRecipients() = runBlocking {
         val api = FakeApi()

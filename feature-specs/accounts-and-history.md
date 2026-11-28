@@ -7,7 +7,7 @@ and USD separate and providing deliberate disclosure, search and CSV export.
 
 ## Behavior
 
-Account names in the home, details and history use display-only separated label parts rather than slash-packed strings. Complete known account identifiers remain in the separate masked number field. Own-account pickers show bank-reported available funds, including unique full-number matches with equivalent leading zeros and known currency aliases; privacy still masks those amounts and unknown/ambiguous values are never invented.
+Account names in the home, details and history use display-only separated label parts rather than slash-packed strings. Repeated holder names collapse regardless of case; headings omit exact known account identifiers even with spacing, hyphens or equivalent leading zeros, and omit the separately displayed currency. Unknown label parts remain intact. Complete known account identifiers remain in the separate masked number field. Own-account pickers show bank-reported available funds, including unique full-number matches with equivalent leading zeros and known currency aliases; privacy still masks those amounts and unknown/ambiguous values are never invented.
 
 After trusted login, accounts load from the actual account response using available
 balances. Read failures show the original bank error/code inline with explicit

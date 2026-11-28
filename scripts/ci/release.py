@@ -22,6 +22,9 @@ def api(endpoint, method='GET', value=None):
     if method in ('POST', 'PATCH', 'PUT') and re.fullmatch(r'releases(?:/\d+)?', endpoint):
         if not isinstance(value, dict) or value.get('draft') is not True:
             raise ValueError('Full release archives must remain private drafts; publish only the website payload.')
+        tag = value.get('tag_name')
+        if not isinstance(tag, str) or not (tag == 'upgrade-baselines' or re.fullmatch(r'v\d+\.\d+\.\d+', tag)):
+            raise ValueError('Archive metadata writes require their explicit immutable tag_name.')
     command = ['gh', 'api', 'repos/' + REPO + '/' + endpoint, '--method', method]
     if value is None:
         return json.loads(run(command))
@@ -402,10 +405,14 @@ def promote(tag, expected, dry_run, stable=False):
         elif dry_run:
             print('Promotion rehearsal passed; draft remains unpublished.')
         else:
-            api('releases/' + str(r['id']), 'PATCH', {'draft': True, 'prerelease': not stable,
+            endpoint = 'releases/' + str(r['id'])
+            api(endpoint, 'PATCH', {'tag_name': tag, 'draft': True, 'prerelease': not stable,
                 'name': tag + ' (approved private archive)', 'body': json.dumps(desired, sort_keys=True)})
-            if archive_approval(find_release(tag), expected, source) is not stable:
+            current = api(endpoint)
+            if (current.get('id') != r['id'] or current.get('tag_name') != tag
+                    or archive_approval(current, expected, source) is not stable):
                 raise ValueError('Website approval outcome did not reconcile; inspect the retained draft.')
+            check_tag(tag, source)
             print('Approved verified bytes for the website; full archive remains a private draft.')
 
 

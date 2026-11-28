@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ci'))
 import release
@@ -163,16 +163,37 @@ class ReleaseWorkflowTest(unittest.TestCase):
         for stable in [False, True]:
             r = dict(id=123, tag_name=tag, draft=True, body='Unapproved')
             approved = r | {'prerelease': not stable, 'body': json.dumps(release.approval_body('a'*40, self.expected, stable))}
-            with patch.object(release, 'trusted_repository'), patch.object(release, 'find_release', side_effect=[r, approved]), \
-                    patch.object(release, 'api') as gh, patch.object(release, 'successful_run') as checks, \
+            with patch.object(release, 'trusted_repository'), patch.object(release, 'find_release', side_effect=[r]) as lookup, \
+                    patch.object(release, 'api', side_effect=[approved, approved]) as gh, patch.object(release, 'successful_run') as checks, \
                     patch.object(release, 'download', side_effect=lambda _, out: __import__('shutil').copytree(self.folder, out, dirs_exist_ok=True)), \
                     patch.object(release, 'source_metadata', return_value=(policy(), self.lock['version'])), \
-                    patch.object(release, 'check_tag'), patch.object(release, 'verify_bundle', wraps=release.verify_bundle) as verify, patch('builtins.print'):
+                    patch.object(release, 'check_tag') as tag_check, patch.object(release, 'verify_bundle', wraps=release.verify_bundle) as verify, patch('builtins.print'):
                 release.promote(tag, self.expected, False, stable=stable)
                 self.assertEqual(2, checks.call_count)
                 self.assertEqual(policy(), verify.call_args.kwargs['release_policy'])
-                gh.assert_called_once_with('releases/123', 'PATCH', dict(draft=True, prerelease=not stable,
-                    name=tag + ' (approved private archive)', body=json.dumps(release.approval_body('a'*40, self.expected, stable), sort_keys=True)))
+                self.assertEqual([call('releases/123', 'PATCH', dict(tag_name=tag, draft=True, prerelease=not stable,
+                    name=tag + ' (approved private archive)', body=json.dumps(release.approval_body('a'*40, self.expected, stable), sort_keys=True))),
+                    call('releases/123')], gh.call_args_list)
+                lookup.assert_called_once_with(tag)
+                self.assertEqual([call(tag, 'a'*40), call(tag, 'a'*40)], tag_check.call_args_list)
+
+    def test_approval_readback_rejects_changed_release_id_tag_or_private_approval(self):
+        tag = 'v' + self.lock['version']['versionName']
+        r = dict(id=123, tag_name=tag, draft=True, body='Unapproved')
+        approved = r | {'prerelease': False, 'body': json.dumps(release.approval_body('a'*40, self.expected, True))}
+        for changed in ({'id': 124}, {'tag_name': 'untagged-generated'}, {'draft': False},
+                {'body': json.dumps(release.approval_body('b'*40, self.expected, True))}):
+            mocks = self.promotion_patches(r)
+            for mock in mocks:
+                mock.start()
+            try:
+                with self.subTest(changed=changed), patch.object(release, 'api', side_effect=[approved, approved | changed]) as gh, \
+                        self.assertRaises(ValueError):
+                    release.promote(tag, self.expected, False, stable=True)
+                self.assertEqual('releases/123', gh.call_args.args[0])
+            finally:
+                for mock in reversed(mocks):
+                    mock.stop()
 
     def test_approved_channel_cannot_change_during_a_retry(self):
         tag = 'v' + self.lock['version']['versionName']
@@ -267,6 +288,15 @@ class PublicRepositoryBoundaryTest(unittest.TestCase):
             with self.subTest(endpoint=endpoint), patch.object(release, 'run') as run, self.assertRaisesRegex(ValueError, 'private drafts'):
                 release.api(endpoint, 'PATCH', value)
             run.assert_not_called()
+        for endpoint in ('releases', 'releases/123'):
+            for tag in (None, 'untagged-generated', 'website-v1.2.3'):
+                value = {'draft': True}
+                if tag is not None:
+                    value['tag_name'] = tag
+                with self.subTest(endpoint=endpoint, tag=tag), patch.object(release, 'run') as run, \
+                        self.assertRaisesRegex(ValueError, 'explicit immutable tag_name'):
+                    release.api(endpoint, 'PATCH', value)
+                run.assert_not_called()
         for record in [{'draft': False, 'tag_name': 'v1.2.3'}, {'draft': True, 'tag_name': 'website-v1.2.3'},
                 {'draft': True, 'tag_name': 'v-not-a-version'}]:
             with self.assertRaisesRegex(ValueError, 'private drafts'):

@@ -183,6 +183,20 @@ challenges and contracts resume that exact pending request under
 [bank-authorization](bank-authorization.md). Successful results use actual bank
 evidence and preserves the bank's reported status/reference; receipt display does
 not establish final settlement. Rejection preserves bank code/meaning.
+Completed and unresolved responses with a supplied valid reference show a formatted,
+selectable-text PDF preview with the bank date, operation, masked accounts, recipient,
+amounts/currencies, costs, status, memo and response code when supplied. The PDF keeps
+the settlement qualification or unresolved-result warning. Previous/next page controls
+appear for multiple pages; zoom permits horizontal scrolling. Save PDF opens Android’s
+file picker; canceling writes nothing. Sharing sends the displayed PDF attachment through
+the restricted export FileProvider with temporary read access. Saving retains the exact
+chosen snapshot across language changes and validates the original session before and
+during writes. Session closure rejects late picker results; incomplete destination files
+are removed where supported. Local preparation/export failures remain visible without
+changing the bank result or uncertainty guard. Saved copies persist at the chosen provider;
+shared copies follow the existing one-day export-cache cleanup policy. No bank request
+is needed to prepare, preview, save or share a received receipt.
+
 Malformed final receipts, post-send
 timeouts/server failures, cancellation or logout may leave the result unknown.
 
@@ -446,10 +460,18 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | transfer-result | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker) · [Bank evidence](ui/glossary.md#c-receipt); No automatic retry; received evidence remains visible if available. Immediately invalidate cached and active [account activity](ui/glossary.md#c-history) while the guard remains, before any later acknowledgment. | [transfer-unknown](#transfer-unknown) |
 | transfer-result | [Restore unresolved operation](ui/glossary.md#e-restore) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. Immediately invalidate cached and active [account activity](ui/glossary.md#c-history) while the guard remains, before any later acknowledgment. | [transfer-unknown](#transfer-unknown) |
-| transfer-result | [Share bank evidence](ui/glossary.md#a-share) | [result-share](ui/layouts.md#result-share) | [Bank evidence](ui/glossary.md#c-receipt) | [transfer-result](#transfer-result) |
+| transfer-result | [Share bank evidence](ui/glossary.md#a-share) | [result-share](ui/layouts.md#result-share) | [Bank evidence](ui/glossary.md#c-receipt) · [Receipt PDF](ui/glossary.md#c-receipt-pdf); validate the original session, share the displayed PDF or show local failure; no bank request. | [transfer-result](#transfer-result) |
+| transfer-result | [Save receipt PDF](ui/glossary.md#a-save-receipt) | [result-pdf-save](ui/layouts.md#result-pdf-save) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); Android picker cancellation writes nothing; selection saves the chosen snapshot after original [bank session](ui/glossary.md#c-session) validation, or reports local failure and attempts incomplete-file cleanup. No monetary request or guard change. | [transfer-result](#transfer-result) |
+| transfer-result | [Previous receipt page](ui/glossary.md#a-receipt-previous) | [result-pdf-previous](ui/layouts.md#result-pdf-previous) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); available under the declared PDF control conditions; no banking request or outcome change. | [transfer-result](#transfer-result) |
+| transfer-result | [Next receipt page](ui/glossary.md#a-receipt-next) | [result-pdf-next](ui/layouts.md#result-pdf-next) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); available under the declared PDF control conditions; no banking request or outcome change. | [transfer-result](#transfer-result) |
+| transfer-result | [Zoom receipt](ui/glossary.md#a-receipt-zoom) | [result-pdf-zoom](ui/layouts.md#result-pdf-zoom) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); available under the declared PDF control conditions; no banking request or outcome change. | [transfer-result](#transfer-result) |
 | transfer-result | [Back](ui/glossary.md#a-back) | [result-accounts](ui/layouts.md#result-accounts) | [Bank evidence](ui/glossary.md#c-receipt) · [Invoking context](ui/glossary.md#c-return-context); Completed operation invokes host refresh, clears selected account/history and returns to account list for either entry mode. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-result | [Back](ui/glossary.md#a-back) | [result-back](ui/layouts.md#result-back) | [Bank evidence](ui/glossary.md#c-receipt) · [Invoking context](ui/glossary.md#c-return-context); Completed operation invokes host refresh, clears selected account/history and returns to account list for either entry mode. | [accounts-list](accounts-and-history.md#accounts-list) |
-| transfer-unknown | [Share bank evidence](ui/glossary.md#a-share) | [unknown-share](ui/layouts.md#unknown-share) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Bank evidence](ui/glossary.md#c-receipt) | [transfer-unknown](#transfer-unknown) |
+| transfer-unknown | [Share bank evidence](ui/glossary.md#a-share) | [unknown-share](ui/layouts.md#unknown-share) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Bank evidence](ui/glossary.md#c-receipt) · [Receipt PDF](ui/glossary.md#c-receipt-pdf); validate the original session, share the unresolved PDF or show local failure; never replay or acknowledge money. | [transfer-unknown](#transfer-unknown) |
+| transfer-unknown | [Save receipt PDF](ui/glossary.md#a-save-receipt) | [unknown-pdf-save](ui/layouts.md#unknown-pdf-save) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); Android picker cancellation writes nothing; selection saves the chosen snapshot after original [bank session](ui/glossary.md#c-session) validation, or reports local failure and attempts incomplete-file cleanup. No monetary request or guard change. | [transfer-unknown](#transfer-unknown) |
+| transfer-unknown | [Previous receipt page](ui/glossary.md#a-receipt-previous) | [unknown-pdf-previous](ui/layouts.md#unknown-pdf-previous) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); available under the declared PDF control conditions; no banking request or outcome change. | [transfer-unknown](#transfer-unknown) |
+| transfer-unknown | [Next receipt page](ui/glossary.md#a-receipt-next) | [unknown-pdf-next](ui/layouts.md#unknown-pdf-next) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); available under the declared PDF control conditions; no banking request or outcome change. | [transfer-unknown](#transfer-unknown) |
+| transfer-unknown | [Zoom receipt](ui/glossary.md#a-receipt-zoom) | [unknown-pdf-zoom](ui/layouts.md#unknown-pdf-zoom) | [Receipt PDF](ui/glossary.md#c-receipt-pdf) · [Bank evidence](ui/glossary.md#c-receipt); available under the declared PDF control conditions; no banking request or outcome change. | [transfer-unknown](#transfer-unknown) |
 | transfer-unknown | [Read activity](ui/glossary.md#a-history) | [unknown-accounts](ui/layouts.md#unknown-accounts) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Account activity](ui/glossary.md#c-history); the current reviewed submission supplies a known payer which uniquely resolves to one current account product: invalidate cached/active history, then request fresh activity without replaying or clearing the money marker. | [accounts-history-pending](accounts-and-history.md#accounts-history-pending) |
 | transfer-unknown | [Read activity](ui/glossary.md#a-history) | [unknown-accounts](ui/layouts.md#unknown-accounts) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Account activity](ui/glossary.md#c-history); review provenance is missing (including restored uncertainty), or the reviewed payer has no unique current account-product match: return to accounts without initial-account fallback, fetching another account or replaying funds. Invalidate cached/active history and refresh the pending-operation notice. | [accounts-list](accounts-and-history.md#accounts-list) |
 | transfer-unknown | [Back](ui/glossary.md#a-back) | [unknown-back](ui/layouts.md#unknown-back) | [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave unresolved result without replay or clearing the money marker; restore the retained account surface after refreshing pending-marker status and invalidating both cached and active history. No history fetch or guard acknowledgment occurs on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
@@ -482,9 +504,17 @@ flowchart TD
     n0 -->|"Outcome unknown"| n1
     n0 -->|"Restore unresolved operation"| n1
     n0 -->|"Share bank evidence"| n0
+    n0 -->|"Save receipt PDF"| n0
+    n0 -->|"Previous receipt page"| n0
+    n0 -->|"Next receipt page"| n0
+    n0 -->|"Zoom receipt"| n0
     n0 -->|"Back"| x0
     n0 -->|"Back"| x0
     n1 -->|"Share bank evidence"| n1
+    n1 -->|"Save receipt PDF"| n1
+    n1 -->|"Previous receipt page"| n1
+    n1 -->|"Next receipt page"| n1
+    n1 -->|"Zoom receipt"| n1
     n1 -->|"Read activity"| x1
     n1 -->|"Read activity"| x0
     n1 -->|"Back"| x2
@@ -523,6 +553,7 @@ flowchart TD
 - [LivePayments.kt](../app/src/main/java/com/santacruz/modern/network/LivePayments.kt)
 - [SubmissionGuard.kt](../app/src/main/java/com/santacruz/modern/network/SubmissionGuard.kt)
 - [LiveTransferOptionsCache.kt](../app/src/main/java/com/santacruz/modern/network/LiveTransferOptionsCache.kt)
+- [ReceiptPdf.kt](../app/src/main/java/com/santacruz/modern/ui/ReceiptPdf.kt)
 - [LiveTransferScreen.kt](../app/src/main/java/com/santacruz/modern/ui/LiveTransferScreen.kt)
 - [TransferSelection.kt](../app/src/main/java/com/santacruz/modern/ui/TransferSelection.kt)
 - [Shared disclosure controls](../app/src/main/java/com/santacruz/modern/ui/Components.kt)
@@ -670,6 +701,9 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 - Failed reconciliation/resolve removal after preference memory changes restores the original opaque marker, blocks a new begin in current/recreated guards and preserves an independent scope under the finite healthy-restoration-write fixture: app/src/androidTest/java/com/santacruz/modern/ExportAndGuardTest.kt:failedReconciliationRemovalKeepsOpaqueMarkerAfterPreferenceMemoryChanges,failedResolvedRemovalKeepsOpaqueMarkerAfterPreferenceMemoryChanges
 - The explicit Other banks filter seeds only the add-form default; cancellation retains filter/draft with no validation, quote or write: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:addBeneficiaryDefaultsToExplicitOtherBankFilterWithoutWritingAndRetainsDraftOnCancel
 - A quote missing required costs shows missing charges and keeps Send disabled without a bank challenge, guarded submission or money request: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:missingRequiredQuotedCostsShowMissingChargesAndDisableSendWithoutChallengeOrSubmission
+
+- PDF receipts preserve long evidence and precise tax, share the saved bytes, cancel without writing, retain the chosen snapshot and reject expired/failed exports: app/src/androidTest/java/com/santacruz/modern/ReceiptPdfTest.kt:localizedPdfKeepsOriginalBankTextAndOutcomeWarningInAllSevenLanguages,longBankFieldsPaginateWithoutLosingFinalMemoOrPreciseTax,saveAndShareUseTheSamePdfAttachmentAndCancelWritesNothing,pendingSaveKeepsOriginalSnapshotWhenDisplayLanguageChanges,sessionClosureRejectsLatePickerResultAndDeletesNewDestination,providerFailureRemovesPartialCopyAndReportsOnlyLocalFailure
+- Receipt preview and save/share controls fit all seven languages at normal and enlarged text size: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:receiptPdfFitsEveryLanguageAtNormalAndLargeText
 
 ## Test Generation Notes
 

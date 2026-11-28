@@ -24,15 +24,7 @@ import org.junit.Test
 class AutomaticOperationCodeTest {
     @androidx.compose.runtime.Composable
     private fun SpanishFixture(content: @androidx.compose.runtime.Composable () -> Unit) {
-        val host = androidx.compose.ui.platform.LocalContext.current
-        val locale = java.util.Locale.forLanguageTag("es")
-        val configuration = android.content.res.Configuration(host.resources.configuration).apply { setLocale(locale) }
-        val translated = androidx.compose.runtime.remember(host) { host.createConfigurationContext(configuration) }
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.ui.platform.LocalContext provides translated,
-            androidx.compose.ui.platform.LocalConfiguration provides configuration,
-            com.santacruz.modern.i18n.LocalAppLocale provides locale,
-        ) { SantaCruzTheme(content = content) }
+        SpanishTestTheme(content)
     }
     private lateinit var autofillTree: androidx.compose.ui.autofill.AutofillTree
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
@@ -130,6 +122,12 @@ class AutomaticOperationCodeTest {
         assertEquals(if (tokenType == null) "delivered-sms" else "original-sms", bank.writes.last()["challenge"]!!.jsonObject["__challengeId"]!!.jsonPrimitive.content)
         assertEquals(if (nativeToken) "287082" else "042719", bank.writes.last()["challenge"]!!.jsonObject["__answerChallengeId"]!!.jsonPrimitive.content)
         assertEquals("preserve", bank.writes.last()["challenge"]!!.jsonObject["opaque"]!!.jsonPrimitive.content)
+        if (!ambiguous) {
+            compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("receipt-save").assertIsEnabled()
+            compose.onNodeWithTag("receipt-share").assertIsEnabled()
+            compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("FAKE-RECEIPT", substring = true)
+        }
         assertEquals(ambiguous, PersistentSubmissionGuard(context).isOutstanding())
         assertEquals(2, bank.writes.size)
     }

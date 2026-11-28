@@ -148,6 +148,8 @@ manual TalkBack review on the owner's device.
 
 - Compact token guidance, readiness, attention and unavailable states remain textually distinct and accessible across all seven languages and text sizes: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:compactTokenStatusesRemainDistinctAndAccessibleAcrossLanguagesAndTextSizes
 
+- Formatted PDF receipt preview and export controls remain reachable across all seven languages at normal and enlarged text sizes: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:receiptPdfFitsEveryLanguageAtNormalAndLargeText
+
 ## Test Generation Notes
 
 Use fictional names, long bank text, empty optional arguments and plural counts

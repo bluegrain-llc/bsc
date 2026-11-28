@@ -413,18 +413,15 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     if (transactionId.isNullOrBlank() || transactionId == "0") {
                         ErrorBanner(message(R.string.msg_a_valid_bank_reference_is_missing_review_the_movements))
                     } else {
-                        DetailLine(message(R.string.msg_bank_reference), transactionId)
-                        current.bankCode?.let { DetailLine(message(R.string.msg_response_code_7039c), it) }
-                        receiptFields(current.receipt).forEach { (label, value) -> DetailLine(label, value) }
+                        val receiptSession = remember(current) { runCatching { client.tokenSession() }.getOrNull() }
                         InfoBanner(message(R.string.msg_keep_the_reference_and_consult_your_movements_to_verify))
-                        LargeButton(message(R.string.msg_share_bank_receipt), {
-                            val text = buildString {
-                                append(message(R.string.msg_bank_response_08f2f).resolve(context)).append(if (paymentMode) message(R.string.msg_payment_273f9).resolve(context) else message(R.string.msg_transfer_27713).resolve(context)).append(message(R.string.msg_reference_65d0b).resolve(context)).append(transactionId)
-                                current.bankCode?.let { append(message(R.string.msg_response_code).resolve(context)).append(it) }
-                                receiptFields(current.receipt, displayLabels = false).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
-                            }
-                            shareText(context, message(R.string.msg_bank_receipt), text)
-                        })
+                        ReceiptPdf(message(R.string.msg_bank_receipt),
+                            message(if (paymentMode) R.string.msg_payment_273f9 else R.string.msg_transfer_27713), buildList {
+                                add(message(R.string.msg_bank_reference) to transactionId)
+                                current.bankCode?.let { add(message(R.string.msg_response_code_7039c) to it) }
+                                addAll(receiptFields(current.receipt, displayLabels = false))
+                            }, message(R.string.msg_keep_the_reference_and_consult_your_movements_to_verify),
+                            validate = { check(receiptSession != null && client.tokenSession() == receiptSession) })
                     }
                     OutlinedButton(onClick = ::leave, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_back_to_my_accounts)) }
                 }
@@ -434,16 +431,13 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                 current.bankReceipt?.let { acknowledged ->
                     val reference = acknowledged.liveString("transactionID") ?: acknowledged.liveString("transactionId")
                     if (!reference.isNullOrBlank() && reference != "0") {
-                        DetailLine(message(R.string.msg_reference_received_from_bank), reference)
-                        current.bankCode?.let { DetailLine(message(R.string.msg_response_code_received), it) }
-                        receiptFields(acknowledged).forEach { (label, value) -> DetailLine(label, value) }
-                        OutlinedButton(onClick = {
-                            val text = buildString {
-                                append(message(R.string.msg_result_pending_reconciliation_reference_received).resolve(context)).append(reference)
-                                receiptFields(acknowledged, displayLabels = false).forEach { (label, value) -> append('\n').append(label.resolve(context)).append(": ").append(value.resolve(context)) }
-                            }
-                            shareText(context, message(R.string.msg_bank_reference_to_be_confirmed), text)
-                        }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_share_reference_received)) }
+                        val receiptSession = remember(current) { runCatching { client.tokenSession() }.getOrNull() }
+                        ReceiptPdf(message(R.string.msg_bank_reference_to_be_confirmed), message(R.string.msg_result_to_be_confirmed), buildList {
+                            add(message(R.string.msg_reference_received_from_bank) to reference)
+                            current.bankCode?.let { add(message(R.string.msg_response_code_received) to it) }
+                            addAll(receiptFields(acknowledged, displayLabels = false))
+                        }, message(R.string.msg_the_request_may_have_been_completed_do_not_send),
+                            validate = { check(receiptSession != null && client.tokenSession() == receiptSession) })
                     }
                 }
                 InfoBanner(message(R.string.msg_the_request_may_have_been_completed_do_not_send))

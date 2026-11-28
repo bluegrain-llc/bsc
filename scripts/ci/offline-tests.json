@@ -288,7 +288,14 @@
     "NativeTokenScreenTest#authenticatedIneligibleAccountDoesNotLoopSignInOrClaimActivation",
     "LanguageIntegrationTest#tokenSettingsDistinguishPendingRecoveryAndUnavailableAcrossLanguages",
     "LanguageIntegrationTest#activationAndRevocationCompletionsRemainDistinctAcrossLanguagesAndTextSizes",
-    "LiveScreenTest#signedOutSettingsRevocationReturnsToSettingsAfterLoginWithoutRevokingOnCancel"
+    "LiveScreenTest#signedOutSettingsRevocationReturnsToSettingsAfterLoginWithoutRevokingOnCancel",
+    "ReceiptPdfTest#longBankFieldsPaginateWithoutLosingFinalMemoOrPreciseTax",
+    "ReceiptPdfTest#saveAndShareUseTheSamePdfAttachmentAndCancelWritesNothing",
+    "ReceiptPdfTest#pendingSaveKeepsOriginalSnapshotWhenDisplayLanguageChanges",
+    "ReceiptPdfTest#sessionClosureRejectsLatePickerResultAndDeletesNewDestination",
+    "ReceiptPdfTest#providerFailureRemovesPartialCopyAndReportsOnlyLocalFailure",
+    "LanguageIntegrationTest#receiptPdfFitsEveryLanguageAtNormalAndLargeText",
+    "ReceiptPdfTest#localizedPdfKeepsOriginalBankTextAndOutcomeWarningInAllSevenLanguages"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

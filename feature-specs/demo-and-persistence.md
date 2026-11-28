@@ -16,6 +16,14 @@ Demo screens show a persistent test-mode label; reviews, receipts and shared
 outputs state that no real money moved. Only the demo accepts the published test
 authorization code `123456`.
 
+Demo receipts show a formatted PDF preview, also reachable from a matching historical
+transaction. Save PDF uses Android’s file picker; Share PDF sends the same PDF as an
+attachment with temporary read access. Both retain the explicit fictional/no-real-money
+notice, amount, fee, original reference and user memo. Canceling the picker writes
+nothing. Local PDF/export failures do not change the ledger. Preview pagination and zoom
+support long content. Saved copies persist at the chosen provider; shared copies use the
+existing one-day private export cache.
+
 Seed deterministic fictional accounts, history, beneficiaries, bills, card and
 profile. Own/saved-recipient transfers and card/service payments validate source,
 target, positive minor-unit amount, available balance and same currency before
@@ -43,6 +51,8 @@ with new fixtures; explicit reset is the recovery action.
 - [Persistence.kt](../app/src/main/java/com/santacruz/modern/data/Persistence.kt)
 - [DemoFixtures.kt](../app/src/main/java/com/santacruz/modern/data/DemoFixtures.kt)
 - [AppViewModel.kt](../app/src/main/java/com/santacruz/modern/AppViewModel.kt)
+- [Operations.kt](../app/src/main/java/com/santacruz/modern/ui/Operations.kt)
+- [ReceiptPdf.kt](../app/src/main/java/com/santacruz/modern/ui/ReceiptPdf.kt)
 - [BankingApp.kt](../app/src/main/java/com/santacruz/modern/ui/BankingApp.kt)
 - [Demo QA activity](../app/src/debug/java/com/santacruz/modern/DemoActivity.kt)
 - [Debug manifest](../app/src/debug/AndroidManifest.xml)
@@ -130,6 +140,9 @@ Verify explicit test authorization, persistence and entry-mode isolation on an e
 - Demo transfers require correct authorization and persist exactly once across restart: app/src/androidTest/java/com/santacruz/modern/BankingFlowTest.kt:transferRequiresCorrectAuthorizationAndPersistsOnceAcrossActivityRestart
 - Payment review/invalid amounts do not debit: app/src/androidTest/java/com/santacruz/modern/BankingFlowTest.kt:servicePaymentReviewDoesNotDebitUntilConfirmed,invalidAmountKeepsFormAndBalanceIntact
 - Normal accepted launch ignores stored demo entry: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:acceptedLaunchIgnoresPersistedDemoSessionAndShowsRealLogin
+
+- Demo PDF receipt preserves its no-real-money warning when saved/shared, and the export controls fit all languages and text sizes: app/src/androidTest/java/com/santacruz/modern/ReceiptPdfTest.kt:saveAndShareUseTheSamePdfAttachmentAndCancelWritesNothing
+- Receipt preview and save/share controls fit all seven languages at normal and enlarged text size: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:receiptPdfFitsEveryLanguageAtNormalAndLargeText
 
 ## Test Generation Notes
 

@@ -135,6 +135,35 @@ class LanguageIntegrationTest {
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
     }
+    @Test fun receiptPdfFitsEveryLanguageAtNormalAndLargeText() {
+        val state = BankRepository(MemoryPersistence()).snapshot()
+        val receipt = Receipt("fictional-pdf", "DEMO-PDF", "Entre mis cuentas", state.accounts.first().id,
+            "María / Марія / João · •••• 5678", 123456, 0, state.accounts.first().currency,
+            1_790_000_000_000, "Factura ficticia / Тестовий платіж")
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                key(scale) { ReceiptScreen(receipt, state, {}) }
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
+                for (action in listOf("receipt-save", "receipt-share")) {
+                    compose.onNodeWithTag(action).performScrollTo().assertIsDisplayed().assertIsEnabled()
+                }
+                val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-receipt-$size.png").outputStream().use {
+                    screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+            }
+        }
+    }
+
     @Test fun firstSmsChoiceAndReadOnlyCardsFitEveryLanguageAtNormalAndLargeText() {
         var stage by mutableIntStateOf(0)
         var scale by mutableFloatStateOf(1f)

@@ -895,8 +895,6 @@
     <string name="msg_read_and_verify_the_code_of_the_current_step">Застосунок не читає вхідні SMS й не відкриває запити на передавання повідомлень. Служба автозаповнення або клавіатура Android може запропонувати чи заповнити код залежно від телефону та налаштувань. Перевірте або змініть код і натисніть кнопку перевірки, щоб надіслати його банку. Автозаповнення саме не надсилає код; ручне введення доступне завжди.</string>
     <!-- Context: Historical SMS UI, unused since system OTP autofill replaced inbox reading in 1.11.0. Display: Retained text resource; not presented by the current app. Source: unused; no current production reference. Args: none. -->
     <string name="msg_check_codes_by_sms">Автоматично перевіряти коди з SMS</string>
-    <!-- Context: SMS access setup and settings. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/SmsSettings.kt:36. -->
-    <string name="msg_banco_santa_cruz_codes">Коди Banco Santa Cruz</string>
     <!-- Context: Live banking overflow menu and SMS/language settings. Display: Menu item opens settings; also the settings page heading. Source: ui/SmsSettings.kt:42, ui/LiveBankScreen.kt:1030. Args: none. -->
     <string name="msg_settings">Налаштування</string>
     <!-- Context: Historical SMS UI, unused since system OTP autofill replaced inbox reading in 1.11.0. Display: Retained text resource; not presented by the current app. Source: unused; no current production reference. Args: none. -->

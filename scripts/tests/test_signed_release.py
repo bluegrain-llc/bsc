@@ -227,7 +227,7 @@ class SignedReleaseTest(unittest.TestCase):
         return [self.directory / name for name in [self.apk.name, 'RELEASE-NOTES.md', 'release-manifest.json', 'SHA256SUMS']]
 
     def remote(self, paths):
-        return dict(id=1, draft=False, prerelease=True, assets=[dict(name=p.name, state='uploaded', size=p.stat().st_size,
+        return dict(id=1, tag_name='website-v1.12.3', draft=False, prerelease=True, assets=[dict(name=p.name, state='uploaded', size=p.stat().st_size,
                     digest='sha256:' + contract.digest(p)) for p in paths])
 
     def test_published_and_partial_draft_assets_have_immutable_hash_size_inventory(self):
@@ -248,9 +248,11 @@ class SignedReleaseTest(unittest.TestCase):
     def test_retry_reuses_verified_public_tag_without_pushing_it_again(self):
         paths = self.assets()
         with patch.object(publisher, 'current_release', return_value=self.remote(paths)), patch.object(publisher, 'remote_tag', return_value='a' * 40), \
-                patch.object(publisher, 'verify_tag_metadata') as verify, patch.object(publisher, 'gh') as gh, patch.object(publisher.subprocess, 'run') as mutate:
+                patch.object(publisher, 'api', return_value=self.remote(paths)) as api, patch.object(publisher, 'verify_tag_metadata') as verify, \
+                patch.object(publisher, 'gh') as gh, patch.object(publisher.subprocess, 'run') as mutate:
             publisher.publish_assets('website-v1.12.3', paths, 'b' * 40)
         verify.assert_called_once_with('a' * 40)
+        api.assert_called_once_with('releases/1')
         gh.assert_not_called()
         mutate.assert_not_called()
 
@@ -279,10 +281,67 @@ class SignedReleaseTest(unittest.TestCase):
 
     def test_uncertain_create_does_not_blindly_retry_or_upload(self):
         with patch.object(publisher, 'current_release', return_value=None), patch.object(publisher, 'remote_tag', return_value='b' * 40), \
-                patch.object(publisher, 'gh', side_effect=RuntimeError('uncertain create')) as gh, self.assertRaises(RuntimeError):
+                patch.object(publisher, 'api', side_effect=RuntimeError('uncertain create')) as api, \
+                patch.object(publisher, 'gh') as gh, self.assertRaises(RuntimeError):
             publisher.publish_assets('website-v1.12.3', self.assets(), 'b' * 40)
-        self.assertEqual(1, gh.call_count)
-        self.assertEqual(('release', 'create'), gh.call_args.args[:2])
+        self.assertEqual(1, api.call_count)
+        self.assertEqual(('releases', 'POST'), api.call_args.args[:2])
+        gh.assert_not_called()
+
+    def test_create_uses_returned_id_even_when_listing_stays_stale(self):
+        paths = self.assets()
+        created = self.remote([]) | {'id': 87, 'draft': True}
+        uploaded = self.remote(paths) | {'id': 87, 'draft': True}
+        published = uploaded | {'draft': False}
+        with patch.object(publisher, 'current_release', return_value=None) as inventory, \
+                patch.object(publisher, 'remote_tag', return_value='b' * 40), \
+                patch.object(publisher, 'api', side_effect=[created, created, uploaded, published]) as api, \
+                patch.object(publisher, 'gh') as gh, patch.object(publisher.subprocess, 'run') as git:
+            publisher.publish_assets('website-v1.12.3', paths, 'b' * 40)
+        inventory.assert_called_once_with('website-v1.12.3')
+        self.assertEqual(('releases', 'POST', dict(tag_name='website-v1.12.3', target_commitish='b' * 40,
+            name='Santa Cruz Modern 1.12.3', body=(self.directory / 'RELEASE-NOTES.md').read_text(),
+            draft=True, prerelease=True)), api.call_args_list[0].args)
+        self.assertEqual([('releases/87',)] * 3, [call.args for call in api.call_args_list[1:]])
+        self.assertEqual([('release', 'upload'), ('release', 'edit')], [call.args[:2] for call in gh.call_args_list])
+        git.assert_not_called()
+
+    def test_invalid_creation_identity_or_channel_stops_without_upload_or_duplicate_create(self):
+        created = self.remote([]) | {'id': 87, 'draft': True}
+        for changed in [{'id': None}, {'id': 0}, {'id': True}, {'id': '87'}, {'tag_name': 'v1.12.3'},
+                        {'draft': False}, {'prerelease': False}]:
+            with self.subTest(changed=changed), patch.object(publisher, 'current_release', return_value=None), \
+                    patch.object(publisher, 'remote_tag', return_value='b' * 40), \
+                    patch.object(publisher, 'api', return_value=created | changed) as api, \
+                    patch.object(publisher, 'gh') as gh, self.assertRaises(ValueError):
+                publisher.publish_assets('website-v1.12.3', self.assets(), 'b' * 40)
+            self.assertEqual(1, api.call_count)
+            self.assertEqual(('releases', 'POST'), api.call_args.args[:2])
+            gh.assert_not_called()
+
+    def test_stable_creation_keeps_the_requested_channel_and_latest_flag(self):
+        paths = self.assets()
+        created = self.remote([]) | {'id': 87, 'draft': True, 'prerelease': False}
+        uploaded = self.remote(paths) | {'id': 87, 'draft': True, 'prerelease': False}
+        with patch.object(publisher, 'current_release', return_value=None), \
+                patch.object(publisher, 'remote_tag', return_value='b' * 40), \
+                patch.object(publisher, 'api', side_effect=[created, created, uploaded, uploaded | {'draft': False}]) as api, \
+                patch.object(publisher, 'gh') as gh:
+            publisher.publish_assets('website-v1.12.3', paths, 'b' * 40, stable=True)
+        self.assertIs(False, api.call_args_list[0].args[2]['prerelease'])
+        self.assertEqual(('release', 'edit', 'website-v1.12.3', '--repo', contract.REPO,
+                          '--draft=false', '--latest=true'), gh.call_args_list[-1].args)
+
+    def test_created_id_readback_must_match_before_asset_writes(self):
+        created = self.remote([]) | {'id': 87, 'draft': True}
+        for changed in [{'id': 88}, {'tag_name': 'website-v1.12.4'}, {'draft': False}, {'prerelease': False}]:
+            with self.subTest(changed=changed), patch.object(publisher, 'current_release', return_value=None), \
+                    patch.object(publisher, 'remote_tag', return_value='b' * 40), \
+                    patch.object(publisher, 'api', side_effect=[created, created | changed]) as api, \
+                    patch.object(publisher, 'gh') as gh, self.assertRaises(ValueError):
+                publisher.publish_assets('website-v1.12.3', self.assets(), 'b' * 40)
+            self.assertEqual([('releases', 'POST'), ('releases/87',)], [call.args[:2] for call in api.call_args_list])
+            gh.assert_not_called()
 
     def test_domain_and_pages_source_are_checked(self):
         valid = dict(source={'branch': 'main', 'path': '/docs'}, build_type='legacy', cname='bsc.apps.bluegrain.org')

@@ -419,7 +419,6 @@ flowchart TD
 | <a id="details-history"></a>details-history | details-actions | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history) | always |
 | <a id="details-statements"></a>details-statements | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Statements](glossary.md#s-statements); supported products only. | always |
 | <a id="details-share-qr"></a>details-share-qr | details-actions | [Journey boundary](glossary.md#c-boundary) | [Button](glossary.md#w-button) | [Open another journey](glossary.md#a-other) | [Recipient QR](glossary.md#s-qr); non-credit products only. | always |
-| <a id="details-independent"></a>details-independent | details-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
 | <a id="details-feedback"></a>details-feedback | details-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
 <!-- ui-diagram:details:start -->
@@ -449,8 +448,7 @@ flowchart TD
     n21["Account activity"]
     n22["Journey boundary"]
     n23["Journey boundary"]
-    n24["Independent-app consent"]
-    n25["Request feedback"]
+    n24["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -475,7 +473,6 @@ flowchart TD
     n17 --> n22
     n17 --> n23
     n0 --> n24
-    n0 --> n25
 ```
 
 | Node | Reference |
@@ -504,8 +501,7 @@ flowchart TD
 | n21 | [details-history](#details-history) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
 | n22 | [details-statements](#details-statements) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
 | n23 | [details-share-qr](#details-share-qr) · [Journey boundary](glossary.md#c-boundary) · [Button](glossary.md#w-button) |
-| n24 | [details-independent](#details-independent) · [Independent-app consent](glossary.md#c-consent) · [Text](glossary.md#w-text) |
-| n25 | [details-feedback](#details-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n24 | [details-feedback](#details-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:details:end -->
 
 ## history

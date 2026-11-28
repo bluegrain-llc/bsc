@@ -545,8 +545,6 @@
     <string name="msg_consulting_bank_options">Загрузка параметров банка…</string>
     <!-- Context: Live beneficiary management. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/LiveBeneficiariesScreen.kt:405. -->
     <string name="msg_data_received_from_a_code_check_bank_account_type">Данные прочитаны из кода. Проверьте банк, тип счёта, валюту и документ. Код не подтверждает личность получателя.</string>
-    <!-- Context: Live beneficiary management. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Source: ui/LiveBeneficiariesScreen.kt:404. -->
-    <string name="msg_recipient_of_your_bank_account">Получатель перевода с вашего банковского счёта</string>
     <!-- Context: Live beneficiary management; Demo profile and beneficiaries. Display: Validation/failure message shown by the calling screen’s error banner or dialog. Preserve the trigger, recovery instruction and outcome uncertainty. Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveBeneficiariesScreen.kt:404, ui/People.kt:38. -->
     <string name="msg_new_beneficiary">Новый получатель</string>
     <!-- Context: Live beneficiary management; Live transfer and payment flow. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/LiveBeneficiariesScreen.kt:378, ui/LiveBeneficiariesScreen.kt:400, ui/LiveTransferScreen.kt:384, ui/LiveTransferScreen.kt:409. -->
@@ -563,8 +561,6 @@
     <string name="msg_do_not_repeat_the_procedure_without_checking_the_bank">Не повторяйте запрос, пока не проверите результат в банке.</string>
     <!-- Context: Live login, accounts and history; Live beneficiary management; Live transfer and payment flow. PDF usage: Receipt preview text alternative and selectable-text exported PDF; keep bank/user values and demo/unresolved/settlement meaning intact. Display: Heading for an uncertain operation result. Must not imply success, failure or an automatic retry. Source: ui/ReceiptPdf.kt:146, ui/LiveBankScreen.kt:992, ui/LiveBeneficiariesScreen.kt:266, ui/LiveBeneficiariesScreen.kt:381, ui/LiveTransferScreen.kt:299, ui/LiveTransferScreen.kt:412. -->
     <string name="msg_result_to_be_confirmed">Результат подлежит подтверждению</string>
-    <!-- Context: Live beneficiary management. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/LiveBeneficiariesScreen.kt:379. -->
-    <string name="msg_recipient_lists_are_consulted_again_when_opening_this_section">Списки получателей загружаются заново при открытии этого раздела или начале перевода.</string>
     <!-- Context: Live beneficiary add/delete acknowledgement contains different per-record results and partial is true. Display: Banner asks the owner to inspect the bank beneficiary list before another save/delete; the list itself is not the object to save or delete and partial does not mean all succeeded. Source: ui/LiveBeneficiariesScreen.kt:370. Args: none. -->
     <string name="msg_the_result_includes_different_answers_for_several_records_review">Для разных записей получены разные ответы. Проверьте список получателей в банке перед повторным сохранением или удалением.</string>
     <!-- Context: Live beneficiary management. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveBeneficiariesScreen.kt:369. -->
@@ -573,8 +569,6 @@
     <string name="msg_the_bank_responded_to_the_recipient_s_registration">Банк ответил на регистрацию получателя.</string>
     <!-- Context: Live beneficiary DELETE received a bank acknowledgement; individual records may have mixed results, shown separately. Display: Result heading states only that the bank responded to deletion; do not strengthen to all recipients deleted or account history removed. Source: ui/LiveBeneficiariesScreen.kt:368. Args: none. -->
     <string name="msg_the_bank_responded_to_the_recipient_s_deletion">Банк ответил на удаление получателя.</string>
-    <!-- Context: Live beneficiary management. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveBeneficiariesScreen.kt:367. -->
-    <string name="msg_beneficiary_management">Управление получателями</string>
     <!-- Context: Live beneficiary management. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveBeneficiariesScreen.kt:367. -->
     <string name="msg_bank_response">Ответ банка</string>
     <!-- Context: Live beneficiary/transfer/payment contracts, login contract challenge or native card-operation contract acceptance. Display: Blocking progress while recording explicit acceptance with the bank; no completed acceptance or successful operation implied. Source: ui/LiveBankScreen.kt:1370, ui/LiveBeneficiariesScreen.kt:366, ui/LiveTransferScreen.kt:388. Args: none. -->
@@ -631,8 +625,6 @@
     <string name="msg_destination_account">Куда</string>
     <!-- Context: Live other-bank beneficiary review when the bank returned no identity validation for the selected document. Display: Warning above the draft details; name and identification-document data were entered by the owner and must not be presented as bank-verified identity. Source: ui/LiveBeneficiariesScreen.kt:275. Args: none. -->
     <string name="msg_the_name_and_id_of_this_recipient_are_data">Имя и данные документа этого получателя введены вами. Банк не вернул подтверждение личности для этого документа.</string>
-    <!-- Context: Live beneficiary management. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveBeneficiariesScreen.kt:272. -->
-    <string name="msg_your_bank_account_details">Реквизиты вашего банковского счета.</string>
     <!-- Context: Live beneficiary management; Share-account QR and scan-recipient screens. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveBeneficiariesScreen.kt:272, ui/RecipientCodes.kt:145. -->
     <string name="msg_review_recipient">Проверить получателя</string>
     <!-- Context: Live beneficiary management. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveBeneficiariesScreen.kt:272. -->

@@ -1505,8 +1505,6 @@
     <string name="msg_everything_up_to_date_on">Tudo em dia em %1$s</string>
     <!-- Context: Demo transfer entry; Demo service/card payment entry. Display: Compact secondary text below the main content. Keep wording short and retain the information needed to interpret the value. Source: ui/Operations.kt:131, ui/Operations.kt:78. Args: %1$s = formatted balance/currency or privacy bullets. -->
     <string name="msg_available_ad232">Disponível: %1$s</string>
-    <!-- Context: Demo service/card payment entry. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/Operations.kt:125. -->
-    <string name="msg_your_commitments_up_to_date">Seus compromissos em dia.</string>
     <!-- Context: Demo transfer entry. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/Operations.kt:95. -->
     <string name="msg_manage_beneficiaries">Gerenciar beneficiários</string>
     <!-- Context: Demo transfer entry. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/Operations.kt:90. Args: %1$s = formatted demo fee/currency. -->

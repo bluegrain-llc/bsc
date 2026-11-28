@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "repository": "https://github.com/bluegrain-private/bsc-pages",
+  "commit": "91f22e0031683e2ab6616be70a37abe72720d566",
+  "files": {
+    "src/media.json": {
+      "file": "media.json",
+      "sha256": "14b64baa721ac7a071bce9d1db8f5c56bb19225303ea8675f832260ec29f36f3",
+      "gitBlobSha1": "b03fbd6c3398dbaf93a2a7adb97bdc7a32c2ef16"
+    },
+    "docs/media/events/first-use.json": {
+      "file": "events/first-use.json",
+      "sha256": "13ac9ee3c7595bab8677135448b1fe545ccf298501d8f7c94a8643f5a0b45ee1",
+      "gitBlobSha1": "f578b2fa913f0d71f98ad08142a66682968f3971"
+    },
+    "docs/media/events/login.json": {
+      "file": "events/login.json",
+      "sha256": "1f656fc6703144aa3aba2ef94d91be9b332382c407fc12d42f0b0f15a57ddf25",
+      "gitBlobSha1": "ea18bb10dfda7e7a20fbccbcf979af265c948f67"
+    },
+    "docs/media/events/verification.json": {
+      "file": "events/verification.json",
+      "sha256": "179686e496f11c4d30beb6396d7661596df625c7ccb0bfcc1e4c9f87b700d017",
+      "gitBlobSha1": "93d25b4d7624f14418da53f76aa895caa68b7311"
+    },
+    "docs/media/events/accounts.json": {
+      "file": "events/accounts.json",
+      "sha256": "013af63600f49ce28527853d860aed3500306f63d2241a42a94746452d9e417e",
+      "gitBlobSha1": "4de5e26f8da9a82ff7e27d93fc8dca2fe6ae72da"
+    },
+    "docs/media/events/history.json": {
+      "file": "events/history.json",
+      "sha256": "f7db26766fa1d7dc1e4e08f1340dc92adf21a3abb30fd81e207ebadd74f90e4b",
+      "gitBlobSha1": "c80f57dec9c29d855f4d46588fbc95e93fad797a"
+    },
+    "docs/media/events/statements.json": {
+      "file": "events/statements.json",
+      "sha256": "741b12c4840db697a9ec1d38919099756763542a3c710279e65e576aad8cafd0",
+      "gitBlobSha1": "1ec7e2b550ff605e81d95bb94d10c2588821912a"
+    },
+    "docs/media/events/transfers.json": {
+      "file": "events/transfers.json",
+      "sha256": "49621415947f3d25d08ecdccf60287480b751a28132c93b9a502ec0b6ce156f9",
+      "gitBlobSha1": "77e0ad26981e51f68a4b6799a28a0f5b4dbd9ccd"
+    },
+    "docs/media/events/payments.json": {
+      "file": "events/payments.json",
+      "sha256": "7c236edab6db05d4e62f8ec54271bd23b4eb3b882a76cc045c017befa8aca9a3",
+      "gitBlobSha1": "746a04ede1a26285846472169f13f1e38c5bc58b"
+    },
+    "docs/media/events/beneficiaries.json": {
+      "file": "events/beneficiaries.json",
+      "sha256": "2ef45f3efea2f4a100c98fc07395b8e8e43be6b72d627369c32203afac3d1cec",
+      "gitBlobSha1": "1ae4c248147587ed36da06f6f69ef1782c8da1c5"
+    },
+    "docs/media/events/cards.json": {
+      "file": "events/cards.json",
+      "sha256": "625b07f5628ea723c504ebe2f6b5c0bb530381cdf78f320de835246aa07b56bb",
+      "gitBlobSha1": "e2f284e42e1948db130437e5a371cfd18a108074"
+    },
+    "docs/media/events/token.json": {
+      "file": "events/token.json",
+      "sha256": "37fe27083b31267ff4929ce469a26dbc9ea7fd06c7b54196295515eeed78ea8d",
+      "gitBlobSha1": "394481563015ac4f34d23827d6ff07c72edb7e29"
+    },
+    "docs/media/events/qr.json": {
+      "file": "events/qr.json",
+      "sha256": "1d0806fff22d65bba72d3c2335487620ebe98005851e15d737ea8d8b4cc088f2",
+      "gitBlobSha1": "2f4ab50cf809a09f4e529ff09f86f21bfd435074"
+    },
+    "docs/media/events/settings.json": {
+      "file": "events/settings.json",
+      "sha256": "fec7ea320f2bedce812888bd549a2d8689840ff74c9ac1ba2bc364fef70f634a",
+      "gitBlobSha1": "1a30e404d5843a2b029bbf290114e1870ce87b5a"
+    },
+    "docs/media/events/overview.json": {
+      "file": "events/overview.json",
+      "sha256": "c38720ee9a530a47dceecb323ce09eff7aa192f9228382986ef647e4487524c1",
+      "gitBlobSha1": "053d57aedb32fbb011ea893d963503c76a04c3e0"
+    }
+  }
+}

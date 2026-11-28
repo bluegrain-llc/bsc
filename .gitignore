@@ -35,3 +35,10 @@ artifacts/ci/
 distribution/
 .env*
 media-work/
+
+# Website/media tooling and configured distribution bundles stay local.
+node_modules/
+.venv/
+*.apk
+*.aab
+raw-media/

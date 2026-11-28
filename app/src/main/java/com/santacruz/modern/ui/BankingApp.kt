@@ -196,7 +196,6 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 LocalizedText(message(R.string.msg_hello, state.profile.name.substringBefore(' ')), color = Muted, style = MaterialTheme.typography.bodyLarge)
-                LocalizedText(message(R.string.msg_everything_in_its_place), style = MaterialTheme.typography.headlineLarge)
             }
             IconButton(onClick = vm::togglePrivacy, modifier = Modifier.clip(CircleShape).background(Color.White).testTag("balance-privacy")) {
                 LocalizedIcon(if (vm.balanceHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility, if (vm.balanceHidden) message(R.string.msg_show_balances) else message(R.string.msg_hide_balances), tint = Forest)

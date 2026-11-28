@@ -84,6 +84,16 @@ def verify_tag_metadata(commit):
         raise ValueError('Existing public tag records different live download bytes.')
 
 
+def validate_release(record, tag, stable, *, release_id=None, draft=None):
+    if (not isinstance(record, dict) or type(record.get('id')) is not int or record['id'] < 1
+            or (release_id is not None and record['id'] != release_id)
+            or record.get('tag_name') != tag or type(record.get('draft')) is not bool
+            or (draft is not None and record['draft'] is not draft)
+            or record.get('prerelease') is not (not stable)):
+        raise ValueError('Public release identity or channel could not be reconciled; stop and inspect.')
+    return record
+
+
 def publish_assets(tag, paths, expected_commit, *, dry_run=False, stable=False):
     require_public_tag(tag)
     release = current_release(tag)
@@ -93,9 +103,8 @@ def publish_assets(tag, paths, expected_commit, *, dry_run=False, stable=False):
         # can have a different timestamp; verify release identity and retain the tag.
         verify_tag_metadata(existing_tag)
     if release:
+        validate_release(release, tag, stable)
         missing = compare_assets(release, paths, allow_missing=release['draft'])
-        if release['prerelease'] != (not stable):
-            raise ValueError('Existing public release channel conflicts with this request.')
         if not existing_tag:
             raise ValueError('Existing release is missing its immutable source tag.')
     else:
@@ -105,24 +114,23 @@ def publish_assets(tag, paths, expected_commit, *, dry_run=False, stable=False):
     if not existing_tag:
         subprocess.run(['git', 'push', 'origin', f'{expected_commit}:refs/tags/{tag}'], cwd=ROOT, check=True)
     if release is None:
-        args = ['release', 'create', tag, '--repo', REPO, '--verify-tag', '--draft',
-                '--title', 'Santa Cruz Modern ' + tag.removeprefix('website-v'), '--notes-file', next(p for p in paths if p.name == 'RELEASE-NOTES.md')]
-        if not stable:
-            args += ['--prerelease']
-        gh(*args)
-        release = current_release(tag)
-        if release is None or not release['draft']:
-            raise ValueError('Created release state could not be reconciled; stop and inspect.')
+        release = validate_release(api('releases', 'POST', dict(tag_name=tag, target_commitish=expected_commit,
+            name='Santa Cruz Modern ' + tag.removeprefix('website-v'),
+            body=next(p for p in paths if p.name == 'RELEASE-NOTES.md').read_text(),
+            draft=True, prerelease=not stable)), tag, stable, draft=True)
+        # Drafts can lag in the listing immediately after creation. Retain the
+        # returned identity and reconcile that release directly before uploading.
+        release = validate_release(api('releases/' + str(release['id'])), tag, stable,
+                                   release_id=release['id'], draft=True)
         missing = compare_assets(release, paths, allow_missing=True)
+    release_id = release['id']
     if missing:
         gh('release', 'upload', tag, *missing, '--repo', REPO)
-    release = current_release(tag)
+    release = validate_release(api('releases/' + str(release_id)), tag, stable, release_id=release_id)
     compare_assets(release, paths)
     if release['draft']:
         gh('release', 'edit', tag, '--repo', REPO, '--draft=false', '--latest=' + str(stable).lower())
-        release = current_release(tag)
-        if release['draft'] or release['prerelease'] != (not stable):
-            raise ValueError('Publication outcome is uncertain; reconcile without reuploading.')
+        release = validate_release(api('releases/' + str(release_id)), tag, stable, release_id=release_id, draft=False)
         compare_assets(release, paths)
 
 

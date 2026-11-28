@@ -1079,8 +1079,6 @@
     <string name="msg_my_cards">Мої картки</string>
     <!-- Context: Live transfer and payment flow. Display: Payment-category chip selecting service bills, the user’s credit cards, or a preselected card. Source: ui/LiveTransferScreen.kt:453. -->
     <string name="msg_selected_card">Вибрана картка</string>
-    <!-- Context: Live card/service payment draft. Display: Page subtitle identifying payment products returned by the bank; load-failure category names use a separate concise resource. Source: ui/LiveTransferScreen.kt:449. Args: none. -->
-    <string name="msg_your_cards_and_services_sent_by_the_bank">Ваші картки та послуги, надіслані банком</string>
     <!-- Context: Live transfer/payment unknown result with a durable duplicate-submission guard. Display: Button opens an acknowledgement dialog and checkbox; only confirmed acknowledgement clears the local guard and allows a new operation, never retries or cancels the previous one. Source: ui/LiveTransferScreen.kt:441. Args: none. -->
     <string name="msg_i_already_reviewed_the_result_with_the_bank">Я вже перевірив результат у банку</string>
     <!-- Context: Live transfer/payment with an uncertain submission result. Display: Explicit button opens fresh history only for a known reviewed payer that uniquely matches a current owned account; otherwise returns to account selection without substitute history. Does not replay the operation or clear its uncertainty marker. Source: ui/LiveTransferScreen.kt:430. Args: none. -->

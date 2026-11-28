@@ -52,7 +52,7 @@ fun FirstUseNotice(onAccepted: () -> Boolean) {
                 LargeButton(message(R.string.msg_return_to_notice), { termsOpen = false }, Modifier.testTag("terms-return"))
             }
         } else {
-            Page(message(R.string.msg_this_is_not_an_official_bank_app), message(R.string.msg_before_you_start)) {
+            Page(message(R.string.msg_this_is_not_an_official_bank_app)) {
                 LanguageSetting()
                 LocalizedIcon(Icons.Default.Info, null, Modifier.size(48.dp), tint = Forest)
                 LocalizedText(message(R.string.notice_independent_disclosure),

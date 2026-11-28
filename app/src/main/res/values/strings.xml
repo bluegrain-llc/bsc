@@ -944,8 +944,6 @@
     <string name="msg_read_terms_and_conditions">Leer términos y condiciones</string>
     <!-- Context: First-use independent-app notice before terms acceptance. Display: Disclosure that this is an independent project without bank sponsorship or endorsement. Source: ui/FirstUseNotice.kt:58. Args: none. -->
     <string name="notice_independent_disclosure">Es un proyecto independiente; el banco no lo patrocina ni lo respalda.</string>
-    <!-- Context: First-use independent-app notice before terms/privacy reading. Display: Short page subtitle introducing setup and explicit acceptance. Source: ui/FirstUseNotice.kt:55. Args: none. -->
-    <string name="msg_before_you_start">Antes de empezar</string>
     <!-- Context: First-use independent-app notice shown before normal banking entry. Display: Page heading stating lack of official-bank status; do not dilute into a generic welcome. Source: ui/FirstUseNotice.kt:55. Args: none. -->
     <string name="msg_this_is_not_an_official_bank_app">Esta no es una app oficial del banco</string>
     <!-- Context: Scrollable first-use app terms. Display: Bottom button returns to the independent-app notice without accepting the terms. Source: ui/FirstUseNotice.kt:52. Args: none. -->

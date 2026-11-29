@@ -102,7 +102,7 @@ class TransferBeneficiaryRoundTripTest {
     }
     private fun input(tag: String) = compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)))
 
-    private fun saveAndReturn(bank: Bank) {
+    private fun saveAndReturn(bank: Bank, switchToOwnBeforeAdding: Boolean = false) {
         cleanup()
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
@@ -119,6 +119,10 @@ class TransferBeneficiaryRoundTripTest {
         compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional saved memo")
         hideFixtureKeyboard(compose)
+        if (switchToOwnBeforeAdding) {
+            compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+            input("live-transfer-destination").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
+        }
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().performClick()
         waitFor("live-beneficiaries-number")
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().performTextInput("0000123456")
@@ -142,7 +146,8 @@ class TransferBeneficiaryRoundTripTest {
 
     @Test fun successfulSaveReturnsToPopulatedGeneralTransferAndQuotesFreshRegisteredIdentityAfterReordering() {
         val bank = Bank()
-        saveAndReturn(bank)
+        saveAndReturn(bank, switchToOwnBeforeAdding = true)
+        compose.onNodeWithText("Banco Santa Cruz").assertIsSelected()
         input("live-transfer-source").performScrollTo().assertTextContains("Ahorros · •••• 100002")
         input("live-transfer-destination").performScrollTo().assertTextContains("Freshly registered recipient")
         compose.onNodeWithText("Banco Santa Cruz · •••• 123456 · RD$").assertExists()

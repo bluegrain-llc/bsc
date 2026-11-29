@@ -310,7 +310,14 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         }
         LiveBeneficiariesScreen(client, onBack = ::returnToTransfer, onChanged = ::returnToTransfer,
             onSessionExpired = onSessionExpired, startAdding = true, initialKind = beneficiaryKind,
-            onAdded = { target -> payeeKey = ""; pendingBeneficiary = target; returnToTransfer() })
+            onAdded = { target ->
+                payeeKey = ""; pendingBeneficiary = target
+                if (destinationFilter != null) destinationFilter = when (target.kind) {
+                    LiveBeneficiaryKind.SAME_BANK -> LiveTransferKind.SAME_BANK
+                    LiveBeneficiaryKind.OTHER_BANK -> LiveTransferKind.OTHER_BANK
+                }
+                returnToTransfer()
+            })
         return
     }
 

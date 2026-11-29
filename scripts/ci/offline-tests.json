@@ -49,6 +49,8 @@
     "AccountSourceScreenTest#loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests",
     "AccountSourceScreenTest#loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending",
     "AccountSourceScreenTest#passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks",
+    "AccountSourceScreenTest#accountEntryUsesCompactFundingLabelAcrossLanguagesAndTextSizesWithoutWriting",
+    "AccountSourceScreenTest#destinationTabsShowEmptyChoiceAndRestoreTheLastRecipientInItsOwnTabOrAll",
     "AccountSourceScreenTest#addBeneficiaryDefaultsToExplicitOtherBankFilterWithoutWritingAndRetainsDraftOnCancel",
     "AccountSourceScreenTest#missingRequiredQuotedCostsShowMissingChargesAndDisableSendWithoutChallengeOrSubmission",
     "AmountCurrencyScreenTest#ownTransferUsesRecipientCurrencyAndUpdatesOnSelection",

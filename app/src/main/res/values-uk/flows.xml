@@ -12,7 +12,7 @@
     <string name="ux_additional_details">Додаткові відомості</string>
     <!-- Context: Live transfer/payment review with a current bank quote. Display: Expandable section button for supplementary bank quote amounts, taxes and exchange-rate details; required fees and total debit stay visible. Source: ui/LiveTransferScreen.kt:334. Args: none. -->
     <string name="ux_quote_details">Деталі розрахунку</string>
-    <!-- Context: Live transfer destination picker combining own accounts and saved recipients. Display: Optional category filter label; includes all successfully loaded categories with failures separately visible. Filtering never selects or submits. Source: ui/LiveTransferScreen.kt:456. Args: none. -->
+    <!-- Context: Live transfer destination picker combining own accounts and saved recipients. Display: Optional category filter label; includes all successfully loaded categories with failures separately visible and restores the last chosen recipient. A different category leaves To empty until a recipient is chosen or its original category/All is restored. Filtering never quotes or submits. Source: ui/LiveTransferScreen.kt:480. Args: none. -->
     <string name="ux_all_destinations">Усі одержувачі</string>
     <!-- Context: Live transfer draft after one or more destination categories fail to load. Display: Inline button explicitly retries failed bank destination reads without submitting any transfer. Source: ui/LiveTransferScreen.kt:515. Args: none. -->
     <string name="ux_retry_destinations">Завантажити одержувачів знову</string>

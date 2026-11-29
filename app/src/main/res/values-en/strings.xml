@@ -1611,7 +1611,7 @@
     <string name="msg_other_cards_a00af">Other cards</string>
     <!-- Context: Live card previews, details and usage controls. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/LiveCardsUi.kt:46. -->
     <string name="msg_cards_in_this_account">Cards linked to this account</string>
-    <!-- Context: Own-account choices in live/demo transfer, payment and history pickers. Display: Secondary result row and selected-field supporting text showing bank-reported available funds; equivalent full account numbers/currency aliases may obtain the amount from one loaded summary, never a suffix or ambiguous row. Privacy uses a separate mask and unknown amounts are not invented. Source: ui/AccountPicker.kt:183. Args: %1$s = formatted available amount and currency. -->
+    <!-- Context: Own-account choices in live/demo transfer, payment and history pickers, and the fixed funding account in live transfer/payment drafts. Display: Secondary result row, selected-field supporting text or fixed-account supporting text showing bank-reported available funds; equivalent full account numbers/currency aliases may obtain the amount from one loaded summary, never a suffix or ambiguous row. Privacy uses a separate mask and unknown amounts are not invented. Source: ui/AccountPicker.kt:193, ui/LiveTransferScreen.kt:506. Args: %1$s = formatted available amount and currency. -->
     <string name="msg_available_6649b">%1$s available</string>
     <!-- Context: Searchable account/recipient picker. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/AccountPicker.kt:84. -->
     <string name="msg_select_or_search">Select or search</string>

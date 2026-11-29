@@ -35,8 +35,10 @@ amounts that cannot be represented exactly in minor units remain disabled. The
 Pay button requests a quote for review. The review has one explicit Send action that grants real-money consent; filling an amount or requesting a quote never submits funds.
 
 Opening Pay or Transfer from an account fixes that account as the payer and hides
-the source picker, including when changing transfer kind or switching between
-cards and services. Resolve its complete account number and currency to exactly
+the source picker. Its fixed summary uses the same compact account name/type and
+masked digits as a picker selection, with currency and available funds on a
+separate supporting line respecting privacy. This applies when changing transfer
+kind or switching between cards and services. Resolve its complete account number and currency to exactly
 one current bank-offered payer; equivalent zero-padded identifiers and currency
 aliases do not require selection again. Missing, ambiguous or reward funding
 blocks quoting instead of selecting another account. General entry without an
@@ -70,8 +72,15 @@ The review still shows the exact bank payer before any submission. Demo account 
 also hide the source picker and never replace a missing selected account.
 
 Transfers use one searchable destination list combining own accounts, same-bank
-and other-bank recipients. Optional category filters narrow that list; choosing
-a result selects its transfer kind and exact raw bank payer/payee context,
+and other-bank recipients. Optional category filters narrow that list. Switching
+to a category different from the last selected recipient shows an empty To
+selector, resets its search and removes any passive recipient summary. The last
+choice is remembered for return to its original category or All destinations;
+choosing another recipient replaces that remembered identity. Funding, amount
+and memo stay intact. A recipient hidden by the current category cannot reach
+preflight; changing tabs performs no bank request. Returning from review retains
+the chosen destination and filter. Choosing a result selects its transfer kind
+and exact raw bank payer/payee context,
 without reconstructing records across categories. Opening Add beneficiary uses
 the visible Other banks filter as the other-bank form default; when no category
 filter is set it retains the selected transfer context's default. This changes
@@ -95,8 +104,8 @@ never replace the registration ID with the destination number. Preserve the
 safe bank-provided mask when it contains mask markers and four to six digits.
 Plain or overlong bank mask fields are remasked; card suffixes remain capped at
 four digits and deposit suffixes at six without modifying raw identities, and avoid duplicating an identical category
-and bank label. Passive locked-source summaries and a selected destination shown
-outside filtered picker results use the same bounded raw-mask rules. Preserve
+and bank label. Passive payment summaries use the same bounded raw-mask rules;
+transfer recipients hidden by another category have no passive summary. Preserve
 explicit bank name/alias words while presenting packed labels as separate parts; missing labels use the bounded mask rather than an
 unvalidated bank mask. Passive summaries keep their existing four-digit fallback
 when no mask is supplied; picker account defaults retain six. Card summaries
@@ -105,7 +114,8 @@ raw account, destination or registration fields used by preflight. The reviewed
 destination uses the same bounds even for a server-quoted mask containing a
 plain PAN or excessive digits. Keep bank name/alias precedence, use a bounded
 mask for an unnamed recipient and leave the raw quote and request unchanged.
-Slash separators are removed from account, recipient and service display labels.
+Forward-slash and backslash separators are removed from account, recipient and
+service display labels.
 Repeated name parts appear once; distinct words remain readable with separators.
 Complete known account/contract identifiers leave the name and stay in their
 own masked detail. A registered service shows its real contract number (when
@@ -117,7 +127,8 @@ transfer destination opens the new-beneficiary form. Returning refreshes bank
 choices and retains payer, entered transfer amount and memo without submitting funds.
 Only choosing explicit Continue after fully successful registration requests the
 new target: clear the previous recipient, then preselect only one uniquely
-matching freshly read bank recipient. No match or ambiguity leaves destination
+matching freshly read bank recipient. If a category is active, reveal the
+registered recipient’s category; All destinations stays All. No match or ambiguity leaves destination
 selection explicit; the earlier recipient cannot survive as an invisible fallback
 for that requested target. Ordinary Completed Back and unsaved cancellation
 retain the prior visible draft recipient when it is still offered by refreshed
@@ -265,8 +276,8 @@ protection survives closure and no response is treated as a retryable form error
 | transfer-general | [Restore unresolved operation](ui/glossary.md#e-restore) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. Immediately invalidate cached and active [account activity](ui/glossary.md#c-history) while the guard remains, before any later acknowledgment. | [transfer-unknown](#transfer-unknown) |
 | transfer-general | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | transfer-general | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); General entry: leave without completed result and restore the account list. During [choice loading](ui/glossary.md#c-options-loading), leave immediately, cancel the form read and reject late results; no funds are submitted. | [accounts-list](accounts-and-history.md#accounts-list) |
-| transfer-general | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) | [transfer-general](#transfer-general) |
-| transfer-general | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); the visible Other banks filter seeds the add-form category only. Ordinary Back/cancellation refreshes bank choices and retains the visible prior recipient when still offered, uniquely matched payer, amount and memo without quoting or sending. Only explicit Continue after full registration requests a new target and clears the prior recipient before unique fresh matching. Missing or ambiguous requested identity blocks quoting until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
+| transfer-general | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) · [Destination account](ui/glossary.md#c-destination); another category clears the active destination/search and has no passive summary. Return to the last recipient’s category or All restores it; a new selection replaces it. Preserve [funding](ui/glossary.md#c-source), [amount](ui/glossary.md#c-amount) and [memo](ui/glossary.md#c-memo); no hidden-recipient quote or bank request. | [transfer-general](#transfer-general) |
+| transfer-general | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); the visible Other banks filter seeds the add-form category only. Ordinary Back/cancellation refreshes bank choices and retains the visible prior recipient when still offered, uniquely matched payer, amount and memo without quoting or sending. Only explicit Continue after full registration requests a new target, reveals its category when a category is active (All stays All), and clears the prior recipient before unique fresh matching. Missing or ambiguous requested identity blocks quoting until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
 
 <!-- ui-diagram:own-transfer-general:start -->
 ```mermaid
@@ -334,8 +345,8 @@ flowchart TD
 | transfer-fixed | [Retry read](ui/glossary.md#a-retry-read) | [transfer-retry](ui/layouts.md#transfer-retry) | [Request feedback](ui/glossary.md#c-feedback); explicit fresh catalogue read after a failure; preserve draft and retain only matching current bank identities, never submit funds. | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Toggle choice](ui/glossary.md#a-toggle) | [transfer-memo-toggle](ui/layouts.md#transfer-memo-toggle) | [Optional details](ui/glossary.md#c-disclosure) · [Transfer memo](ui/glossary.md#c-memo); expand or collapse without losing entered text. | [transfer-fixed](#transfer-fixed) |
 | transfer-fixed | [Edit value](ui/glossary.md#a-edit) | [transfer-memo](ui/layouts.md#transfer-memo) | [Transfer memo](ui/glossary.md#c-memo) | [transfer-fixed](#transfer-fixed) |
-| transfer-fixed | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) | [transfer-fixed](#transfer-fixed) |
-| transfer-fixed | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); the visible Other banks filter seeds the add-form category only. Ordinary Back/cancellation refreshes bank choices and retains the visible prior recipient when still offered, uniquely matched payer, amount and memo without quoting or sending. Only explicit Continue after full registration requests a new target and clears the prior recipient before unique fresh matching. Missing or ambiguous requested identity blocks quoting until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
+| transfer-fixed | [Choose transfer kind](ui/glossary.md#a-kind) | [transfer-kind](ui/layouts.md#transfer-kind) | [Transfer kind](ui/glossary.md#c-kind) · [Destination account](ui/glossary.md#c-destination); another category clears the active destination/search and has no passive summary. Return to the last recipient’s category or All restores it; a new selection replaces it. Preserve [funding](ui/glossary.md#c-source), [amount](ui/glossary.md#c-amount) and [memo](ui/glossary.md#c-memo); no hidden-recipient quote or bank request. | [transfer-fixed](#transfer-fixed) |
+| transfer-fixed | [Add beneficiary](ui/glossary.md#a-beneficiary) | [transfer-add](ui/layouts.md#transfer-add) | [Journey boundary](ui/glossary.md#c-boundary) · [Funding account](ui/glossary.md#c-source) · [Principal amount](ui/glossary.md#c-amount) · [Transfer memo](ui/glossary.md#c-memo); the visible Other banks filter seeds the add-form category only. Ordinary Back/cancellation refreshes bank choices and retains the visible prior recipient when still offered, uniquely matched payer, amount and memo without quoting or sending. Only explicit Continue after full registration requests a new target, reveals its category when a category is active (All stays All), and clears the prior recipient before unique fresh matching. Missing or ambiguous requested identity blocks quoting until explicitly corrected. | [transfer-beneficiary](#transfer-beneficiary) |
 | transfer-fixed | [Back](ui/glossary.md#a-back) | [transfer-back](ui/layouts.md#transfer-back) | [Bank session](ui/glossary.md#c-session); Account-scoped entry: leave without completed result; retain the selected account and restore its details. During [choice loading](ui/glossary.md#c-options-loading), leave immediately, cancel the form read and reject late results; no funds are submitted. | [accounts-detail](accounts-and-history.md#accounts-detail) |
 | transfer-fixed | [Request quote](ui/glossary.md#a-quote) | [transfer-next](ui/layouts.md#transfer-next) | [Bank quote](ui/glossary.md#c-quote); Draft validation and preflight succeed; bank-returned quote only. Errors remain on draft; authorization resumes preflight, never submission. | [own-transfer-review](#own-transfer-review) |
 | transfer-fixed | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [transfer-fixed](#transfer-fixed) |
@@ -627,6 +638,7 @@ Verify bank choice labels, search and missing-balance handling.
 
 - Nested label rendering visits each text leaf once per render: app/src/test/java/com/santacruz/modern/i18n/JoinedTextTest.kt:nestedTextRendersEachLeafOnceRatherThanOncePerCharacter
 - Picker normalization renders nested text once and skips metadata for a blank query: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:nestedSearchTextIsRenderedOnceAndEmptyQueryDoesNotReadIt
+- Backslash and mixed-separator account labels retain readable words and masked identifiers, search accepts backslashes and bank identity stays unchanged: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:backslashAndMixedPackedLabelsAreReadableWithoutChangingBankIdentity
 - Own headings omit duplicate case variants and exact formatted account/currency fields while raw bank text remains unchanged: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:packedOwnAccountLabelRemovesRepeatedHolderAndExactFormattedIdentity
 - Own/recipient summaries preserve masked identity/currency and accent-insensitive search: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:ownAccountShowsShortTypeMaskedDigitsCurrencyAndAvailableMoney,beneficiaryUsesNameBankCurrencyAndMaskedNumberWithAccentInsensitiveSearch,missingOrMalformedBalanceNeverInventsMoney
 - Repeated display names collapse and distinct slash-delimited words receive readable separators without changing raw bank records: app/src/test/java/com/santacruz/modern/ui/AccountPickerTest.kt:repeatedRecipientNameIsCollapsedOnlyForDisplay
@@ -694,7 +706,9 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 
 - A failed unresolved-result history shortcut cannot restore the pre-operation cache after leaving and reentering; another fresh read is required while the money guard remains: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownHistoryShortcutFailureCannotRestorePreOperationCache
 
-- Passive locked-source and selected filtered-card summaries never expose unbounded bank masks, while explicit preflight keeps exact raw source/destination identity and sends no money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
+- Passive funding masks stay bounded, a card recipient hidden by another transfer tab is absent and cannot reach preflight, and All restores its safe mask and exact bank identity without submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
+- Switching transfer categories shows an empty destination without a passive summary or hidden-recipient quote, preserves funding/amount, and restores the last choice on its category or All; selecting a new recipient replaces the remembered choice and review Back retains it: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:destinationTabsShowEmptyChoiceAndRestoreTheLastRecipientInItsOwnTabOrAll
+- Fixed account-entry funding uses compact type/masked digits and separate currency/available funds in all seven languages at normal and enlarged font size without quoting or sending money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:accountEntryUsesCompactFundingLabelAcrossLanguagesAndTextSizesWithoutWriting
 
 - Entering Unknown invalidates pre-operation history before checked acknowledgment; subsequent cleared-guard Back and another-account round trip still require a fresh history read without repeating money: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:acknowledgedUnknownTransferCannotReusePreOperationHistory
 

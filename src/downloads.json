@@ -9,12 +9,12 @@
     "bytes": 76689191
   },
   "live": {
-    "filename": "santa-cruz-modern-1.12.18-47-live.apk",
-    "sha256": "a17f9ce1f5eabbb6a027bc4ae6027eb7b47d678b8b07128f1b914a88f94faa1f",
-    "bytes": 76836409,
-    "version": "1.12.18",
-    "versionCode": 47,
+    "filename": "santa-cruz-modern-1.12.19-48-live.apk",
+    "sha256": "e9c287bf382a076cb912d9e9a455a7ea432da0823940dfbdfbb1bc7c05186d4b",
+    "bytes": 76832025,
+    "version": "1.12.19",
+    "versionCode": 48,
     "package": "com.santacruz.modern",
-    "tag": "website-v1.12.18"
+    "tag": "website-v1.12.19"
   }
 }

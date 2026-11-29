@@ -78,8 +78,8 @@ remove Android's installation-source permission or establish Google registration
 
 ## Build and run
 
-The committed release version is **1.12.18 (47)** in `release/version.json`.
-That version is already released; newer source requires a new version/code.
+The committed release candidate is **1.12.19 (48)** in `release/version.json`,
+following the published 1.12.18 (47) release.
 [Signed release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
 promotion. Prepare versions and release notes through a PR. Owner installation

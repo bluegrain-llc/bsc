@@ -251,9 +251,11 @@ class LiveScreenTest {
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.onNodeWithTag("live-challenge-answer").performScrollTo().performTextInput("042719")
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        assertEquals("042719", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
         assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
     }
     @Test fun normalLoginKeepsTokenRecoveryNoticeOnAccountsWithoutOpeningManagement() {

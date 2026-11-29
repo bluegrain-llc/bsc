@@ -59,8 +59,10 @@ class LanguageIntegrationTest {
     @After fun restore() { compose.runOnUiThread { AppLanguage.set(null) } }
     private fun content(body: @Composable () -> Unit) {
         val rootTag = "language-fixture-${++contentGeneration}"
-        compose.runOnUiThread {
-            activity.setContent {
+        var fixtureActivity: MainActivity? = null
+        fun install() = compose.activityRule.scenario.onActivity { host ->
+            fixtureActivity = host
+            host.setContent {
                 AppLanguageProvider {
                     val context = LocalContext.current
                     SideEffect { displayContext = context }
@@ -73,9 +75,13 @@ class LanguageIntegrationTest {
                 }
             }
         }
+        install()
         var lastRoots = "not sampled"
         try {
             compose.waitUntil(10_000) {
+                // A queued startup configuration change can replace the host after installation.
+                // Follow it only until the fixture is ready; language() still forbids recreation.
+                if (activity !== fixtureActivity) install()
                 val roots = compose.onAllNodesWithTag(rootTag).fetchSemanticsNodes()
                 lastRoots = roots.joinToString(prefix = "count=${roots.size}: ") { "id=${it.id} bounds=${it.boundsInRoot}" }
                 roots.size == 1 && roots.single().boundsInRoot.let { it.width > 0 && it.height > 0 }

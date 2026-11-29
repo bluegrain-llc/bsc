@@ -78,13 +78,11 @@ def command(argv):
 def android_tool(name):
     sdk = Path(os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT',
                str(Path.home() / '.local/share/santacruz-tools/android-sdk'))))
-    choices = sorted((sdk / 'build-tools').glob('*/' + name), reverse=True)
-    if choices:
-        return choices[0]
-    found = shutil.which(name)
-    if found:
-        return Path(found)
-    raise ValueError('Install Android SDK build-tools containing ' + name + ' before publication.')
+    # Match the reviewed release toolchain, regardless of hosted runner additions.
+    tool = sdk / 'build-tools/36.0.0' / name
+    if tool.is_file():
+        return tool
+    raise ValueError('Install Android SDK build-tools 36.0.0 containing ' + name + ' before publication.')
 
 
 def verify_apk(path, item, *, apksigner=None, aapt=None):

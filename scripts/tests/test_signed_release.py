@@ -25,6 +25,34 @@ publisher = load('site_publisher', 'publish.py')
 importer = load('site_importer', 'import-release.py')
 
 
+class AndroidToolTest(unittest.TestCase):
+    def test_pinned_tools_are_used_when_a_newer_sdk_is_installed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sdk = Path(temp)
+            for version in ('35.0.0', '36.0.0', '37.0.0'):
+                folder = sdk / 'build-tools' / version
+                folder.mkdir(parents=True)
+                for name in ('apksigner', 'aapt2'):
+                    (folder / name).touch()
+            with patch.dict(contract.os.environ, ANDROID_HOME=str(sdk)):
+                for name in ('apksigner', 'aapt2'):
+                    self.assertEqual(sdk / 'build-tools/36.0.0' / name, contract.android_tool(name))
+
+    def test_missing_pinned_tools_cannot_fall_back_to_other_sdk_or_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            sdk = Path(temp)
+            other = sdk / 'build-tools/37.0.0'
+            other.mkdir(parents=True)
+            for name in ('apksigner', 'aapt2'):
+                (other / name).touch()
+            with patch.dict(contract.os.environ, ANDROID_HOME=str(sdk)), \
+                    patch.object(contract.shutil, 'which', return_value=str(other / 'apksigner')) as lookup:
+                for name in ('apksigner', 'aapt2'):
+                    with self.assertRaisesRegex(ValueError, 'build-tools 36.0.0'):
+                        contract.android_tool(name)
+                lookup.assert_not_called()
+
+
 class SignedReleaseTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

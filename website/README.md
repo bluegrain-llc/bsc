@@ -189,6 +189,8 @@ The live package and retained distribution certificate stay unchanged. Every
 advertised APK, including the historical demo, must pass `apksigner verify` and
 actual Android manifest identity checks before any release or deployment write.
 A matching file hash alone does not satisfy the signing gate.
+Public verification requires Android SDK build-tools 36.0.0, matching the release
+pipeline. Newer preinstalled versions and tools on `PATH` do not replace it.
 
 The public handoff contains exactly four files: the live APK, `RELEASE-NOTES.md`,
 `release-manifest.json` and `SHA256SUMS`. The manifest pins package, version, source,

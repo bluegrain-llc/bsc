@@ -9,10 +9,11 @@ in `release/baselines.json` before preparing another release. The pipeline also
 checks all existing app archive drafts; unknown/incomplete version
 records fail closed. A reserved code is never reused for different source/bytes.
 
-The current registry also requires the promoted **1.12.7 (36)** APK as the
-previous shipped release. Retain owner build 32, shipped 1.12.2, shipped
-1.12.5 and shipped 1.12.6 as older compatibility/persistence boundaries when
-preparing the next forward update.
+The current registry requires the promoted **1.12.18 (47)** APK as the
+previous shipped release. Retain owner build 32 and shipped 1.12.2, 1.12.5,
+1.12.6 and 1.12.7 as older compatibility/persistence boundaries when preparing
+the next forward update. The next candidate is **1.12.19 (48)**; its upgrade
+matrix includes the exact archived 1.12.18 APK and the earlier retained originals.
 The explicitly requested local owner update **1.12.8 (37)** is also registered
 as `owner-build-37`, with its exact signed APK retained in the private baseline
 container. Code 37 is consumed; a future candidate needs a higher committed
@@ -440,7 +441,7 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.18 (47), above local code 46.
+version; the current forward candidate is 1.12.19 (48), above published code 47.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.

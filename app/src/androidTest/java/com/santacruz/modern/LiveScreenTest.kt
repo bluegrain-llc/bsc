@@ -173,6 +173,10 @@ class LiveScreenTest {
     private fun waitForText(text: String) = compose.waitUntil(10_000) {
         compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
     }
+    private fun submitChallenge() {
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-challenge-submit").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+    }
     @Test fun signedOutTokenSettingsOfferLoginAndReturnToActivationAfterTrustedLogin() {
         val bank = FakeBank().apply { customerId = "fake-customer" }
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false)
@@ -251,8 +255,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("token-bsc-help").performScrollTo().performClick()
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.onNodeWithTag("live-challenge-answer").performScrollTo().performTextInput("042719")
-        hideFixtureKeyboard(compose)
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+        submitChallenge()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         assertEquals("042719", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
@@ -522,7 +525,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-challenge-submit").assertExists()
         fillSystemCode()
         compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        submitChallenge()
         waitForText("Cuenta del simulador")
         assertEquals("042719", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
     }
@@ -534,7 +537,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-challenge-token").assertExists()
         fillSystemCode()
         compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        submitChallenge()
         waitForText("Cuenta del simulador")
         assertEquals("azul", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
         assertEquals("042719", bank.answeredChallenge!!["__answerChallengeIdExt"]!!.jsonPrimitive.content)
@@ -546,7 +549,7 @@ class LiveScreenTest {
         compose.waitUntil(10000) { bank.paths.any { it.endsWith("device/askToken") } }
         fillSystemCode()
         compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        submitChallenge()
         waitForText("Cuenta del simulador")
         assertEquals("fake-delivered-code", bank.answeredChallenge!!["__challengeId"]!!.jsonPrimitive.content)
         assertEquals(1, bank.paths.count { it.endsWith("device/askToken") })
@@ -562,7 +565,7 @@ class LiveScreenTest {
             compose.onNodeWithTag("live-challenge-answer").assert(SemanticsMatcher.expectValue(
                 SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("••••••")))
             compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
-            compose.onNodeWithTag("live-challenge-submit").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+            submitChallenge()
             waitForText("Cuenta del simulador")
             assertEquals("654321", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
         } catch (failure: Throwable) {
@@ -919,7 +922,7 @@ class LiveScreenTest {
         waitForText("¿Cuál es tu color?")
         assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
         compose.onNodeWithTag("live-challenge-answer").performTextInput("azul")
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        submitChallenge()
         waitForText("Cuenta del simulador")
         compose.onNodeWithText("Modo de prueba").assertDoesNotExist()
         compose.onNodeWithText("Cuenta del simulador").performClick()
@@ -1167,7 +1170,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-challenge-submit").assertIsNotEnabled()
         assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
         compose.onNodeWithTag("live-challenge-token").performTextInput("654321")
-        compose.onNodeWithTag("live-challenge-submit").performScrollTo().performClick()
+        submitChallenge()
         waitForText("Cuenta del simulador")
         assertEquals("azul", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
         assertEquals("654321", bank.answeredChallenge!!["__answerChallengeIdExt"]!!.jsonPrimitive.content)

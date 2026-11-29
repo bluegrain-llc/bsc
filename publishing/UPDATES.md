@@ -357,8 +357,9 @@ use identical inputs with `dry_run=false` to record approval and publish. The
 separate **Publish signed APK to website** workflow can rehearse or recover an
 approved archive. Neither path builds or signs a second APK.
 
-Local publication uses the existing GitHub CLI login and Android SDK tools from
-a clean checkout matching current remote `main`:
+Local publication runs from a clean checkout matching current remote `main`,
+using the existing GitHub CLI login and Android SDK build-tools 36.0.0. Public
+APK verification pins this reviewed version even when newer tools are installed:
 
 ```sh
 python3 scripts/ci/release.py promote --tag v1.12.18 \

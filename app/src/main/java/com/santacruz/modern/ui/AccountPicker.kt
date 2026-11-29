@@ -32,7 +32,7 @@ data class AccountPickerOption(val id: String, val title: CharSequence, val deta
 }
 
 private fun searchable(value: CharSequence): String = Normalizer.normalize(value.toString(), Normalizer.Form.NFD)
-    .replace(Regex("\\p{M}+"), "").replace('/', ' ').lowercase(Locale.ROOT)
+    .replace(Regex("\\p{M}+"), "").replace('/', ' ').replace('\\', ' ').lowercase(Locale.ROOT)
 
 fun filterAccountOptions(options: List<AccountPickerOption>, query: String): List<AccountPickerOption> {
     val terms = searchable(query).trim().split(Regex("\\s+")).filter(String::isNotEmpty)
@@ -128,7 +128,7 @@ internal fun bankDisplayLabel(value: String, vararg identifiers: String): String
         return if (number.matches(Regex("[0-9]+"))) transferNumber(number) else trimmed
     }
     val known = identifiers.filter(String::isNotBlank).map(::identity).toSet()
-    return value.split('/').map(String::trim).filter(String::isNotBlank)
+    return value.split('/', '\\').map(String::trim).filter(String::isNotBlank)
         .filterNot { identity(it) in known }.distinctBy { it.lowercase(Locale.ROOT) }.joinToString(" · ")
 }
 

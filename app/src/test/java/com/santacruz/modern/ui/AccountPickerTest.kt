@@ -12,6 +12,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AccountPickerTest {
+    @Test fun backslashAndMixedPackedLabelsAreReadableWithoutChangingBankIdentity() {
+        for (label in listOf("Alex Rivera\\ALEX RIVERA\\000-123 456\\DOP\\RD$",
+            "Alex Rivera/ALEX RIVERA\\000-123 456/DOP\\RD$")) {
+            val party = LiveParty(buildJsonObject {
+                put("number", "00123456"); put("currency", "RD$"); put("alias", label)
+            })
+            val option = liveAccountOption("payer", party, own = true)
+            assertEquals("Alex Rivera · •••• 123456", option.title.spanish())
+            assertEquals("Alex Rivera · •••• 3456 · RD$", livePartySummary(party))
+            assertEquals(listOf(option), filterAccountOptions(listOf(option), "Rivera\\123456"))
+            assertEquals(label, party.label)
+            assertEquals("00123456", party.number)
+        }
+    }
+
     @Test fun packedOwnAccountLabelRemovesRepeatedHolderAndExactFormattedIdentity() {
         val account = Account("fictional", "Alex Rivera / ALEX RIVERA / 000-123 456 / DOP / RD$",
             "00123456", Currency.DOP, 12345)

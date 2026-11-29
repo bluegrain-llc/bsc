@@ -40,7 +40,7 @@ class AccountSourceScreenTest {
     private enum class QuoteCosts { ZERO, FEES, MISSING }
     private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false, val quoteCosts: QuoteCosts = QuoteCosts.ZERO,
         val codedPayerType: Boolean = false, val secondService: Boolean = false, val servicePayerNumber: String? = null,
-        val packedServiceLabel: Boolean = false, val delayedRoute: String? = null,
+        val packedServiceLabel: Boolean = false, val packedSourceLabel: Boolean = false, val delayedRoute: String? = null,
         val readGate: CompletableDeferred<Unit>? = null, val completeAfterCancellation: Boolean = false) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
@@ -67,7 +67,8 @@ class AccountSourceScreenTest {
                     val chosen = servicePayerNumber?.takeIf { route == "getContractServices" }
                         ?: if (eligible) (if (enrichSameBankPayer) "00123456" else "123456") else "777777"
                     val chosenCurrency = if (enrichSameBankPayer) "DOP" else "RD$"
-                    val payerType = if (codedPayerType) ",\"accountType\":\"1\",\"typeShortName\":\"SAVINGS\""
+                    val payerType = if (packedSourceLabel) ",\"typeShortName\":${JsonPrimitive("SAVINGS\\000123456\\RD$")},\"availableBalance\":\"1234.56\""
+                        else if (codedPayerType) ",\"accountType\":\"1\",\"typeShortName\":\"SAVINGS\""
                         else if (enrichSameBankPayer && route == "getAccountsThirdPartyPayees") ",\"typeShortName\":\"SAVINGS\""
                         else if (conflictOtherBankPayer && route == "getInterbankingPayees") ",\"typeShortName\":\"CHECKING\"" else ""
                     val priorPayer = if (ambiguousEnrichedPayer && route == "getAccountsThirdPartyPayees") ",{\"number\":\"$chosen\",\"currency\":\"$chosenCurrency\",\"alias\":\"Chosen bank account\"}" else ""
@@ -75,7 +76,8 @@ class AccountSourceScreenTest {
                     val destinationName = if (packedServiceLabel && route == "getContractServices") "ALEX RIVERA/7654321" else "Fictional destination"
                     val otherPayer = if (singlePayer) "" else """{"number":"999999","currency":"DOP","alias":"Other account"},"""
                     val extraService = if (secondService && route == "getContractServices") """,{"number":"200003","currency":"DOP","alias":"Second fictional service","payeeType":"SERVICE","companyId":18,"contractNumber":"second-fictional-contract"}""" else ""
-                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":"Chosen bank account"$payerType$sourceMask}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"$destinationName","payeeType":"$payeeType","companyId":17$contract$recipientMask}$extraService]}"""
+                    val sourceName = JsonPrimitive(if (packedSourceLabel) "ALEX RIVERA\\ALEX RIVERA\\000123456\\RD$" else "Chosen bank account")
+                    """{"Accounts":[$otherPayer{"number":"$chosen","currency":"$chosenCurrency","alias":$sourceName$payerType$sourceMask}$priorPayer],"Payees":[{"number":"200002","currency":"DOP","alias":"$destinationName","payeeType":"$payeeType","companyId":17$contract$recipientMask}$extraService]}"""
                 }
                 route == "getCreditCardBalance" -> paymentBalances?.let { JsonObject(it + ("currency" to JsonPrimitive("DOP"))).toString() }
                     ?: """{"currency":"DOP","currentBalance":100,"minPayment":10,"allowPartialPayment":true}"""
@@ -742,21 +744,107 @@ class AccountSourceScreenTest {
     @Test fun passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks() {
         val bank = Bank(unsafePartyMasks = true); launch(bank)
         waitFor("live-transfer-amount")
-        compose.onNodeWithText("Chosen bank account · •••• 123456 · RD$").assertExists()
+        compose.onNodeWithText("Chosen bank account · •••• 123456").assertExists()
         compose.onNodeWithText("000123456", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Banco Santa Cruz").performScrollTo().performClick()
         pickerInput("live-transfer-destination").performScrollTo().performClick()
         compose.onNode(hasText("Fictional destination") and hasClickAction()).performClick()
         compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
-        compose.onNodeWithText("Fictional destination · •••• 2222 · DOP").assertExists()
+        pickerInput("live-transfer-destination").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithText("Fictional destination", substring = true).assertDoesNotExist()
         compose.onNodeWithText("5555444433332222", substring = true).assertDoesNotExist()
         compose.onNodeWithText("332222", substring = true).assertDoesNotExist()
         assertTrue(bank.quotes.isEmpty())
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        assertTrue(bank.quotes.isEmpty())
+        compose.onNodeWithText("Todos los destinos").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").assertTextContains("Fictional destination")
+        compose.onNodeWithText("Banco Santa Cruz · •••• 2222 · RD$").assertExists()
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         waitFor("live-transfer-submit")
         assertEquals("5555444433332222", bank.quotes.single()["payeeNumber"]!!.jsonPrimitive.content)
         assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun destinationTabsShowEmptyChoiceAndRestoreTheLastRecipientInItsOwnTabOrAll() {
+        val bank = Bank(); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-options-loading").fetchSemanticsNodes().isEmpty() }
+        val reads = bank.routes.toList()
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        for (tab in listOf("Banco Santa Cruz", "Otros bancos")) {
+            compose.onNodeWithText(tab).performScrollTo().performClick()
+            pickerInput("live-transfer-destination").assert(SemanticsMatcher.expectValue(
+                androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+            compose.onNodeWithText("Fictional destination", substring = true).assertDoesNotExist()
+            compose.onNodeWithTag("live-transfer-amount").assertTextContains("10.00")
+            compose.onNodeWithTag("live-transfer-fixed-source").assertExists()
+            compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+            assertTrue(bank.quotes.isEmpty())
+            compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+            pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
+            compose.onNodeWithText("Todos los destinos").performScrollTo().performClick()
+            pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
+            compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+            pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
+        }
+        assertEquals(reads, bank.routes.toList())
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        waitFor("live-transfer-submit")
+        assertEquals("TRANSFER", bank.quotes.single()["transactionType"]!!.jsonPrimitive.content)
+        assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        waitFor("live-transfer-amount")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-options-loading").fetchSemanticsNodes().isEmpty() }
+        pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
+        compose.onNodeWithText("Banco Santa Cruz").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination") and hasClickAction()).performClick()
+        compose.onNodeWithText("Todos los destinos").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").assertTextContains("Fictional destination")
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        assertEquals(1, bank.quotes.size)
+        compose.onNodeWithText("Todos los destinos").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        waitFor("live-transfer-submit")
+        assertEquals("THIRD-PARTY-PAYMENT", bank.quotes.last()["transactionType"]!!.jsonPrimitive.content)
+        assertEquals(2, bank.quotes.size)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun accountEntryUsesCompactFundingLabelAcrossLanguagesAndTextSizesWithoutWriting() {
+        val language = mutableStateOf("es")
+        val textScale = mutableStateOf(1f)
+        val bank = Bank(packedSourceLabel = true)
+        launch(bank, language = language, textScale = textScale)
+        waitFor("live-transfer-fixed-source")
+        for (tag in listOf("es", "en", "de", "fr", "ru", "uk", "pt")) {
+            for (scale in listOf(1f, 1.5f)) {
+                compose.runOnIdle { language.value = tag; textScale.value = scale }
+                compose.onNodeWithTag("live-transfer-source").assertDoesNotExist()
+                compose.onNode(hasText("•••• 123456", substring = true) and
+                    hasAnyAncestor(hasTestTag("live-transfer-fixed-source"))).performScrollTo().assertIsDisplayed()
+                compose.onNode(hasText("RD$", substring = true) and
+                    hasAnyAncestor(hasTestTag("live-transfer-fixed-source"))).performScrollTo().assertIsDisplayed()
+                compose.onNodeWithText("ALEX RIVERA", substring = true).assertDoesNotExist()
+                compose.onNodeWithText("000123456", substring = true).assertDoesNotExist()
+                compose.onNodeWithText("\\", substring = true).assertDoesNotExist()
+                val image = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(compose.activity.getExternalFilesDir(null), "fixed-source-$tag-$scale.png").outputStream().use {
+                    image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+            }
+        }
+        assertTrue(bank.quotes.isEmpty())
         assertFalse(bank.routes.contains("submitTransaction"))
     }
 

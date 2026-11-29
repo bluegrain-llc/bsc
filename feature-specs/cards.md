@@ -163,7 +163,7 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 
 - Card-detail unknown-result reconciliation requires a fresh checked acknowledgment, retains the guard/source evidence on cancellation or storage failure and clears manual funding only after stored success: app/src/androidTest/java/com/santacruz/modern/TransferReconciliationScreenTest.kt:cardDetailReconciliationClearsManualFundingChoice
 
-- A selected card outside the filtered recipient choices retains a bounded visible identity while preflight preserves the exact bank destination without submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
+- A card recipient hidden by another transfer category has no summary and cannot be quoted; All restores its bounded visible identity and exact bank destination without submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
 
 - Initial card-history and currency-change failures retain actual bank message/code inline; only explicit Retry loads history, without payment/admin writes: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting
 

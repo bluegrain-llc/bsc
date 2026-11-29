@@ -1500,7 +1500,8 @@ class LiveScreenTest {
         compose.onNodeWithText("Espera la respuesta del banco.").assertDoesNotExist()
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
         waitForText("Cargando cuentas y destinatarios…")
-        compose.onNodeWithText("Espera la respuesta del banco.").assertIsDisplayed()
+        compose.onNodeWithTag("live-transfer-options-loading").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Espera la respuesta del banco.").assertDoesNotExist()
         assertEquals(1, bank.paths.count { it.endsWith("payee/getAccountsThirdPartyPayees") })
         assertTrue(bank.businessPosts.isEmpty())
         compose.runOnIdle { gate.complete(Unit) }

@@ -177,7 +177,8 @@ class TransferReconciliationScreenTest {
         assertEmpty("$prefix-note")
         if (entry == Entry.FIXED_ACCOUNT) {
             compose.onNodeWithTag("$prefix-source").assertDoesNotExist()
-            compose.onNodeWithText("Fictional payer two · •••• 0002 · DOP").assertExists()
+            compose.onNodeWithText("Ahorros · •••• 100002").assertExists()
+            compose.onNodeWithText("RD$").assertExists()
         } else assertEmpty("$prefix-source", picker = true)
         if (entry != Entry.CARD_DETAIL) assertEmpty("$prefix-destination", picker = true)
         assertEquals(1, bank.routes.count { it == "submitTransaction" })

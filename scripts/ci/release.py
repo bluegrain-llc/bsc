@@ -9,7 +9,7 @@ import re
 import shutil
 import subprocess
 import tempfile
-from common import ROOT, PACKAGE, digest, module, policy, read, run, sdk, version, write, gradle, EXPECTED_REJECTIONS
+from common import ROOT, PACKAGE, digest, module, policy, read, run, sdk, version, write, gradle, consumed_versions, EXPECTED_REJECTIONS
 
 REPO = 'bluegrain-llc/bsc'
 REPO_ID = 1422669658
@@ -210,6 +210,65 @@ def validate_lock(folder, lock, sha, v, *, release_policy=None):
     verify_upgrade_test_apk(folder / 'upgrade-test.apk')
 
 
+def verify_consumed_reservation(record, entry):
+    """Accept only a pinned, empty draft from a failed trusted signing attempt."""
+    private_archive(record)
+    tag = 'v' + entry['version']['versionName']
+    if record.get('id') != entry['releaseId'] or record['tag_name'] != tag or record.get('assets') != []:
+        raise ValueError('Consumed reservation differs from its registered empty private draft.')
+    check_tag(tag, entry['sourceSha'])
+    source = api('contents/release/version.json?ref=' + entry['sourceSha'])
+    if source.get('encoding') != 'base64' or json.loads(base64.b64decode(source['content'])) != entry['version']:
+        raise ValueError('Consumed version differs from its original committed source.')
+    attempt = api(f"actions/runs/{entry['runId']}/attempts/{entry['runAttempt']}")
+    if (attempt.get('id') != entry['runId'] or attempt.get('run_attempt') != entry['runAttempt']
+            or attempt.get('head_sha') != entry['sourceSha'] or attempt.get('head_branch') != 'main'
+            or attempt.get('path') != '.github/workflows/candidate.yml' or attempt.get('event') != 'workflow_run'
+            or attempt.get('status') != 'completed' or attempt.get('conclusion') != 'failure'
+            or any(attempt.get(key, {}).get('id') != REPO_ID or attempt.get(key, {}).get('full_name') != REPO
+                   for key in ['repository', 'head_repository'])):
+        raise ValueError('Consumed reservation has no matching failed trusted workflow attempt.')
+    job = api(f"actions/jobs/{entry['jobId']}")
+    if (job.get('id') != entry['jobId'] or job.get('run_id') != entry['runId']
+            or job.get('run_attempt') != entry['runAttempt'] or job.get('head_sha') != entry['sourceSha']
+            or job.get('name') != 'candidate' or job.get('status') != 'completed' or job.get('conclusion') != 'failure'):
+        raise ValueError('Consumed reservation has no matching failed candidate job.')
+    return entry['version']
+
+
+def verify_signing_key(key, env):
+    keytool = Path(env['JAVA_HOME']) / 'bin/keytool'
+    command = [str(keytool), '-exportcert', '-keystore', str(key), '-alias', 'bsc-distribution',
+               '-storepass:env', 'BSC_DISTRIBUTION_STORE_PASSWORD']
+    result = subprocess.run(command, capture_output=True, timeout=60, env=env)
+    if result.returncode or __import__('hashlib').sha256(result.stdout).hexdigest() != policy()['certificateSha256']:
+        raise ValueError('Retained distribution key cannot be opened or its certificate differs; no version was reserved.')
+    # A CSR exercises the private key/password without changing the retained key.
+    try:
+        run([keytool, '-certreq', '-keystore', key, '-alias', 'bsc-distribution',
+             '-storepass:env', 'BSC_DISTRIBUTION_STORE_PASSWORD', '-keypass:env', 'BSC_DISTRIBUTION_KEY_PASSWORD',
+             '-file', key.parent / 'key-check.csr'], env=env, timeout=60)
+    except RuntimeError:
+        raise ValueError('Retained signing key could not sign a verification request; no version was reserved.') from None
+
+
+def configured_build(env, integration):
+    command = gradle('--no-daemon', '--no-build-cache', '--no-configuration-cache', '--console=plain',
+                     ':app:assembleLive', ':app:lintLive', ':app:assembleDebugAndroidTest')
+    result = subprocess.run(list(map(str, command)), capture_output=True, text=True, timeout=1800, cwd=ROOT, env=env)
+    if result.returncode:
+        output = result.stdout + '\n' + result.stderr
+        # Print only Gradle's failure summary, never arbitrary task output.
+        marker = output.rfind('FAILURE:')
+        summary = output[marker:] if marker >= 0 else 'No structured Gradle failure summary was available.'
+        sensitive = [value for name, value in env.items() if value and
+                     (name.startswith('BSC_') or re.search(r'PASSWORD|TOKEN|SECRET|KEY', name))]
+        for value in sorted(set(sensitive + list(integration.values())), key=len, reverse=True):
+            summary = summary.replace(value, '<redacted>')
+        summary = re.sub(r'https?://\S+', '<url>', summary)
+        raise RuntimeError(f'Configured Gradle build failed (exit {result.returncode}).\n' + summary[-4000:])
+
+
 def prepare(folder, sha, ci_run):
     trusted_repository()
     successful_run(ci_run, sha, 'ci.yml')
@@ -219,10 +278,16 @@ def prepare(folder, sha, ci_run):
     if run(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=ROOT).strip():
         raise ValueError('Release source has uncommitted changes.')
     v = version()
+    consumed = {'v' + entry['version']['versionName']: entry for entry in consumed_versions()}
+    if any(v['versionName'] == entry['version']['versionName'] or v['versionCode'] == entry['version']['versionCode']
+           for entry in consumed.values()):
+        raise ValueError('This version is permanently consumed by an empty failed reservation; use a new version.')
     if not os.environ.get('GITHUB_RUN_ID', '').isdigit():
         raise ValueError('Candidate preparation requires an identified trusted Actions run.')
     tag = 'v' + v['versionName']
     releases = pages('releases?per_page=100')
+    if set(consumed) - {record['tag_name'] for record in releases}:
+        raise ValueError('A consumed reservation is missing; preserve its original private draft and tag.')
     existing = next((r for r in releases if r['tag_name'] == tag), None)
     if existing:
         private_archive(existing)
@@ -239,6 +304,12 @@ def prepare(folder, sha, ci_run):
         if not release['tag_name'].startswith('v'):
             continue
         private_archive(release)
+        if release['tag_name'] in consumed:
+            old = verify_consumed_reservation(release, consumed[release['tag_name']])
+            floor = max(floor, old['versionCode'])
+            if tuple(map(int, old['versionName'].split('.'))) >= tuple(map(int, v['versionName'].split('.'))):
+                raise ValueError('Version name must exceed all consumed reservations.')
+            continue
         with tempfile.TemporaryDirectory(prefix='bsc-version-floor-') as temp:
             previous = Path(temp)
             download(release, previous, asset='candidate-lock.json')
@@ -267,12 +338,6 @@ def prepare(folder, sha, ci_run):
         private_archive(retained)
         if not any(a['name'] == b['asset'] for a in retained['assets']):
             raise ValueError('Required original baseline has not been imported privately.')
-    # Ref creation fails on existing tags, even when there is no corresponding release.
-    api('git/refs', 'POST', {'ref': 'refs/tags/' + tag, 'sha': sha})
-    release = api('releases', 'POST', {'tag_name': tag, 'target_commitish': sha, 'name': tag + ' (verification pending)',
-        'body': 'Private candidate archive. Promotion is blocked until release-manifest.json and upgrade reports exist.', 'draft': True, 'prerelease': True})
-    private_archive(release)
-    folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='bsc-signing-') as temp:
         private = Path(temp)
         private.chmod(0o700)
@@ -289,9 +354,15 @@ def prepare(folder, sha, ci_run):
         env = dict(os.environ, BSC_DISTRIBUTION_KEYSTORE=str(key), BSC_SIDELOAD_INTEGRATION_CONFIG=str(config),
             BSC_UPGRADE_TEST_SOURCES=str(test_sources))
         env.pop('BSC_BANK_INTEGRATION_CONFIG', None)
+        verify_signing_key(key, env)
+        # Reserve only after validating the existing signing inputs. Never move tags.
+        api('git/refs', 'POST', {'ref': 'refs/tags/' + tag, 'sha': sha})
+        release = api('releases', 'POST', {'tag_name': tag, 'target_commitish': sha, 'name': tag + ' (verification pending)',
+            'body': 'Private candidate archive. Promotion is blocked until release-manifest.json and upgrade reports exist.', 'draft': True, 'prerelease': True})
+        private_archive(release)
+        folder.mkdir(parents=True, exist_ok=True)
         # No setup-gradle/cache actions run in this trusted job; task caching is disabled too.
-        run(gradle('--no-daemon', '--no-build-cache', '--no-configuration-cache', '--console=plain',
-            ':app:assembleLive', ':app:lintLive', ':app:assembleDebugAndroidTest'), cwd=ROOT, env=env)
+        configured_build(env, expected_config)
         name = f"santa-cruz-modern-{v['versionName']}-{v['versionCode']}-live.apk"
         shutil.copyfile(ROOT / 'app/build/outputs/apk/live/app-live.apk', folder / name)
         identity = verify_apk(folder / name, v, expected_config)

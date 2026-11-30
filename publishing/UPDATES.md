@@ -12,9 +12,17 @@ records fail closed. A reserved code is never reused for different source/bytes.
 The current registry requires the promoted **1.12.19 (48)** APK as the
 previous shipped release. Retain owner build 32 and shipped 1.12.2, 1.12.5,
 1.12.6 and 1.12.7 as older compatibility/persistence boundaries when preparing
-the next forward update. The next candidate is **1.12.20 (49)**; its upgrade
+the next forward update. The next candidate is **1.12.21 (50)**; its upgrade
 matrix includes the exact archived 1.12.19 APK, retained 1.12.18 APK and earlier
 retained originals.
+
+Version **1.12.20 (49)** was reserved at
+`dbb5b6d6b9ae56ec38c454e3822223fa19fca13a`, but its trusted configured
+build failed before any APK or lock was archived. Its original tag and empty
+private draft remain intact. `release/consumed-versions.json` pins that source,
+draft and failed Actions attempt/job. Code 49 is permanently consumed; it is
+neither a shipped baseline nor a promotable archive.
+
 The explicitly requested local owner update **1.12.8 (37)** is also registered
 as `owner-build-37`, with its exact signed APK retained in the private baseline
 container. Code 37 is consumed; a future candidate needs a higher committed
@@ -267,12 +275,15 @@ Gradle build/configuration caches and configured task cache writes are disabled.
 Keys/configuration exist only in temporary private files; no build tree,
 temporary directory or configured test log is uploaded as an Actions artifact.
 
-The version tag is created once at the tested commit and a private draft reserves
-the code. APK, separately certificate-matched instrumentation APK, notes, packaging
-report and `candidate-lock.json` are archived once. Any complete archive is reused
+The retained signing certificate and private-key password are checked before
+reservation. The version tag is created once at the tested commit and a private
+draft reserves the code. APK, separately certificate-matched instrumentation APK,
+notes, packaging report and `candidate-lock.json` are archived once. Any complete archive is reused
 on retry. An incomplete reservation blocks rebuilding: preserve/recover the
 original bytes or use a new version/code. Never move the tag or overwrite assets.
-A failed/incomplete draft cannot be promoted.
+A failed/incomplete draft cannot be promoted. Configured Gradle failures expose
+only a bounded failure summary with injected secrets, private input paths and
+URLs redacted; arbitrary task output remains withheld.
 
 Distribution-signed instrumentation contains only `UpgradeStateTest` and generated
 resource classes. Its emulator guard runs before any fixture reads or writes.
@@ -443,7 +454,8 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.20 (49), above published code 48.
+version; the current forward candidate is 1.12.21 (50), above published code 48
+and consumed code 49.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.
@@ -455,6 +467,17 @@ previous-shipped baseline in a PR. Preserve older persistence-boundary records
 and all still-supported owner builds. Register any out-of-band owner version
 before increasing the release version. A configuration change needs an explicit
 migration/review; missing private inputs are a packaging failure.
+
+A build that fails after reservation and before uploading any asset consumes its
+version. Reconcile such an empty reservation in a reviewed PR through
+`release/consumed-versions.json`: pin its original committed version/source,
+private draft ID, failed candidate run/attempt and failed signing-job ID. The
+pipeline independently checks the unchanged tag, original source version, empty
+draft and failed trusted workflow/job. It counts that version in the floor and
+rejects its reuse. Keep the draft and tag permanently. Any uploaded asset,
+missing/mismatched evidence or unknown incomplete archive still blocks recovery;
+this record never substitutes for a candidate lock or promotion evidence.
+Prepare a higher version/code and fresh release notes after this reconciliation.
 
 On any installation or verification failure, stop and inspect without destroying
 state. Never uninstall, clear data, change keys, downgrade, use replacement QA

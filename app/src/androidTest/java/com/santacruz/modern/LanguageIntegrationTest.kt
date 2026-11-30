@@ -191,6 +191,7 @@ class LanguageIntegrationTest {
                     compose.onNodeWithTag(action).performScrollTo().assertIsDisplayed().assertIsEnabled()
                 }
                 compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains(displayContext.getString(R.string.history_receipt_title), substring = true)
+                compose.onNodeWithText(displayContext.getString(R.string.history_receipt_title)).performScrollTo().assertIsDisplayed()
                 val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 java.io.File(folder, "$tag-history-receipt-$size.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             }

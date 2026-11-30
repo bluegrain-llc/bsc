@@ -1930,9 +1930,9 @@
     <!-- Context: Demo or live operation/history receipt PDF preview. Display: Button changes preview magnification; horizontal scrolling is available when enlarged. Source: ui/ReceiptPdf.kt:237. Args: %1$d = target magnification percentage, integer 100 or 200; %% is a literal percent sign. -->
     <string name="receipt_pdf_zoom">Zoom %1$d%%</string>
 
-    <!-- Context: Receipt opened from demo or live account/card history, including incoming and outgoing transactions. Display: Screen and PDF heading; a history copy does not certify bank settlement. Source: ui/LiveBankScreen.kt:1224, ui/BankingApp.kt:347, ui/TransactionReceipt.kt:13. Args: none. -->
+    <!-- Context: Receipt opened from demo or live account/card history, including incoming and outgoing transactions. Display: Screen and PDF heading; a history copy does not certify bank settlement. Source: ui/LiveBankScreen.kt:1235, ui/BankingApp.kt:347, ui/TransactionReceipt.kt:13. Args: none. -->
     <string name="history_receipt_title">Reçu d’opération</string>
-    <!-- Context: Any demo transaction detail or live account/card history row. Display: Button opens a receipt for the chosen transaction without fetching or submitting bank data. Source: ui/LiveBankScreen.kt:1780, ui/BankingApp.kt:368. Args: none. -->
+    <!-- Context: Any demo transaction detail or live account/card history row. Display: Button opens a receipt for the chosen transaction without fetching or submitting bank data. Source: ui/LiveBankScreen.kt:1791, ui/BankingApp.kt:368. Args: none. -->
     <string name="history_receipt_view">Voir le reçu</string>
     <!-- Context: Demo or live account/card history receipt. Display: PDF detail-row label next to the recorded value; translate only the label, preserving signed amount/currency, bank date, reference and bank/user text. Source: ui/TransactionReceipt.kt:16. Args: none. -->
     <string name="history_receipt_account">Compte</string>

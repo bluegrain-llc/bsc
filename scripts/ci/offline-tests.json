@@ -304,7 +304,9 @@
     "LiveScreenTest#historyReceiptOpensWithoutBankRequestsAndBackRetainsFilters",
     "ReceiptPdfTest#historyReceiptWithoutReferenceKeepsBankDateAndDoesNotInventReference",
     "ReceiptPdfTest#everyDemoHistoryEntryHasAReceiptIncludingIncomingAndSeededTransactions",
-    "ReceiptPdfTest#printButtonOpensAndroidPrintPreviewAndCancellationKeepsReceipt"
+    "ReceiptPdfTest#printButtonOpensAndroidPrintPreviewAndCancellationKeepsReceipt",
+    "LiveScreenTest#expiredSessionWhenOpeningReceiptClosesPrivateHistoryAndKeepsMoneyGuard",
+    "LiveScreenTest#expiredSessionWhenPrintingReceiptClosesPrivateHistoryAndKeepsMoneyGuard"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

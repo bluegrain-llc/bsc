@@ -494,6 +494,8 @@ Exercise account actions, explicit history loading, local filters and export iso
 
 - History receipt controls and localized text fit every language at normal/150% font size: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:historyReceiptFitsEveryLanguageAtNormalAndLargeText
 
+- Expiry detected while opening or printing history receipts closes private UI without another bank request and preserves the money guard: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredSessionWhenOpeningReceiptClosesPrivateHistoryAndKeepsMoneyGuard,expiredSessionWhenPrintingReceiptClosesPrivateHistoryAndKeepsMoneyGuard
+
 ## Test Generation Notes
 
 Use synthetic accounts with equal suffixes, differing currencies and large balances.

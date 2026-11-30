@@ -308,13 +308,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     var lastInteraction by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
     var sessionTimeoutMillis by remember { mutableStateOf(5 * 60_000L) }
 
-    fun openHistoryReceipt(transaction: Transaction, account: Account) {
-        val bank = client ?: return
-        val session = try { bank.receiptSession() } catch (failure: Exception) { error = liveError(failure); return }
-        historyReceiptValidation = { check(authenticated && !terminating && bank.receiptSession() == session) }
-        historyReceipt = transaction to account
-    }
-
     fun restoreSavedLoginForm() {
         savedAccess = savedLogin.hasSavedCredentials()
         username = savedLogin.savedUsername().orEmpty()
@@ -397,6 +390,24 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 
     fun exitSession() = closeSession(exit = true)
+
+    fun openHistoryReceipt(transaction: Transaction, account: Account) {
+        val bank = client ?: return
+        val session = try { bank.receiptSession() } catch (failure: Exception) {
+            if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
+            else error = liveError(failure)
+            return
+        }
+        historyReceiptValidation = {
+            try { check(authenticated && !terminating && bank.receiptSession() == session) }
+            catch (failure: Exception) {
+                // Print/save writers may validate on IO; session closure belongs to the UI scope.
+                if (isSessionFailure(failure)) scope.launch { closeSession(exit = false, message = liveError(failure)) }
+                throw failure
+            }
+        }
+        historyReceipt = transaction to account
+    }
 
     fun perform(label: CharSequence = message(R.string.msg_consulting_the_bank), readRetry: (() -> Unit)? = null, action: suspend (MobileBankClient) -> Unit) {
         if (busy || terminating || client == null) return

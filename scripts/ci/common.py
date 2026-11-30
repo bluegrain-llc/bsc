@@ -52,6 +52,33 @@ def version(root=ROOT):
     return value
 
 
+def consumed_versions(root=ROOT):
+    """Explicitly consumed empty reservations, never replacement release archives."""
+    import re
+    path = root / 'release/consumed-versions.json'
+    if not path.exists():
+        return []
+    value = read(path)
+    if (not isinstance(value, dict) or set(value) != {'schema', 'versions'} or type(value['schema']) is not int
+            or value['schema'] != 1 or not isinstance(value['versions'], list)):
+        raise ValueError('Invalid consumed-version registry.')
+    names, codes = set(), set()
+    fields = {'version', 'sourceSha', 'releaseId', 'runId', 'runAttempt', 'jobId'}
+    for entry in value['versions']:
+        if not isinstance(entry, dict) or set(entry) != fields:
+            raise ValueError('Invalid consumed-version record.')
+        v = entry['version']
+        if (not isinstance(v, dict) or set(v) != {'versionName', 'versionCode'}
+                or not isinstance(v['versionName'], str) or not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', v['versionName'])
+                or type(v['versionCode']) is not int or not 0 < v['versionCode'] <= 2100000000
+                or not isinstance(entry['sourceSha'], str) or not re.fullmatch('[0-9a-f]{40}', entry['sourceSha'])
+                or any(type(entry[key]) is not int or entry[key] < 1 for key in ['releaseId', 'runId', 'runAttempt', 'jobId'])
+                or v['versionName'] in names or v['versionCode'] in codes):
+            raise ValueError('Invalid or duplicate consumed-version identity.')
+        names.add(v['versionName']); codes.add(v['versionCode'])
+    return value['versions']
+
+
 def policy(root=ROOT):
     import re
     value = read(root / 'release/baselines.json')

@@ -55,6 +55,7 @@ class ReleaseMetadataTest(unittest.TestCase):
                     raise AssertionError('Unexpected external command')
 
                 with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
+                        patch.object(release, 'consumed_versions', return_value=[]), \
                         patch.object(release, 'run', side_effect=run), patch.object(release, 'pages', return_value=[record]), \
                         patch.object(release, 'download', side_effect=download), patch.object(release, 'api') as api, \
                         patch.dict(os.environ, GITHUB_RUN_ID='42'), self.assertRaises(error):

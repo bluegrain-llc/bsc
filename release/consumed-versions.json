@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "versions": [
+    {
+      "version": {
+        "versionName": "1.12.20",
+        "versionCode": 49
+      },
+      "sourceSha": "dbb5b6d6b9ae56ec38c454e3822223fa19fca13a",
+      "releaseId": 463976151,
+      "runId": 46504761391,
+      "runAttempt": 2,
+      "jobId": 142199424955
+    }
+  ]
+}

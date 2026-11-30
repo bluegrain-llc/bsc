@@ -3,13 +3,14 @@
 import argparse
 import json
 import subprocess
-from common import ROOT, policy, version
+from common import ROOT, policy, version, consumed_versions
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--base')
 a = p.parse_args()
 v = version()
-floor = max(policy()['ownerBuildFloor'], *(b['versionCode'] for b in policy()['baselines']))
+floor = max(policy()['ownerBuildFloor'], *(b['versionCode'] for b in policy()['baselines']),
+            *(entry['version']['versionCode'] for entry in consumed_versions()))
 if v['versionCode'] < floor:
     p.error('Committed version is older than a registered owner/baseline build.')
 notes = ROOT / 'release/notes' / (v['versionName'] + '.md')

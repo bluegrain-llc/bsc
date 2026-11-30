@@ -171,15 +171,20 @@ class RecipientShareScreenTest {
     @Test fun pendingSaveCompletesAfterTheBankingScreenIsDisposed() {
         val picker = Picker()
         val visible = androidx.compose.runtime.mutableStateOf(true)
+        lateinit var model: RecipientQrSaveModel
         compose.setContent { CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides picker) {
             SantaCruzTheme { RecipientQrSaveHost { if (visible.value) RecipientShareScreen(account, false, {}) } }
         } }
         compose.onNodeWithTag("recipient-share-save").performClick()
-        compose.runOnIdle { visible.value = false }
+        compose.runOnIdle {
+            model = androidx.lifecycle.ViewModelProvider(compose.activity)[RecipientQrSaveModel::class.java]
+            visible.value = false
+        }
         val file = java.io.File.createTempFile("qr-disposed-test", ".png", compose.activity.cacheDir)
         try {
             compose.runOnIdle { picker.result(android.net.Uri.fromFile(file)) }
-            compose.waitUntil(30_000) { file.length() > 0 }
+            // PNG headers can reach the file before compression and stream closure finish.
+            compose.waitUntil(30_000) { model.saved }
             val image = android.graphics.BitmapFactory.decodeFile(file.path)
             assertNotNull(image)
             image.recycle()

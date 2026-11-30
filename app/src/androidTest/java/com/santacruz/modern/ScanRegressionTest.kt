@@ -3,6 +3,8 @@ package com.santacruz.modern
 import android.app.Application
 import android.net.Uri
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.santacruz.modern.data.*
@@ -45,11 +47,17 @@ class ScanRegressionTest {
 
     @Test fun clearingDemoPayeeDisablesTotalBalanceUntilAChoiceIsMade() {
         lateinit var model: AppViewModel
+        lateinit var focus: FocusManager
         compose.runOnIdle { model = freshViewModels().first }
-        compose.setContent { SantaCruzTheme { PaymentsScreen(model, model.state!!, "dop-savings") } }
+        compose.setContent { SantaCruzTheme {
+            focus = LocalFocusManager.current
+            PaymentsScreen(model, model.state!!, "dop-savings")
+        } }
         compose.onNodeWithTag("demo-payment-total").performScrollTo().assertIsEnabled()
         compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("demo-payment-recipient"))).performScrollTo().performTextInput("missing fixture")
-        hideFixtureKeyboard(compose)
+        // End the Compose text-input session instead of asking Espresso's root view
+        // to close a keyboard whose served view is the Compose host on API 36.
+        compose.runOnIdle { focus.clearFocus(force = true) }
         compose.onNodeWithTag("demo-payment-total").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("payment-next").assertIsNotEnabled()
         assertNull(model.pending)

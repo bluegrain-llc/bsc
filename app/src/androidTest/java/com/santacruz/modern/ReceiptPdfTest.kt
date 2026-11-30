@@ -112,6 +112,7 @@ class ReceiptPdfTest {
 
     @Test fun printButtonOpensAndroidPrintPreviewAndCancellationKeepsReceipt() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val activity = compose.activity
         compose.setContent { SpanishTestTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
             ReceiptPdf("Fictional receipt", "Transfer", listOf("Reference" to "FAKE-PRINT"), "No real money moved.")
         } } }
@@ -127,7 +128,12 @@ class ReceiptPdfTest {
             } finally { image.recycle() }
         } finally {
             if (instrumentation.uiAutomation.rootInActiveWindow?.packageName == "com.android.printspooler")
-                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                assertTrue(instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+        }
+        compose.waitUntil(15_000) {
+            var focused = false
+            instrumentation.runOnMainSync { focused = activity.hasWindowFocus() }
+            focused
         }
         waitReady()
         compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("FAKE-PRINT", substring = true)

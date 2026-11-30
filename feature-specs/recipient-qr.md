@@ -43,12 +43,14 @@ and subsequent transfer selection/review/authorization remain separate.
 
 Saving and printing are explicit. Saved PNGs remain in the selected location until
 the owner deletes them; print destinations are controlled by Android. The save
-picker retains the card selected when it opened, even if the form changes.
+picker retains the card selected when it opened, even if the form changes. Its Activity-scoped in-memory snapshot and always-mounted result handler survive Activity recreation and closure of the private banking screen, without retaining bank authentication. Cancellation discards the snapshot. A missing snapshot or failed write reports an error and attempts deletion of the newly created destination.
 Sharing is explicit and creates a temporary private PNG export with read-only
 FileProvider grant and one-day cleanup. No password, OTP, token seed or session
 belongs in QR data, image or accompanying text.
 
 ## Entry Points
+
+- [RecipientQrSaving.kt](../app/src/main/java/com/santacruz/modern/ui/RecipientQrSaving.kt)
 
 - [PaymentRecipientCode.kt](../app/src/main/java/com/santacruz/modern/data/PaymentRecipientCode.kt)
 - [RecipientCodes.kt](../app/src/main/java/com/santacruz/modern/ui/RecipientCodes.kt)
@@ -119,6 +121,7 @@ The native scanner smoke test separately requires the Play Services module.
 
 #### Test cases
 
+- Pending QR exports survive screen disposal and Activity recreation: app/src/androidTest/java/com/santacruz/modern/RecipientShareScreenTest.kt:pendingSaveCompletesAfterTheBankingScreenIsDisposed,requestedQrSnapshotSurvivesActivityRecreation
 - Scan results remain drafts until review and plain barcodes need bank/currency: app/src/androidTest/java/com/santacruz/modern/RecipientScanScreenTest.kt:cameraResultOnlyBecomesRecipientAfterExplicitReviewAction,paymentRequestShowsAmountAndPurposeBeforeExplicitRecipientReview,plainBarcodeRequiresBankAndCurrencyBeforeProceeding
 - Scanner starts once, retries directly and ignores results after leaving: app/src/androidTest/java/com/santacruz/modern/RecipientScanScreenTest.kt:automaticScannerLaunchRunsOnceAndKeepsManualFallback,scanAnotherCodeStartsCameraWithoutAnotherEntryTap,leavingCancelsScannerAndIgnoresLateCameraResult
 - Shared request image/text agree and account-details mode excludes request fields: app/src/androidTest/java/com/santacruz/modern/RecipientShareScreenTest.kt:paymentModeEncodesServiceAndExactAmountAndAccountModeClearsRequest,sharedPaymentImageAndTextContainTheSameRequest,optionalHolderUpdatesReadableQrWithoutChangingAccountOrCurrency

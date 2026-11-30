@@ -587,6 +587,7 @@ class LivePaymentService internal constructor(
         // still be supplied by the bank before final confirmation.
         val networks = raw["networks"]
         if (networks != null && networks != JsonNull && networks !is JsonArray) throw invalidLiveResponse("QUOTE_NETWORKS")
+        if (networks is JsonArray && networks.any { it !is JsonObject }) throw invalidLiveResponse("QUOTE_NETWORKS")
     }
 
     private fun validateDraft(draft: LiveTransferDraft) {

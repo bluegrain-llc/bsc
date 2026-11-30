@@ -3,6 +3,7 @@
 import argparse,json,math,subprocess,tempfile,shutil,hashlib
 from pathlib import Path
 from translation_catalog import load_catalog
+from media_export import publish_media
 p=argparse.ArgumentParser();p.add_argument('--captures',type=Path,action='append',required=True);p.add_argument('--chapter',action='append');p.add_argument('--captions-only',action='store_true');a=p.parse_args()
 ROOT=Path(__file__).resolve().parents[1];MEDIA=ROOT/'docs/media';MEDIA.mkdir(parents=True,exist_ok=True)
 scene_captions=load_catalog(ROOT/'src/scene-captions.json')['languages']
@@ -129,8 +130,11 @@ if a.captions_only:
  print('Scene-timed captions and matching transcripts refreshed.')
  raise SystemExit(0)
 
-with tempfile.TemporaryDirectory(prefix='bsc-media-') as temp:
+with tempfile.TemporaryDirectory(prefix='.bsc-media-',dir=ROOT) as temp:
  temp=Path(temp)
+ published_media=MEDIA
+ MEDIA=temp/'media'
+ shutil.copytree(published_media,MEDIA)
  for id in requested:
   selections=[(key,pair) for key,pair in sorted(approved.items()) if key[0]==id]
   assert [key[1] for key,pair in selections]==list(range(1,expected[id]+1)), 'Missing scripted scene for '+id
@@ -228,7 +232,6 @@ with tempfile.TemporaryDirectory(prefix='bsc-media-') as temp:
   duration=probe(MEDIA/'overview.mp4');poster=manifest['transfers'].get('featuredFrames',{}).get('sms-filled','login.jpg');shutil.copy2(MEDIA/poster,MEDIA/'overview.jpg')
   manifest['overview']={'duration':round(duration,3),'durationLabel':f'{int(duration)//60}:{int(duration)%60:02d}','chapters':policy['overview']['chapterOrder'],'excerpts':excerpts,'fictional':True,'storyboardRevision':policy['revision'],'assetRevision':hashlib.sha256((MEDIA/'overview.mp4').read_bytes()).hexdigest()[:12]};vtt('overview',duration,overview_events)
   shutil.copy2(MEDIA/'accounts-01.jpg',MEDIA/'hero.jpg')
-(ROOT/'src/transcripts.json').write_text(json.dumps({'languages':transcripts},ensure_ascii=False,indent=2)+'\n')
-(ROOT/'src/media.json').write_text(json.dumps(manifest,indent=2)+'\n')
-(MEDIA/'provenance.json').write_text(json.dumps({'appVersion':'1.12.1 (28)','sourceCommit':SOURCE_COMMIT,'distributionSourceCommit':'b9064724b95753a6adf404d3da3c54bbf9e6f50d','sourceRepository':'https://github.com/dk-bluegrain/bsc','capture':'Scripted native Android instrumentation; fictional identities, synthetic PDFs and fake bank transports only. Capture-only QA builds are identified by each source APK digest; distribution hashes are listed separately in downloads.json.','storyboardRevision':policy['revision'],'smsPolicy':'SMS assistance enabled outside initial pre-choice onboarding and the settings off/on demonstration; SMS delivery restored after configuration. Fake keyboard autofill retains Verify; a separate synthetic one-message consent result completes only SMS-only login automatically. Offline demo and generated token codes are distinct.','audio':'Silent: no music or narration.','security':'Only a disposable QA checkout permits screenshots. Distribution live screens retain FLAG_SECURE.','notEvidenceOf':'Bank authorization, owner-account validation, current live compatibility, or inclusion of all advanced flows in the basic demo.','chapters':manifest},indent=2)+'\n')
+ (MEDIA/'provenance.json').write_text(json.dumps({'appVersion':'1.12.1 (28)','sourceCommit':SOURCE_COMMIT,'distributionSourceCommit':'b9064724b95753a6adf404d3da3c54bbf9e6f50d','sourceRepository':'https://github.com/dk-bluegrain/bsc','capture':'Scripted native Android instrumentation; fictional identities, synthetic PDFs and fake bank transports only. Capture-only QA builds are identified by each source APK digest; distribution hashes are listed separately in downloads.json.','storyboardRevision':policy['revision'],'smsPolicy':'SMS assistance enabled outside initial pre-choice onboarding and the settings off/on demonstration; SMS delivery restored after configuration. Fake keyboard autofill retains Verify; a separate synthetic one-message consent result completes only SMS-only login automatically. Offline demo and generated token codes are distinct.','audio':'Silent: no music or narration.','security':'Only a disposable QA checkout permits screenshots. Distribution live screens retain FLAG_SECURE.','notEvidenceOf':'Bank authorization, owner-account validation, current live compatibility, or inclusion of all advanced flows in the basic demo.','chapters':manifest},indent=2)+'\n')
+ publish_media(MEDIA,ROOT,manifest,transcripts)
 print('Scripted chapters exported; overview ready:',ready)

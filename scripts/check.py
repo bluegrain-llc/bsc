@@ -247,7 +247,7 @@ for chapter in ('login','transfers'):
  start=excerpt['playbackStart'];end=start+excerpt['playbackDuration']
  assert any(e['type']=='sms-autofill' and e.get('sourceChapter')==chapter and start<=e['timeSeconds']<=end for e in overview_events)
 size=sum(p.stat().st_size for p in DOCS.rglob('*') if p.is_file());assert size<250*1024*1024
-for p in ROOT.rglob('*'):
+for p in DOCS.rglob('*'):
  if not p.is_file() or '.git' in p.parts:continue
  assert p.suffix not in ('.apk','.aab','.jks','.p12','.keystore'),f'Excluded binary in website: {p}'
 print(f'Seven languages, privacy routes, links, 14 paced videos, 98 narrated H.264/AAC videos, 98 caption tracks, action timing, no forms and file budgets passed ({size/1024/1024:.1f} MiB).')

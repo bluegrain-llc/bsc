@@ -4,7 +4,8 @@ import argparse
 from pathlib import Path
 import tempfile
 from common import digest, policy, run
-from release import REPO, api, download, trusted_repository, private_archive, updater
+from release import REPO, api, download, trusted_repository, private_archive, updater, ensure_baseline_tag
+
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--baseline-id', required=True)
@@ -22,9 +23,8 @@ if a.upload:
     trusted_repository()
     from release import pages
     existing = next((r for r in pages('releases?per_page=100') if r['tag_name'] == b['releaseTag']), None)
+    ensure_baseline_tag(b)
     if existing is None:
-        # Baseline container tag denotes the registry source, never the uncommitted APK source.
-        api('git/refs', 'POST', {'ref': 'refs/tags/' + b['releaseTag'], 'sha': run(['git', 'rev-parse', 'HEAD']).strip()})
         existing = api('releases', 'POST', {'tag_name': b['releaseTag'], 'name': 'Private upgrade baselines', 'draft': True,
             'body': 'Retained originals. APK provenance is recorded in release/baselines.json; the container tag does not claim reproducible APK source.'})
     private_archive(existing)

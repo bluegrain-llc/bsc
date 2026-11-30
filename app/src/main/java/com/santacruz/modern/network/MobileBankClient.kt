@@ -967,9 +967,16 @@ class MobileBankClient(
                 catch (_: Exception) { null }
             }
             if (generated != null && generated.matches(Regex("[0-9]{6,8}"))) {
-                state(current) { checkPendingSession() }
+                val replayToken = state(current) {
+                    checkPendingSession()
+                    required.sessionToken()?.also {
+                        pendingToken = it
+                        sessionTimeout = timeoutMillis(required)
+                        lastInteraction = monotonicMillis()
+                    } ?: token
+                }
                 val answered = JsonObject(required + mapOf("__answerChallengeId" to JsonPrimitive(generated), "__answerChallengeIdExt" to JsonPrimitive(generated)))
-                return request(current, method, path, JsonObject(body + ("challenge" to answered)), parameters, token, allowLocalToken = false)
+                return request(current, method, path, JsonObject(body + ("challenge" to answered)), parameters, replayToken, allowLocalToken = false)
             }
         }
         return result

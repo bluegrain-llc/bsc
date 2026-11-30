@@ -1,0 +1,92 @@
+package com.santacruz.modern
+
+import android.app.Application
+import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import com.santacruz.modern.data.*
+import com.santacruz.modern.ui.*
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import java.io.OutputStream
+
+/** Fictional data only; no owner device or banking transport. */
+class ScanRegressionTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private fun freshViewModels(): Pair<AppViewModel, AppViewModel> {
+        val application = compose.activity.application as Application
+        application.getSharedPreferences("santacruz_demo", 0).edit().clear().commit()
+        return AppViewModel(application) to AppViewModel(application)
+    }
+
+    @Test fun staleDemoViewModelCannotOverwriteAnotherActivitysTransfer() {
+        lateinit var first: AppViewModel
+        lateinit var second: AppViewModel
+        compose.runOnIdle {
+            val models = freshViewModels(); first = models.first; second = models.second
+            assertTrue(second.stageTransfer("dop-savings", "dop-current", null, "1.00", "Fixture"))
+            second.authorize("123456")
+        }
+        compose.waitUntil(30_000) { !second.busy && second.receipt != null }
+        val transferred = second.state!!
+        compose.runOnIdle {
+            val profile = first.state!!.profile
+            first.updateProfile("Persona de prueba", profile.email, profile.phone) {}
+        }
+        compose.waitUntil(30_000) { !first.busy }
+        assertNull(first.error)
+        assertEquals(transferred.accounts, first.state!!.accounts)
+        assertEquals(transferred.transactions, first.state!!.transactions)
+        assertEquals(transferred.receipts, first.state!!.receipts)
+    }
+
+    @Test fun clearingDemoPayeeDisablesTotalBalanceUntilAChoiceIsMade() {
+        lateinit var model: AppViewModel
+        compose.runOnIdle { model = freshViewModels().first }
+        compose.setContent { SantaCruzTheme { PaymentsScreen(model, model.state!!, "dop-savings") } }
+        compose.onNodeWithTag("demo-payment-total").performScrollTo().assertIsEnabled()
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("demo-payment-recipient"))).performScrollTo().performTextInput("missing fixture")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("demo-payment-total").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("payment-next").assertIsNotEnabled()
+        assertNull(model.pending)
+    }
+
+    @Test fun deletingTheNewDemoBeneficiaryRemovesItsTransferShortcut() {
+        lateinit var model: AppViewModel
+        compose.runOnIdle { model = freshViewModels().first }
+        val recipient = ScannedRecipient("000099887766", BeneficiaryKind.SAME_BANK, "Banco Santa Cruz", Currency.DOP, "Persona ficticia", true)
+        compose.setContent { SantaCruzTheme {
+            BeneficiariesScreen(model, model.state!!, {}, initialRecipient = recipient, onTransfer = { fail("Deleted recipient continued") })
+        } }
+        compose.onNodeWithTag("demo-beneficiary-save").performScrollTo().performClick()
+        compose.waitUntil(30_000) { !model.busy && model.state!!.beneficiaries.any { it.accountNumber == recipient.accountNumber } }
+        compose.onNodeWithTag("demo-beneficiary-transfer").assertExists()
+        val beneficiary = model.state!!.beneficiaries.single { it.accountNumber == recipient.accountNumber }
+        compose.onNodeWithTag("demo-beneficiary-delete-${beneficiary.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("demo-beneficiary-confirm-delete").performClick()
+        compose.waitUntil(30_000) { !model.busy && model.state!!.beneficiaries.none { it.id == beneficiary.id } }
+        compose.onNodeWithTag("demo-beneficiary-transfer").assertDoesNotExist()
+    }
+
+    @Test fun cancellationBeforeIoDispatchDeletesTheNewStatementDestination() = runBlocking {
+        val deleted = mutableListOf<Uri>()
+        val uri = Uri.parse("content://fixture/new-document")
+        val destination = object : StatementDestination {
+            override fun createPdf(folder: Uri, name: String) = uri
+            override fun write(uri: Uri, writer: (OutputStream) -> Unit) { fail("Canceled write started") }
+            override fun delete(uri: Uri): Boolean { deleted += uri; return true }
+        }
+        // Call directly from a coroutine whose cancellation occurs before the IO dispatch.
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            currentCoroutineContext().cancel()
+            try { saveStatementDocument(destination, uri, {}) { _, _ -> fail("Canceled writer started") } }
+            catch (_: CancellationException) { }
+        }
+        job.join()
+        assertEquals(listOf(uri), deleted)
+    }
+}

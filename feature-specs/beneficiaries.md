@@ -27,7 +27,7 @@ failure with a quiet unavailable-options message, retry automatically, validate
 a recipient or make a write. Only an explicit retry repeats that catalogue read. Same-bank validation explicitly looks up the entered account
 and stages a review; it never registers immediately. Where a same-bank card
 requires currency selection, the owner selects actual offered currencies before
-the source-established batch registration.
+the source-established batch registration. After editing and validating again, restored card selections use the current card-specific currency rows; review checkboxes and the staged submission always contain the same currencies.
 
 Other-bank entry uses bank-returned bank/account-type/currency options and the
 packaged source-established document catalogue and format/length rules. Document
@@ -124,6 +124,7 @@ Verify lookup/review separation, exact registration/delete contracts and uncerta
 
 #### Test cases
 
+- Revalidated card selections use the same currency rows as review checkboxes: app/src/test/java/com/santacruz/modern/network/LiveBeneficiariesTest.kt:revalidatedCardCurrenciesUseTheSameRowsAsTheirReviewCheckboxes
 - Same-bank validation stages only review and add preserves the reviewed body: app/src/test/java/com/santacruz/modern/network/LiveBeneficiariesTest.kt:sameBankValidationIsExplicitUsesActualEndpointAndStagesReviewOnly,singleBankAddUsesReviewedBodyWithoutInventingRegistrationIdOrListEntry,sameBankCardRequiresExplicitCurrencyChoiceAndUsesBatchContract
 - Other-bank identity follows actual document rules without overstating account validation: app/src/test/java/com/santacruz/modern/network/LiveBeneficiariesTest.kt:otherBankPassportReviewDoesNotPretendAccountWasValidated,cedulaValidationUsesOnlyIntendedDocumentAndActualReturnedName,explicitDocumentRejectionIsNotTurnedIntoSuccessByInvalidoSubstring
 - Catalogue routes preserve bank identifiers and packaged document rules: app/src/test/java/com/santacruz/modern/network/LiveBeneficiariesTest.kt:catalogRoutesKeepDedicatedBankIdentifiersAndPackagedDocumentRules

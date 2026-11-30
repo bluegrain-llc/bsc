@@ -147,7 +147,9 @@ def update(args):
         previous = folder / 'installed.apk'
         installed_apk(adb, args.serial, previous)
         installed = identity(previous, aapt, signer, allow_missing=True)
-        candidate_path = folder / args.apk.name
+        candidate_folder = folder / 'candidate'
+        candidate_folder.mkdir()
+        candidate_path = candidate_folder / args.apk.name
         shutil.copyfile(args.apk, candidate_path)
         candidate_hash = hashlib.sha256(candidate_path.read_bytes()).hexdigest()
         candidate = identity(candidate_path, aapt, signer)

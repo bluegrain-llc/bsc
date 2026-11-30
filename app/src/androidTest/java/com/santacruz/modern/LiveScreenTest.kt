@@ -74,6 +74,7 @@ class LiveScreenTest {
         var beneficiaryDeleted = false
         var beneficiaryWrites = 0
         var accountBalance = "1500.25"
+        var expireTokenDisable = false
         var customerId: String? = null
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
@@ -142,6 +143,7 @@ class LiveScreenTest {
                 path.endsWith("payee/getMyAccountsPayees") -> ok("""{"Accounts":[{"number":"99887766","currency":"DOP","alias":"Otra cuenta"},{"number":"00123456","currency":"DOP","alias":"Origen del simulador"}],"Payees":[]}""")
                 path.endsWith("payee/getAccountsThirdPartyPayees") || path.endsWith("payee/getInterbankingPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","alias":"Origen del simulador","typeShortName":"SAVINGS","availableBalance":"1500.25"}],"Payees":[{"number":"0099887766","currency":"DOP","customerName":"María Pérez","alias":"Alquiler","bankName":"Banco Santa Cruz","payeeType":"BANK"},{"number":"1234567890","currency":"USD","customerName":"Luis Gómez","payeeType":"BANK"}]}""")
                 path.endsWith("payee/deletePayee") -> { beneficiaryDeleted = true; beneficiaryWrites++; ok("{}") }
+                path.endsWith("TOTPDisable") && expireTokenDisable -> BankHttpResponse(401, "{}")
                 path.endsWith("TOTPDisable") -> ok("""{"Code":"0000","Data":{}}""")
                 path.endsWith("getTemplateContractFilled") -> ok("""{"Contract":"<p>Contrato bancario ficticio</p>"}""")
                 path.endsWith("home/getFAQ") && failFaq -> BankHttpResponse(500, """{"Code":"FIXTURE_FAQ_FAILED","Message":"Preguntas ficticias no disponibles"}""")
@@ -980,6 +982,37 @@ class LiveScreenTest {
         assertTrue(bank.businessPosts.isEmpty())
         assertTrue(bank.transferQuotes.isEmpty())
         assertTrue(bank.transferSubmissions.isEmpty())
+    }
+
+    @Test fun identicalTokenSessionFailuresClosePrivateUiAfterEachLogin() {
+        val bank = FakeBank().apply { customerId = "fake-customer"; expireTokenDisable = true }
+        val active = com.santacruz.modern.security.TokenRecord(
+            com.santacruz.modern.security.TokenAccount("fake-user", "fake-customer", "fake-device"),
+            com.santacruz.modern.security.TokenPhase.ACTIVE,
+            com.santacruz.modern.security.TotpParameters("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"))
+        val store = NativeTokenScreenTest.Store().apply { value = active }
+        launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false, tokenStore = store)
+        repeat(2) {
+            // Fixture bank independently reports the same active enrollment before each fresh login.
+            compose.runOnIdle { store.value = active }
+            if (it > 0) {
+                compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+                compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            }
+            signIn()
+            waitForText("Cuenta del simulador")
+            compose.onNodeWithTag("live-more-actions").performClick()
+            compose.onNodeWithTag("live-settings").performClick()
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("token-settings-revoke").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("token-settings-revoke").performScrollTo().performClick()
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("native-token-disable-confirm").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("native-token-disable-confirm").performClick()
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isEmpty() }
+            compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
+            waitForText("La sesión del banco expiró. Vuelve a iniciar sesión.")
+            compose.onNodeWithText("Entendido").performClick()
+        }
+        assertEquals(2, bank.paths.count { it.endsWith("TOTPDisable") })
     }
 
     @Test fun expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard() {

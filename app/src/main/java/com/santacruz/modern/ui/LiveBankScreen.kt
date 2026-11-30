@@ -148,7 +148,7 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
     var tokenRevision by remember { mutableStateOf(0) }
     var tokenLoginRequest by remember { mutableStateOf(0) }
     var returnToToken by remember { mutableStateOf(false) }
-    var tokenSessionFailure by remember { mutableStateOf<CharSequence?>(null) }
+    var tokenSessionFailure by remember { mutableStateOf<Pair<Int, CharSequence>?>(null) }
     var tokenManagement by remember { mutableStateOf(false) }
     var tokenSettingsReturnRequest by remember { mutableStateOf(0) }
     fun closeToken() {
@@ -188,7 +188,7 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
             NativeTokenScreen(setup.getOrNull(), onBack = ::closeToken, store = tokenStore,
                 management = tokenManagement, onSignIn = {
                 tokenOpen = false; tokenRevision++; returnToToken = true; tokenLoginRequest++
-            }, onSessionFailure = { failure -> tokenOpen = false; returnToToken = false; tokenRevision++; tokenSessionFailure = failure })
+            }, onSessionFailure = { failure -> tokenOpen = false; returnToToken = false; tokenRevision++; tokenSessionFailure = tokenRevision to failure })
         }
     }
     }
@@ -199,7 +199,7 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
 private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
     scannerFactory: ((Context) -> RecipientScanner)? = null,
-    tokenLoginRequest: Int = 0, verificationVisible: Boolean = true, tokenSessionFailure: CharSequence? = null,
+    tokenLoginRequest: Int = 0, verificationVisible: Boolean = true, tokenSessionFailure: Pair<Int, CharSequence>? = null,
     tokenSettingsReturnRequest: Int = 0,
     onTokenLoginFinished: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
@@ -672,7 +672,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         }
     }
     LaunchedEffect(tokenSessionFailure) {
-        if (tokenSessionFailure != null) closeSession(exit = false, message = tokenSessionFailure)
+        if (tokenSessionFailure != null) closeSession(exit = false, message = tokenSessionFailure.second)
     }
     LaunchedEffect(tokenSettingsReturnRequest) {
         if (tokenSettingsReturnRequest > 0 && !terminating) {

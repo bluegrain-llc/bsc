@@ -21,6 +21,6 @@ class DemoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { AppLanguageProvider { SantaCruzTheme { BankingApp(viewModel()) } } }
+        setContent { AppLanguageProvider { SantaCruzTheme { com.santacruz.modern.ui.RecipientQrSaveHost { BankingApp(viewModel()) } } } }
     }
 }

@@ -169,7 +169,7 @@ collapsing it preserves its value. Preflight must return valid amounts/costs.
 A review may still await network selection or charges; submission requires the
 commission and electronic tax to be known. Missing fees are not zero.
 An omitted, null or empty `networks` field means no network selection is offered;
-non-array network metadata remains invalid. A null network field never supplies
+non-array network metadata and arrays containing non-object entries remain invalid and cannot enter review. A null network field never supplies
 missing fees or changes the selected recipient, amount or currency. Malformed
 quote diagnostics may identify a fixed schema field or preparation phase, while
 keeping the `INVALID_RESPONSE` classification and never exposing bank values.

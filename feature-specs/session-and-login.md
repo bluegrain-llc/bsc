@@ -304,6 +304,8 @@ bank session and returns to login without finishing the Activity.
 - Passwords, OTPs and bank sessions never enter logs; OTPs and sessions never persist.
 - Bank login/read failures never introduce fictional balances or demo receipts.
 - Logout and session expiry invalidate pending reads, writes and challenge callbacks.
+  Every Token BSC session-failure event closes the parent banking session,
+  including equal error messages after a later fresh login.
 - Saving credentials and accepting app terms do not accept a bank contract.
 
 ## Test Places
@@ -354,6 +356,7 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 #### Test cases
 
+- Repeated identical token session failures close private UI after each fresh login: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:identicalTokenSessionFailuresClosePrivateUiAfterEachLogin
 - SMS opt-in and decline persist across recreation: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:optionalSmsDeclinePersistsWithoutBlockingLogin
 - Registration resumes via biometric re-entry without early accounts or Activity exit: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:registrationReturnsToExplicitBiometricLoginWithoutReusingPassword
 - Approved SMS-only login completes once; stale, declined or edited fields never submit: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:approvedSmsMessageCompletesOnlyTheCurrentSmsLoginWithoutAnExtraVerifyTap,staleOrDeclinedSmsConsentCannotSubmitALogin

@@ -472,7 +472,7 @@ class LiveBeneficiaryService internal constructor(
         val body = if (card) buildJsonObject {
             put("PayeesInfoList", JsonArray(chosen.map { payload(it.beneficiaryText("shortName")!!) })); put("PayeeAddress", address)
         } else buildJsonObject { put("PayeesInfo", payload(chosen.single().beneficiaryText("shortName")!!)); put("payeeAddress", address) }
-        return LiveBeneficiaryReview(UUID.randomUUID().toString(), draft.kind, LiveBeneficiaryOperation.ADD, draft.copy(customerName = name), null, validated, body, currencies, canSubmit = !card || chosen.isNotEmpty())
+        return LiveBeneficiaryReview(UUID.randomUUID().toString(), draft.kind, LiveBeneficiaryOperation.ADD, draft.copy(customerName = name, currencies = chosen), null, validated, body, currencies, canSubmit = !card || chosen.isNotEmpty())
     }
 
     private fun otherBankReview(draft: LiveBeneficiaryDraft, validated: JsonObject?): LiveBeneficiaryReview {

@@ -7,7 +7,7 @@ for SANTACRUZ_JDK_CANDIDATE in "${JAVA_HOME:-}" \
     /usr/lib/jvm/java-17-openjdk /usr/lib/jvm/java-21-openjdk \
     "$SANTACRUZ_TOOLS_DIR/jdk-17"; do
     if [ -n "$SANTACRUZ_JDK_CANDIDATE" ] && [ -x "$SANTACRUZ_JDK_CANDIDATE/bin/java" ]; then
-        SANTACRUZ_JDK_VERSION=$("$SANTACRUZ_JDK_CANDIDATE/bin/java" -version 2>&1 | head -n 1)
+        SANTACRUZ_JDK_VERSION=$("$SANTACRUZ_JDK_CANDIDATE/bin/java" -version 2>&1 | sed -n '/^\(openjdk\|java\) version /p')
         case "$SANTACRUZ_JDK_VERSION" in
             *'"17.'*|*'"21.'*)
                 JAVA_HOME=$SANTACRUZ_JDK_CANDIDATE

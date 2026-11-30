@@ -139,7 +139,7 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
                 val initial = if (type == "services") bills.find { it.id == id }?.amountMinor else cards.find { it.id == id }?.minimumMinor
                 amount = initial?.let { BigDecimal.valueOf(it, 2).toPlainString() } ?: ""
                 vm.clearError()
-            })
+            }, Modifier.testTag("demo-payment-recipient"))
             Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp)) {
                     if (bill != null) {
@@ -155,7 +155,7 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 if (card != null && card.minimumMinor > 0) AssistChip(onClick = { amount = BigDecimal.valueOf(card.minimumMinor, 2).toPlainString() }, label = { LocalizedText(message(R.string.msg_minimum_payment)) })
-                AssistChip(onClick = { amount = BigDecimal.valueOf(bill?.amountMinor ?: card!!.outstandingMinor, 2).toPlainString() }, label = { LocalizedText(message(R.string.msg_total_balance)) })
+                AssistChip(onClick = { (bill?.amountMinor ?: card?.outstandingMinor)?.let { amount = BigDecimal.valueOf(it, 2).toPlainString() } }, enabled = bill != null || card != null, modifier = Modifier.testTag("demo-payment-total"), label = { LocalizedText(message(R.string.msg_total_balance)) })
                 AssistChip(onClick = { amount = "" }, label = { LocalizedText(message(R.string.msg_other_amount)) })
             }
             AmountField(amount, { amount = it; vm.clearError() }, message(R.string.msg_amount_to_pay), source.currency.name,

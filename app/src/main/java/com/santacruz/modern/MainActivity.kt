@@ -38,11 +38,13 @@ class MainActivity : AppCompatActivity() {
                     onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
                 }
                 SantaCruzTheme {
+                    com.santacruz.modern.ui.RecipientQrSaveHost {
                     if (!termsAccepted) FirstUseNotice(onAccepted = {
                         terms.accept().also { saved -> if (saved) termsAccepted = true }
                     })
                     else if (!smsChosen) com.santacruz.modern.ui.FirstSmsAccess { smsChosen = true }
                     else LiveBankScreen(onExit = { finish() })
+                    }
                 }
             }
         }

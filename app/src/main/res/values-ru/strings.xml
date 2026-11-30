@@ -733,7 +733,7 @@
     <string name="msg_test_movement">Тестовая операция</string>
     <!-- Context: Demo transaction detail and sharing. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/BankingApp.kt:352. -->
     <string name="msg_share_detail">Поделиться подробностями</string>
-    <!-- Context: Demo transaction detail and sharing. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/BankingApp.kt:350. -->
+    <!-- Context: Legacy demo detail receipt button, replaced by history_receipt_view. Display: Unused retained translation. Source: unused; historical receipt action. Args: none. -->
     <string name="msg_see_receipt">Посмотреть квитанцию</string>
     <!-- Context: Demo transaction detail and sharing. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/BankingApp.kt:348. -->
     <string name="msg_this_movement_is_fictitious_no_real_money_was_moved">Это тестовая операция. Реальные деньги не переводились.</string>
@@ -1913,20 +1913,43 @@
     <string name="nt_proof_paused">Автоматические проверки приостановлены. Нажмите «Проверить результат», чтобы запросить статус снова. Активация ещё не подтверждена.</string>
     <!-- Context: Resumed Token BSC proof without its temporary browser link. Display: Explains continuing an existing bank browser page or contacting the bank before repeating activation; no new enrollment is sent. Source: ui/NativeTokenScreen.kt:188. Args: none. -->
     <string name="nt_proof_link_unavailable">Ссылка для проверки здесь больше недоступна. Если страница банка ещё открыта в браузере, продолжите там, а затем снова проверьте статус. Если продолжить не удаётся, обратитесь в банк, прежде чем повторять активацию.</string>
-    <!-- Context: Demo or live transfer/payment receipt, including unresolved bank evidence with a valid reference. Display: Button opens Android’s file picker to save the displayed PDF; cancellation writes nothing. Source: ui/ReceiptPdf.kt:195. Args: none. -->
+    <!-- Context: Demo or live transaction receipt, including account/card history and unresolved bank evidence with a valid reference. Display: Button opens Android’s file picker to save the displayed PDF; cancellation writes nothing. Source: ui/ReceiptPdf.kt:196. Args: none. -->
     <string name="receipt_pdf_save">Сохранить PDF</string>
-    <!-- Context: Demo or live transfer/payment receipt, including unresolved bank evidence with a valid reference. Display: Button shares the displayed PDF attachment through Android with temporary read access. Source: ui/ReceiptPdf.kt:212. Args: none. -->
+    <!-- Context: Demo or live transaction receipt, including account/card history and unresolved bank evidence with a valid reference. Display: Button shares the displayed PDF attachment through Android with temporary read access. Source: ui/ReceiptPdf.kt:213. Args: none. -->
     <string name="receipt_pdf_share">Поделиться PDF</string>
-    <!-- Context: Demo or live receipt after the selected document provider completes a PDF save. Display: Local success feedback; does not claim transaction settlement. Source: ui/ReceiptPdf.kt:216. Args: none. -->
+    <!-- Context: Demo or live operation/history receipt after the selected document provider completes a PDF save. Display: Local success feedback; does not claim transaction settlement. Source: ui/ReceiptPdf.kt:227. Args: none. -->
     <string name="receipt_pdf_saved">Квитанция PDF сохранена.</string>
-    <!-- Context: Demo or live receipt PDF generation, preview, save or sharing failure. Display: Error banner; a failed save may leave an incomplete provider file if cleanup is unsupported. Does not change the banking outcome. Source: ui/ReceiptPdf.kt:215. Args: none. -->
+    <!-- Context: Demo or live operation/history receipt PDF generation, preview, save or sharing failure. Display: Error banner; a failed save may leave an incomplete provider file if cleanup is unsupported. Does not change the banking outcome. Source: ui/ReceiptPdf.kt:226. Args: none. -->
     <string name="receipt_pdf_failed">Не удалось открыть, сохранить или отправить квитанцию PDF. Если вы пытались сохранить её, проверьте выбранное место перед повторной попыткой.</string>
-    <!-- Context: Multi-page demo or live receipt PDF preview. Display: Button shows the previous page; disabled on the first page. Source: ui/ReceiptPdf.kt:222. Args: none. -->
+    <!-- Context: Multi-page demo or live operation/history receipt PDF preview. Display: Button shows the previous page; disabled on the first page. Source: ui/ReceiptPdf.kt:233. Args: none. -->
     <string name="receipt_pdf_previous">Назад</string>
-    <!-- Context: Multi-page demo or live receipt PDF preview. Display: Button shows the next page; disabled on the last page. Source: ui/ReceiptPdf.kt:224. Args: none. -->
+    <!-- Context: Multi-page demo or live operation/history receipt PDF preview. Display: Button shows the next page; disabled on the last page. Source: ui/ReceiptPdf.kt:235. Args: none. -->
     <string name="receipt_pdf_next">Далее</string>
-    <!-- Context: Multi-page demo or live receipt PDF preview. Display: Page counter. Source: ui/ReceiptPdf.kt:223. Args: %1$d = one-based current page; %2$d = total PDF pages, both integers. -->
+    <!-- Context: Multi-page demo or live operation/history receipt PDF preview. Display: Page counter. Source: ui/ReceiptPdf.kt:234. Args: %1$d = one-based current page; %2$d = total PDF pages, both integers. -->
     <string name="receipt_pdf_page">Страница %1$d из %2$d</string>
-    <!-- Context: Demo or live receipt PDF preview. Display: Button changes preview magnification; horizontal scrolling is available when enlarged. Source: ui/ReceiptPdf.kt:226. Args: %1$d = target magnification percentage, integer 100 or 200; %% is a literal percent sign. -->
+    <!-- Context: Demo or live operation/history receipt PDF preview. Display: Button changes preview magnification; horizontal scrolling is available when enlarged. Source: ui/ReceiptPdf.kt:237. Args: %1$d = target magnification percentage, integer 100 or 200; %% is a literal percent sign. -->
     <string name="receipt_pdf_zoom">Масштаб %1$d%%</string>
+
+    <!-- Context: Receipt opened from demo or live account/card history, including incoming and outgoing transactions. Display: Screen and PDF heading; a history copy does not certify bank settlement. Source: ui/LiveBankScreen.kt:1224, ui/BankingApp.kt:347, ui/TransactionReceipt.kt:13. Args: none. -->
+    <string name="history_receipt_title">Квитанция об операции</string>
+    <!-- Context: Any demo transaction detail or live account/card history row. Display: Button opens a receipt for the chosen transaction without fetching or submitting bank data. Source: ui/LiveBankScreen.kt:1780, ui/BankingApp.kt:368. Args: none. -->
+    <string name="history_receipt_view">Открыть квитанцию</string>
+    <!-- Context: Demo or live account/card history receipt. Display: PDF detail-row label next to the recorded value; translate only the label, preserving signed amount/currency, bank date, reference and bank/user text. Source: ui/TransactionReceipt.kt:16. Args: none. -->
+    <string name="history_receipt_account">Счёт</string>
+    <!-- Context: Demo or live account/card history receipt. Display: PDF detail-row label next to the recorded value; translate only the label, preserving signed amount/currency, bank date, reference and bank/user text. Source: ui/TransactionReceipt.kt:18. Args: none. -->
+    <string name="history_receipt_amount">Сумма</string>
+    <!-- Context: Demo or live account/card history receipt. Display: PDF detail-row label next to the recorded value; translate only the label, preserving signed amount/currency, bank date, reference and bank/user text. Source: ui/TransactionReceipt.kt:20. Args: none. -->
+    <string name="history_receipt_date">Дата</string>
+    <!-- Context: Demo or live account/card history receipt. Display: PDF detail-row label next to the recorded value; translate only the label, preserving signed amount/currency, bank date, reference and bank/user text. Source: ui/TransactionReceipt.kt:21. Args: none. -->
+    <string name="history_receipt_detail">Подробности</string>
+    <!-- Context: Demo or live account/card history receipt. Display: PDF detail-row label next to the recorded value; translate only the label, preserving signed amount/currency, bank date, reference and bank/user text. Source: ui/TransactionReceipt.kt:22. Args: none. -->
+    <string name="history_receipt_reference">Номер операции</string>
+    <!-- Context: Live account/card transaction receipt generated from already loaded history. Display: Warning in preview, accessible text, saved/shared PDF and printout; copy is neither a bank certification nor proof of final settlement. Source: ui/TransactionReceipt.kt:23. Args: none. -->
+    <string name="history_receipt_notice">Копия записи из банковской истории операций. Этот документ не является банковской справкой или подтверждением окончательного расчёта.</string>
+    <!-- Context: Demo transaction receipt generated from fictional history. Display: Warning in preview, accessible text, saved/shared PDF and printout; no real money moved. Source: ui/TransactionReceipt.kt:23. Args: none. -->
+    <string name="history_receipt_demo_notice">Вымышленная квитанция. Реальные деньги не переводились.</string>
+    <!-- Context: Demo or live transaction receipt, including completed operations, history and unresolved evidence. Display: Button opens Android print preview for the displayed PDF snapshot; no bank request. Source: ui/ReceiptPdf.kt:222. Args: none. -->
+    <string name="receipt_print">Печать</string>
+    <!-- Context: Receipt print launch, layout or document write fails, including expired bank session. Display: Local error in receipt or Android print dialog; does not change transaction status. Source: ui/ReceiptPrinting.kt:78, ui/ReceiptPdf.kt:225. Args: none. -->
+    <string name="receipt_print_failed">Не удалось распечатать квитанцию. Повторите попытку со страницы квитанции.</string>
 </resources>

@@ -297,7 +297,14 @@
     "ReceiptPdfTest#sessionClosureRejectsLatePickerResultAndDeletesNewDestination",
     "ReceiptPdfTest#providerFailureRemovesPartialCopyAndReportsOnlyLocalFailure",
     "LanguageIntegrationTest#receiptPdfFitsEveryLanguageAtNormalAndLargeText",
-    "ReceiptPdfTest#localizedPdfKeepsOriginalBankTextAndOutcomeWarningInAllSevenLanguages"
+    "ReceiptPdfTest#localizedPdfKeepsOriginalBankTextAndOutcomeWarningInAllSevenLanguages",
+    "LiveCardsScreenTest#cardHistoryReceiptUsesSelectedCurrencyWithoutAdditionalReads",
+    "ReceiptPdfTest#printingWritesTheDisplayedPdfAndRejectsCancellationAndExpiredSession",
+    "LanguageIntegrationTest#historyReceiptFitsEveryLanguageAtNormalAndLargeText",
+    "LiveScreenTest#historyReceiptOpensWithoutBankRequestsAndBackRetainsFilters",
+    "ReceiptPdfTest#historyReceiptWithoutReferenceKeepsBankDateAndDoesNotInventReference",
+    "ReceiptPdfTest#everyDemoHistoryEntryHasAReceiptIncludingIncomingAndSeededTransactions",
+    "ReceiptPdfTest#printButtonOpensAndroidPrintPreviewAndCancellationKeepsReceipt"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

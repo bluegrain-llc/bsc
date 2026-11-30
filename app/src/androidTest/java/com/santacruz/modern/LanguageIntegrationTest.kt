@@ -159,13 +159,40 @@ class LanguageIntegrationTest {
             for (size in listOf(1f, 1.5f)) {
                 compose.runOnIdle { scale = size }
                 compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
-                for (action in listOf("receipt-save", "receipt-share")) {
+                for (action in listOf("receipt-save", "receipt-share", "receipt-print")) {
                     compose.onNodeWithTag(action).performScrollTo().assertIsDisplayed().assertIsEnabled()
                 }
                 val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 java.io.File(folder, "$tag-receipt-$size.png").outputStream().use {
                     screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
                 }
+            }
+        }
+    }
+
+    @Test fun historyReceiptFitsEveryLanguageAtNormalAndLargeText() {
+        val state = DemoFixtures.state()
+        val transaction = state.transactions.first()
+        val account = state.accounts.first { it.id == transaction.accountId }
+        var scale by mutableFloatStateOf(1f)
+        content {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                key(scale) { Page(message(R.string.history_receipt_title)) { TransactionReceipt(transaction, account, demo = true) } }
+            }
+        }
+        val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
+        for (tag in AppLanguage.supported.keys) {
+            language(tag)
+            for (size in listOf(1f, 1.5f)) {
+                compose.runOnIdle { scale = size }
+                compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
+                for (action in listOf("receipt-save", "receipt-share", "receipt-print")) {
+                    compose.onNodeWithTag(action).performScrollTo().assertIsDisplayed().assertIsEnabled()
+                }
+                compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains(displayContext.getString(R.string.history_receipt_title), substring = true)
+                val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
+                java.io.File(folder, "$tag-history-receipt-$size.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             }
         }
     }

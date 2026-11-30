@@ -75,6 +75,19 @@ surface, language changes and dismissal never retry automatically. Unknown bank
 prose stays bank-authored; display conversion follows
 [language-and-accessibility](language-and-accessibility.md).
 
+Every loaded account-history row, including incoming credits and entries without a
+reference, opens a transaction receipt. It uses only the recorded description, signed
+amount/currency, masked account, exact bank date and supplied reference. Missing payee,
+fees and settlement status are not invented. A visible qualification identifies the PDF
+as a history copy, not a bank certification or final-settlement confirmation. Viewing,
+printing, saving and sharing perform no bank requests. Labels follow the selected app
+language across all seven offline languages; bank text remains unchanged. Back restores
+loaded rows, search and direction without fetching again. Saved/printed copies contain
+the amount even when summary balance privacy is enabled, following explicit selection.
+PDF save/share retention, cancellation and original-session checks follow
+[receipt exports](transfers-and-payments.md#behavior); printing validates that same
+session before layout and during writes, with cancellation/local errors in Android.
+
 ## User Flows
 
 ### accounts
@@ -84,6 +97,7 @@ prose stays bank-authored; display conversion follows
 | <a id="accounts-list"></a>accounts-list | [Accounts ready](ui/glossary.md#s-accounts) | [accounts](ui/layouts.md#accounts) |
 | <a id="accounts-detail"></a>accounts-detail | [Account selected](ui/glossary.md#s-details) | [details](ui/layouts.md#details) |
 | <a id="accounts-history"></a>accounts-history | [History loaded](ui/glossary.md#s-history) | [history](ui/layouts.md#history) |
+| <a id="accounts-receipt"></a>accounts-receipt | [History receipt open](ui/glossary.md#s-history-receipt) | [history-receipt](ui/layouts.md#history-receipt) |
 | <a id="accounts-reconcile"></a>accounts-reconcile | [Owner check pending](ui/glossary.md#s-reconcile) | [reconcile](ui/layouts.md#reconcile) |
 | <a id="accounts-logout"></a>accounts-logout | [Session closure pending](ui/glossary.md#s-logout) | [logout](ui/layouts.md#logout) |
 | <a id="accounts-other"></a>accounts-other | [Statements](ui/glossary.md#s-statements); [Statements](statements.md#behavior) | — |
@@ -105,6 +119,15 @@ prose stays bank-authored; display conversion follows
 | accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); Only without retained loaded history: history view opens immediately; loading feedback precedes data; read failure leaves history unloaded and cannot enable reconciliation. | [accounts-history-pending](#accounts-history-pending) |
 | accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); retained loaded history: restore rows and filters without a bank request. | [accounts-history](#accounts-history) |
 | accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
+| accounts-history | [View transaction receipt](ui/glossary.md#a-open-receipt) | [history-view-receipt](ui/layouts.md#history-view-receipt) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); selected loaded row; snapshot actual data and original bank session without a bank request. | [accounts-receipt](#accounts-receipt) |
+| accounts-receipt | [Back](ui/glossary.md#a-back) | [hr-back](ui/layouts.md#hr-back) | [Account activity](ui/glossary.md#c-history); restore retained rows and filters without another read. | [accounts-history](#accounts-history) |
+| accounts-receipt | [Save receipt PDF](ui/glossary.md#a-save-receipt) | [hr-save](ui/layouts.md#hr-save) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
+| accounts-receipt | [Share bank evidence](ui/glossary.md#a-share) | [hr-share](ui/layouts.md#hr-share) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
+| accounts-receipt | [Print receipt](ui/glossary.md#a-print-receipt) | [hr-print](ui/layouts.md#hr-print) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
+| accounts-receipt | [Previous receipt page](ui/glossary.md#a-receipt-previous) | [hr-previous](ui/layouts.md#hr-previous) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
+| accounts-receipt | [Next receipt page](ui/glossary.md#a-receipt-next) | [hr-next](ui/layouts.md#hr-next) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
+| accounts-receipt | [Zoom receipt](ui/glossary.md#a-receipt-zoom) | [hr-zoom](ui/layouts.md#hr-zoom) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
+| accounts-receipt | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard receipt and private history, reject pending exports; retain any money uncertainty marker. | [login-home](session-and-login.md#login-home) |
 | accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Back](ui/glossary.md#a-back) | [details-back](ui/layouts.md#details-back) | [Bank account](ui/glossary.md#c-account) | [accounts-list](#accounts-list) |
 | accounts-list | [Back](ui/glossary.md#a-back) | [accounts-back](ui/layouts.md#accounts-back) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
@@ -206,16 +229,17 @@ flowchart TD
     n0["Accounts ready"]
     n1["Account selected"]
     n2["History loaded"]
-    n3["Owner check pending"]
-    n4["Session closure pending"]
-    n5["Statements"]
-    n6["Recipient QR"]
-    n7["Cards"]
-    n8["Other transfers and payments"]
-    n9["Beneficiary management"]
-    n10["Native token help"]
-    n11["Settings and public FAQ"]
-    n12["History not loaded"]
+    n3["History receipt open"]
+    n4["Owner check pending"]
+    n5["Session closure pending"]
+    n6["Statements"]
+    n7["Recipient QR"]
+    n8["Cards"]
+    n9["Other transfers and payments"]
+    n10["Beneficiary management"]
+    n11["Native token help"]
+    n12["Settings and public FAQ"]
+    n13["History not loaded"]
     x0["General transfer draft"]
     x1["Account-scoped draft"]
     x2["Signed out"]
@@ -225,107 +249,116 @@ flowchart TD
     x6["Bank terms pending"]
     x7["Unsupported authorization"]
     n0 -->|"Choose account"| n1
-    n0 -->|"Read activity"| n12
+    n0 -->|"Read activity"| n13
     n0 -->|"Read activity"| n2
     n0 -->|"Start transfer"| x0
     n1 -->|"Start transfer"| x1
-    n1 -->|"Read activity"| n12
+    n1 -->|"Read activity"| n13
     n1 -->|"Read activity"| n2
     n1 -->|"Request failure"| n1
+    n2 -->|"View transaction receipt"| n3
+    n3 -->|"Back"| n2
+    n3 -->|"Save receipt PDF"| n3
+    n3 -->|"Share bank evidence"| n3
+    n3 -->|"Print receipt"| n3
+    n3 -->|"Previous receipt page"| n3
+    n3 -->|"Next receipt page"| n3
+    n3 -->|"Zoom receipt"| n3
+    n3 -->|"Session ended"| x2
     n2 -->|"Back"| n1
     n1 -->|"Back"| n0
-    n0 -->|"Back"| n4
+    n0 -->|"Back"| n5
     n2 -->|"Edit value"| n2
     n2 -->|"Edit value"| n2
     n2 -->|"Read activity"| n2
     n2 -->|"Share bank evidence"| n2
     n2 -->|"Share bank evidence"| n2
-    n2 -->|"Open reconciliation"| n3
-    n3 -->|"Session ended"| x2
-    n3 -->|"Toggle choice"| n3
-    n3 -->|"Acknowledge checked status"| n2
-    n3 -->|"Back"| n2
-    n3 -->|"Request failure"| n2
+    n2 -->|"Open reconciliation"| n4
     n4 -->|"Session ended"| x2
-    n4 -->|"Back"| n0
-    n4 -->|"Back"| n1
+    n4 -->|"Toggle choice"| n4
+    n4 -->|"Acknowledge checked status"| n2
     n4 -->|"Back"| n2
-    n4 -->|"Back"| n12
-    n4 -->|"Back"| x3
-    n4 -->|"Back"| x4
-    n4 -->|"Back"| x5
-    n4 -->|"Back"| x6
-    n4 -->|"Back"| x7
-    n4 -->|"Confirm logout"| x2
-    n4 -->|"Request failure"| x2
-    n0 -->|"Open another journey"| n7
+    n4 -->|"Request failure"| n2
+    n5 -->|"Session ended"| x2
+    n5 -->|"Back"| n0
+    n5 -->|"Back"| n1
+    n5 -->|"Back"| n2
+    n5 -->|"Back"| n13
+    n5 -->|"Back"| x3
+    n5 -->|"Back"| x4
+    n5 -->|"Back"| x5
+    n5 -->|"Back"| x6
+    n5 -->|"Back"| x7
+    n5 -->|"Confirm logout"| x2
+    n5 -->|"Request failure"| x2
     n0 -->|"Open another journey"| n8
     n0 -->|"Open another journey"| n9
-    n1 -->|"Open another journey"| n5
+    n0 -->|"Open another journey"| n10
     n1 -->|"Open another journey"| n6
     n1 -->|"Open another journey"| n7
     n1 -->|"Open another journey"| n8
+    n1 -->|"Open another journey"| n9
     n0 -->|"Refresh"| n0
     n0 -->|"Retry read"| n0
     n1 -->|"Retry read"| n1
     n1 -->|"Retry read"| n0
     n2 -->|"Retry read"| n2
-    n12 -->|"Retry read"| n12
+    n13 -->|"Retry read"| n13
     n0 -->|"Toggle choice"| n0
     n0 -->|"Toggle choice"| n0
-    n0 -->|"Open settings"| n11
-    n0 -->|"Open FAQ"| n11
-    n0 -->|"Request logout"| n4
+    n0 -->|"Open settings"| n12
+    n0 -->|"Open FAQ"| n12
+    n0 -->|"Request logout"| n5
     n0 -->|"Request failure"| n0
     n0 -->|"Session ended"| x2
     n1 -->|"Refresh"| n1
     n1 -->|"Toggle choice"| n1
-    n1 -->|"Open settings"| n11
-    n1 -->|"Open FAQ"| n11
-    n1 -->|"Request logout"| n4
+    n1 -->|"Open settings"| n12
+    n1 -->|"Open FAQ"| n12
+    n1 -->|"Request logout"| n5
     n1 -->|"Request failure"| n1
     n1 -->|"Session ended"| x2
-    n2 -->|"Refresh"| n12
+    n2 -->|"Refresh"| n13
     n2 -->|"Toggle choice"| n2
-    n2 -->|"Open settings"| n11
-    n2 -->|"Open FAQ"| n11
-    n2 -->|"Request logout"| n4
+    n2 -->|"Open settings"| n12
+    n2 -->|"Open FAQ"| n12
+    n2 -->|"Request logout"| n5
     n2 -->|"Request failure"| n2
     n2 -->|"Session ended"| x2
     n1 -->|"Toggle choice"| n1
     n1 -->|"Copy sensitive value"| n1
     n2 -->|"Toggle choice"| n2
     n2 -->|"Copy sensitive value"| n2
-    n12 -->|"Back"| n1
-    n12 -->|"Edit value"| n12
-    n12 -->|"Edit value"| n12
-    n12 -->|"Refresh"| n12
-    n12 -->|"Toggle choice"| n12
-    n12 -->|"Open settings"| n11
-    n12 -->|"Open FAQ"| n11
-    n12 -->|"Request logout"| n4
-    n12 -->|"Toggle choice"| n12
-    n12 -->|"Copy sensitive value"| n12
-    n12 -->|"Bank response"| n2
-    n12 -->|"Request failure"| n12
-    n12 -->|"Session ended"| x2
-    n0 -->|"Open another journey"| n7
-    n1 -->|"Open another journey"| n6
+    n13 -->|"Back"| n1
+    n13 -->|"Edit value"| n13
+    n13 -->|"Edit value"| n13
+    n13 -->|"Refresh"| n13
+    n13 -->|"Toggle choice"| n13
+    n13 -->|"Open settings"| n12
+    n13 -->|"Open FAQ"| n12
+    n13 -->|"Request logout"| n5
+    n13 -->|"Toggle choice"| n13
+    n13 -->|"Copy sensitive value"| n13
+    n13 -->|"Bank response"| n2
+    n13 -->|"Request failure"| n13
+    n13 -->|"Session ended"| x2
+    n0 -->|"Open another journey"| n8
+    n1 -->|"Open another journey"| n7
     n0 -->|"Dismiss feedback"| n0
     n1 -->|"Dismiss feedback"| n1
     n2 -->|"Dismiss feedback"| n2
-    n3 -->|"Dismiss feedback"| n3
-    n12 -->|"Dismiss feedback"| n12
-    n0 -->|"Open another journey"| n10
-    n0 -->|"Resume token management"| n10
-    n10 -->|"Native token closed"| n0
-    n10 -->|"Native token closed"| x2
+    n4 -->|"Dismiss feedback"| n4
+    n13 -->|"Dismiss feedback"| n13
+    n0 -->|"Open another journey"| n11
+    n0 -->|"Resume token management"| n11
+    n11 -->|"Native token closed"| n0
+    n11 -->|"Native token closed"| x2
     n0 -->|"Show account cards"| n1
     n1 -->|"Refresh"| n0
     n0 -->|"Toggle choice"| n0
     n1 -->|"Toggle choice"| n1
     n2 -->|"Toggle choice"| n2
-    n12 -->|"Toggle choice"| n12
+    n13 -->|"Toggle choice"| n13
 ```
 
 | Node | Reference |
@@ -333,16 +366,17 @@ flowchart TD
 | n0 | [accounts-list](#accounts-list) · [Accounts ready](ui/glossary.md#s-accounts) |
 | n1 | [accounts-detail](#accounts-detail) · [Account selected](ui/glossary.md#s-details) |
 | n2 | [accounts-history](#accounts-history) · [History loaded](ui/glossary.md#s-history) |
-| n3 | [accounts-reconcile](#accounts-reconcile) · [Owner check pending](ui/glossary.md#s-reconcile) |
-| n4 | [accounts-logout](#accounts-logout) · [Session closure pending](ui/glossary.md#s-logout) |
-| n5 | [accounts-other](#accounts-other) · [Statements](ui/glossary.md#s-statements); [Statements](statements.md#behavior) |
-| n6 | [accounts-qr](#accounts-qr) · [Recipient QR](ui/glossary.md#s-qr); [Recipient QR](recipient-qr.md#behavior) |
-| n7 | [accounts-cards](#accounts-cards) · [Cards](ui/glossary.md#s-cards); [Cards](cards.md#behavior) |
-| n8 | [accounts-payments](#accounts-payments) · [Other transfers and payments](ui/glossary.md#s-other-transfer); [Payments and other transfers](transfers-and-payments.md#behavior) |
-| n9 | [accounts-beneficiaries](#accounts-beneficiaries) · [Beneficiary management](ui/glossary.md#s-beneficiaries); [Beneficiaries](beneficiaries.md#behavior) |
-| n10 | [accounts-token](#accounts-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
-| n11 | [accounts-settings](#accounts-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and FAQ](language-and-accessibility.md#behavior) |
-| n12 | [accounts-history-pending](#accounts-history-pending) · [History not loaded](ui/glossary.md#s-history-pending) |
+| n3 | [accounts-receipt](#accounts-receipt) · [History receipt open](ui/glossary.md#s-history-receipt) |
+| n4 | [accounts-reconcile](#accounts-reconcile) · [Owner check pending](ui/glossary.md#s-reconcile) |
+| n5 | [accounts-logout](#accounts-logout) · [Session closure pending](ui/glossary.md#s-logout) |
+| n6 | [accounts-other](#accounts-other) · [Statements](ui/glossary.md#s-statements); [Statements](statements.md#behavior) |
+| n7 | [accounts-qr](#accounts-qr) · [Recipient QR](ui/glossary.md#s-qr); [Recipient QR](recipient-qr.md#behavior) |
+| n8 | [accounts-cards](#accounts-cards) · [Cards](ui/glossary.md#s-cards); [Cards](cards.md#behavior) |
+| n9 | [accounts-payments](#accounts-payments) · [Other transfers and payments](ui/glossary.md#s-other-transfer); [Payments and other transfers](transfers-and-payments.md#behavior) |
+| n10 | [accounts-beneficiaries](#accounts-beneficiaries) · [Beneficiary management](ui/glossary.md#s-beneficiaries); [Beneficiaries](beneficiaries.md#behavior) |
+| n11 | [accounts-token](#accounts-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| n12 | [accounts-settings](#accounts-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and FAQ](language-and-accessibility.md#behavior) |
+| n13 | [accounts-history-pending](#accounts-history-pending) · [History not loaded](ui/glossary.md#s-history-pending) |
 | x0 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
 | x1 | [own-transfer](transfers-and-payments.md#own-transfer) |
 | x2 | [login-home](session-and-login.md#login-home) |
@@ -360,6 +394,8 @@ flowchart TD
 ## Entry Points
 
 - [MobileBankClient.kt](../app/src/main/java/com/santacruz/modern/network/MobileBankClient.kt)
+- [TransactionReceipt.kt](../app/src/main/java/com/santacruz/modern/ui/TransactionReceipt.kt)
+- [ReceiptPrinting.kt](../app/src/main/java/com/santacruz/modern/ui/ReceiptPrinting.kt)
 - [LiveBankScreen.kt](../app/src/main/java/com/santacruz/modern/ui/LiveBankScreen.kt)
 - [LiveAccountTools.kt](../app/src/main/java/com/santacruz/modern/ui/LiveAccountTools.kt)
 - [StatementExport.kt](../app/src/main/java/com/santacruz/modern/data/StatementExport.kt)
@@ -451,6 +487,12 @@ Exercise account actions, explicit history loading, local filters and export iso
 
 - Successful explicit Retry after a failed detail catalogue refresh replaces the same selected account with its fresh balance, retaining actions/account identity with no money request: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:accountRefreshRetryReplacesTheSelectedAccountWithItsFreshBankBalance
 - Client expiry observed by the home token-status check closes private UI with prominent expiry feedback, no extra banking requests and the existing money guard retained: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
+
+
+- History receipt preserves bank evidence, no-reference entries and signed amounts; every seeded demo entry opens a PDF: app/src/androidTest/java/com/santacruz/modern/ReceiptPdfTest.kt:historyReceiptWithoutReferenceKeepsBankDateAndDoesNotInventReference,everyDemoHistoryEntryHasAReceiptIncludingIncomingAndSeededTransactions
+- History receipt Back preserves filters without additional bank reads or writes: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:historyReceiptOpensWithoutBankRequestsAndBackRetainsFilters
+
+- History receipt controls and localized text fit every language at normal/150% font size: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:historyReceiptFitsEveryLanguageAtNormalAndLargeText
 
 ## Test Generation Notes
 

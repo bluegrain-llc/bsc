@@ -13,7 +13,10 @@ Banking-edition launches enter live banking after terms acceptance and ignore st
 - **Demo:** fictional local accounts, history/search, own/saved-beneficiary transfers, service/card payments, review + test authorization, receipts/share, beneficiary management, profile editing, balance privacy and CSV export. Transactions persist atomically and cannot debit twice for the same operation ID. Demo code `123456` applies only to this mode.
 - **Live:** compatible signed mobile transport, real personal login (including combined security question/token), bank challenges/device enrollment and approval, explicit bank-offered OTP delivery, memory-only session, native account/history reads and live public FAQ. History supports search, direction filters, privacy, account-number disclosure/copy and CSV attachments. Same-bank/other-bank beneficiaries support lookup, validation, review, save and delete. Transfers and card/service payments use server-selected payer/payee data, bank balances/preflight, reviewed amounts/costs, explicit real-money confirmation and bank authorization. No live operation silently falls back to fixtures.
 
-Transaction receipts use a formatted PDF preview with page navigation and zoom.
+Every transaction in demo, live account and card history can open a formatted PDF
+receipt with page navigation and zoom, including incoming transactions. **Print** opens
+Android’s print dialog. Receipt labels support all seven app languages; bank-supplied
+text stays unchanged. History copies show recorded details and do not certify settlement.
 **Save PDF** opens Android’s file picker; **Share PDF** sends the same document as
 an attachment. PDFs retain bank-reported status, references, amounts and costs,
 with explicit unresolved-result or demo warnings. Saving and sharing make no

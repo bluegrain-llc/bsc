@@ -172,6 +172,9 @@ class MobileBankClient(
         TokenAccount(tokenUsername ?: throw tokenError("TOKEN_OWNER_MISSING"),
             tokenCustomerId ?: throw tokenError("TOKEN_OWNER_MISSING"), device.id)
     }
+    /** Local receipt exports require a trusted bank session, independent of Token BSC eligibility. */
+    fun receiptSession(): Long = synchronized(stateLock) { requirePrivateSession(generation); generation }
+
     fun tokenSession(): Long = synchronized(stateLock) { tokenAccount(); generation }
 
     internal fun tokenEnrollmentFromLogin(): TokenLoginEnrollment? = synchronized(stateLock) {

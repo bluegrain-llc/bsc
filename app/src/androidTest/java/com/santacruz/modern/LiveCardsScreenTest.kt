@@ -266,6 +266,23 @@ class LiveCardsScreenTest {
         back(); compose.onNodeWithTag("live-card-details").assertExists()
         back(); compose.onNodeWithTag("live-accounts").assertExists()
     }
+    @Test fun cardHistoryReceiptUsesSelectedCurrencyWithoutAdditionalReads() {
+        val bank = FakeBank(); launch(bank)
+        scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
+        compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
+        scroll(hasTestTag("live-card-history")); compose.onNodeWithTag("live-card-history").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Consumo ficticio").fetchSemanticsNodes().isNotEmpty() }
+        scroll(hasText("Ver comprobante"))
+        compose.onNodeWithText("Ver comprobante").performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("FAKE-CARD", substring = true)
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("DOP", substring = true)
+        assertEquals(1, bank.paths.count { it.endsWith("getRecentTransactions") })
+        assertTrue(bank.quotes.isEmpty())
+        back(); compose.onNodeWithText("Consumo ficticio").assertExists()
+        back(); compose.onNodeWithTag("live-card-details").assertExists()
+    }
+
     @Test fun cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting() {
         val bank = FakeBank().apply { failCardHistory = true }; launch(bank)
         scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))

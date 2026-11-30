@@ -30,6 +30,11 @@ without a modal acknowledgment, empty-success result or automatic reread. Retry
 repeats the requested card/currency read only; no payment or administration write
 is implied. Session-required failures retain prominent session closure.
 
+Every loaded card-history transaction opens a [history receipt](accounts-and-history.md#behavior)
+for its selected account/currency, including incoming transactions and entries without
+references. Back restores the card history. Preview, print, save and share are local,
+preserve bank text and validate the original session for exports.
+
 Payments resolve the exact bank card destination and only uniquely matching eligible
 deposit funding choices. Similar digits and reward-point products cannot select a
 payee/payer. Reopening options invalidates positional selection and refreshes
@@ -166,6 +171,8 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 - A card recipient hidden by another transfer category has no summary and cannot be quoted; All restores its bounded visible identity and exact bank destination without submission: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks
 
 - Initial card-history and currency-change failures retain actual bank message/code inline; only explicit Retry loads history, without payment/admin writes: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting
+
+- Card history receipts retain the selected currency/reference and return to loaded history without another read or payment quote: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardHistoryReceiptUsesSelectedCurrencyWithoutAdditionalReads
 
 ## Test Generation Notes
 

@@ -87,6 +87,8 @@ present. Preserve original request/opaque data and sign the replay afresh. Missi
 or unreadable seeds, account mismatches, other mechanisms and renewed/rejected
 challenges retain manual handling. This never bypasses financial review or guards.
 
+A supported challenge received while the Activity is paused loads its delivery media after resume, once the current request finishes. Loaded or failed reads do not automatically repeat on later resumes.
+
 Activation and login share bank-offered delivery coordination. Activation defaults to eligible SMS and requests a code once; an already delivered direct SMS challenge never sends again automatically. An explicit alternative or resend advances the delivery attempt while retaining logical challenge identity. Start Android SMS User Consent before enrollment, delivery, challenge replay or confirmation can produce a message. Android-approved unambiguous SMS for the visible empty current SMS-only enrollment/confirmation field submits once, including generic token challenges delivered by SMS. Combined questions and unlinking remain explicit. Keyboard autofill only fills. Denial, disabled/unavailable assistance, timeout and ambiguous messages retain manual entry; inline enabling needs no Settings detour. Rejected answers stop automatic continuation, and unknown outcomes remain recovery-only. Hidden, cancelled, renewed and expired flows reject stale callbacks without modifying token state or independent operation markers.
 
 Additional SEC-0003 contracts automatically load and use the bank's generic contract reader/signature
@@ -155,7 +157,7 @@ Exercise consent, proof, durable phases, cancellation and one-answer replay.
 - Delivery identifiers retain logical identity while renewed challenges suppress automatic continuation: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:deliveryIdsRetainLogicalChallengeAndRenewalStopsAutomaticContinuation
 - Unknown outcomes/storage failures cannot retry or claim activation: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:unknownConfirmationRetainsSeedAndBlocksAllAutomaticRetries,failedDurableStorageCannotSendEnrollmentOrClaimActivation,unlinkRequiresConfirmedActiveTokenAndRetainsRecordOnUncertainOutcome
 - Replacement enrollments and account switches reject late responses: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:accountSwitchAndLateResponsesCannotInstallAnEnrollmentForAnotherSession,lateEnrollmentResponseCannotOverwriteANewerLocalEnrollment,staleChallengeCannotResumeAfterAnotherFlowReplacesTheRecord
-- Exact matching login challenges receive one generated answer without delivery: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:enrolledTokenAnswersExactLoginChallengeOnceWithoutDelivery,renewedTotpChallengeNeverLoopsOrAutomaticallyRetriesManualAnswer,privateTotpAuthorizationRequiresMatchingBankCustomer
+- Exact matching login challenges receive one generated answer without delivery: app/src/test/java/com/santacruz/modern/network/MobileBankClientTest.kt:enrolledTokenUsesProvisionalSessionForExactLoginReplay,renewedTotpChallengeNeverLoopsOrAutomaticallyRetriesManualAnswer,privateTotpAuthorizationRequiresMatchingBankCustomer
 
 - An ACTIVE record missing generation parameters stays unknown without bank calls or local deletion: app/src/test/java/com/santacruz/modern/network/LiveTokenTest.kt:activeRecordWithoutGenerationParametersCannotClaimActivation
 
@@ -187,6 +189,7 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 
 #### Test cases
 
+- A challenge received while paused loads its delivery controls after resume: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:challengeArrivingWhilePausedLoadsDeliveryMediaAfterResume
 - Vault recreation preserves encrypted binding/phases and rejects stale transitions: app/src/androidTest/java/com/santacruz/modern/EncryptedTokenStoreTest.kt:keystoreEncryptsSeedIdentityAndPendingPhaseAcrossStoreRecreation,separateVaultInstancesCannotStartTwoEnrollmentsOrOverwriteANewerPhase
 - Consent/proof precede activation completion and uncertain confirmation remains recovery-only: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:contractConsentAndBankProofPrecedeActiveCompletion,uncertainConfirmationShowsRecoveryAndNeverDisplaysAnActiveCode
 - Signed-out Settings token management routes through manual/saved login and existing challenges, returning to activation only after trusted authentication; cancellation discards the return intent: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:signedOutTokenSettingsOfferLoginAndReturnToActivationAfterTrustedLogin,cancellingTokenLoginDoesNotReopenManagementOnALaterLogin,tokenLoginPreservesPendingBankChallengeUntilItIsVerified,tokenSavedLoginWaitsForBiometricsBeforeReturningToActivation

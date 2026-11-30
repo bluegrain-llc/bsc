@@ -306,7 +306,15 @@
     "ReceiptPdfTest#everyDemoHistoryEntryHasAReceiptIncludingIncomingAndSeededTransactions",
     "ReceiptPdfTest#printButtonOpensAndroidPrintPreviewAndCancellationKeepsReceipt",
     "LiveScreenTest#expiredSessionWhenOpeningReceiptClosesPrivateHistoryAndKeepsMoneyGuard",
-    "LiveScreenTest#expiredSessionWhenPrintingReceiptClosesPrivateHistoryAndKeepsMoneyGuard"
+    "LiveScreenTest#expiredSessionWhenPrintingReceiptClosesPrivateHistoryAndKeepsMoneyGuard",
+    "ScanRegressionTest#staleDemoViewModelCannotOverwriteAnotherActivitysTransfer",
+    "ScanRegressionTest#clearingDemoPayeeDisablesTotalBalanceUntilAChoiceIsMade",
+    "ScanRegressionTest#deletingTheNewDemoBeneficiaryRemovesItsTransferShortcut",
+    "ScanRegressionTest#cancellationBeforeIoDispatchDeletesTheNewStatementDestination",
+    "RecipientShareScreenTest#pendingSaveCompletesAfterTheBankingScreenIsDisposed",
+    "RecipientShareScreenTest#requestedQrSnapshotSurvivesActivityRecreation",
+    "NativeTokenScreenTest#challengeArrivingWhilePausedLoadsDeliveryMediaAfterResume",
+    "LiveScreenTest#identicalTokenSessionFailuresClosePrivateUiAfterEachLogin"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

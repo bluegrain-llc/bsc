@@ -35,6 +35,7 @@ sealed interface PendingOperation {
 }
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
+    private companion object { val repositoryLock = Any() }
     private val preferences = application.getSharedPreferences("santacruz_demo", 0)
     private var repository: BankRepository? = null
     var state: BankState? by mutableStateOf(null)
@@ -170,12 +171,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun <T> mutate(action: (BankRepository) -> T, onSuccess: (T) -> Unit) {
         if (busy) return
-        val current = repository ?: return
+        if (repository == null) return
         busy = true
         error = null
         viewModelScope.launch {
             try {
-                val (result, updated) = withContext(Dispatchers.IO) { action(current) to current.snapshot() }
+                val (result, updated) = withContext(Dispatchers.IO) {
+                    synchronized(repositoryLock) {
+                        // Other Activities may have committed since this ViewModel loaded.
+                        val current = BankRepository(AndroidPersistence(preferences))
+                        action(current) to current.snapshot()
+                    }
+                }
                 state = updated
                 onSuccess(result)
             } catch (failure: Exception) {

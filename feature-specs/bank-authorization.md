@@ -7,6 +7,13 @@ starting a new operation or removing its review and consent requirements.
 
 ## Behavior
 
+Approved SMS codes must be complete numeric tokens; letters or underscores
+adjoining digits cannot be truncated into a supported OTP. Automatic SII-TOTP
+replay adopts a provisional session token supplied by the challenge and preserves
+it for a renewed manual challenge, while retaining the original token when no
+replacement was supplied. Optional SMS settings use asynchronous preference
+writes; a disk-write failure must not terminate the verification UI.
+
 Keep the original endpoint, body and opaque challenge data. A question, token,
 combined question/token, bank contract and unsupported mechanism remain distinct
 states. Combined answers use separate fields and cannot be sent incomplete.
@@ -648,6 +655,7 @@ Recognize bank-marked codes without confusing account numbers or unrelated messa
 
 #### Test cases
 
+- Numeric fragments of alphanumeric bank codes cannot be submitted: app/src/test/java/com/santacruz/modern/data/BankSmsCodeTest.kt:rejectsNumericFragmentsOfAlphanumericCodes
 - Bank names/accents are recognized and unrelated or ambiguous codes rejected: app/src/test/java/com/santacruz/modern/data/BankSmsCodeTest.kt:recognizesBankNameAndSpanishAccents,ignoresOtherBanksAndOrdinaryNotifications,rejectsAmbiguousAndUnsupportedCodes,labeledCodeIsDistinctFromAccountOrPhoneNumbers
 
 ### bank-api (bank protocol and service state machines with fake transports)

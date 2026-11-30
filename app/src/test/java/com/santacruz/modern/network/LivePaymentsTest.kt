@@ -453,6 +453,9 @@ class LivePaymentsTest {
     fun malformedQuoteDiagnosticsIdentifyOnlyTheFieldAndNeverStartPayment() = runBlocking {
         val replacements = listOf(
             Triple("networks", JsonPrimitive("private-fixture-value"), "QUOTE_NETWORKS"),
+            Triple("networks", JsonArray(listOf(JsonNull)), "QUOTE_NETWORKS"),
+            Triple("networks", JsonArray(listOf(JsonPrimitive("ACH"))), "QUOTE_NETWORKS"),
+            Triple("networks", JsonArray(listOf(JsonArray(emptyList()))), "QUOTE_NETWORKS"),
             Triple("payeeType", JsonPrimitive("private-fixture-value"), "QUOTE_PAYEE_TYPE"),
             Triple("payeeID", JsonPrimitive("private-fixture-value"), "QUOTE_PAYEE_ID"),
             Triple("payeeNumber", JsonPrimitive("private-fixture-value"), "QUOTE_PAYEE_NUMBER"),

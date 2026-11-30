@@ -25,6 +25,14 @@ class BankSmsCodeTest {
         assertNull(BankSmsCode.extract("BSC", "Código pendiente"))
     }
 
+    @Test fun rejectsNumericFragmentsOfAlphanumericCodes() {
+        for (code in listOf("AB1234CD", "123456A", "A123456", "1234_", "é123456", "123456é")) {
+            assertNull(code, BankSmsCode.extract("BSC", "Código $code"))
+            assertNull(code, BankSmsCode.extract("BSC", "Código pendiente: [$code]"))
+        }
+        assertEquals("123456", BankSmsCode.extract("BSC", "Código [123456]."))
+    }
+
     @Test fun labeledCodeIsDistinctFromAccountOrPhoneNumbers() {
         assertEquals("123456", BankSmsCode.extract("BSC", "Código 123456 para cuenta 654321"))
         assertEquals("042719", BankSmsCode.extract("BSC", "Tu código de verificación es 042719. Ayuda: 8095551234. Cuenta 654321."))

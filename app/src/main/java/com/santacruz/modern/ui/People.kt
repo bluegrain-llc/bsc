@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
@@ -54,11 +55,11 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
                     savedRecipient = vm.state?.beneficiaries?.lastOrNull { it.accountNumber == savedNumber }
                     adding = false; name = ""; bank = ""; number = ""
                 }
-            }, enabled = !vm.busy)
+            }, Modifier.testTag("demo-beneficiary-save"), enabled = !vm.busy)
         }
     } else {
         Page(message(R.string.msg_beneficiaries), onBack = onBack) {
-            if (savedRecipient != null && onTransfer != null) TransferActionButton({ onTransfer(savedRecipient!!) }, onScan)
+            if (savedRecipient != null && onTransfer != null) TransferActionButton({ onTransfer(savedRecipient!!) }, onScan, transferModifier = Modifier.testTag("demo-beneficiary-transfer"))
             if (onScan != null) OutlinedButton(onClick = onScan, modifier = Modifier.fillMaxWidth()) { LocalizedText(message(R.string.msg_add_by_qr_or_barcode)) }
             LargeButton(message(R.string.msg_add_beneficiary), { vm.clearError(); adding = true })
             ErrorBanner(vm.error, vm::clearError)
@@ -74,7 +75,7 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
                             LocalizedText(bankDisplayLabel(beneficiary.bank), style = MaterialTheme.typography.bodySmall, color = Muted)
                             LocalizedText("•••• ${beneficiary.accountNumber.takeLast(4)} · ${beneficiary.currency}", style = MaterialTheme.typography.bodySmall, color = Muted)
                         }
-                        IconButton(onClick = { deleting = beneficiary }, enabled = !vm.busy) { LocalizedIcon(Icons.Default.DeleteOutline, message(R.string.msg_delete_83a8a, bankDisplayLabel(beneficiary.name, beneficiary.accountNumber)), tint = Muted) }
+                        IconButton(onClick = { deleting = beneficiary }, enabled = !vm.busy, modifier = Modifier.testTag("demo-beneficiary-delete-${beneficiary.id}")) { LocalizedIcon(Icons.Default.DeleteOutline, message(R.string.msg_delete_83a8a, bankDisplayLabel(beneficiary.name, beneficiary.accountNumber)), tint = Muted) }
                     }
                 }
             }
@@ -84,7 +85,7 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
     deleting?.let { beneficiary ->
         AlertDialog(onDismissRequest = { if (!vm.busy) deleting = null }, title = { LocalizedText(message(R.string.msg_delete_beneficiary_77c04)) },
             text = { LocalizedText(message(R.string.msg_will_no_longer_appear_in_saved_destinations_your_test, bankDisplayLabel(beneficiary.name, beneficiary.accountNumber))) },
-            confirmButton = { TextButton(onClick = { vm.deleteBeneficiary(beneficiary.id) { deleting = null } }, enabled = !vm.busy) { LocalizedText(message(R.string.msg_delete)) } },
+            confirmButton = { TextButton(onClick = { vm.deleteBeneficiary(beneficiary.id) { if (savedRecipient?.id == beneficiary.id) savedRecipient = null; deleting = null } }, enabled = !vm.busy, modifier = Modifier.testTag("demo-beneficiary-confirm-delete")) { LocalizedText(message(R.string.msg_delete)) } },
             dismissButton = { TextButton(onClick = { deleting = null }) { LocalizedText(message(R.string.msg_cancel)) } })
     }
 }

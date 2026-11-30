@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -30,15 +31,17 @@ class AndroidStatementDestination(context: Context) : StatementDestination {
 
 /** On failure delete only the newly created destination, never a completed or existing PDF. */
 internal suspend fun saveStatementDocument(destination: StatementDestination, uri: Uri, validate: () -> Unit,
-    writer: (OutputStream, () -> Unit) -> Unit) = withContext(Dispatchers.IO) {
-    val coroutine = currentCoroutineContext()
-    fun checkCurrent() { coroutine.ensureActive(); validate() }
+    writer: (OutputStream, () -> Unit) -> Unit) {
     try {
-        checkCurrent()
-        destination.write(uri) { output -> writer(output, ::checkCurrent); checkCurrent() }
-        checkCurrent()
+        withContext(Dispatchers.IO) {
+            val coroutine = currentCoroutineContext()
+            fun checkCurrent() { coroutine.ensureActive(); validate() }
+            checkCurrent()
+            destination.write(uri) { output -> writer(output, ::checkCurrent); checkCurrent() }
+            checkCurrent()
+        }
     } catch (failure: Exception) {
-        destination.delete(uri)
+        withContext(NonCancellable + Dispatchers.IO) { runCatching { destination.delete(uri) } }
         throw failure
     }
 }

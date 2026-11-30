@@ -117,6 +117,18 @@ class LiveBeneficiariesTest {
     }
 
     @Test
+    fun revalidatedCardCurrenciesUseTheSameRowsAsTheirReviewCheckboxes() = runBlocking {
+        val api = FakeApi().apply { bankValidation = validatedBank(card = true) }
+        val service = api.service()
+        val options = service.options(LiveBeneficiaryKind.SAME_BANK)
+        val review = (service.validate(sameDraft().copy(currencies = listOf(options.currencies.first()))) as LiveBeneficiaryResult.Review).review
+        assertEquals(listOf(review.availableCurrencies.first()), review.draft!!.currencies)
+        val usdOnly = service.selectCurrencies(review.id, listOf(review.availableCurrencies.last()))
+        val entries = usdOnly.body["PayeesInfoList"]!!.jsonArray
+        assertEquals(listOf("USD"), entries.map { it.jsonObject["currency"]!!.jsonPrimitive.content })
+    }
+
+    @Test
     fun otherBankPassportReviewDoesNotPretendAccountWasValidated() = runBlocking {
         val api = FakeApi()
         val service = api.service()

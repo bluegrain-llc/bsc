@@ -46,7 +46,7 @@ downloads and destination writes; pending picker results cannot outlive the sess
 Completed saves remain in the chosen provider, are removed from the selection and
 survive app logout/cache cleanup. Failure/cancel stops further work, reports
 completed/requested counts, preserves completed copies and attempts removal only
-of the current incomplete newly created file. Uncompleted periods remain selected;
+of the current incomplete newly created file, including cancellation before IO dispatch after a blocking provider has created its URI. Uncompleted periods remain selected;
 refresh clears selection. Copies may synchronize through the selected provider.
 App terms explain persistence and that PDFs retain full bank data regardless of
 balance masking.
@@ -128,6 +128,7 @@ the other save tests inject picker results and destinations.
 
 #### Test cases
 
+- Cancellation before IO dispatch cleans the provider-created destination: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:cancellationBeforeIoDispatchDeletesTheNewStatementDestination
 - Listing defers downloads and viewing/sharing preserves original content: app/src/androidTest/java/com/santacruz/modern/StatementsScreenTest.kt:listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf,accountEntryLoadsStatementsOnlyWhenOpened,logoutClosesPreviewWithoutReissuingTheDownload
 - Private/protected/damaged preview behavior remains explicit: app/src/androidTest/java/com/santacruz/modern/StatementPdfTest.kt:previewIsPrivateAndOnlyExplicitExportPreservesOriginalBankBytes,damagedPdfDoesNotLeaveAPreviewFile,passwordProtectedPdfIsRetainedForExplicitExport
 - Batch saving waits for folder choice, preserves bytes/names and retains partial results: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:bulkSelectionDoesNotDownloadUntilFolderChosenAndKeepsExactBytesAndNames,canceledFolderPickerDoesNotDownloadAndRefreshClearsChecks,partialFailureRetainsCompletedFilesAndRemainingSelection

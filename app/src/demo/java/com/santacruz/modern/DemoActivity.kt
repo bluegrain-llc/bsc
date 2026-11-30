@@ -24,11 +24,11 @@ class DemoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { AppLanguageProvider { SantaCruzTheme {
+        setContent { AppLanguageProvider { SantaCruzTheme { com.santacruz.modern.ui.RecipientQrSaveHost {
             val terms = remember { TermsAcceptanceStore(applicationContext) }
             var accepted by remember { mutableStateOf(terms.hasAccepted()) }
             if (accepted) BankingApp(viewModel())
             else FirstUseNotice(onAccepted = { terms.accept().also { saved -> if (saved) accepted = true } })
-        } } }
+        } } } }
     }
 }

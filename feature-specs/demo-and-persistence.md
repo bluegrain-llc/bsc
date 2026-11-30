@@ -33,7 +33,11 @@ commit. Own-account transfers debit/credit symmetric journal entries; bill/card
 payments reduce outstanding amounts without overpayment. Review alone changes
 nothing; explicit test authorization commits.
 
-Repository mutations are synchronized. Balances, journal, receipts and bill/card
+Repository mutations are synchronized. Separate demo Activities reload the latest
+persisted ledger under a shared mutation lock before writing, so an older screen
+cannot erase another Activity’s committed operation. Clearing a payment recipient
+disables the total-balance shortcut until another result is chosen. Deleting the
+just-added beneficiary also removes its transfer shortcut. Balances, journal, receipts and bill/card
 state persist as one atomic update. A repeated operation ID returns its original
 receipt, including across restart, concurrency or command-type reuse; it cannot
 debit twice. Persistence failure leaves prior memory/storage state and the retry
@@ -56,6 +60,8 @@ with new fixtures; explicit reset is the recovery action.
 - [Operations.kt](../app/src/main/java/com/santacruz/modern/ui/Operations.kt)
 - [ReceiptPdf.kt](../app/src/main/java/com/santacruz/modern/ui/ReceiptPdf.kt)
 - [BankingApp.kt](../app/src/main/java/com/santacruz/modern/ui/BankingApp.kt)
+- [People.kt](../app/src/main/java/com/santacruz/modern/ui/People.kt)
+- [Demo distribution activity](../app/src/demo/java/com/santacruz/modern/DemoActivity.kt)
 - [Demo QA activity](../app/src/debug/java/com/santacruz/modern/DemoActivity.kt)
 - [Debug manifest](../app/src/debug/AndroidManifest.xml)
 
@@ -139,6 +145,7 @@ Verify explicit test authorization, persistence and entry-mode isolation on an e
 
 #### Test cases
 
+- Multiple Activity ViewModels preserve committed transfers, cleared payment choices disable amount shortcuts, and deleted recipients lose continuation: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:staleDemoViewModelCannotOverwriteAnotherActivitysTransfer,clearingDemoPayeeDisablesTotalBalanceUntilAChoiceIsMade,deletingTheNewDemoBeneficiaryRemovesItsTransferShortcut
 - Demo transfers require correct authorization and persist exactly once across restart: app/src/androidTest/java/com/santacruz/modern/BankingFlowTest.kt:transferRequiresCorrectAuthorizationAndPersistsOnceAcrossActivityRestart
 - Payment review/invalid amounts do not debit: app/src/androidTest/java/com/santacruz/modern/BankingFlowTest.kt:servicePaymentReviewDoesNotDebitUntilConfirmed,invalidAmountKeepsFormAndBalanceIntact
 - Normal accepted launch ignores stored demo entry: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:acceptedLaunchIgnoresPersistedDemoSessionAndShowsRealLogin

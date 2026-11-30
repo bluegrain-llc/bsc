@@ -18,12 +18,12 @@ class SmsAccessSettings(context: Context) {
     fun assistanceEnabled(): Boolean = preferences.getBoolean("sms_assistance", false)
     fun assistanceChosen(): Boolean = preferences.contains("sms_assistance")
     fun setAssistanceEnabled(enabled: Boolean) {
-        check(preferences.edit().putBoolean("sms_assistance", enabled).apply { if (enabled) putString("verification_medium", "SMS") }.commit())
+        preferences.edit().putBoolean("sms_assistance", enabled).apply { if (enabled) putString("verification_medium", "SMS") }.apply()
     }
     fun preferredMedium(): String? = preferences.getString("verification_medium", null)?.takeIf { it in setOf("SMS", "EMAIL") }
     fun setPreferredMedium(value: String?) {
         require(value == null || value in setOf("SMS", "EMAIL"))
-        check(preferences.edit().apply { if (value == null) remove("verification_medium") else putString("verification_medium", value) }.commit())
+        preferences.edit().apply { if (value == null) remove("verification_medium") else putString("verification_medium", value) }.apply()
     }
     fun observe(listener: SharedPreferences.OnSharedPreferenceChangeListener) = preferences.registerOnSharedPreferenceChangeListener(listener)
     fun stopObserving(listener: SharedPreferences.OnSharedPreferenceChangeListener) = preferences.unregisterOnSharedPreferenceChangeListener(listener)

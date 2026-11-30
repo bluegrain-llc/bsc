@@ -20,7 +20,7 @@ Sign the original method, lowercased path/encoded query, exact JSON bytes where
 required and device-derived key material. Preserve insertion order/form query
 encoding and the empty-object body-digest behavior. Requests use only the fixed
 HTTPS `mobile.bscenlinea.com.do:8443` bank origin. Reject foreign/credential-bearing
-URLs; never follow redirects carrying private headers. Bank sessions stay memory-only.
+URLs; never follow redirects carrying private headers. Bank sessions stay memory-only. An automatic SII-TOTP challenge replay uses the challenge’s provisional token when supplied, preserving opaque challenge fields and the one-replay limit.
 
 Transport uses platform hostname verification and scoped TLS configuration,
 bounded connect/read timeouts, disabled response caching and response size limits:

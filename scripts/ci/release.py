@@ -120,6 +120,19 @@ def successful_run(run_id, sha, workflow):
     return value
 
 
+def ensure_baseline_tag(baseline):
+    tag = baseline['releaseTag']
+    container = tag == 'upgrade-baselines'
+    source = run(['git', 'rev-parse', 'HEAD']).strip() if container else baseline['source'].get('sha')
+    if not source or len(source) != 40 or any(c not in '0123456789abcdef' for c in source):
+        raise ValueError('A version archive requires its exact registered source commit.')
+    ref = next((ref for ref in api('git/matching-refs/tags/' + tag) if ref['ref'] == 'refs/tags/' + tag), None)
+    if ref is None:
+        api('git/refs', 'POST', {'ref': 'refs/tags/' + tag, 'sha': source})
+    elif not container and (ref['object']['type'] != 'commit' or ref['object']['sha'] != source):
+        raise ValueError('Existing version tag differs from the registered source; never move it.')
+
+
 def check_tag(tag, sha):
     if not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
         raise ValueError('Invalid release tag.')

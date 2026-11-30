@@ -117,8 +117,8 @@ class MobileBankClientTest {
         catch (failure: BankApiException) { assertEquals("TOKEN_MEDIA_UNSUPPORTED", failure.code) }
         assertEquals(2, transport.requests.size)
     }
-    @Test fun enrolledTokenAnswersExactLoginChallengeOnceWithoutDelivery() = runTest {
-        val challenge = """{"Code":"SEC-0001","Data":{"__type":"SII-TOTP","__challengeId":"fake-id","opaque":{"preserve":true}}}"""
+    @Test fun enrolledTokenUsesProvisionalSessionForExactLoginReplay() = runTest {
+        val challenge = """{"Code":"SEC-0001","Data":{"Token":"provisional-fake-token","__type":"SII-TOTP","__challengeId":"fake-id","opaque":{"preserve":true}}}"""
         val transport = FakeTransport(anon, response(challenge), login)
         var generated = 0
         val bank = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), transport,
@@ -128,6 +128,8 @@ class MobileBankClientTest {
         val original = BankProtocol.json.parseToJsonElement(transport.requests[1].body!!).jsonObject
         val replay = BankProtocol.json.parseToJsonElement(transport.requests[2].body!!).jsonObject
         assertEquals(original, JsonObject(replay.filterKeys { it != "challenge" }))
+        assertEquals("anonymous-fake-token", transport.requests[1].headers["X-SII-Authorization"])
+        assertEquals("provisional-fake-token", transport.requests[2].headers["X-SII-Authorization"])
         val filled = replay["challenge"]!!.jsonObject
         assertEquals("042719", filled["__answerChallengeId"]!!.jsonPrimitive.content)
         assertEquals("042719", filled["__answerChallengeIdExt"]!!.jsonPrimitive.content)
@@ -135,6 +137,19 @@ class MobileBankClientTest {
         assertEquals("{\"preserve\":true}", filled["opaque"].toString())
         assertTrue(transport.requests.none { it.url.endsWith("askToken") })
     }
+    @Test fun automaticProvisionalTokenSurvivesRenewalForManualContinuation() = runTest {
+        val initial = response("""{"Code":"SEC-0001","Data":{"Token":"provisional-fake","__type":"SII-TOTP","__challengeId":"first"}}""")
+        val renewed = response("""{"Code":"SEC-0002","Data":{"__type":"SII-TOTP","__challengeId":"renewed"}}""")
+        val transport = FakeTransport(anon, initial, renewed, login)
+        var generated = 0
+        val bank = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), transport,
+            tokenCode = { _, _, _ -> generated++; "042719" })
+        assertTrue(bank.login("test-user", "test-password") is LoginResult.Challenge)
+        assertTrue(bank.answerChallenge("123456") is LoginResult.Authenticated)
+        assertEquals(1, generated)
+        assertEquals(listOf("provisional-fake", "provisional-fake"), transport.requests.drop(2).map { it.headers["X-SII-Authorization"] })
+    }
+
     @Test fun renewedTotpChallengeNeverLoopsOrAutomaticallyRetriesManualAnswer() = runTest {
         val challenge = response("""{"Code":"SEC-0002","Data":{"__type":"SII-TOTP","__challengeId":"renewed"}}""")
         val transport = FakeTransport(anon, challenge, challenge, challenge)

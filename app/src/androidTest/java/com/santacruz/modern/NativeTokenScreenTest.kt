@@ -43,6 +43,7 @@ class NativeTokenScreenTest {
     }
     internal class Bank(val failConfirm: Boolean = false, val rejectEnroll: Boolean = false, val challengeEnroll: Boolean = false, val challengeType: String = "SMS", val listenerReady: (() -> Unit)? = null, val failDisable: Boolean = false, val personal: Boolean = true) : BankTransport {
         val paths = mutableListOf<String>()
+        var enrollmentGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
         var approved = false
         var proofResponse: String? = null
         var proofFailure = false
@@ -53,6 +54,7 @@ class NativeTokenScreenTest {
             val path = java.net.URI(request.url).path.substringAfterLast('/'); paths += path
             request.body?.let { bodies += BankProtocol.json.parseToJsonElement(it).jsonObject }
             if (path in setOf("TOTPEnroll", "askToken", "TOTPEnrollmentConfirm")) listenerReady?.invoke()
+            if (path == "TOTPEnroll") enrollmentGate?.await()
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-public"}}"""
                 request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fake-customer","IsPersonalUser":$personal,"hasTotpEnrolled":$enrolledStatus}}"""
@@ -215,6 +217,38 @@ class NativeTokenScreenTest {
         assertEquals(2, bank.paths.count { it == "TOTPEnroll" })
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })
     }
+    @Test fun challengeArrivingWhilePausedLoadsDeliveryMediaAfterResume() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val bank = Bank(challengeEnroll = true, challengeType = "CHALLENGE-TOKEN").apply { enrollmentGate = gate }
+        val store = Store()
+        val client = bank.client()
+        val owner = object : androidx.lifecycle.LifecycleOwner {
+            override val lifecycle = androidx.lifecycle.LifecycleRegistry(this)
+        }
+        compose.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        compose.setContent { CompositionLocalProvider(androidx.lifecycle.compose.LocalLifecycleOwner provides owner) {
+            SpanishFixture { NativeTokenScreen(client, {}, store) }
+        } }
+        waitFor("native-token-contract-text")
+        compose.onNodeWithTag("native-token-enroll").performScrollTo().performClick()
+        compose.waitUntil(30_000) { bank.paths.contains("TOTPEnroll") }
+        compose.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.STARTED }
+        gate.complete(Unit)
+        waitFor("native-token-answer")
+        assertFalse(bank.paths.contains("GetCustomerAllowedMedias"))
+        compose.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        waitFor("native-token-token-send-SMS")
+        compose.waitUntil(30_000) { bank.paths.count { it == "askToken" } == 1 }
+        compose.waitForIdle()
+        val reads = bank.paths.count { it == "GetCustomerAllowedMedias" }
+        assertTrue(reads > 0) // Delivery may also perform its required fresh eligibility read.
+        compose.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.STARTED }
+        compose.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        compose.waitForIdle()
+        assertEquals(reads, bank.paths.count { it == "GetCustomerAllowedMedias" })
+        assertEquals(1, bank.paths.count { it == "askToken" })
+    }
+
     @Test fun uncertainConfirmationShowsRecoveryAndNeverDisplaysAnActiveCode() {
         val bank = Bank(true); val store = Store(); begin(bank, store)
         bank.approved = true

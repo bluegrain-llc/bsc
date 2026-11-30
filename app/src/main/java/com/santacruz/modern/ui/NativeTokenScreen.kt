@@ -132,7 +132,8 @@ fun NativeTokenScreen(client: MobileBankClient?, onBack: () -> Unit,
         }
         polling = false
     }
-    LaunchedEffect(challenge?.verificationKey) {
+    LaunchedEffect(challenge?.verificationKey, foreground, busy) {
+        if (!foreground || busy || mediaLoaded || mediaFailed) return@LaunchedEffect
         val current = challenge ?: return@LaunchedEffect
         if (current.supported && current.type !in setOf("QUESTIONS", "CHALLENGE-QUESTIONS", "SII-TOTP")) request {
             try { media = service!!.media(); mediaLoaded = true }

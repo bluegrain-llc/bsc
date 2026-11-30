@@ -168,6 +168,51 @@ class RecipientShareScreenTest {
             image.recycle()
         } finally { file.delete() }
     }
+    @Test fun pendingSaveCompletesAfterTheBankingScreenIsDisposed() {
+        val picker = Picker()
+        val visible = androidx.compose.runtime.mutableStateOf(true)
+        lateinit var model: RecipientQrSaveModel
+        compose.setContent { CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides picker) {
+            SantaCruzTheme { RecipientQrSaveHost { if (visible.value) RecipientShareScreen(account, false, {}) } }
+        } }
+        compose.onNodeWithTag("recipient-share-save").performClick()
+        compose.runOnIdle {
+            model = androidx.lifecycle.ViewModelProvider(compose.activity)[RecipientQrSaveModel::class.java]
+            visible.value = false
+        }
+        val file = java.io.File.createTempFile("qr-disposed-test", ".png", compose.activity.cacheDir)
+        try {
+            compose.runOnIdle { picker.result(android.net.Uri.fromFile(file)) }
+            // PNG headers can reach the file before compression and stream closure finish.
+            compose.waitUntil(30_000) { model.saved }
+            val image = android.graphics.BitmapFactory.decodeFile(file.path)
+            assertNotNull(image)
+            image.recycle()
+        } finally { file.delete() }
+    }
+
+    @Test fun requestedQrSnapshotSurvivesActivityRecreation() {
+        lateinit var model: RecipientQrSaveModel
+        val file = java.io.File.createTempFile("qr-recreated-test", ".png", compose.activity.cacheDir)
+        compose.activityRule.scenario.onActivity {
+            model = androidx.lifecycle.ViewModelProvider(it)[RecipientQrSaveModel::class.java]
+            model.prepare(android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888))
+        }
+        try {
+            compose.activityRule.scenario.recreate()
+            compose.activityRule.scenario.onActivity {
+                val restored = androidx.lifecycle.ViewModelProvider(it)[RecipientQrSaveModel::class.java]
+                assertSame(model, restored)
+                assertNotNull(restored.pending)
+                restored.result(android.net.Uri.fromFile(file))
+            }
+            compose.waitUntil(30_000) { model.saved }
+            val image = android.graphics.BitmapFactory.decodeFile(file.path)
+            assertEquals(8, image.width)
+            image.recycle()
+        } finally { file.delete() }
+    }
+
     @Test fun failedSaveReportsErrorAndAllowsRetry() {
         val picker = Picker()
         compose.setContent { CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides picker) {

@@ -8,8 +8,6 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -33,7 +31,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.core.content.FileProvider
 import androidx.print.PrintHelper
-import kotlinx.coroutines.*
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.android.gms.common.moduleinstall.InstallStatusListener
@@ -198,11 +195,7 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
             "Banco Santa Cruz", account.currency, holder, demoMode, request.getOrThrow())) }
     }
     val bitmap = remember(encoded) { encoded.getOrNull()?.let(::recipientQrBitmap) }
-    val scope = rememberCoroutineScope()
-    var pendingSave by remember { mutableStateOf<Bitmap?>(null) }
-    var saving by remember { mutableStateOf(false) }
-    var saved by remember { mutableStateOf(false) }
-    DisposableEffect(Unit) { onDispose { pendingSave?.recycle(); pendingSave = null } }
+    val saver = LocalRecipientQrSaver.current ?: rememberRecipientQrSaver()
     fun cardLines() = buildList {
         add(message(if (paymentMode) R.string.qr_request_payment else R.string.qr_account_details).resolve(context))
         add("Banco Santa Cruz · ${account.currency.name}")
@@ -210,30 +203,6 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
         if (holder.isNotBlank()) add(holder.trim())
         request.getOrNull()?.let { add(it.service); add(Money.format(it.amountMinor, account.currency)) }
         if (demoMode) add(message(R.string.msg_test_mode).resolve(context))
-    }
-    val savePicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        val card = pendingSave; pendingSave = null
-        if (uri == null || card == null) card?.recycle()
-        else {
-            saving = true
-            scope.launch {
-                try {
-                    withContext(Dispatchers.IO) {
-                        try {
-                            context.contentResolver.openOutputStream(uri, "wt").use { stream ->
-                                check(stream != null && card.compress(Bitmap.CompressFormat.PNG, 100, stream))
-                            }
-                        } catch (failure: Exception) {
-                            runCatching { android.provider.DocumentsContract.deleteDocument(context.contentResolver, uri) }
-                            throw failure
-                        }
-                    }
-                    saved = true
-                } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { error = message(R.string.qr_save_failed) }
-                finally { card.recycle(); saving = false }
-            }
-        }
     }
     var editHolder by remember { mutableStateOf(initialHolder.isNotBlank()) }
     BackHandler(onBack = onBack)
@@ -270,7 +239,7 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), color = Color.Transparent) {
                 Row(Modifier.height(IntrinsicSize.Min)) {
                     Button(onClick = {
-                        error = null; saved = false
+                        error = null; saver.state.saved = false
                         try {
                             cleanupMovementExports(context)
                             val file = File(File(context.cacheDir, "exports").apply { mkdirs() }, "destinatario-${UUID.randomUUID()}.png")
@@ -292,22 +261,22 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
                     }
                     VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .3f))
                     Button(onClick = {
-                        error = null; saved = false
+                        error = null; saver.state.saved = false
                         try {
-                            pendingSave = recipientQrShareCard(bitmap!!, cardLines())
-                            savePicker.launch("qr-${account.number.takeLast(4)}.png")
+                            saver.state.prepare(recipientQrShareCard(bitmap!!, cardLines()), account.id)
+                            saver.picker.launch("qr-${account.number.takeLast(4)}.png")
                         } catch (_: Exception) {
-                            pendingSave?.recycle(); pendingSave = null
+                            saver.state.cancelPending()
                             error = message(R.string.qr_save_failed)
                         }
                     }, modifier = Modifier.width(56.dp).fillMaxHeight().testTag("recipient-share-save"),
                         shape = RectangleShape, contentPadding = PaddingValues(0.dp),
-                        enabled = bitmap != null && pendingSave == null && !saving) {
+                        enabled = bitmap != null && saver.state.pending == null && !saver.state.saving) {
                         LocalizedIcon(Icons.Default.Download, message(R.string.qr_save), Modifier.size(24.dp))
                     }
                     VerticalDivider(Modifier.fillMaxHeight(), color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .3f))
                     Button(onClick = {
-                        error = null; saved = false
+                        error = null; saver.state.saved = false
                         var card: Bitmap? = null
                         try {
                             val printable = recipientQrShareCard(bitmap!!, cardLines())
@@ -321,13 +290,13 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
                     }
                 }
             }
-            if (saved) LocalizedText(message(R.string.qr_saved), style = MaterialTheme.typography.bodySmall)
+            if (saver.state.saved && saver.state.savedAccountId == account.id) LocalizedText(message(R.string.qr_saved), style = MaterialTheme.typography.bodySmall)
             if (editHolder) OutlinedTextField(holder, { holder = it; error = null }, Modifier.fillMaxWidth().testTag("recipient-share-holder"),
                 label = { LocalizedText(message(R.string.msg_owner_s_name_optional)) }, singleLine = true)
             else TextButton(onClick = { editHolder = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("recipient-share-edit-holder")) { LocalizedText(message(R.string.msg_add_owner_name)) }
             if (paymentMode) LocalizedText(message(R.string.qr_payment_review), color = Muted, style = MaterialTheme.typography.bodySmall)
             encoded.exceptionOrNull()?.takeIf { !paymentMode || service.isNotBlank() && amount.isNotBlank() }?.let { ErrorBanner(it.displayMessage ?: message(R.string.msg_invalid_data)) }
-            ErrorBanner(error)
+            ErrorBanner(error ?: saver.state.error)
         }
     }
 }

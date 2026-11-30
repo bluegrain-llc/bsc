@@ -185,7 +185,7 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
         }
     }
     Column(Modifier.fillMaxWidth().testTag("receipt-pdf"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
                 val pdf = prepared ?: return@Button
                 try {

@@ -132,6 +132,7 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
     val output = remember(context, destination) { destination ?: AndroidStatementDestination(context) }
     val content = ReceiptPdfContent(localized(title), localized(subtitle), fields.map { localized(it.first) to localized(it.second) }, localized(notice))
     var error by remember(content) { mutableStateOf(false) }
+    var printError by remember(content) { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<PendingReceiptSave?>(null) }
@@ -184,7 +185,7 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
         }
     }
     Column(Modifier.fillMaxWidth().testTag("receipt-pdf"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
                 val pdf = prepared ?: return@Button
                 try {
@@ -211,7 +212,17 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
             }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-share")) {
                 LocalizedText(message(R.string.receipt_pdf_share))
             }
+            OutlinedButton(onClick = {
+                val pdf = prepared ?: return@OutlinedButton
+                try {
+                    printError = false
+                    printReceiptPdf(context, pdf.bytes, pdf.pages, content.title, currentValidation)
+                } catch (_: Exception) { printError = true }
+            }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-print")) {
+                LocalizedText(message(R.string.receipt_print))
+            }
         }
+        if (printError) ErrorBanner(message(R.string.receipt_print_failed))
         if (error) ErrorBanner(message(R.string.receipt_pdf_failed))
         if (saved) InfoBanner(message(R.string.receipt_pdf_saved))
         if (prepared == null && !error) CircularProgressIndicator(Modifier.size(28.dp))

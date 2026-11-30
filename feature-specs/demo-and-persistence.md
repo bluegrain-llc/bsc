@@ -16,8 +16,10 @@ Demo screens show a persistent test-mode label; reviews, receipts and shared
 outputs state that no real money moved. Only the demo accepts the published test
 authorization code `123456`.
 
-Demo receipts show a formatted PDF preview, also reachable from a matching historical
-transaction. Save PDF uses Android’s file picker; Share PDF sends the same PDF as an
+Demo receipts show a formatted PDF preview, reachable from every historical
+transaction. Stored operation receipts retain their richer recipient/fee/memo details;
+seeded entries and incoming credits use the recorded signed transaction data and never
+invent missing fees or payees. Print opens Android print preview for the same PDF. Save PDF uses Android’s file picker; Share PDF sends the same PDF as an
 attachment with temporary read access. Both retain the explicit fictional/no-real-money
 notice, amount, fee, original reference and user memo. Canceling the picker writes
 nothing. Local PDF/export failures do not change the ledger. Preview pagination and zoom

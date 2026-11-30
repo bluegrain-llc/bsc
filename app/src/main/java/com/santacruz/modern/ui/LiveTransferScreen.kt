@@ -420,7 +420,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     if (transactionId.isNullOrBlank() || transactionId == "0") {
                         ErrorBanner(message(R.string.msg_a_valid_bank_reference_is_missing_review_the_movements))
                     } else {
-                        val receiptSession = remember(current) { runCatching { client.tokenSession() }.getOrNull() }
+                        val receiptSession = remember(current) { runCatching { client.receiptSession() }.getOrNull() }
                         InfoBanner(message(R.string.msg_keep_the_reference_and_consult_your_movements_to_verify))
                         ReceiptPdf(message(R.string.msg_bank_receipt),
                             message(if (paymentMode) R.string.msg_payment_273f9 else R.string.msg_transfer_27713), buildList {
@@ -428,7 +428,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                 current.bankCode?.let { add(message(R.string.msg_response_code_7039c) to it) }
                                 addAll(receiptFields(current.receipt, displayLabels = false))
                             }, message(R.string.msg_keep_the_reference_and_consult_your_movements_to_verify),
-                            validate = { check(receiptSession != null && client.tokenSession() == receiptSession) })
+                            validate = { check(receiptSession != null && client.receiptSession() == receiptSession) })
                     }
                     OutlinedButton(onClick = ::leave, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_back_to_my_accounts)) }
                 }
@@ -438,13 +438,13 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                 current.bankReceipt?.let { acknowledged ->
                     val reference = acknowledged.liveString("transactionID") ?: acknowledged.liveString("transactionId")
                     if (!reference.isNullOrBlank() && reference != "0") {
-                        val receiptSession = remember(current) { runCatching { client.tokenSession() }.getOrNull() }
+                        val receiptSession = remember(current) { runCatching { client.receiptSession() }.getOrNull() }
                         ReceiptPdf(message(R.string.msg_bank_reference_to_be_confirmed), message(R.string.msg_result_to_be_confirmed), buildList {
                             add(message(R.string.msg_reference_received_from_bank) to reference)
                             current.bankCode?.let { add(message(R.string.msg_response_code_received) to it) }
                             addAll(receiptFields(acknowledged, displayLabels = false))
                         }, message(R.string.msg_the_request_may_have_been_completed_do_not_send),
-                            validate = { check(receiptSession != null && client.tokenSession() == receiptSession) })
+                            validate = { check(receiptSession != null && client.receiptSession() == receiptSession) })
                     }
                 }
                 InfoBanner(message(R.string.msg_the_request_may_have_been_completed_do_not_send))

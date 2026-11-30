@@ -233,6 +233,9 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     var cardHistory by remember { mutableStateOf<BankTransactions?>(null) }
     var cardHistoryOpen by remember { mutableStateOf(false) }
     var cardHistoryCurrency by remember { mutableStateOf<Currency?>(null) }
+    var cardHistoryAccount by remember { mutableStateOf<Account?>(null) }
+    var historyReceipt by remember { mutableStateOf<Pair<Transaction, Account>?>(null) }
+    var historyReceiptValidation by remember { mutableStateOf<() -> Unit>({ error("No receipt session") }) }
     var cardControls by remember { mutableStateOf<List<CardControl>>(emptyList()) }
     var cardOperation by remember { mutableStateOf<CardOperation?>(null) }
     var loginSetup by remember { mutableStateOf<LoginResult.SetupRequired?>(null) }
@@ -315,6 +318,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
 
     fun clearPrivateState() {
         onTokenLoginFinished(false)
+        historyReceipt = null; cardHistoryAccount = null
+        historyReceiptValidation = { error("No receipt session") }
         transferOptionsCache?.clear()
         readError = null; retryRead = null
         settingsOpen = false
@@ -385,6 +390,24 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 
     fun exitSession() = closeSession(exit = true)
+
+    fun openHistoryReceipt(transaction: Transaction, account: Account) {
+        val bank = client ?: return
+        val session = try { bank.receiptSession() } catch (failure: Exception) {
+            if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
+            else error = liveError(failure)
+            return
+        }
+        historyReceiptValidation = {
+            try { check(authenticated && !terminating && bank.receiptSession() == session) }
+            catch (failure: Exception) {
+                // Print/save writers may validate on IO; session closure belongs to the UI scope.
+                if (isSessionFailure(failure)) scope.launch { closeSession(exit = false, message = liveError(failure)) }
+                throw failure
+            }
+        }
+        historyReceipt = transaction to account
+    }
 
     fun perform(label: CharSequence = message(R.string.msg_consulting_the_bank), readRetry: (() -> Unit)? = null, action: suspend (MobileBankClient) -> Unit) {
         if (busy || terminating || client == null) return
@@ -745,7 +768,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 
     fun loadCardHistory(account: Account) {
-        cardHistory = null; cardHistoryCurrency = account.currency
+        cardHistory = null; cardHistoryCurrency = account.currency; cardHistoryAccount = account
         perform(message(R.string.msg_loading_card_movements), readRetry = { loadCardHistory(account) }) { bank -> cardHistory = bank.transactions(account) }
     }
 
@@ -769,7 +792,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     fun navigateBack() {
         if (terminating) return
         readError = null; retryRead = null
-        if (statementsAccount != null) { statementsAccount = null }
+        if (historyReceipt != null) { historyReceipt = null }
+        else if (statementsAccount != null) { statementsAccount = null }
         else if (settingsOpen) { settingsOpen = false }
         else if (scanningRecipient) {
             scanningRecipient = false
@@ -1077,7 +1101,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, message(R.string.msg_back))
                     }
                     Spacer(Modifier.weight(1f))
-                    if (authenticated && !faqOpen) IconButton(onClick = {
+                    if (authenticated && !faqOpen && historyReceipt == null) IconButton(onClick = {
                         val account = selectedAccount
                         historyCache.clear()
                         if (account != null && historyOpen) loadHistory(account)
@@ -1085,13 +1109,13 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     }, enabled = !busy && !terminating, modifier = Modifier.testTag("live-refresh")) {
                         LocalizedIcon(Icons.Default.Refresh, message(R.string.msg_update))
                     }
-                    if (authenticated && !faqOpen) {
+                    if (authenticated && !faqOpen && historyReceipt == null) {
                         IconButton(onClick = { balancesHidden = !balancesHidden }, modifier = Modifier.testTag("live-balance-privacy")) {
                             LocalizedIcon(if (balancesHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                 if (balancesHidden) message(R.string.msg_show_balances) else message(R.string.msg_hide_balances))
                         }
                     }
-                    Box {
+                    if (historyReceipt == null) Box {
                         IconButton(onClick = { moreActionsOpen = true }, enabled = !busy && !terminating && !biometricBusy,
                             modifier = Modifier.testTag("live-more-actions")) {
                             LocalizedIcon(Icons.Default.MoreVert, message(R.string.ux_more_actions))
@@ -1113,7 +1137,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         },
     ) { scaffoldPadding ->
         val listState = rememberLazyListState()
-        LaunchedEffect(authenticated, challenge?.type, devicePending != null, loginSetup != null, selectedAccount?.id, historyOpen, faqOpen, selectedCard?.identity, cardManagement, cardHistoryOpen) { listState.scrollToItem(0) }
+        LaunchedEffect(authenticated, challenge?.type, devicePending != null, loginSetup != null, selectedAccount?.id, historyOpen, faqOpen, selectedCard?.identity, cardManagement, cardHistoryOpen, historyReceipt) { listState.scrollToItem(0) }
         LaunchedEffect(focusCardPanel) {
             if (focusCardPanel) { listState.scrollToItem(1); focusCardPanel = false }
         }
@@ -1204,6 +1228,14 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         }
                     }
                 }
+            } else if (authenticated && historyReceipt != null) {
+                val (transaction, receiptAccount) = historyReceipt!!
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        LocalizedText(message(R.string.history_receipt_title), style = MaterialTheme.typography.headlineMedium)
+                        TransactionReceipt(transaction, receiptAccount, demo = false, validate = historyReceiptValidation)
+                    }
+                }
             } else if (authenticated && selectedCard != null) {
                 val card = selectedCard!!
                 if (cardManagement) {
@@ -1221,7 +1253,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         }
                     }
                     val currency = cardHistoryCurrency
-                    if (currency != null) itemsIndexed(cardHistory?.transactions.orEmpty()) { _, row -> LiveTransactionRow(row, currency, balancesHidden) }
+                    if (currency != null) itemsIndexed(cardHistory?.transactions.orEmpty()) { _, row -> LiveTransactionRow(row, currency, balancesHidden) { cardHistoryAccount?.let { openHistoryReceipt(row, it) } } }
                     if (cardHistory?.transactions?.isEmpty() == true) item { LocalizedText(message(R.string.msg_there_are_no_movements_in_this_period)) }
                 } else {
                     item { LiveCardDetails(card, products, balancesHidden,
@@ -1369,7 +1401,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     val visibleTransactions = filterLiveHistory(transactions, historyQuery, historyDirection)
                     if (historyLoaded && transactions.isNotEmpty() && visibleTransactions.isEmpty()) item { LocalizedText(message(R.string.msg_there_are_no_movements_that_match_these_filters), color = Muted) }
                     itemsIndexed(visibleTransactions, key = { _, entry -> entry.id }) { _, entry ->
-                        LiveTransactionRow(entry, account.currency, balancesHidden)
+                        LiveTransactionRow(entry, account.currency, balancesHidden) { openHistoryReceipt(entry, account) }
                     }
                     if (historyLoaded && transactions.size < maxResults) item {
                         OutlinedButton(onClick = { loadHistory(account, more = true) }, enabled = !busy,
@@ -1751,10 +1783,13 @@ private fun LiveBalanceCard(account: Account, hidden: Boolean = false, credit: B
 }
 
 @Composable
-private fun LiveTransactionRow(transaction: Transaction, currency: Currency, hidden: Boolean = false) {
+private fun LiveTransactionRow(transaction: Transaction, currency: Currency, hidden: Boolean = false, onReceipt: () -> Unit) {
     Surface(color = Color.White, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LocalizedText(transaction.title, style = MaterialTheme.typography.titleMedium)
+            OutlinedButton(onClick = onReceipt, modifier = Modifier.testTag("history-receipt-${transaction.id}")) {
+                LocalizedText(message(R.string.history_receipt_view))
+            }
             LocalizedText(if (hidden) "••••••" else liveMoney(transaction.amountMinor, currency), style = MaterialTheme.typography.titleMedium,
                 color = if (transaction.amountMinor > 0) Teal else Forest)
             LocalizedText(transaction.detail, style = MaterialTheme.typography.bodySmall, color = Muted)

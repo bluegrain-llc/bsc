@@ -532,6 +532,7 @@ flowchart TD
 | <a id="history-export-explanation"></a>history-export-explanation | history-root | [Activity CSV export](glossary.md#c-export) | [Text](glossary.md#w-text) | — | [Activity CSV export](glossary.md#c-export); passive explanation that only loaded, filtered rows are included. | [History loaded](glossary.md#s-history) |
 | <a id="history-export-error"></a>history-export-error | history-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Activity CSV export](glossary.md#c-export) · [Request feedback](glossary.md#c-feedback); passive local file/share failure only when present, without dismissal. Retained across filter edits and history refresh in the same component/account; cleared by a successful export or component/account recreation, independently of bank modal feedback. Retry through the enabled export button. | always |
 | <a id="history-rows"></a>history-rows | history-root | [Account activity](glossary.md#c-history) | [List](glossary.md#w-list) | — | [Account activity](glossary.md#c-history) | always |
+| <a id="history-view-receipt"></a>history-view-receipt | history-rows | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [View transaction receipt](glossary.md#a-open-receipt) | [Account activity](glossary.md#c-history) · [Receipt PDF](glossary.md#c-receipt-pdf); one action for every loaded row, including credits and rows without a reference. | [History loaded](glossary.md#s-history) |
 | <a id="history-more"></a>history-more | history-root | [Account activity](glossary.md#c-history) | [Button](glossary.md#w-button) | [Read activity](glossary.md#a-history) | [Account activity](glossary.md#c-history); only when bank total exceeds loaded count. | [History loaded](glossary.md#s-history) |
 | <a id="history-feedback"></a>history-feedback | history-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Bank request pending](glossary.md#s-busy) · [Error feedback visible](glossary.md#s-error) · [Request feedback](glossary.md#c-feedback) | always |
 
@@ -562,8 +563,9 @@ flowchart TD
     n21["Activity CSV export"]
     n22["Request feedback"]
     n23["Account activity"]
-    n24["Account activity"]
-    n25["Request feedback"]
+    n24["Receipt PDF"]
+    n25["Account activity"]
+    n26["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -587,8 +589,9 @@ flowchart TD
     n0 --> n21
     n0 --> n22
     n0 --> n23
-    n0 --> n24
+    n23 --> n24
     n0 --> n25
+    n0 --> n26
 ```
 
 | Node | Reference |
@@ -617,8 +620,9 @@ flowchart TD
 | n21 | [history-export-explanation](#history-export-explanation) · [Activity CSV export](glossary.md#c-export) · [Text](glossary.md#w-text) |
 | n22 | [history-export-error](#history-export-error) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
 | n23 | [history-rows](#history-rows) · [Account activity](glossary.md#c-history) · [List](glossary.md#w-list) |
-| n24 | [history-more](#history-more) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
-| n25 | [history-feedback](#history-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n24 | [history-view-receipt](#history-view-receipt) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n25 | [history-more](#history-more) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n26 | [history-feedback](#history-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:history:end -->
 
 ## transfer
@@ -1028,6 +1032,7 @@ flowchart TD
 | <a id="result-warning"></a>result-warning | result-root | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | [Bank evidence](glossary.md#c-receipt); only supplied valid reference; retain settlement qualification both here and inside the PDF. | always |
 | <a id="result-pdf-save"></a>result-pdf-save | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Save receipt PDF](glossary.md#a-save-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); only with valid reference; enabled after PDF preparation while no picker or export is pending. | always |
 | <a id="result-share"></a>result-share | result-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference; enabled after PDF preparation while no picker or export is pending. | always |
+| <a id="result-pdf-print"></a>result-pdf-print | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Print receipt](glossary.md#a-print-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; enabled after preparation with no pending picker or export; local launch failures are passive feedback, later failures appear in Android print preview. | always |
 | <a id="result-pdf-status"></a>result-pdf-status | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf) · [Request feedback](glossary.md#c-feedback); only supplied valid reference; preparation/export progress, local save success or local failure when applicable; no monetary outcome claim. | always |
 | <a id="result-pdf-previous"></a>result-pdf-previous | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Previous receipt page](glossary.md#a-receipt-previous) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only for multiple pages; enabled after first page. | always |
 | <a id="result-pdf-page"></a>result-pdf-page | result-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf); current page and total only for a prepared PDF with multiple pages and a supplied valid reference. | always |
@@ -1051,8 +1056,9 @@ flowchart TD
     n8["Receipt PDF"]
     n9["Receipt PDF"]
     n10["Receipt PDF"]
-    n11["Bank account"]
-    n12["Request feedback"]
+    n11["Receipt PDF"]
+    n12["Bank account"]
+    n13["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -1065,6 +1071,7 @@ flowchart TD
     n0 --> n10
     n0 --> n11
     n0 --> n12
+    n0 --> n13
 ```
 
 | Node | Reference |
@@ -1074,14 +1081,15 @@ flowchart TD
 | n2 | [result-warning](#result-warning) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
 | n3 | [result-pdf-save](#result-pdf-save) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
 | n4 | [result-share](#result-share) · [Bank evidence](glossary.md#c-receipt) · [Button](glossary.md#w-button) |
-| n5 | [result-pdf-status](#result-pdf-status) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
-| n6 | [result-pdf-previous](#result-pdf-previous) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n7 | [result-pdf-page](#result-pdf-page) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
-| n8 | [result-pdf-next](#result-pdf-next) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n9 | [result-pdf-zoom](#result-pdf-zoom) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n10 | [result-evidence](#result-evidence) · [Receipt PDF](glossary.md#c-receipt-pdf) · [PDF preview](glossary.md#w-pdf) |
-| n11 | [result-accounts](#result-accounts) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
-| n12 | [result-feedback](#result-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n5 | [result-pdf-print](#result-pdf-print) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n6 | [result-pdf-status](#result-pdf-status) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n7 | [result-pdf-previous](#result-pdf-previous) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n8 | [result-pdf-page](#result-pdf-page) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n9 | [result-pdf-next](#result-pdf-next) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n10 | [result-pdf-zoom](#result-pdf-zoom) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n11 | [result-evidence](#result-evidence) · [Receipt PDF](glossary.md#c-receipt-pdf) · [PDF preview](glossary.md#w-pdf) |
+| n12 | [result-accounts](#result-accounts) · [Bank account](glossary.md#c-account) · [Button](glossary.md#w-button) |
+| n13 | [result-feedback](#result-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:result:end -->
 
 ## unknown
@@ -1093,6 +1101,7 @@ flowchart TD
 | <a id="unknown-explanation"></a>unknown-explanation | unknown-root | [Money uncertainty marker](glossary.md#c-marker) | [Text](glossary.md#w-text) | — | [Money uncertainty marker](glossary.md#c-marker); entering this unresolved result invalidates cached and actively loaded [account activity](glossary.md#c-history) while the guard is outstanding, before any later checked acknowledgment can clear it. | always |
 | <a id="unknown-pdf-save"></a>unknown-pdf-save | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Save receipt PDF](glossary.md#a-save-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); only with valid reference; enabled after PDF preparation while no picker or export is pending. | always |
 | <a id="unknown-share"></a>unknown-share | unknown-root | [Bank evidence](glossary.md#c-receipt) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Bank evidence](glossary.md#c-receipt); only supplied valid reference, explicitly unresolved; enabled after PDF preparation while no picker or export is pending. | always |
+| <a id="unknown-pdf-print"></a>unknown-pdf-print | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Print receipt](glossary.md#a-print-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; enabled after preparation with no pending picker or export; local launch failures are passive feedback, later failures appear in Android print preview. | always |
 | <a id="unknown-pdf-status"></a>unknown-pdf-status | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf) · [Request feedback](glossary.md#c-feedback); only supplied valid reference; preparation/export progress, local save success or local failure when applicable; no monetary outcome claim. | always |
 | <a id="unknown-pdf-previous"></a>unknown-pdf-previous | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Previous receipt page](glossary.md#a-receipt-previous) | [Receipt PDF](glossary.md#c-receipt-pdf); only supplied valid reference; only for multiple pages; enabled after first page. | always |
 | <a id="unknown-pdf-page"></a>unknown-pdf-page | unknown-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf); current page and total only for a prepared PDF with multiple pages and a supplied valid reference. | always |
@@ -1119,11 +1128,12 @@ flowchart TD
     n8["Receipt PDF"]
     n9["Receipt PDF"]
     n10["Receipt PDF"]
-    n11["Money uncertainty marker"]
-    n12["Account activity"]
-    n13["Request feedback"]
-    n14["Owner reconciliation"]
-    n15["Request feedback"]
+    n11["Receipt PDF"]
+    n12["Money uncertainty marker"]
+    n13["Account activity"]
+    n14["Request feedback"]
+    n15["Owner reconciliation"]
+    n16["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -1139,6 +1149,7 @@ flowchart TD
     n0 --> n13
     n0 --> n14
     n0 --> n15
+    n0 --> n16
 ```
 
 | Node | Reference |
@@ -1148,17 +1159,18 @@ flowchart TD
 | n2 | [unknown-explanation](#unknown-explanation) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
 | n3 | [unknown-pdf-save](#unknown-pdf-save) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
 | n4 | [unknown-share](#unknown-share) · [Bank evidence](glossary.md#c-receipt) · [Button](glossary.md#w-button) |
-| n5 | [unknown-pdf-status](#unknown-pdf-status) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
-| n6 | [unknown-pdf-previous](#unknown-pdf-previous) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n7 | [unknown-pdf-page](#unknown-pdf-page) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
-| n8 | [unknown-pdf-next](#unknown-pdf-next) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n9 | [unknown-pdf-zoom](#unknown-pdf-zoom) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n10 | [unknown-evidence](#unknown-evidence) · [Receipt PDF](glossary.md#c-receipt-pdf) · [PDF preview](glossary.md#w-pdf) |
-| n11 | [unknown-warning](#unknown-warning) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
-| n12 | [unknown-accounts](#unknown-accounts) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
-| n13 | [unknown-inline-error](#unknown-inline-error) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
-| n14 | [unknown-reconcile](#unknown-reconcile) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
-| n15 | [unknown-feedback](#unknown-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n5 | [unknown-pdf-print](#unknown-pdf-print) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n6 | [unknown-pdf-status](#unknown-pdf-status) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n7 | [unknown-pdf-previous](#unknown-pdf-previous) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n8 | [unknown-pdf-page](#unknown-pdf-page) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n9 | [unknown-pdf-next](#unknown-pdf-next) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n10 | [unknown-pdf-zoom](#unknown-pdf-zoom) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n11 | [unknown-evidence](#unknown-evidence) · [Receipt PDF](glossary.md#c-receipt-pdf) · [PDF preview](glossary.md#w-pdf) |
+| n12 | [unknown-warning](#unknown-warning) · [Money uncertainty marker](glossary.md#c-marker) · [Text](glossary.md#w-text) |
+| n13 | [unknown-accounts](#unknown-accounts) · [Account activity](glossary.md#c-history) · [Button](glossary.md#w-button) |
+| n14 | [unknown-inline-error](#unknown-inline-error) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n15 | [unknown-reconcile](#unknown-reconcile) · [Owner reconciliation](glossary.md#c-reconcile) · [Button](glossary.md#w-button) |
+| n16 | [unknown-feedback](#unknown-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:unknown:end -->
 
 ## reconcile
@@ -1317,3 +1329,64 @@ flowchart TD
 | n9 | [login-contract-back](#login-contract-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
 | n10 | [login-contract-feedback](#login-contract-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:login-contract:end -->
+
+## history-receipt
+
+| Element | Parent | Concept | Widget | Actions | Content | Visible in |
+| --- | --- | --- | --- | --- | --- | --- |
+| <a id="hr-root"></a>hr-root | — | [History receipt](glossary.md#p-history-receipt) | [Page](glossary.md#w-page) | — | [History receipt](glossary.md#p-history-receipt); localized heading and unchanged bank description; signed amount/currency, masked account, exact bank date and optional supplied reference. | always |
+| <a id="hr-back"></a>hr-back | hr-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); toolbar and system variants. | always |
+| <a id="hr-save"></a>hr-save | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Save receipt PDF](glossary.md#a-save-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); enabled after preparation while no picker or export is pending. | always |
+| <a id="hr-share"></a>hr-share | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Receipt PDF](glossary.md#c-receipt-pdf); enabled after preparation while no picker or export is pending. | always |
+| <a id="hr-print"></a>hr-print | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Print receipt](glossary.md#a-print-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); enabled after preparation while no picker or export is pending. | always |
+| <a id="hr-status"></a>hr-status | hr-root | [Request feedback](glossary.md#c-feedback) | [Text](glossary.md#w-text) | — | [Request feedback](glossary.md#c-feedback); preparation/export progress, local save success or local failure; no monetary outcome claim. Later print failures appear in Android print preview. | always |
+| <a id="hr-previous"></a>hr-previous | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Previous receipt page](glossary.md#a-receipt-previous) | [Receipt PDF](glossary.md#c-receipt-pdf); multiple pages only, enabled after first page. | always |
+| <a id="hr-page"></a>hr-page | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [Receipt PDF](glossary.md#c-receipt-pdf); current/total counter for prepared multi-page PDF. | always |
+| <a id="hr-next"></a>hr-next | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Next receipt page](glossary.md#a-receipt-next) | [Receipt PDF](glossary.md#c-receipt-pdf); multiple pages only, enabled before last page. | always |
+| <a id="hr-zoom"></a>hr-zoom | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Zoom receipt](glossary.md#a-receipt-zoom) | [Receipt PDF](glossary.md#c-receipt-pdf); prepared PDF only. | always |
+| <a id="hr-preview"></a>hr-preview | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [PDF preview](glossary.md#w-pdf) | — | [Receipt PDF](glossary.md#c-receipt-pdf); selected page with complete accessible alternative and explicit history-copy qualification. | always |
+| <a id="hr-feedback"></a>hr-feedback | hr-root | [Request feedback](glossary.md#c-feedback) | [Feedback host](glossary.md#w-feedback) | [Dismiss feedback](glossary.md#a-ack-error) | [Request feedback](glossary.md#c-feedback); retained parent feedback and prominent session closure. | always |
+
+<!-- ui-diagram:history-receipt:start -->
+```mermaid
+flowchart TD
+    n0["History receipt"]
+    n1["Bank session"]
+    n2["Receipt PDF"]
+    n3["Receipt PDF"]
+    n4["Receipt PDF"]
+    n5["Request feedback"]
+    n6["Receipt PDF"]
+    n7["Receipt PDF"]
+    n8["Receipt PDF"]
+    n9["Receipt PDF"]
+    n10["Receipt PDF"]
+    n11["Request feedback"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n3
+    n0 --> n4
+    n0 --> n5
+    n0 --> n6
+    n0 --> n7
+    n0 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+```
+
+| Node | Reference |
+| --- | --- |
+| n0 | [hr-root](#hr-root) · [History receipt](glossary.md#p-history-receipt) · [Page](glossary.md#w-page) |
+| n1 | [hr-back](#hr-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
+| n2 | [hr-save](#hr-save) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n3 | [hr-share](#hr-share) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n4 | [hr-print](#hr-print) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n5 | [hr-status](#hr-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n6 | [hr-previous](#hr-previous) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n7 | [hr-page](#hr-page) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n8 | [hr-next](#hr-next) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n9 | [hr-zoom](#hr-zoom) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n10 | [hr-preview](#hr-preview) · [Receipt PDF](glossary.md#c-receipt-pdf) · [PDF preview](glossary.md#w-pdf) |
+| n11 | [hr-feedback](#hr-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+<!-- ui-diagram:history-receipt:end -->

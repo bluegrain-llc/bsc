@@ -341,6 +341,14 @@ fun TransactionScreen(state: BankState, id: String, onBack: () -> Unit, onReceip
     val context = LocalContext.current
     if (tx == null) { Page(message(R.string.msg_movement_not_available), onBack = onBack) { EmptyState(message(R.string.msg_movement_not_available), message(R.string.msg_return_to_your_movements)) }; return }
     val account = state.accounts.first { it.id == tx.accountId }
+    var historyReceipt by remember(id) { mutableStateOf(false) }
+    if (historyReceipt) {
+        androidx.activity.compose.BackHandler { historyReceipt = false }
+        Page(message(R.string.history_receipt_title), onBack = { historyReceipt = false }) {
+            TransactionReceipt(tx, account, demo = true)
+        }
+        return
+    }
     Page(message(R.string.msg_motion_detail), message(R.string.msg_local_test_registration), onBack) {
         LocalizedText((if (tx.amountMinor > 0) "+" else "−") + Money.format(kotlin.math.abs(tx.amountMinor), account.currency), style = MaterialTheme.typography.headlineLarge)
         Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
@@ -353,8 +361,11 @@ fun TransactionScreen(state: BankState, id: String, onBack: () -> Unit, onReceip
             }
         }
         InfoBanner(message(R.string.msg_this_movement_is_fictitious_no_real_money_was_moved))
-        state.receipts.firstOrNull { it.reference == tx.reference }?.let { receipt ->
-            OutlinedButton(onClick = { onReceipt(receipt) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedText(message(R.string.msg_see_receipt)) }
+        OutlinedButton(onClick = {
+            val receipt = state.receipts.firstOrNull { it.reference == tx.reference }
+            if (receipt != null) onReceipt(receipt) else historyReceipt = true
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("transaction-receipt"), shape = RoundedCornerShape(17.dp)) {
+            LocalizedText(message(R.string.history_receipt_view))
         }
         LargeButton(message(R.string.msg_share_detail), { shareText(context, message(R.string.msg_test_movement), message(R.string.msg_trial_mode_no_real_money, demoText(tx.title), Money.format(tx.amountMinor, account.currency), dateText(tx.timestamp, true), tx.reference, demoText(tx.detail))) })
     }

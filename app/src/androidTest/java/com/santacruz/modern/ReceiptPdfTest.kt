@@ -82,6 +82,79 @@ class ReceiptPdfTest {
             } finally { renderer.close() }
         } finally { file.delete() }
     }
+    @Test fun everyDemoHistoryEntryHasAReceiptIncludingIncomingAndSeededTransactions() {
+        val state = com.santacruz.modern.data.DemoFixtures.state()
+        var id by mutableStateOf(state.transactions.first().id)
+        compose.setContent { SpanishTestTheme { key(id) { TransactionScreen(state, id, {}) } } }
+        for (transaction in state.transactions) {
+            compose.runOnIdle { id = transaction.id }
+            compose.onNodeWithTag("transaction-receipt").performScrollTo().performClick()
+            waitReady()
+            compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains(transaction.reference, substring = true)
+            compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains(spanish(R.string.history_receipt_demo_notice), substring = true)
+        }
+    }
+
+    @Test fun historyReceiptWithoutReferenceKeepsBankDateAndDoesNotInventReference() {
+        val account = com.santacruz.modern.data.Account("fictional", "Cuenta ficticia", "00123456", com.santacruz.modern.data.Currency.USD, 10000)
+        val transaction = com.santacruz.modern.data.Transaction("entry", account.id, "Abono del banco — Марія", "2026-11-29", 1234,
+            com.santacruz.modern.data.TransactionKind.CREDIT, 0, "")
+        compose.setContent { SpanishTestTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+            TransactionReceipt(transaction, account, demo = false)
+        } } }
+        waitReady()
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("USD 12.34", substring = true)
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("2026-11-29", substring = true)
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("Abono del banco — Марія", substring = true)
+        assertFalse(compose.onNodeWithTag("receipt-preview").fetchSemanticsNode().config[
+            androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString().contains(spanish(R.string.history_receipt_reference) + ":"))
+    }
+
+    @Test fun printButtonOpensAndroidPrintPreviewAndCancellationKeepsReceipt() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        compose.setContent { SpanishTestTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
+            ReceiptPdf("Fictional receipt", "Transfer", listOf("Reference" to "FAKE-PRINT"), "No real money moved.")
+        } } }
+        waitReady()
+        try {
+            compose.onNodeWithTag("receipt-print").performScrollTo().performClick()
+            compose.waitUntil(15_000) { instrumentation.uiAutomation.rootInActiveWindow?.packageName == "com.android.printspooler" }
+            instrumentation.uiAutomation.waitForIdle(500, 5000)
+            val image = instrumentation.uiAutomation.takeScreenshot()
+            try {
+                val folder = File(context.getExternalFilesDir(null), "receipt-qa").apply { mkdirs() }
+                File(folder, "android-print-preview.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            } finally { image.recycle() }
+        } finally {
+            if (instrumentation.uiAutomation.rootInActiveWindow?.packageName == "com.android.printspooler")
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        }
+        waitReady()
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("FAKE-PRINT", substring = true)
+    }
+
+    @Test fun printingWritesTheDisplayedPdfAndRejectsCancellationAndExpiredSession() {
+        val bytes = receiptPdfBytes(ReceiptPdfContent("Fictional receipt", "Transfer", listOf("Reference" to "FAKE-PRINT"), "No real money moved."))
+        val file = File.createTempFile("print-receipt-test-", ".pdf", context.cacheDir)
+        var active = true
+        try {
+            fun write(signal: android.os.CancellationSignal) {
+                val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE)
+                kotlinx.coroutines.runBlocking { writeReceiptForPrint(bytes, descriptor, signal) { check(active) } }
+            }
+            write(android.os.CancellationSignal())
+            assertArrayEquals(bytes, file.readBytes())
+            try { write(android.os.CancellationSignal().apply { cancel() }); fail("Canceled print must not write") }
+            catch (_: android.os.OperationCanceledException) { }
+            assertEquals(0L, file.length())
+            active = false
+            try { write(android.os.CancellationSignal()); fail("Expired session must not print") }
+            catch (_: IllegalStateException) { }
+            assertEquals(0L, file.length())
+        } finally { file.delete() }
+    }
+
+
     @Test fun longBankFieldsPaginateWithoutLosingFinalMemoOrPreciseTax() {
         val content = ReceiptPdfContent("Bank receipt", "Transfer", listOf(
             "Bank reference" to "FICTIONAL-REFERENCE",

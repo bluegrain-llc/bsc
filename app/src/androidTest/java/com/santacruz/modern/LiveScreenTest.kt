@@ -1204,6 +1204,60 @@ class LiveScreenTest {
         assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
     }
 
+    @Test fun historyReceiptOpensWithoutBankRequestsAndBackRetainsFilters() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        waitForText("1 visible · 1 cargado")
+        compose.onNodeWithTag("live-history-search").performTextInput("compra")
+        hideFixtureKeyboard(compose)
+        scrollTo(hasText("Ver comprobante"))
+        val reads = bank.paths.count { it.endsWith("account/searchTransactions") }
+        val writes = bank.businessPosts.toList()
+        compose.onNodeWithText("Ver comprobante").performClick()
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("FAKE-01", substring = true)
+        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("2026-10-14T00:00:00Z", substring = true)
+        assertEquals(reads, bank.paths.count { it.endsWith("account/searchTransactions") })
+        assertEquals(writes, bank.businessPosts)
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("live-history-search").assertTextContains("compra")
+        assertEquals(reads, bank.paths.count { it.endsWith("account/searchTransactions") })
+    }
+
+    private fun verifyReceiptExpiry(openBeforeExpiry: Boolean) {
+        val guard = PersistentSubmissionGuard(InstrumentationRegistry.getInstrumentation().targetContext)
+        guard.acknowledgeReconciled(); guard.begin()
+        try {
+            var now = 0L
+            val bank = FakeBank()
+            launch(bank, monotonicMillis = { now }); signIn(); waitForText("Cuenta del simulador")
+            compose.onNodeWithText("Cuenta del simulador").performClick()
+            compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+            waitForText("1 visible · 1 cargado")
+            scrollTo(hasText("Ver comprobante"))
+            if (openBeforeExpiry) {
+                compose.onNodeWithText("Ver comprobante").performClick()
+                compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
+            }
+            val requests = bank.paths.toList()
+            compose.runOnIdle { now = 30 * 60_000L }
+            if (openBeforeExpiry) compose.onNodeWithTag("receipt-print").performScrollTo().performClick()
+            else compose.onNodeWithText("Ver comprobante").performClick()
+            waitForText("La sesión del banco expiró. Vuelve a iniciar sesión.")
+            compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
+            compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
+            compose.onNodeWithTag("receipt-preview").assertDoesNotExist()
+            assertEquals(requests, bank.paths)
+            assertTrue(guard.isOutstanding())
+            assertTrue(bank.businessPosts.isEmpty())
+        } finally { guard.acknowledgeReconciled() }
+    }
+
+    @Test fun expiredSessionWhenOpeningReceiptClosesPrivateHistoryAndKeepsMoneyGuard() = verifyReceiptExpiry(false)
+    @Test fun expiredSessionWhenPrintingReceiptClosesPrivateHistoryAndKeepsMoneyGuard() = verifyReceiptExpiry(true)
+
     @Test fun accountCardOpensActionsAndOnlyHistoryActionFetchesTransactions() {
         val bank = FakeBank()
         launch(bank); signIn(); waitForText("Cuenta del simulador")

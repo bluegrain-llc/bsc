@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '21 4 * * *'
   workflow_dispatch:
+    inputs:
+      candidate_rehearsal:
+        description: Exercise all signed-candidate partitions with fictional APKs
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       source:
@@ -290,6 +295,47 @@ jobs:
           retention-days: 14
           if-no-files-found: error
           path: artifacts/ci/fixture${{ matrix.api }}-${{ matrix.shard }}/
+  candidate-rehearsal:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
+    needs: fixtures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35, 36]
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install one compatibility guest
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          scripts/ci/hosted-sdk-space.sh
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;default;x86_64"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fixture-bundle-${{ github.run_id }}
+          path: ${{ runner.temp }}/fixtures
+      - name: Rehearse the signed-candidate worker without private inputs
+        env:
+          API: ${{ matrix.api }}
+          SHARD: ${{ matrix.shard }}
+        run: python3 scripts/ci/candidate-rehearsal.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 4 --output artifacts/rehearsal
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: candidate-rehearsal-${{ matrix.api }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+          path: artifacts/rehearsal/*.json
   pages16k:
     needs: build-tests
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended
@@ -330,7 +376,7 @@ jobs:
             app/build/outputs/androidTest-results/
   gate:
     if: always()
-    needs: [checks, build-tests, android, fixtures, upgrades, pages16k]
+    needs: [checks, build-tests, android, fixtures, upgrades, pages16k, candidate-rehearsal]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -345,10 +391,13 @@ jobs:
           FIXTURES: ${{ needs.fixtures.result }}
           UPGRADES: ${{ needs.upgrades.result }}
           PAGES: ${{ needs.pages16k.result }}
+          REHEARSAL: ${{ needs.candidate-rehearsal.result }}
+          REHEARSAL_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal }}
           EXTENDED: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
         run: |
           [[ "$CHECKS" == success && "$BUILDS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
           if [[ "$EXTENDED" == true ]]; then [[ "$PAGES" == success ]]; else [[ "$PAGES" == skipped ]]; fi
+          if [[ "$REHEARSAL_REQUESTED" == true ]]; then [[ "$REHEARSAL" == success ]]; else [[ "$REHEARSAL" == skipped ]]; fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: fixture-inventory-${{ github.run_id }}
@@ -364,3 +413,11 @@ jobs:
           apis=(35)
           if [[ "$EXTENDED" == true ]]; then apis=(26 35 36); fi
           python3 scripts/ci/verify-fixtures.py --reports artifacts/fixture-reports --inventory artifacts/fixture-inventory/fixtures.json --apis "${apis[@]}" --shard-count 6
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
+        with:
+          pattern: candidate-rehearsal-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/rehearsal
+      - name: Require the complete signed-candidate rehearsal matrix
+        if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
+        run: python3 scripts/ci/candidate-rehearsal.py --fixtures artifacts/fixture-inventory --reports artifacts/rehearsal --output "$RUNNER_TEMP/rehearsal-verified"

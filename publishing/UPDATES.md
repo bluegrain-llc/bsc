@@ -302,6 +302,8 @@ explicit private inputs and the existing key. No caching actions run there;
 Gradle build/configuration caches and configured task cache writes are disabled.
 Keys/configuration exist only in temporary private files; no build tree,
 temporary directory or configured test log is uploaded as an Actions artifact.
+Verification workers export only the harness JSON evidence fields; those reports
+contain hashes, versions, outcomes and the workflow run ID, with one-day retention.
 
 The retained signing certificate and private-key password are checked before
 reservation. The version tag is created once at the tested commit and a private
@@ -319,8 +321,25 @@ The trusted job verifies the APK's defined classes and rejects full UI/checker
 fixtures or test assets before archiving it. Fixture-upgrade CI exercises the same
 restricted build profile; ordinary UI CI retains its full suite.
 
-The exact archived candidate then replaces every registered original signed APK,
-with pending and active token state on fresh API 26, 35 and 36 guests. The harness
+The exact archived candidate then replaces every registered original signed APK.
+Twelve verification jobs partition the original baseline IDs across four workers
+per API (26, 35 and 36), with pending and active token state on a fresh guest for
+every scenario. Baselines that share fictional fixture sources still retain all
+their original signed-APK scenarios. Workers download from private drafts, keep
+keys/configured APKs in temporary private directories, and prepare rejection APKs
+once per worker. They receive the existing signing key for these rejection APKs,
+without the integration-configuration secret or a configured build. A final job
+requires exactly all 96 current-run reports, matching the immutable positive APK,
+instrumentation APK and baseline hashes, before sealing the draft. Missing,
+duplicate, failed or stale evidence blocks sealing. The lock/archive schema and
+serial local command remain compatible; sealed retries reuse the original bytes.
+
+The optional `candidate_rehearsal=true` CI dispatch runs the same twelve-worker
+selection, guest runner, report export and collector against fictional APKs. It
+requires the full baseline/API/state matrix and no release credentials; it never
+reserves a version or writes a release archive.
+
+In each scenario, the harness
 seeds only fictional state, never starts an Activity/bank client, verifies target
 and instrumentation certificates, and uses the guarded updater. It checks UID,
 configuration/package, saved-login ciphertext/username binding/Keystore keys,

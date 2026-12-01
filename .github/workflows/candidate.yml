@@ -38,11 +38,12 @@ jobs:
     with:
       source: ${{ github.event.workflow_run.head_sha }}
       extended: true
-  candidate:
+  prepare:
     needs: compatibility
     runs-on: ubuntu-24.04
-    # Every registered baseline/state uses a fresh guest on all three APIs.
-    timeout-minutes: 360
+    timeout-minutes: 45
+    outputs:
+      complete: ${{ steps.prepare.outputs.complete }}
     permissions:
       contents: write
       actions: read
@@ -55,12 +56,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install SDK and compatibility guests
+      - name: Install signing SDK
         run: |
           scripts/ci/hosted-sdk-space.sh
-          sudo chmod a+rw /dev/kvm
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'system-images;android-26;default;x86_64' 'system-images;android-35;default;x86_64' 'system-images;android-36;default;x86_64'
-      - name: Archive once, test exact signed APK, seal private draft
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Archive exact signed APKs once
+        id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -69,4 +70,81 @@ jobs:
           BSC_DISTRIBUTION_STORE_PASSWORD: ${{ secrets.BSC_DISTRIBUTION_STORE_PASSWORD }}
           BSC_DISTRIBUTION_KEY_PASSWORD: ${{ secrets.BSC_DISTRIBUTION_KEY_PASSWORD }}
           BSC_SIDELOAD_INTEGRATION_JSON: ${{ secrets.BSC_SIDELOAD_INTEGRATION_JSON }}
-        run: python3 scripts/ci/candidate.py --source "$SOURCE_SHA" --ci-run "$CI_RUN"
+        run: python3 scripts/ci/candidate.py --stage prepare --source "$SOURCE_SHA" --ci-run "$CI_RUN"
+  verify:
+    needs: prepare
+    if: needs.prepare.outputs.complete != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35, 36]
+        shard: [0, 1, 2, 3]
+    # Draft archives require a repository writer. No private APKs use Actions artifacts.
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install one compatibility guest
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          scripts/ci/hosted-sdk-space.sh
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;default;x86_64"
+      - name: Verify exact signed baselines in fresh guests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_RUN: ${{ github.event.workflow_run.id }}
+          API: ${{ matrix.api }}
+          SHARD: ${{ matrix.shard }}
+          BSC_DISTRIBUTION_KEYSTORE_BASE64: ${{ secrets.BSC_DISTRIBUTION_KEYSTORE_BASE64 }}
+          BSC_DISTRIBUTION_STORE_PASSWORD: ${{ secrets.BSC_DISTRIBUTION_STORE_PASSWORD }}
+          BSC_DISTRIBUTION_KEY_PASSWORD: ${{ secrets.BSC_DISTRIBUTION_KEY_PASSWORD }}
+        run: python3 scripts/ci/candidate.py --stage verify --source "$SOURCE_SHA" --ci-run "$CI_RUN" --api "$API" --shard-index "$SHARD" --shard-count 4 --output artifacts/evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: candidate-evidence-${{ matrix.api }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 1
+          if-no-files-found: error
+          path: artifacts/evidence/*.json
+  candidate:
+    needs: [prepare, verify]
+    if: always() && needs.prepare.result == 'success' && (needs.verify.result == 'success' || (needs.prepare.outputs.complete == 'true' && needs.verify.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install archive verification SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: needs.prepare.outputs.complete != 'true'
+        with:
+          pattern: candidate-evidence-*-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/evidence
+      - name: Require all exact-APK evidence and seal the private draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_RUN: ${{ github.event.workflow_run.id }}
+        run: python3 scripts/ci/candidate.py --stage seal --source "$SOURCE_SHA" --ci-run "$CI_RUN" --reports artifacts/evidence

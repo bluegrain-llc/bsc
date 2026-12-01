@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 from common import run, sdk
-from guest_boot import wait_for_boot
+from guest_boot import start_guest
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--api', required=True, type=int, choices=[26, 35, 36])
@@ -31,76 +31,75 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
     env = dict(os.environ, ANDROID_AVD_HOME=str(folder), ANDROID_SERIAL=a.serial)
     avd = 'bsc-ci-' + folder.name.removeprefix('bsc-ci-avd-')
     run([sdk() / 'cmdline-tools/latest/bin/avdmanager', 'create', 'avd', '-n', avd, '-k', image, '-p', folder / 'guest.avd', '--device', 'pixel_2'], input='no\n', env=env)
-    with (folder / 'emulator.log').open('w') as log:
-        process = subprocess.Popen([str(sdk() / 'emulator/emulator'), '-avd', avd, '-port', port, '-no-window', '-no-audio',
-            '-no-snapshot', '-gpu', 'swiftshader_indirect', '-no-boot-anim', '-memory', '3072', '-cores', '2'], env=env, stdout=log, stderr=log)
-        try:
-            wait_for_boot(adb, a.serial, process, folder)
+    process = start_guest([str(sdk() / 'emulator/emulator'), '-avd', avd, '-port', port, '-no-window', '-no-audio',
+        '-no-snapshot', '-gpu', 'swiftshader_indirect', '-no-boot-anim', '-memory', '3072', '-cores', '2'],
+        adb, a.serial, folder, env)
+    try:
+        for attempt in range(5):
+            # adbd can disconnect before acknowledging a successful root restart.
+            subprocess.run([str(adb), '-s', a.serial, 'root'], capture_output=True, timeout=30)
+            run([adb, '-s', a.serial, 'wait-for-device'], timeout=60)
+            check = subprocess.run([str(adb), '-s', a.serial, 'shell', 'id', '-u'], capture_output=True, text=True, timeout=20)
+            if check.returncode == 0 and check.stdout.strip() == '0':
+                break
+            time.sleep(1)
+        else:
+            raise RuntimeError('Disposable guest cannot provide the root access required to block networking.')
+        if a.ui:
+            from guest_ui import configure_navigation, prepare as prepare_ui
+            configure_navigation(adb, a.serial, a.api)
+        if not a.keep_launcher:
+            # These newly created guests run explicit Activities, not home/recents tests.
+            # A launcher ANR can otherwise cover the app and block clipboard/accessibility.
+            for launcher in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher']:
+                if 'package:' + launcher in run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', launcher]).splitlines():
+                    run([adb, '-s', a.serial, 'shell', 'pm', 'disable-user', '--user', '0', launcher])
+                    if 'package:' + launcher not in run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d', launcher]).splitlines():
+                        raise RuntimeError('Disposable guest launcher was not disabled.')
+                    print('Disabled disposable guest home app: ' + launcher, flush=True)
+        mobile_data = ['settings put global mobile_data 0']
+        phone = run([adb, '-s', a.serial, 'shell', 'service', 'check', 'phone']).strip()
+        if phone == 'Service phone: found':
+            mobile_data.append('svc data disable')
+        elif phone == 'Service phone: not found':
+            print('Guest has no phone service; mobile_data=0 and verified IPv4/IPv6 firewall are required.', flush=True)
+        else:
+            raise RuntimeError('Unexpected guest phone-service status: ' + phone)
+        # The firewall is mandatory even when a specialized image lacks telephony.
+        for command in ['iptables -I OUTPUT ! -o lo -j REJECT', 'ip6tables -I OUTPUT ! -o lo -j REJECT',
+                'iptables -C OUTPUT ! -o lo -j REJECT', 'ip6tables -C OUTPUT ! -o lo -j REJECT',
+                'svc wifi disable', *mobile_data, 'settings put global airplane_mode_on 1',
+                'settings put global window_animation_scale 0', 'settings put global transition_animation_scale 0',
+                'settings put global animator_duration_scale 0', 'input keyevent 82']:
             for attempt in range(5):
-                # adbd can disconnect before acknowledging a successful root restart.
-                subprocess.run([str(adb), '-s', a.serial, 'root'], capture_output=True, timeout=30)
-                run([adb, '-s', a.serial, 'wait-for-device'], timeout=60)
-                check = subprocess.run([str(adb), '-s', a.serial, 'shell', 'id', '-u'], capture_output=True, text=True, timeout=20)
-                if check.returncode == 0 and check.stdout.strip() == '0':
+                result = subprocess.run([str(adb), '-s', a.serial, 'shell', command], capture_output=True, text=True, timeout=30)
+                if result.returncode == 0:
                     break
                 time.sleep(1)
             else:
-                raise RuntimeError('Disposable guest cannot provide the root access required to block networking.')
-            if a.ui:
-                from guest_ui import configure_navigation, prepare as prepare_ui
-                configure_navigation(adb, a.serial, a.api)
-            if not a.keep_launcher:
-                # These newly created guests run explicit Activities, not home/recents tests.
-                # A launcher ANR can otherwise cover the app and block clipboard/accessibility.
-                for launcher in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher']:
-                    if 'package:' + launcher in run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', launcher]).splitlines():
-                        run([adb, '-s', a.serial, 'shell', 'pm', 'disable-user', '--user', '0', launcher])
-                        if 'package:' + launcher not in run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d', launcher]).splitlines():
-                            raise RuntimeError('Disposable guest launcher was not disabled.')
-                        print('Disabled disposable guest home app: ' + launcher, flush=True)
-            mobile_data = ['settings put global mobile_data 0']
-            phone = run([adb, '-s', a.serial, 'shell', 'service', 'check', 'phone']).strip()
-            if phone == 'Service phone: found':
-                mobile_data.append('svc data disable')
-            elif phone == 'Service phone: not found':
-                print('Guest has no phone service; mobile_data=0 and verified IPv4/IPv6 firewall are required.', flush=True)
-            else:
-                raise RuntimeError('Unexpected guest phone-service status: ' + phone)
-            # The firewall is mandatory even when a specialized image lacks telephony.
-            for command in ['iptables -I OUTPUT ! -o lo -j REJECT', 'ip6tables -I OUTPUT ! -o lo -j REJECT',
-                    'iptables -C OUTPUT ! -o lo -j REJECT', 'ip6tables -C OUTPUT ! -o lo -j REJECT',
-                    'svc wifi disable', *mobile_data, 'settings put global airplane_mode_on 1',
-                    'settings put global window_animation_scale 0', 'settings put global transition_animation_scale 0',
-                    'settings put global animator_duration_scale 0', 'input keyevent 82']:
-                for attempt in range(5):
-                    result = subprocess.run([str(adb), '-s', a.serial, 'shell', command], capture_output=True, text=True, timeout=30)
-                    if result.returncode == 0:
-                        break
-                    time.sleep(1)
-                else:
-                    # Bootstrap commands contain no private inputs; retain actionable diagnostics.
-                    raise RuntimeError('Guest setup failed: ' + command + '\n' + result.stdout + result.stderr)
-            if a.page_size_16k and run([adb, '-s', a.serial, 'shell', 'getconf', 'PAGE_SIZE']).strip() != '16384':
-                raise RuntimeError('Guest is not using 16 KB pages.')
-            if a.ui:
-                readiness = prepare_ui(adb, a.serial)
-                env['BSC_GUEST_UI_BOOTSTRAP'] = json.dumps(readiness)
-                print('Guest framework UI readiness: ' + json.dumps(readiness, sort_keys=True), flush=True)
-            command = a.command[1:] if a.command[:1] == ['--'] else a.command
-            if not command:
-                p.error('A test command is required.')
-            subprocess.run([arg.replace('{serial}', a.serial) for arg in command], env=env, check=True)
-        finally:
-            subprocess.run([str(adb), '-s', a.serial, 'emu', 'kill'], capture_output=True, timeout=20)
-            try:
-                process.wait(timeout=20)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+                # Bootstrap commands contain no private inputs; retain actionable diagnostics.
+                raise RuntimeError('Guest setup failed: ' + command + '\n' + result.stdout + result.stderr)
+        if a.page_size_16k and run([adb, '-s', a.serial, 'shell', 'getconf', 'PAGE_SIZE']).strip() != '16384':
+            raise RuntimeError('Guest is not using 16 KB pages.')
+        if a.ui:
+            readiness = prepare_ui(adb, a.serial)
+            env['BSC_GUEST_UI_BOOTSTRAP'] = json.dumps(readiness)
+            print('Guest framework UI readiness: ' + json.dumps(readiness, sort_keys=True), flush=True)
+        command = a.command[1:] if a.command[:1] == ['--'] else a.command
+        if not command:
+            p.error('A test command is required.')
+        subprocess.run([arg.replace('{serial}', a.serial) for arg in command], env=env, check=True)
+    finally:
+        subprocess.run([str(adb), '-s', a.serial, 'emu', 'kill'], capture_output=True, timeout=20)
+        try:
+            process.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
 
-            # adb may briefly retain an offline transport after qemu has exited.
-            deadline = time.monotonic() + 15
-            while a.serial in run([adb, 'devices']).split() and time.monotonic() < deadline:
-                time.sleep(0.5)
-            if a.serial in run([adb, 'devices']).split():
-                raise RuntimeError('Disposable emulator transport did not disappear after shutdown.')
+        # adb may briefly retain an offline transport after qemu has exited.
+        deadline = time.monotonic() + 15
+        while a.serial in run([adb, 'devices']).split() and time.monotonic() < deadline:
+            time.sleep(0.5)
+        if a.serial in run([adb, 'devices']).split():
+            raise RuntimeError('Disposable emulator transport did not disappear after shutdown.')

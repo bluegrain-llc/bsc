@@ -201,8 +201,10 @@ same-process recovery from that platform defect. See the
 [Android 8 PDF initialization/error handling](https://android.googlesource.com/platform/frameworks/base/+/android-8.0.0_r1/core/jni/android/graphics/pdf/PdfUtils.cpp). The local fixtures deliberately
 identify `fixtureSource` separately from an uncommitted owner's APK source.
 
-Main sources needing a candidate, nightly, manual and pre-release CI add API 26/36 coverage and an actual API 36
-16 KB emulator. The guest must report `PAGE_SIZE=16384`; instrumentation loads
+Main sources needing a candidate, nightly, manual and pre-release CI add API 26/36
+coverage and an actual API 36 16 KB emulator. Framework UI readiness is required
+before installing the native smoke test, since instrumentation still needs a
+responsive app process. The guest must report `PAGE_SIZE=16384`; instrumentation loads
 both native libraries. The emulator wrapper blocks guest IPv4 and IPv6 outside
 loopback, disables Wi-Fi/data and refuses an occupied serial. Local tests also
 require explicit emulator serials. No personal phone is selected implicitly.

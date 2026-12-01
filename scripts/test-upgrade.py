@@ -63,7 +63,8 @@ def main():
         result = subprocess.run([sys.executable, str(ROOT / 'scripts/update-app.py'), '--serial', a.serial,
             '--apk', str(apk), '--check-only', '--fixture-test'], capture_output=True, text=True)
         if result.returncode != 1 or reason not in result.stderr:
-            raise RuntimeError('Expected update rejection missing: ' + reason)
+            detail = ('\n' + result.stderr[-4000:]) if a.mode == 'fixture' else ' Private output withheld.'
+            raise RuntimeError(f'Expected update rejection missing: {reason} (updater exit {result.returncode}).' + detail)
         instrument('verify')
         rejections.append(reason)
 

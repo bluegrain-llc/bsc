@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 from common import run, sdk
+from guest_boot import wait_for_boot
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--api', required=True, type=int, choices=[26, 35, 36])
@@ -34,16 +35,7 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
         process = subprocess.Popen([str(sdk() / 'emulator/emulator'), '-avd', avd, '-port', port, '-no-window', '-no-audio',
             '-no-snapshot', '-gpu', 'swiftshader_indirect', '-no-boot-anim', '-memory', '3072', '-cores', '2'], env=env, stdout=log, stderr=log)
         try:
-            deadline = time.monotonic() + 300
-            while time.monotonic() < deadline:
-                if process.poll() is not None:
-                    raise RuntimeError('Disposable emulator exited during boot; free disk bytes: ' + str(__import__('shutil').disk_usage(folder).free) + '\n' + (folder / 'emulator.log').read_text(errors='replace')[-12000:])
-                result = subprocess.run([str(adb), '-s', a.serial, 'shell', 'getprop', 'sys.boot_completed'], capture_output=True, text=True, timeout=15)
-                if result.stdout.strip() == '1':
-                    break
-                time.sleep(2)
-            else:
-                raise RuntimeError('Emulator boot timed out.')
+            wait_for_boot(adb, a.serial, process, folder)
             for attempt in range(5):
                 # adbd can disconnect before acknowledging a successful root restart.
                 subprocess.run([str(adb), '-s', a.serial, 'root'], capture_output=True, timeout=30)

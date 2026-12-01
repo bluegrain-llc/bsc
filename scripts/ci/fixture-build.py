@@ -11,17 +11,40 @@ import time
 import zipfile
 from common import ROOT, digest, policy, run, write, gradle, fixture_code, module, version
 from release import verify_upgrade_test_apk
+from fixture_selection import partition, sources
+from fixture_builds import record as record_previous, collect as collect_previous
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--output', type=Path, required=True)
+p.add_argument('--key-store', type=Path, help='Use the ephemeral key shared only by this workflow run.')
+p.add_argument('--key-only', action='store_true')
+p.add_argument('--historical-only', action='store_true')
+p.add_argument('--previous-fixtures', type=Path, help='Join all historical build shards instead of rebuilding them.')
+p.add_argument('--shard-index', type=int, default=0)
+p.add_argument('--shard-count', type=int, default=1)
 a = p.parse_args()
+baselines = policy()['baselines']
+try:
+    selected = partition(list(sources(baselines)), a.shard_index, a.shard_count)
+except ValueError as error:
+    p.error(str(error))
+if ((a.previous_fixtures and (a.historical_only or not a.key_store or a.shard_index != 0))
+        or (a.key_only and (a.key_store or a.previous_fixtures or a.historical_only))
+        or (not (a.historical_only or a.previous_fixtures) and a.shard_count != 1)):
+    p.error('Use historical shards, a complete prior shard set, or a standalone complete build.')
 folder = a.output.resolve()
 if folder.exists():
     p.error('Use a fresh output directory.')
 folder.mkdir(parents=True, mode=0o700)
 key = folder / 'test.p12'
-run([Path(os.environ['JAVA_HOME']) / 'bin/keytool', '-genkeypair', '-keystore', key, '-storepass', 'android', '-keypass', 'android',
-    '-alias', 'androiddebugkey', '-keyalg', 'RSA', '-dname', 'CN=Fictional CI Upgrade', '-validity', '2'])
+if a.key_store:
+    shutil.copyfile(a.key_store, key)
+    key.chmod(0o600)
+else:
+    run([Path(os.environ['JAVA_HOME']) / 'bin/keytool', '-genkeypair', '-keystore', key, '-storepass', 'android', '-keypass', 'android',
+        '-alias', 'androiddebugkey', '-keyalg', 'RSA', '-dname', 'CN=Fictional CI Upgrade', '-validity', '2'])
+if a.key_only:
+    raise SystemExit(0)
 config = folder / 'fixture.json'
 write(config, {'appId': 'upgrade-fixture-app', 'signingSecret': 'upgrade-fixture-secret'})
 # Only unconfigured compilation outputs may enter the shared Gradle cache.
@@ -47,12 +70,14 @@ init.write_text('''gradle.beforeProject { p ->
 updater = module('fixture_identity', 'scripts/update-app.py')
 _, aapt, signer = updater.tools()
 previous_codes = []
-seen = set()
-for baseline in policy()['baselines']:
-    source = baseline['fixtureSource']
-    if source in seen:
-        continue
-    seen.add(source)
+codes_by_source = {}
+if a.previous_fixtures:
+    codes_by_source = collect_previous(a.previous_fixtures, folder, baselines, key, a.shard_count)
+    for source, expected_code in codes_by_source.items():
+        if updater.identity(folder / (source + '.apk'), aapt, signer).code != expected_code:
+            raise ValueError('Historical APK version does not match its build metadata.')
+    previous_codes = list(codes_by_source.values())
+for source in ([] if a.previous_fixtures else selected):
     with tempfile.TemporaryDirectory(prefix='bsc-previous-source-') as temp:
         previous = Path(temp)
         archive = folder / 'source.tar'
@@ -73,7 +98,13 @@ for baseline in policy()['baselines']:
         print(f'Built previous source {source}: unconfigured {unconfigured_seconds:.1f}s, '
               f'configured {configured_seconds:.1f}s.', flush=True)
         shutil.copyfile(previous / 'app/build/outputs/apk/debug/app-debug.apk', folder / (source + '.apk'))
-        previous_codes.append(updater.identity(folder / (source + '.apk'), aapt, signer).code)
+        code = updater.identity(folder / (source + '.apk'), aapt, signer).code
+        codes_by_source[source] = code
+        previous_codes.append(code)
+if a.historical_only:
+    record_previous(folder, baselines, key, a.shard_index, a.shard_count, codes_by_source)
+    raise SystemExit(0)
+seen = set(codes_by_source)
 test_sources = folder / 'upgrade-test-sources'
 test_sources.mkdir(mode=0o700)
 shutil.copyfile(ROOT / 'app/src/androidTest/java/com/santacruz/modern/UpgradeStateTest.kt', test_sources / 'UpgradeStateTest.kt')

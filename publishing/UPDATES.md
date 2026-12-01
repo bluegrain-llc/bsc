@@ -128,6 +128,12 @@ production builds, tags, release manifests and owner installs use committed meta
 Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
+Historical fixture sources compile across five independent build jobs using one
+ephemeral fictional key for the workflow. A candidate job requires every source
+shard and verifies their key identity, source assignments, exact APK hashes and
+version codes before assembling the candidate fixture. No missing, duplicate or
+unexpected source can enter the upgrade bundle.
+
 Historical fixture sources first build with every `BSC_*` environment variable
 removed, reusing cached unconfigured compilation outputs. That APK must contain
 no connection assets. The same checkout then builds with fictional integration,

@@ -2,19 +2,17 @@
 """Test one pending/active state path on a fresh offline emulator, using fixture or release APKs."""
 import argparse
 import importlib.util
-import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
-import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts/ci'))
-from common import digest, module, policy, run, sdk, write
+from common import digest, module, policy, run, write
+from upgrade_rejections import FICTIONAL, VARIANTS, prepare as prepare_rejections, load as load_rejections
 updater = module('upgrade_updater', 'scripts/update-app.py')
-FICTIONAL = {'appId': 'upgrade-fixture-app', 'signingSecret': 'upgrade-fixture-secret'}
 
 
 def main():
@@ -28,6 +26,7 @@ def main():
     p.add_argument('--token-phase', required=True, choices=['PROOF', 'ACTIVE'])
     p.add_argument('--report', required=True, type=Path)
     p.add_argument('--test-keystore', type=Path)
+    p.add_argument('--rejection-apks', type=Path, help='Reuse checksummed invalid APKs prepared for this exact candidate.')
     a = p.parse_args()
     adb, aapt, signer = updater.tools()
     if not a.serial.startswith('emulator-') or run([adb, '-s', a.serial, 'shell', 'getprop', 'ro.kernel.qemu']).strip() != '1':
@@ -45,8 +44,8 @@ def main():
     if test_certs != old.certificates:
         p.error('Instrumentation must use the exact target signing certificate.')
     if a.mode == 'fixture':
-        if old.configuration != FICTIONAL or candidate.configuration != FICTIONAL or not a.test_keystore:
-            p.error('Fixture mode requires fictional configuration and the temporary test keystore.')
+        if old.configuration != FICTIONAL or candidate.configuration != FICTIONAL or not (a.test_keystore or a.rejection_apks):
+            p.error('Fixture mode requires fictional configuration and a test key or prepared rejection APKs.')
     elif (os.environ.get('BSC_TRUSTED_RELEASE') != '1' or digest(a.baseline_apk) != baseline['sha256']
             or old.code != baseline['versionCode'] or old.name != baseline['versionName']
             or old.certificates != {policy()['certificateSha256']}):
@@ -72,35 +71,16 @@ def main():
     run([adb, '-s', a.serial, 'install', '--no-incremental', a.test_apk])
     instrument('seed')
     with tempfile.TemporaryDirectory(prefix='bsc-negative-') as temp:
-        folder = Path(temp)
-        other_key = folder / 'other.p12'
-        run([Path(os.environ['JAVA_HOME']) / 'bin/keytool', '-genkeypair', '-keystore', other_key,
-            '-storepass', 'android', '-keypass', 'android', '-alias', 'fixture', '-keyalg', 'RSA',
-            '-dname', 'CN=Fictional Upgrade Rejection', '-validity', '2'])
-        signing_env = os.environ.copy()
-        key = a.test_keystore if a.mode == 'fixture' else Path(os.environ['BSC_DISTRIBUTION_KEYSTORE'])
-        if a.mode == 'fixture':
-            signing_env.update(BSC_DISTRIBUTION_STORE_PASSWORD='android', BSC_DISTRIBUTION_KEY_PASSWORD='android')
-        for mode, reason in [('missing', 'no bank connection configuration'), ('changed', 'configuration changed'),
-                ('signer', 'Signing certificate differs'), ('legacy', 'Legacy client configuration')]:
-            unsigned, signed = folder / 'unsigned.apk', folder / 'negative.apk'
-            with zipfile.ZipFile(a.candidate_apk) as original, zipfile.ZipFile(unsigned, 'w') as modified:
-                for item in original.infolist():
-                    if item.filename.startswith('META-INF/') or (item.filename == 'assets/bank-integration.json' and mode != 'signer'):
-                        continue
-                    # Temporary rejection APKs favor preparation speed over size.
-                    modified.writestr(item, original.read(item.filename), compresslevel=1)
-                if mode == 'changed':
-                    modified.writestr('assets/bank-integration.json', json.dumps(FICTIONAL | {'appId': 'different-fictional-app'}))
-                elif mode == 'legacy':
-                    modified.writestr('assets/client-config.json', '{}')
-            aligned = folder / 'aligned.apk'
-            run([sdk() / 'build-tools/36.0.0/zipalign', '-f', '-P', '16', '4', unsigned, aligned])
-            run([signer, 'sign', '--ks', other_key if mode == 'signer' else key,
-                '--ks-pass', 'pass:android' if mode == 'signer' else 'env:BSC_DISTRIBUTION_STORE_PASSWORD',
-                '--key-pass', 'pass:android' if mode == 'signer' else 'env:BSC_DISTRIBUTION_KEY_PASSWORD',
-                '--out', signed, aligned], env=signing_env)
-            rejected(signed, reason)
+        folder = a.rejection_apks
+        if folder is None:
+            signing_env = os.environ.copy()
+            key = a.test_keystore if a.mode == 'fixture' else Path(os.environ['BSC_DISTRIBUTION_KEYSTORE'])
+            if a.mode == 'fixture':
+                signing_env.update(BSC_DISTRIBUTION_STORE_PASSWORD='android', BSC_DISTRIBUTION_KEY_PASSWORD='android')
+            folder = prepare_rejections(a.candidate_apk, Path(temp) / 'apks', key, signing_env)
+        prepared = load_rejections(a.candidate_apk, folder)
+        for mode, reason in VARIANTS:
+            rejected(prepared[mode], reason)
         # Package mismatch is rejected before any installation, using the same production guard.
         from dataclasses import replace
         try:

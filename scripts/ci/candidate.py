@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from common import ROOT, digest, policy, read, run, write
 import release
+from upgrade_rejections import prepare as prepare_rejections
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--source', required=True)
@@ -26,6 +27,7 @@ with tempfile.TemporaryDirectory(prefix='bsc-release-job-') as temp:
     key.write_bytes(base64.b64decode(os.environ['BSC_DISTRIBUTION_KEYSTORE_BASE64'], validate=True))
     key.chmod(0o600)
     env = dict(os.environ, BSC_TRUSTED_RELEASE='1', BSC_DISTRIBUTION_KEYSTORE=str(key))
+    rejections = prepare_rejections(archive / lock['apk'], private / 'rejections', key, env)
     for baseline in policy()['baselines']:
         folder = private / baseline['id']
         folder.mkdir()
@@ -39,5 +41,6 @@ with tempfile.TemporaryDirectory(prefix='bsc-release-job-') as temp:
                 subprocess.run(list(map(str, [__import__('sys').executable, ROOT / 'scripts/ci/emulator.py', '--api', api, '--',
                     __import__('sys').executable, ROOT / 'scripts/test-upgrade.py', '--mode', 'release', '--serial', '{serial}',
                     '--baseline-apk', previous, '--candidate-apk', archive / lock['apk'], '--test-apk', archive / 'upgrade-test.apk',
-                    '--baseline-id', baseline['id'], '--token-phase', phase, '--report', archive / name])), env=env, check=True)
+                    '--baseline-id', baseline['id'], '--token-phase', phase, '--report', archive / name,
+                    '--rejection-apks', rejections])), env=env, check=True)
     release.seal(archive)

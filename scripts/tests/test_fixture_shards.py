@@ -41,8 +41,10 @@ class FixtureShardTest(unittest.TestCase):
             baselines = common.policy()['baselines']
             argv = ['fixture-test.py', '--fixtures', str(folder), '--api', '35', '--output', str(folder / 'out'),
                     '--shard-index', '2', '--shard-count', '6']
-            with patch.object(sys, 'argv', argv), patch('subprocess.run') as process:
+            with patch.object(sys, 'argv', argv), patch('subprocess.run') as process, \
+                    patch('upgrade_rejections.prepare', return_value=folder / 'rejections') as prepare:
                 runpy.run_path(str(common.ROOT / 'scripts/ci/fixture-test.py'), run_name='__main__')
+            prepare.assert_called_once()
             expected = partition(scenarios(baselines, 35), 2, 6)
             self.assertEqual(len(expected), process.call_count)
             for case, call in zip(expected, process.call_args_list):

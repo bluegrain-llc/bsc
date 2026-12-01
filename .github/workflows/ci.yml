@@ -90,7 +90,7 @@ jobs:
           name: debug-apks-${{ github.run_id }}
           retention-days: 1
           if-no-files-found: error
-          compression-level: 0
+          compression-level: 1
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -202,7 +202,7 @@ jobs:
           name: historical-source-${{ matrix.shard }}-${{ github.run_id }}
           retention-days: 1
           if-no-files-found: error
-          compression-level: 0
+          compression-level: 1
           path: |
             ${{ runner.temp }}/previous/*.apk
             ${{ runner.temp }}/previous/previous.json
@@ -237,13 +237,37 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug
           python3 scripts/ci/fixture-build.py --previous-fixtures "$RUNNER_TEMP/previous" --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-count 5 --output "$RUNNER_TEMP/fixtures"
+      - name: Stage only the sources selected by each upgrade group
+        run: python3 scripts/ci/fixture_artifacts.py stage --fixtures "$RUNNER_TEMP/fixtures" --output "$RUNNER_TEMP/upgrade-artifacts"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fixture-upgrades-0-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 1
+          path: ${{ runner.temp }}/upgrade-artifacts/0/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fixture-upgrades-1-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 1
+          path: ${{ runner.temp }}/upgrade-artifacts/1/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fixture-upgrades-2-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 1
+          path: ${{ runner.temp }}/upgrade-artifacts/2/
       # This bundle contains only fictional integration and an ephemeral test key.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
         with:
           name: fixture-bundle-${{ github.run_id }}
           retention-days: 1
           if-no-files-found: error
-          compression-level: 0
+          compression-level: 1
           path: |
             ${{ runner.temp }}/fixtures/*.apk
             ${{ runner.temp }}/fixtures/test.p12
@@ -279,9 +303,14 @@ jobs:
           scripts/ci/hosted-sdk-space.sh
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;default;x86_64"
+      - name: Select this worker's source group
+        id: selection
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 scripts/ci/fixture_artifacts.py group --shard-index "$SHARD" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: fixture-bundle-${{ github.run_id }}
+          name: fixture-upgrades-${{ steps.selection.outputs.group }}-${{ github.run_id }}
           path: ${{ runner.temp }}/fixtures
       - name: Pending and active upgrade paths
         env:

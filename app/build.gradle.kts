@@ -13,6 +13,16 @@ val committedCode = (releaseVersion["versionCode"] as Number).toInt()
 val committedName = releaseVersion["versionName"] as String
 require(committedCode > 0 && committedName.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+")))
 
+// Shared hosted test APKs run only on x86_64 guests. Keep other variants universal.
+val ciAbi = providers.gradleProperty("ciAbi").orNull
+if (ciAbi != null) {
+    require(ciAbi == "x86_64") { "The CI debug ABI must be x86_64" }
+    require(listOf("BSC_BANK_INTEGRATION_CONFIG", "BSC_SIDELOAD_INTEGRATION_CONFIG",
+        "BSC_DISTRIBUTION_KEYSTORE", "BSC_UPLOAD_KEYSTORE").none {
+        providers.environmentVariable(it).isPresent
+    }) { "The CI debug ABI profile requires an unconfigured build" }
+}
+
 // Configured task outputs must never be written to a local or remote build cache.
 if (providers.environmentVariable("BSC_BANK_INTEGRATION_CONFIG").isPresent ||
     providers.environmentVariable("BSC_SIDELOAD_INTEGRATION_CONFIG").isPresent) {
@@ -117,6 +127,7 @@ android {
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("upload")
     }
     buildTypes.getByName("release").isDebuggable = false
+    ciAbi?.let { buildTypes.getByName("debug").ndk.abiFilters += it }
 
     // Distribution signing is independent from Play upload signing.
     val distributionStore = providers.environmentVariable("BSC_DISTRIBUTION_KEYSTORE").orNull

@@ -34,10 +34,19 @@ jobs:
   compatibility:
     needs: eligible
     if: needs.eligible.outputs.needed == 'true'
-    uses: ./.github/workflows/ci.yml
-    with:
-      source: ${{ github.event.workflow_run.head_sha }}
-      extended: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Require the triggering run's complete extended matrix
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_RUN: ${{ github.event.workflow_run.id }}
+        run: python3 scripts/ci/verify-compatibility.py
   prepare:
     needs: compatibility
     runs-on: ubuntu-24.04

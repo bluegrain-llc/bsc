@@ -113,7 +113,7 @@ def publish(tag, expected, *, dry_run=False, channel=None):
             raise ValueError('Published APK version does not match its committed source and tag.')
         release.check_tag(tag, source)
         release.successful_run(manifest['workflowRunIds']['ci'], source, 'ci.yml')
-        release.successful_run(manifest['workflowRunIds']['verification'], source, 'candidate.yml')
+        release.successful_run(manifest['workflowRunIds']['verification'], source, 'candidate.yml', manifest['workflowRunIds']['ci'])
         if dry_run:
             # A promotion rehearsal deliberately does not write an approval.
             stable = channel == 'stable' if channel is not None else not record['prerelease']

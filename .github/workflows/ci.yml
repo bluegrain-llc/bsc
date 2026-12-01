@@ -446,7 +446,7 @@ jobs:
           SOURCE: ${{ inputs.source || github.sha }}
         run: python3 scripts/ci/debug_apks.py verify --source "$SOURCE" --abi x86_64
       - name: Assert guest page size and load packaged native libraries
-        run: python3 scripts/ci/emulator.py --api 36 --page-size-16k -- python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --page-size-16k --output artifacts/ci/16k
+        run: python3 scripts/ci/emulator.py --api 36 --page-size-16k --ui -- python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --page-size-16k --output artifacts/ci/16k
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

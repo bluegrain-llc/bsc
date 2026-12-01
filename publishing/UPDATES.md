@@ -177,14 +177,22 @@ share a source share exactly the same fictional APK; `fixtures.json` records the
 `baselineIdsBySource`. Trusted release tests still use a fresh emulator for every
 registered signed baseline/state, even when fixture sources coincide. UI tests and
 upgrade checks run on separate hosted runners. The UI allowlist is balanced into
-four shards by measured whole-class duration, scaling by the current method count
-and estimating new classes until measurements exist. Every available test runs in
+six shards by measured duration, scaling by the current method count and
+estimating new classes until measurements exist. Independent methods of the two
+largest classes, `LiveScreenTest` and `LanguageIntegrationTest`, may run on different
+guests; methods within each scenario still execute together. Other classes keep
+their process boundaries. API-specific method timings take precedence when
+available, with the shared measured class costs as a fallback. Every available test runs in
 exactly one shard. Each offline report records its shard index/count, exact selected
 tests and batch durations; JUnit reports also retain individual test durations.
 The gate requires every shard and upgrade job to succeed and verifies the complete
 upgrade report inventory, current run, APK hashes and state-preservation assertions.
 Offline UI classes use separate instrumentation processes while retaining app data
 within each shard.
+`scripts/ci/refresh_offline_timings.py` updates one API's costs from downloaded
+`offline.json`/`junit.xml` artifacts and an immutable source run URL. It requires
+the complete available allowlist, every passing shard and matching per-test/batch
+inventories; incomplete, duplicate, failed or skipped evidence cannot update costs.
 API 26 PDF cases additionally use a separate process per case to isolate native
 renderer errors. On API 26, the platform PDF library can retain an error from an
 earlier malformed document and prevent later documents from opening in the same

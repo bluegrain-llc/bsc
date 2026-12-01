@@ -46,3 +46,31 @@ class OfflineShardTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             shard([], 0, 1)
         self.assertEqual(['ReleaseCompatibilityTest#pages'], shard(['ReleaseCompatibilityTest#pages'], 0, 1))
+
+    def test_six_shards_split_only_large_classes_and_keep_every_method_once(self):
+        inventory = read(ROOT / 'scripts/ci/offline-tests.json')
+        timings = read(ROOT / 'scripts/ci/offline-timings.json')['classes']
+        split = ['LiveScreenTest', 'LanguageIntegrationTest']
+        for api in [26, 35, 36]:
+            selected = [t for t in inventory['tests'] if api >= inventory['minimumApi'].get(t, 26)]
+            parts = [shard(selected, i, 6, timings, split) for i in range(6)]
+            self.assertEqual(Counter(selected), Counter(t for part in parts for t in part))
+            for name in {test.split('#')[0] for test in selected}:
+                owners = [i for i, part in enumerate(parts) if any(t.split('#')[0] == name for t in part)]
+                if name in split:
+                    self.assertGreater(len(owners), 1)
+                else:
+                    self.assertEqual(1, len(owners))
+            self.assertEqual(parts, [shard(selected, i, 6, timings, split) for i in range(6)])
+            for part in parts:
+                self.assertEqual(part, [test for test in selected if test in set(part)])
+
+    def test_measured_method_costs_balance_independently_of_class_average(self):
+        selected = ['Large#slow', 'Large#fast', 'Other#one']
+        timings = {'Large': dict(methods=2, seconds=12), 'Other': dict(methods=1, seconds=8)}
+        methods = {'Large#slow': 11, 'Large#fast': 1}
+        self.assertEqual(['Large#slow'], shard(selected, 0, 2, timings, ['Large'], methods))
+        self.assertEqual(['Large#fast', 'Other#one'], shard(selected, 1, 2, timings, ['Large'], methods))
+        for duration in [-1, 0, float('inf'), float('nan')]:
+            with self.assertRaises(ValueError):
+                shard(selected, 0, 2, timings, ['Large'], {'Large#slow': duration})

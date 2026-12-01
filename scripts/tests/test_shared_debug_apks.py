@@ -93,3 +93,17 @@ class SplitLocalCheckTest(unittest.TestCase):
         code, commands = self.commands(['--skip-debug-assembly'], configured=True)
         self.assertNotEqual(0, code)
         self.assertEqual([], commands)
+
+    def test_hosted_android_checks_skip_only_the_independent_static_job(self):
+        code, commands = self.commands(['--skip-debug-assembly', '--skip-static-checks'])
+        self.assertEqual(0, code)
+        self.assertEqual(2, len(commands))
+        self.assertTrue(commands[0].startswith('scripts/ci/gradle.py'))
+        for task in [':app:testDebugUnitTest', ':app:lintRelease', ':app:assembleRelease', ':app:bundleRelease']:
+            self.assertIn(task, commands[0])
+        self.assertEqual('scripts/check-play-release.py', commands[1])
+
+    def test_static_skip_flag_does_not_remove_local_debug_assembly(self):
+        code, commands = self.commands(['--skip-static-checks'])
+        self.assertEqual(0, code)
+        self.assertIn(':app:assembleDebug :app:assembleDebugAndroidTest', commands[0])

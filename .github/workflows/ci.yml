@@ -26,6 +26,28 @@ concurrency:
   # Pinned release compatibility calls finish even when main advances.
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 jobs:
+  static-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Python, feature references, translations and version checks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          args=()
+          if [[ -n "$BASE_SHA" ]]; then args+=(--base "$BASE_SHA"); fi
+          bash scripts/ci/static-checks.sh "${args[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: static-checks-${{ github.run_id }}
+          retention-days: 14
+          path: artifacts/ci/feature-specs.json
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -43,23 +65,16 @@ jobs:
         with:
           # PR caches stay scoped to the PR; configured task outputs cannot be cached.
           cache-read-only: false
-      - name: SDK and shared local checks
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - name: JVM tests, lint and full release packaging
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          if [[ -n "$BASE_SHA" ]]; then
-            scripts/ci/checks.sh --skip-debug-assembly --base "$BASE_SHA"
-          else
-            scripts/ci/checks.sh --skip-debug-assembly
-          fi
+          scripts/ci/checks.sh --skip-debug-assembly --skip-static-checks
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: checks-${{ github.run_id }}
           retention-days: 14
           path: |
-            artifacts/ci/feature-specs.json
             app/build/reports/tests/
             app/build/reports/lint-results-release.*
             app/build/test-results/
@@ -405,7 +420,7 @@ jobs:
             app/build/outputs/androidTest-results/
   gate:
     if: always()
-    needs: [checks, build-tests, android, fixtures, upgrades, pages16k, candidate-rehearsal]
+    needs: [static-checks, checks, build-tests, android, fixtures, upgrades, pages16k, candidate-rehearsal]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -414,6 +429,7 @@ jobs:
           ref: ${{ inputs.source || github.sha }}
           persist-credentials: false
       - env:
+          STATIC: ${{ needs.static-checks.result }}
           CHECKS: ${{ needs.checks.result }}
           BUILDS: ${{ needs.build-tests.result }}
           ANDROID: ${{ needs.android.result }}
@@ -424,7 +440,7 @@ jobs:
           REHEARSAL_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal }}
           EXTENDED: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
         run: |
-          [[ "$CHECKS" == success && "$BUILDS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
+          [[ "$STATIC" == success && "$CHECKS" == success && "$BUILDS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
           if [[ "$EXTENDED" == true ]]; then [[ "$PAGES" == success ]]; else [[ "$PAGES" == skipped ]]; fi
           if [[ "$REHEARSAL_REQUESTED" == true ]]; then [[ "$REHEARSAL" == success ]]; else [[ "$REHEARSAL" == skipped ]]; fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0

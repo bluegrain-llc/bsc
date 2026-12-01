@@ -22,18 +22,34 @@ import com.santacruz.modern.security.*
 import com.santacruz.modern.ui.*
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 /** Fictitious transport only; these tests never pay or change an owner's card. */
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, ExperimentalTestApi::class,
+    ExperimentalCoroutinesApi::class)
 class LiveCardsScreenTest {
     private lateinit var autofillTree: androidx.compose.ui.autofill.AutofillTree
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val effectDispatcher = StandardTestDispatcher()
+    // Queue resumptions for the Compose main clock instead of recomposing on an IO completion thread.
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>(
+        effectContext = effectDispatcher
+    )
     @Suppress("DEPRECATION")
     @Before fun useSpanishFixtureLocale() {
+        // Compose 1.7's idler pumps frames but misses queued work without a frame awaiter,
+        // such as lazy-list scrolling. Espresso polls this resource on the Android main thread.
+        compose.registerIdlingResource(object : IdlingResource {
+            override val isIdleNow: Boolean
+                get() {
+                    effectDispatcher.scheduler.runCurrent()
+                    return true
+                }
+        })
         // These fixtures assert Spanish copy; do not inherit another suite's locale.
         compose.runOnUiThread {
             for (context in listOf(compose.activity, InstrumentationRegistry.getInstrumentation().targetContext)) {

@@ -228,12 +228,20 @@ class RecipientShareScreenTest {
     }
     @Test fun printOpensAndroidPrintPreview() {
         show()
-        val automation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
+        val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        val activity = compose.activity
+        val automation = instrumentation.uiAutomation
         compose.onNodeWithTag("recipient-share-print").performClick()
         try {
             compose.waitUntil(15_000) { automation.rootInActiveWindow?.packageName?.toString() == "com.android.printspooler" }
         } finally {
-            automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            if (automation.rootInActiveWindow?.packageName?.toString() == "com.android.printspooler")
+                assertTrue(automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+        }
+        compose.waitUntil(15_000) {
+            var focused = false
+            instrumentation.runOnMainSync { focused = activity.hasWindowFocus() }
+            focused
         }
         compose.onNodeWithTag("recipient-share-print").assertIsEnabled()
     }

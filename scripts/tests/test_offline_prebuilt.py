@@ -34,8 +34,9 @@ class OfflinePrebuiltTest(unittest.TestCase):
                     return {'ro.kernel.qemu': '1', 'ro.build.version.sdk': '35'}.get(str(command[-1]), '')
 
                 argv = ['offline.py', '--prebuilt', '--serial', 'emulator-5590', '--output', str(root / 'reports')]
+                inventory = {'tests': ['Fixture#test'], 'minimumApi': {}}
                 with patch.object(sys, 'argv', argv), patch.object(common, 'ROOT', root), \
-                        patch.object(common, 'read', return_value={'tests': ['Fixture#test'], 'minimumApi': {}}), \
+                        patch.object(common, 'read', side_effect=lambda path: {'classes': {}} if path.name == 'offline-timings.json' else inventory), \
                         patch.object(common, 'run', side_effect=run), patch.object(common, 'gradle') as gradle, \
                         patch('subprocess.run') as process, patch('sys.stderr', new_callable=io.StringIO) as errors, self.assertRaises(SystemExit):
                     runpy.run_path(str(Path(__file__).resolve().parents[1] / 'ci/offline.py'), run_name='__main__')

@@ -35,7 +35,8 @@ if a.page_size_16k:
         p.error('This task requires an actual 16 KB guest kernel.')
     selected = ['ReleaseCompatibilityTest#nativeLibrariesLoadWithSixteenKiBPages']
 try:
-    selected = shard(selected, a.shard_index, a.shard_count)
+    selected = shard(selected, a.shard_index, a.shard_count,
+                     read(ROOT / 'scripts/ci/offline-timings.json')['classes'])
 except ValueError as error:
     p.error(str(error))
 if os.environ.get('BSC_BANK_INTEGRATION_CONFIG') or os.environ.get('BSC_SIDELOAD_INTEGRATION_CONFIG'):
@@ -59,6 +60,7 @@ for apk in apks:
 # Test classes use separate instrumentation processes while preserving app data/UID.
 # API 26 native PDF errors require additional per-case isolation for PDF classes.
 result_code = 0
+batch_timings = []
 import time
 deadline = time.monotonic() + 2400
 with (a.output / 'instrumentation.txt').open('w') as log, (a.output / 'logcat-continuous.txt').open('w') as device_log:
@@ -70,13 +72,16 @@ with (a.output / 'instrumentation.txt').open('w') as log, (a.output / 'logcat-co
             print(f"Running {batch[0].split('#')[0]}: {len(batch)} selected tests", flush=True)
             args = [adb, '-s', a.serial, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
                 ','.join('com.santacruz.modern.' + test for test in batch), '-e', 'pageSize16k', str(a.page_size_16k).lower(),
+                '-e', 'listener', 'com.santacruz.modern.CiTimingListener',
                 'com.santacruz.modern.test/androidx.test.runner.AndroidJUnitRunner']
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 result_code = 1
                 break
             try:
+                started = time.monotonic()
                 result = subprocess.run(list(map(str, args)), stdout=log, stderr=subprocess.STDOUT, timeout=min(900, remaining))
+                batch_timings.append(dict(tests=batch, seconds=time.monotonic() - started))
                 result_code = result_code or result.returncode
             except subprocess.TimeoutExpired:
                 result_code = 1
@@ -96,6 +101,7 @@ junit(cases, a.output / 'junit.xml')
 counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'failed', 'skipped']}
 actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
 report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
+    batchTimings=batch_timings,
     shard=dict(index=a.shard_index, count=a.shard_count),
     unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])
 disabled = run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d']).splitlines()

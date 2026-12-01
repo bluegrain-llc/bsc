@@ -1,10 +1,12 @@
 """Parse raw AndroidJUnitRunner status, preserving failures and assumption skips."""
 import re
+import json
+import math
 import xml.etree.ElementTree as ET
 
 
-def shard(selected, index, count):
-    """Balance whole classes by method count, keeping their process state together."""
+def shard(selected, index, count, timings=None):
+    """Balance measured whole-class costs, falling back to method count."""
     if count < 1 or not 0 <= index < count:
         raise ValueError('Use a positive shard count and an index within that count.')
     classes = {}
@@ -14,10 +16,17 @@ def shard(selected, index, count):
         raise ValueError('Each shard must contain at least one test class.')
     loads = [0] * count
     assignments = {}
-    for name in sorted(classes, key=lambda name: (-len(classes[name]), name)):
+    weights = {}
+    for name, tests in classes.items():
+        measured = (timings or {}).get(name)
+        weights[name] = (measured['seconds'] * len(tests) / measured['methods']
+                         if measured else len(tests) * (2 if timings else 1))
+        if not math.isfinite(weights[name]) or weights[name] <= 0:
+            raise ValueError('Test duration weights must be finite and positive.')
+    for name in sorted(classes, key=lambda name: (-weights[name], name)):
         target = min(range(count), key=lambda target: loads[target])
         assignments[name] = target
-        loads[target] += len(classes[name])
+        loads[target] += weights[name]
     return [test for test in selected if assignments[test.split('#')[0]] == index]
 
 
@@ -40,6 +49,7 @@ def batches(selected, api):
 
 def results(output):
     cases = []
+    timings = {}
     bundle = {}
     field = None
     for line in output.splitlines():
@@ -47,6 +57,12 @@ def results(output):
         if match:
             field = match[1]
             bundle[field] = match[2]
+            if field == 'ciTiming':
+                timing = json.loads(match[2])
+                seconds = timing['milliseconds'] / 1000
+                if not math.isfinite(seconds) or seconds < 0:
+                    raise ValueError('Invalid instrumentation duration.')
+                timings[(timing['classname'], timing['name'])] = seconds
         elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
             code = int(line.split(':', 1)[1])
             if code <= 0 and 'test' in bundle and 'class' in bundle:
@@ -56,6 +72,10 @@ def results(output):
             field = None
         elif field == 'stack':
             bundle[field] += '\n' + line
+    for case in cases:
+        key = (case['classname'], case['name'])
+        if key in timings:
+            case['seconds'] = timings[key]
     return cases
 
 
@@ -64,6 +84,8 @@ def junit(cases, path):
         skipped=str(sum(c['outcome'] == 'skipped' for c in cases)))
     for c in cases:
         node = ET.SubElement(root, 'testcase', classname=c['classname'], name=c['name'])
+        if 'seconds' in c:
+            node.set('time', str(c['seconds']))
         if c['outcome'] != 'passed':
             ET.SubElement(node, 'failure' if c['outcome'] == 'failed' else 'skipped').text = c['stack']
     ET.ElementTree(root).write(path, encoding='utf-8', xml_declaration=True)

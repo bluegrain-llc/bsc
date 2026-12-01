@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "source": "https://github.com/bluegrain-llc/bsc/actions/runs/46670109842",
+  "api": 35,
+  "classes": {
+    "AccountPickerScreenTest": {
+      "methods": 5,
+      "seconds": 20.455
+    },
+    "AccountSourceScreenTest": {
+      "methods": 35,
+      "seconds": 106.669
+    },
+    "AmountCurrencyScreenTest": {
+      "methods": 6,
+      "seconds": 18.246
+    },
+    "AutomaticBankCodeTest": {
+      "methods": 8,
+      "seconds": 8.74
+    },
+    "AutomaticOperationCodeTest": {
+      "methods": 8,
+      "seconds": 21.713
+    },
+    "BankFeedbackTest": {
+      "methods": 1,
+      "seconds": 4.947
+    },
+    "BankHtmlTest": {
+      "methods": 4,
+      "seconds": 1.117
+    },
+    "BankSmsCodeReaderTest": {
+      "methods": 2,
+      "seconds": 4.706
+    },
+    "BankingFlowTest": {
+      "methods": 4,
+      "seconds": 12.443
+    },
+    "BeneficiaryContinuationTest": {
+      "methods": 6,
+      "seconds": 27.937
+    },
+    "BeneficiaryReadErrorTest": {
+      "methods": 1,
+      "seconds": 3.134
+    },
+    "BiometricCredentialStoreTest": {
+      "methods": 1,
+      "seconds": 1.465
+    },
+    "CardOperationsScreenTest": {
+      "methods": 2,
+      "seconds": 5.415
+    },
+    "EncryptedTokenStoreTest": {
+      "methods": 2,
+      "seconds": 1.57
+    },
+    "ExportAndGuardTest": {
+      "methods": 6,
+      "seconds": 1.073
+    },
+    "FirstUseNoticeTest": {
+      "methods": 6,
+      "seconds": 15.743
+    },
+    "LanguageIntegrationTest": {
+      "methods": 34,
+      "seconds": 264.487
+    },
+    "LiveCardsScreenTest": {
+      "methods": 16,
+      "seconds": 51.382
+    },
+    "LiveScreenTest": {
+      "methods": 70,
+      "seconds": 239.377
+    },
+    "LoginPrerequisitesScreenTest": {
+      "methods": 2,
+      "seconds": 15.41
+    },
+    "NativeTokenScreenTest": {
+      "methods": 30,
+      "seconds": 49.403
+    },
+    "ReceiptPdfTest": {
+      "methods": 10,
+      "seconds": 13.375
+    },
+    "RecipientScanScreenTest": {
+      "methods": 7,
+      "seconds": 10.994
+    },
+    "RecipientShareScreenTest": {
+      "methods": 10,
+      "seconds": 13.666
+    },
+    "ScanRegressionTest": {
+      "methods": 6,
+      "seconds": 19.083
+    },
+    "SmsPermissionFlowTest": {
+      "methods": 1,
+      "seconds": 3.594
+    },
+    "StatementPdfTest": {
+      "methods": 3,
+      "seconds": 1.469
+    },
+    "StatementSavingScreenTest": {
+      "methods": 5,
+      "seconds": 7.679
+    },
+    "StatementsScreenTest": {
+      "methods": 7,
+      "seconds": 23.159
+    },
+    "TokenContractTranslationTest": {
+      "methods": 3,
+      "seconds": 6.171
+    },
+    "TransferBeneficiaryRoundTripTest": {
+      "methods": 5,
+      "seconds": 31.136
+    },
+    "TransferReconciliationScreenTest": {
+      "methods": 3,
+      "seconds": 15.449
+    }
+  }
+}

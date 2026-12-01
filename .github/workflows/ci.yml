@@ -206,10 +206,10 @@ jobs:
           path: |
             ${{ runner.temp }}/previous/*.apk
             ${{ runner.temp }}/previous/previous.json
-  fixtures:
-    needs: historical-builds
+  fixture-candidate:
+    needs: fixture-key
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -227,16 +227,54 @@ jobs:
         with:
           name: fixture-key-${{ github.run_id }}
           path: ${{ runner.temp }}/fixture-key
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          pattern: historical-source-*-${{ github.run_id }}
-          path: ${{ runner.temp }}/previous
-      - name: Verify historical inventory and build the fictional candidate once
+      - name: Build the fictional candidate while historical sources compile
         run: |
           scripts/ci/hosted-sdk-space.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug
-          python3 scripts/ci/fixture-build.py --previous-fixtures "$RUNNER_TEMP/previous" --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-count 5 --output "$RUNNER_TEMP/fixtures"
+          python3 scripts/ci/fixture-build.py --candidate-only --key-store "$RUNNER_TEMP/fixture-key/test.p12" --output "$RUNNER_TEMP/candidate"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fixture-candidate-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/candidate/candidate.apk
+            ${{ runner.temp }}/candidate/test.apk
+            ${{ runner.temp }}/candidate/test.p12
+            ${{ runner.temp }}/candidate/fixtures.json
+  fixtures:
+    needs: [historical-builds, fixture-candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fixture-key-${{ github.run_id }}
+          path: ${{ runner.temp }}/fixture-key
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: historical-source-*-${{ github.run_id }}
+          path: ${{ runner.temp }}/previous
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fixture-candidate-${{ github.run_id }}
+          path: ${{ runner.temp }}/candidate
+      - name: Verify and join the independently built fixtures
+        run: |
+          scripts/ci/hosted-sdk-space.sh
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          python3 scripts/ci/fixture-build.py --previous-fixtures "$RUNNER_TEMP/previous" --candidate-fixtures "$RUNNER_TEMP/candidate" --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-count 5 --output "$RUNNER_TEMP/fixtures"
       - name: Stage only the sources selected by each upgrade group
         run: python3 scripts/ci/fixture_artifacts.py stage --fixtures "$RUNNER_TEMP/fixtures" --output "$RUNNER_TEMP/upgrade-artifacts"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

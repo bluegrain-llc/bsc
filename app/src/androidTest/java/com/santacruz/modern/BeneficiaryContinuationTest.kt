@@ -155,9 +155,13 @@ class BeneficiaryContinuationTest {
         compose.onNodeWithTag("live-beneficiaries-alias").assertDoesNotExist()
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().performTextInput("12")
         compose.onNodeWithTag("live-beneficiaries-validate").performScrollTo().performClick()
-        compose.waitForIdle()
+        // The request coroutine can finish after Compose becomes idle.
+        val validationMessage = "Escribe un número de cuenta válido de 4 a 34 dígitos."
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText(validationMessage, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Entendido").assertDoesNotExist()
-        compose.onNodeWithText("Escribe un número de cuenta válido de 4 a 34 dígitos.", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(validationMessage, substring = true).performScrollTo().assertIsDisplayed()
         assertFalse(bank.routes.contains("validatePayee"))
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().performTextReplacement("0000123456")
         compose.onNodeWithTag("live-beneficiaries-additional-details").performScrollTo().performClick()

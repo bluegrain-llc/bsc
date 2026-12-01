@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Exercise each distinct previous-source fixture, with a fresh guest for each phase."""
 import argparse
+import os
+import tempfile
 from pathlib import Path
 import subprocess
 import sys
 from common import ROOT, policy, read, write
 from fixture_selection import sources, scenarios, partition
+from upgrade_rejections import prepare as prepare_rejections
 
 
 def main():
@@ -27,15 +30,20 @@ def main():
     by_source = sources(baselines)
     write(a.output / 'fixtures.json', read(a.fixtures / 'fixtures.json') | {'baselineIdsBySource': by_source})
     write(a.output / 'selection.json', dict(api=a.api, index=a.shard_index, count=a.shard_count, scenarios=selected))
-    for case in selected:
-        source, baseline_id, phase = case['source'], case['baseline'], case['phase']
-        print(f"Testing source {source}, {phase} for baseline IDs: {', '.join(by_source[source])}", flush=True)
-        subprocess.run(list(map(str, [sys.executable, ROOT / 'scripts/ci/emulator.py', '--api', a.api, '--', sys.executable,
-            ROOT / 'scripts/test-upgrade.py', '--mode', 'fixture', '--serial', '{serial}', '--baseline-id', baseline_id,
-            '--baseline-apk', a.fixtures / (source + '.apk'), '--candidate-apk', a.fixtures / 'candidate.apk',
-            '--test-apk', a.fixtures / 'test.apk', '--token-phase', phase,
-            '--rejection-apks', a.fixtures / 'rejections',
-            '--report', a.output / f"fixture-{baseline_id}-{a.api}-{phase}.json"])), check=True)
+    with tempfile.TemporaryDirectory(prefix='bsc-fixture-rejections-') as temp:
+        # Preparing four APKs here takes seconds and avoids transferring four
+        # additional APKs to every shard. The fixture key is deliberately fictional.
+        rejections = prepare_rejections(a.fixtures / 'candidate.apk', Path(temp) / 'apks', a.fixtures / 'test.p12',
+            dict(os.environ, BSC_DISTRIBUTION_STORE_PASSWORD='android', BSC_DISTRIBUTION_KEY_PASSWORD='android'))
+        for case in selected:
+            source, baseline_id, phase = case['source'], case['baseline'], case['phase']
+            print(f"Testing source {source}, {phase} for baseline IDs: {', '.join(by_source[source])}", flush=True)
+            subprocess.run(list(map(str, [sys.executable, ROOT / 'scripts/ci/emulator.py', '--api', a.api, '--', sys.executable,
+                ROOT / 'scripts/test-upgrade.py', '--mode', 'fixture', '--serial', '{serial}', '--baseline-id', baseline_id,
+                '--baseline-apk', a.fixtures / (source + '.apk'), '--candidate-apk', a.fixtures / 'candidate.apk',
+                '--test-apk', a.fixtures / 'test.apk', '--token-phase', phase,
+                '--rejection-apks', rejections,
+                '--report', a.output / f"fixture-{baseline_id}-{a.api}-{phase}.json"])), check=True)
 
 
 if __name__ == '__main__':

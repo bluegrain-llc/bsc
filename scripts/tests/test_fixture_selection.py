@@ -25,7 +25,7 @@ class FixtureSelectionTest(unittest.TestCase):
             common.write(fixtures / 'fixtures.json', metadata)
             argv = ['fixture-test.py', '--fixtures', str(fixtures), '--api', '35', '--output', str(output)]
             with patch.object(sys, 'argv', argv), patch.object(common, 'policy', return_value={'baselines': baselines}), \
-                    patch('subprocess.run') as run:
+                    patch('subprocess.run') as run, patch('upgrade_rejections.prepare', return_value=fixtures / 'rejections'):
                 runpy.run_path(str(common.ROOT / 'scripts/ci/fixture-test.py'), run_name='__main__')
             self.assertEqual(4, run.call_count)
             paths = set()
@@ -55,6 +55,7 @@ class FixtureSelectionTest(unittest.TestCase):
             with patch.object(sys, 'argv', argv), \
                     patch.object(common, 'policy', return_value={'baselines': [{'id': 'one', 'fixtureSource': 'a' * 40}]}), \
                     patch('subprocess.run', side_effect=subprocess.CalledProcessError(1, ['emulator'])) as run, \
+                    patch('upgrade_rejections.prepare', return_value=folder / 'rejections'), \
                     self.assertRaises(subprocess.CalledProcessError):
                 runpy.run_path(str(common.ROOT / 'scripts/ci/fixture-test.py'), run_name='__main__')
             self.assertEqual(1, run.call_count)

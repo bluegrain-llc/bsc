@@ -110,10 +110,10 @@ extended pre-release check. Ubuntu 24.04, JDK 17, the checksum-pinned Gradle wra
 and SHA-pinned Actions are used. Job timeouts bound failures. New PR updates and
 main pushes cancel superseded CI runs. Pinned release compatibility calls finish
 for their requested source. Explicit reports and fictional screenshots are
-uploaded for 14 days. A fictional fixture APK bundle is shared between jobs with
-one-day retention; its ephemeral signing key stays on the build runner. It contains
-no private integration or distribution signing material. Ordinary CI receives no
-distribution key or private integration config.
+uploaded for 14 days. A fictional fixture APK bundle and its ephemeral test key
+are shared between jobs with one-day retention; they contain no private integration
+or distribution signing material. Ordinary CI receives no distribution key or
+private integration config.
 
 Every PR/main run checks all Python checker tests, translations and feature
 references; assembles debug and its tests; runs JVM tests, release lint and APK/AAB
@@ -135,7 +135,9 @@ a fresh temporary key and `--no-build-cache`; only that configured APK enters th
 upgrade tests. Configured task outputs never enter the shared cache.
 
 The four invalid candidate APKs used for rejection checks are prepared once per
-fixture bundle or signed candidate, then bound to that candidate by checksums.
+fixture-test worker or signed candidate, then bound to that candidate by checksums.
+Workers reuse their local variants across scenarios, avoiding an extra four large
+APK transfers per worker.
 Every source/API/token-state case still exercises all seven rejection checks and
 verifies persisted state after each rejection. Signed-candidate variants stay in
 the trusted job's private temporary directory; they are never public downloads.

@@ -146,7 +146,7 @@ class PublicationBoundaryTest(unittest.TestCase):
                 patch.object(website, 'run', side_effect=site), patch('builtins.print'):
             website.publish('v1.2.3', self.expected, dry_run=True)
         self.assertEqual(('11', 'a' * 40, 'ci.yml'), events[0])
-        self.assertEqual(('22', 'a' * 40, 'candidate.yml'), events[1])
+        self.assertEqual(('22', 'a' * 40, 'candidate.yml', '11'), events[1])
         self.assertEqual(policy(), verify.call_args.kwargs['release_policy'])
         self.assertIn('--dry-run', events[-1])
         self.assertIn('--stable', events[-1])

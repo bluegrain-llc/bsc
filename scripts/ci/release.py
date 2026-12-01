@@ -101,7 +101,17 @@ def archive_approval(record, expected, source):
     return approval['stable']
 
 
-def successful_run(run_id, sha, workflow):
+def required_matrix(sha):
+    # Promotion can run from a later checkout whose shard counts have changed.
+    matrix = json.loads(run(['git', 'show', sha + ':scripts/ci/matrix.json'], cwd=ROOT))
+    if (set(matrix) != {'offlineShards', 'upgradeShards'} or any(
+            not isinstance(indices, list) or not indices or any(type(i) is not int for i in indices)
+            or indices != list(range(len(indices))) for indices in matrix.values())):
+        raise ValueError('Invalid source-pinned CI matrix.')
+    return matrix
+
+
+def successful_run(run_id, sha, workflow, ci_run=None, *, extended=False):
     value = api(f'actions/runs/{int(run_id)}')
     repositories = (value.get('repository', {}), value.get('head_repository', {}))
     if (value['head_sha'] != sha or value['head_branch'] != 'main'
@@ -114,9 +124,22 @@ def successful_run(run_id, sha, workflow):
         raise ValueError('Required workflow jobs are incomplete or failed.')
     if not any(j['name'] == 'gate' and j['conclusion'] == 'success' for j in jobs) and workflow == 'ci.yml':
         raise ValueError('CI gate is missing.')
-    if workflow == 'candidate.yml' and (not any(j['name'] == 'candidate' and j['conclusion'] == 'success' for j in jobs)
-            or not any(j['name'].endswith(' / gate') and j['conclusion'] == 'success' for j in jobs)):
-        raise ValueError('Candidate signing/upgrade job or extended compatibility gate is missing.')
+    if extended:
+        matrix = required_matrix(sha)
+        expected = {'pages16k'} | {f'android ({api}, offline, {index})' for api in [26, 35, 36] for index in matrix['offlineShards']}
+        expected |= {f'upgrades ({api}, {index})' for api in [26, 35, 36] for index in matrix['upgradeShards']}
+        for name in expected:
+            matches = [j for j in jobs if j['name'] == name]
+            if len(matches) != 1 or matches[0]['conclusion'] != 'success':
+                raise ValueError('Complete extended CI matrix is missing: ' + name)
+    if workflow == 'candidate.yml':
+        if not any(j['name'] == 'candidate' and j['conclusion'] == 'success' for j in jobs):
+            raise ValueError('Candidate signing/upgrade job is missing.')
+        # Existing archives retain their original nested compatibility gate.
+        if not any(j['name'].endswith(' / gate') and j['conclusion'] == 'success' for j in jobs):
+            if ci_run is None or not any(j['name'] == 'compatibility' and j['conclusion'] == 'success' for j in jobs):
+                raise ValueError('Candidate extended compatibility evidence is missing.')
+            successful_run(ci_run, sha, 'ci.yml', extended=True)
     return value
 
 
@@ -480,7 +503,7 @@ def promote(tag, expected, dry_run, stable=False):
             raise ValueError('Tag and committed release version differ.')
         check_tag(tag, m['sourceSha'])
         successful_run(m['workflowRunIds']['ci'], m['sourceSha'], 'ci.yml')
-        successful_run(m['workflowRunIds']['verification'], m['sourceSha'], 'candidate.yml')
+        successful_run(m['workflowRunIds']['verification'], m['sourceSha'], 'candidate.yml', m['workflowRunIds']['ci'])
         desired = approval_body(source, expected, stable)
         try:
             previous = json.loads(r.get('body') or '')

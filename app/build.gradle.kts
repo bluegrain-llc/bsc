@@ -173,6 +173,7 @@ android {
 
 // Pure JVM ResourceText assertions read this catalog directly in TestText.kt.
 tasks.withType<Test>().configureEach {
+    maxParallelForks = providers.gradleProperty("unitTestForks").map(String::toInt).getOrElse(2)
     inputs.file("src/main/res/values/strings.xml")
         .withPropertyName("spanishTestStrings")
         .withPathSensitivity(PathSensitivity.RELATIVE)

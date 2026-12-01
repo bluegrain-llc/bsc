@@ -87,7 +87,9 @@ for source in ([] if a.previous_fixtures else selected):
             content.extractall(previous, filter='data')
         archive.unlink()
         started = time.monotonic()
-        run(gradle('--no-daemon', '--console=plain', ':app:assembleDebug', root=previous), cwd=previous, env=unconfigured_env)
+        # This environment has no BSC inputs; retain build/network failures in the public CI log.
+        subprocess.run(list(map(str, gradle('--no-daemon', '--console=plain', ':app:assembleDebug', root=previous))),
+            cwd=previous, env=unconfigured_env, check=True, timeout=1800)
         with zipfile.ZipFile(previous / 'app/build/outputs/apk/debug/app-debug.apk') as unconfigured_apk:
             if {'assets/bank-integration.json', 'assets/client-config.json'} & set(unconfigured_apk.namelist()):
                 raise ValueError('Unconfigured source build contains connection configuration.')

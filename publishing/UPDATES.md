@@ -333,6 +333,17 @@ requires exactly all 96 current-run reports, matching the immutable positive APK
 instrumentation APK and baseline hashes, before sealing the draft. Missing,
 duplicate, failed or stale evidence blocks sealing. The lock/archive schema and
 serial local command remain compatible; sealed retries reuse the original bytes.
+Worker report artifacts have stable names within the workflow run. The download
+action selects the latest artifact for each worker, so rerunning failed jobs
+retains successful workers without repeating the complete matrix. Collection still
+requires all 96 reports for the same run and exact archived APK hashes; evidence
+from a different run or changed APK cannot complete a retry.
+
+Guest boot probes may time out individually within the existing five-minute boot
+deadline. This never restarts a guest, repeats a started test or accepts a failed
+assertion. Unconfigured historical builds retain Gradle diagnostics; configured
+build output remains withheld. Unexpected updater rejection output is available
+only for verified fictional fixtures, while signed-release output stays private.
 
 The optional `candidate_rehearsal=true` CI dispatch runs the same twelve-worker
 selection, guest runner, report export and collector against fictional APKs. It

@@ -332,7 +332,7 @@ jobs:
         run: python3 scripts/ci/candidate-rehearsal.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 4 --output artifacts/rehearsal
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: candidate-rehearsal-${{ matrix.api }}-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: candidate-rehearsal-${{ matrix.api }}-${{ matrix.shard }}-${{ github.run_id }}
           retention-days: 1
           if-no-files-found: error
           path: artifacts/rehearsal/*.json
@@ -416,7 +416,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
         with:
-          pattern: candidate-rehearsal-*-${{ github.run_id }}-${{ github.run_attempt }}
+          pattern: candidate-rehearsal-*-${{ github.run_id }}
           path: artifacts/rehearsal
       - name: Require the complete signed-candidate rehearsal matrix
         if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal

@@ -115,6 +115,13 @@ are shared between jobs with one-day retention; they contain no private integrat
 or distribution signing material. Ordinary CI receives no distribution key or
 private integration config.
 
+One independent job assembles the unconfigured debug APK and instrumentation APK
+for all offline UI and 16 KB guests. Consumers verify their recorded source SHA,
+checksums and absence of connection assets before installing. Static checks, JVM
+tests and release packaging run independently; their hosted invocation skips only
+the debug APK assembly owned by that producer. Local `checks.sh` still assembles
+both debug APKs by default.
+
 Every PR/main run checks all Python checker tests, translations and feature
 references; assembles debug and its tests; runs JVM tests, release lint and APK/AAB
 manifest/asset/16 KB alignment checks. API 35 runs the reviewed allowlist in

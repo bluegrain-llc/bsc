@@ -116,8 +116,11 @@ or distribution signing material. Ordinary CI receives no distribution key or
 private integration config.
 
 One independent job assembles the unconfigured debug APK and instrumentation APK
-for all offline UI and 16 KB guests. Consumers verify their recorded source SHA,
-checksums and absence of connection assets before installing. Static checks, JVM
+for all offline UI and 16 KB guests. That hosted producer uses `-PciAbi=x86_64`
+to package only the guest architecture. The option is restricted to unconfigured
+debug builds; release, demo and live variants retain their normal architectures.
+Consumers verify the requested ABI profile, recorded source SHA, checksums and
+absence of connection assets before installing. Static checks, JVM
 tests and release packaging run independently; their hosted invocation skips only
 the debug APK assembly owned by that producer. Local `checks.sh` still assembles
 both debug APKs by default.

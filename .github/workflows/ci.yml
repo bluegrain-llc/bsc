@@ -98,8 +98,8 @@ jobs:
           SOURCE: ${{ inputs.source || github.sha }}
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          python3 scripts/ci/gradle.py --build-workers=4 --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
-          python3 scripts/ci/debug_apks.py record --source "$SOURCE"
+          python3 scripts/ci/gradle.py --build-workers=4 --no-daemon --console=plain -PciAbi=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
+          python3 scripts/ci/debug_apks.py record --source "$SOURCE" --abi x86_64
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: debug-apks-${{ github.run_id }}
@@ -144,7 +144,7 @@ jobs:
       - name: Verify exact unconfigured app and test APKs
         env:
           SOURCE: ${{ inputs.source || github.sha }}
-        run: python3 scripts/ci/debug_apks.py verify --source "$SOURCE"
+        run: python3 scripts/ci/debug_apks.py verify --source "$SOURCE" --abi x86_64
       - name: Offline suite, seven languages and large text
         if: matrix.suite == 'offline'
         env:
@@ -444,7 +444,7 @@ jobs:
       - name: Verify exact unconfigured app and test APKs
         env:
           SOURCE: ${{ inputs.source || github.sha }}
-        run: python3 scripts/ci/debug_apks.py verify --source "$SOURCE"
+        run: python3 scripts/ci/debug_apks.py verify --source "$SOURCE" --abi x86_64
       - name: Assert guest page size and load packaged native libraries
         run: python3 scripts/ci/emulator.py --api 36 --page-size-16k -- python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --page-size-16k --output artifacts/ci/16k
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -98,7 +98,7 @@ jobs:
           SOURCE: ${{ inputs.source || github.sha }}
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          python3 scripts/ci/gradle.py --max-workers=4 --no-daemon --console=plain -PciAbi=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
+          python3 scripts/ci/gradle.py --build-workers=4 --no-daemon --console=plain -PciAbi=x86_64 :app:assembleDebug :app:assembleDebugAndroidTest
           python3 scripts/ci/debug_apks.py record --source "$SOURCE" --abi x86_64
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

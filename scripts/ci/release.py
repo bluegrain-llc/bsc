@@ -384,19 +384,23 @@ def prepare(folder, sha, ci_run):
     return lock
 
 
+def validate_evidence(r, baseline, api_level, phase, lock, run_id, *, mode='release'):
+    if (r['schema'] != 1 or r['mode'] != mode or r['status'] != 'passed' or r['api'] != api_level
+            or r['tokenPhase'] != phase or r['baseline'] != baseline['id'] or r['baselineSha256'] != baseline['sha256']
+            or r['candidateSha256'] != lock['assets'][lock['apk']] or r['testApkSha256'] != lock['assets']['upgrade-test.apk']
+            or r['workflowRunId'] != run_id or r['uidPreserved'] is not True or r['networkBlocked'] is not True
+            or sorted(r['rejections']) != sorted(EXPECTED_REJECTIONS)):
+        raise ValueError('Missing, stale or incompatible exact-APK upgrade evidence.')
+
+
 def evidence(folder, lock, run_id=None, *, release_policy=None):
     reports = []
     for b in (release_policy or policy())['baselines']:
         for api_level in [26, 35, 36]:
             for phase in ['PROOF', 'ACTIVE']:
                 name = f"upgrade-{b['id']}-{api_level}-{phase}.json"
-                r = read(folder / name)
-                if (r['schema'] != 1 or r['mode'] != 'release' or r['status'] != 'passed' or r['api'] != api_level
-                        or r['tokenPhase'] != phase or r['baseline'] != b['id'] or r['baselineSha256'] != b['sha256']
-                        or r['candidateSha256'] != lock['assets'][lock['apk']] or r['testApkSha256'] != lock['assets']['upgrade-test.apk']
-                        or r['workflowRunId'] != (run_id or os.environ.get('GITHUB_RUN_ID'))
-                        or not r['uidPreserved'] or not r['networkBlocked'] or sorted(r['rejections']) != sorted(EXPECTED_REJECTIONS)):
-                    raise ValueError('Missing, stale or incompatible exact-APK upgrade evidence.')
+                validate_evidence(read(folder / name), b, api_level, phase, lock,
+                    run_id or os.environ.get('GITHUB_RUN_ID'))
                 reports.append(name)
     return reports
 

@@ -1,6 +1,7 @@
 """Record and join exact fictional source APKs produced by independent builders."""
+import json
 import shutil
-from common import digest, read, write
+from common import digest, policy, read, write
 from fixture_selection import partition, sources
 
 
@@ -39,3 +40,9 @@ def collect(inputs, output, baselines, key, count):
         original = next(p for p in files if p.name == source + '.apk')
         shutil.copyfile(original, output / original.name)
     return found
+
+
+if __name__ == '__main__':
+    count = len(sources(policy()['baselines']))
+    print('shards=' + json.dumps(list(range(count))))
+    print('count=' + str(count))

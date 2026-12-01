@@ -11,9 +11,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ci'))
 import common
 import release
 from fixture_builds import collect, record
+from fixture_selection import sources, partition
 
 
 class HistoricalBuildTest(unittest.TestCase):
+    def test_one_builder_per_distinct_source_tracks_registry_changes(self):
+        baselines = common.policy()['baselines']
+        for selected in [baselines, baselines[:-1], list(reversed(baselines)),
+                         baselines + [dict(id='another', fixtureSource='f' * 40)]]:
+            required = list(sources(selected))
+            assignments = [partition(required, i, len(required)) for i in range(len(required))]
+            self.assertEqual([[source] for source in required], assignments)
+
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

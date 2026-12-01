@@ -24,6 +24,8 @@ import com.santacruz.modern.i18n.*
 import com.santacruz.modern.network.*
 import com.santacruz.modern.security.*
 import com.santacruz.modern.ui.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
@@ -35,8 +37,10 @@ import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** Locale changes exercise actual AppCompat callbacks; every banking request uses this fake. */
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class LanguageIntegrationTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val effectDispatcher = StandardTestDispatcher()
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>(effectContext = effectDispatcher)
     private lateinit var displayContext: Context
     private var contentGeneration = 0
     private val activity get() = compose.activity
@@ -49,6 +53,11 @@ class LanguageIntegrationTest {
         override fun cancel() = Unit
     }
     @Before fun prepare() {
+        // IO snapshot notifications must resume locale/receipt fixtures on Android main.
+        compose.registerIdlingResource(object : IdlingResource {
+            override val isIdleNow: Boolean
+                get() { effectDispatcher.scheduler.runCurrent(); return true }
+        })
         compose.runOnUiThread {
             AppLanguage.set("es")
             SmsAccessSettings(activity).apply { setPreferredMedium(null) }

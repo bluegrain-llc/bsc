@@ -15,6 +15,13 @@ from upgrade_rejections import FICTIONAL, VARIANTS, prepare as prepare_rejection
 updater = module('upgrade_updater', 'scripts/update-app.py')
 
 
+def replace_candidate(command, *, fictional):
+    result = subprocess.run(list(map(str, command)), capture_output=True, text=True, timeout=1800)
+    if result.returncode:
+        detail = ('\n' + (result.stdout + result.stderr)[-8000:]) if fictional else ' Private output withheld.'
+        raise RuntimeError(f'Candidate replacement failed (exit {result.returncode}).' + detail)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mode', choices=['fixture', 'release'], required=True)
@@ -92,8 +99,8 @@ def main():
             raise RuntimeError('Incompatible package was accepted.')
         instrument('verify')
         before_uid = updater.uid(adb, a.serial)
-        run([sys.executable, ROOT / 'scripts/update-app.py', '--serial', a.serial, '--apk', a.candidate_apk,
-            '--fixture-test', '--no-launch'])
+        replace_candidate([sys.executable, ROOT / 'scripts/update-app.py', '--serial', a.serial, '--apk', a.candidate_apk,
+            '--fixture-test', '--no-launch'], fictional=a.mode == 'fixture')
         if updater.uid(adb, a.serial) != before_uid:
             raise RuntimeError('APK replacement changed the app UID.')
         instrument('verify')

@@ -133,7 +133,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug
           python3 scripts/ci/fixture-build.py --output "$RUNNER_TEMP/fixtures"
-      # This bundle contains only fictional integration and an ephemeral test key.
+      # This bundle contains only fictional integration; signing keys stay here.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fixture-bundle-${{ github.run_id }}
@@ -142,8 +142,9 @@ jobs:
           compression-level: 0
           path: |
             ${{ runner.temp }}/fixtures/*.apk
-            ${{ runner.temp }}/fixtures/test.p12
             ${{ runner.temp }}/fixtures/fixtures.json
+            ${{ runner.temp }}/fixtures/rejections/*.apk
+            ${{ runner.temp }}/fixtures/rejections/manifest.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fixture-inventory-${{ github.run_id }}

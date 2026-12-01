@@ -11,6 +11,7 @@ import time
 import zipfile
 from common import ROOT, digest, policy, run, write, gradle, fixture_code, module, version
 from release import verify_upgrade_test_apk
+from upgrade_rejections import prepare as prepare_rejections
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--output', type=Path, required=True)
@@ -88,6 +89,8 @@ print(f'Built configured candidate and guarded test: {time.monotonic() - started
 shutil.copyfile(ROOT / 'app/build/outputs/apk/debug/app-debug.apk', folder / 'candidate.apk')
 shutil.copyfile(ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk', folder / 'test.apk')
 verify_upgrade_test_apk(folder / 'test.apk')
+prepare_rejections(folder / 'candidate.apk', folder / 'rejections', key,
+    dict(env, BSC_DISTRIBUTION_STORE_PASSWORD='android', BSC_DISTRIBUTION_KEY_PASSWORD='android'))
 write(folder / 'fixtures.json', {'sources': sorted(seen), 'candidateSha256': digest(folder / 'candidate.apk'),
     'testApkSha256': digest(folder / 'test.apk'),
     'baselineSha256BySource': {source: digest(folder / (source + '.apk')) for source in sorted(seen)},

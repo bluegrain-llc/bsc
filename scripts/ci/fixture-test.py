@@ -33,7 +33,8 @@ def main():
         subprocess.run(list(map(str, [sys.executable, ROOT / 'scripts/ci/emulator.py', '--api', a.api, '--', sys.executable,
             ROOT / 'scripts/test-upgrade.py', '--mode', 'fixture', '--serial', '{serial}', '--baseline-id', baseline_id,
             '--baseline-apk', a.fixtures / (source + '.apk'), '--candidate-apk', a.fixtures / 'candidate.apk',
-            '--test-apk', a.fixtures / 'test.apk', '--test-keystore', a.fixtures / 'test.p12', '--token-phase', phase,
+            '--test-apk', a.fixtures / 'test.apk', '--token-phase', phase,
+            '--rejection-apks', a.fixtures / 'rejections',
             '--report', a.output / f"fixture-{baseline_id}-{a.api}-{phase}.json"])), check=True)
 
 

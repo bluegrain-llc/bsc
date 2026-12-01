@@ -1,6 +1,7 @@
 """Historical compilation shards must join into one complete, consistent fixture set."""
 from pathlib import Path
 import runpy
+import shutil
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -97,3 +98,83 @@ class HistoricalBuildTest(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, 'APK version'):
             runpy.run_path(str(common.ROOT / 'scripts/ci/fixture-build.py'), run_name='__main__')
         tools.assert_not_called()
+
+    def candidate_input(self):
+        folder = self.root / 'prebuilt'
+        folder.mkdir()
+        for name in ['candidate.apk', 'test.apk']:
+            (folder / name).write_bytes(('fictional ' + name).encode())
+        shutil.copyfile(self.key, folder / 'test.p12')
+        code = common.fixture_code(common.version()['versionCode'], [32, 33])
+        common.write(folder / 'fixtures.json', dict(sources=[], baselineSha256BySource={},
+            committedVersion=common.version(), fictionalCandidateCode=code,
+            candidateSha256=common.digest(folder / 'candidate.apk'), testApkSha256=common.digest(folder / 'test.apk')))
+        return folder, code
+
+    def join(self, prebuilt, candidate_code):
+        updater = SimpleNamespace(tools=lambda: ('adb', 'aapt', 'signer'), identity=lambda path, *args:
+            SimpleNamespace(code=32 if path.stem == 'a' * 40 else 33 if path.stem == 'b' * 40 else candidate_code))
+        argv = ['fixture-build.py', '--output', str(self.root / 'joined'), '--key-store', str(self.key),
+                '--previous-fixtures', str(self.inputs), '--candidate-fixtures', str(prebuilt), '--shard-count', '2']
+        with patch.object(sys, 'argv', argv), patch.object(common, 'policy', return_value={'baselines': self.baselines}), \
+                patch.object(common, 'module', return_value=updater), patch.object(common, 'run') as tools, \
+                patch.object(release, 'verify_upgrade_test_apk') as guard:
+            runpy.run_path(str(common.ROOT / 'scripts/ci/fixture-build.py'), run_name='__main__')
+        tools.assert_not_called()
+        guard.assert_called_once_with(self.root / 'joined/test.apk')
+
+    def test_join_checks_and_preserves_prebuilt_bytes_without_running_gradle(self):
+        folder, code = self.candidate_input()
+        self.join(folder, code)
+        inventory = common.read(self.root / 'joined/fixtures.json')
+        self.assertEqual(['a' * 40, 'b' * 40], inventory['sources'])
+        self.assertCountEqual([32, 33], inventory['previousSourceCodes'])
+        self.assertEqual(code, inventory['fictionalCandidateCode'])
+        for name in ['candidate.apk', 'test.apk']:
+            self.assertEqual((folder / name).read_bytes(), (self.root / 'joined' / name).read_bytes())
+
+    def test_join_rejects_changed_bytes_keys_versions_and_foreign_inventory(self):
+        folder, code = self.candidate_input()
+        path = folder / 'fixtures.json'
+        original = common.read(path)
+        changes = [dict(candidateSha256='0' * 64), dict(testApkSha256='0' * 64),
+                   dict(committedVersion={'versionCode': 1}), dict(fictionalCandidateCode=code + 1),
+                   dict(sources=['foreign']), dict(baselineSha256BySource={'foreign': '0' * 64})]
+        for change in changes:
+            with self.subTest(change=change):
+                common.write(path, original | change)
+                with self.assertRaises(ValueError):
+                    self.join(folder, code)
+                shutil.rmtree(self.root / 'joined')
+        common.write(path, original)
+        with self.assertRaisesRegex(ValueError, 'APK version'):
+            self.join(folder, code + 1)
+        shutil.rmtree(self.root / 'joined')
+        (folder / 'test.p12').write_bytes(b'foreign key')
+        with self.assertRaisesRegex(ValueError, 'signing key'):
+            self.join(folder, code)
+
+    def test_candidate_only_uses_registered_floor_and_never_builds_historical_sources(self):
+        script = common.ROOT / 'scripts/ci/fixture-build.py'
+        project = self.root / 'project'
+        guarded = project / 'app/src/androidTest/java/com/santacruz/modern/UpgradeStateTest.kt'
+        guarded.parent.mkdir(parents=True)
+        guarded.write_text('guarded fixture source')
+        baselines = [b | {'versionCode': 60 + i} for i, b in enumerate(self.baselines)]
+        def build(*args, **kwargs):
+            for name in ['debug/app-debug.apk', 'androidTest/debug/app-debug-androidTest.apk']:
+                apk = project / 'app/build/outputs/apk' / name
+                apk.parent.mkdir(parents=True, exist_ok=True)
+                apk.write_bytes(b'fictional built APK')
+        updater = SimpleNamespace(tools=lambda: ('adb', 'aapt', 'signer'))
+        argv = ['fixture-build.py', '--candidate-only', '--key-store', str(self.key), '--output', str(self.root / 'candidate')]
+        with patch.object(sys, 'argv', argv), patch.object(common, 'ROOT', project), \
+                patch.object(common, 'policy', return_value={'baselines': baselines}), \
+                patch.object(common, 'module', return_value=updater), patch.object(common, 'run', side_effect=build) as run, \
+                patch.object(release, 'verify_upgrade_test_apk'), patch('subprocess.run') as historical:
+            runpy.run_path(str(script), run_name='__main__')
+        historical.assert_not_called()
+        self.assertEqual(1, run.call_count)
+        inventory = common.read(self.root / 'candidate/fixtures.json')
+        self.assertEqual(63, inventory['fictionalCandidateCode'])
+        self.assertEqual([], inventory['sources'])

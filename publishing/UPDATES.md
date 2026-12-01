@@ -136,10 +136,13 @@ Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
 Historical fixture sources compile across five independent build jobs using one
-ephemeral fictional key for the workflow. A candidate job requires every source
-shard and verifies their key identity, source assignments, exact APK hashes and
-version codes before assembling the candidate fixture. No missing, duplicate or
-unexpected source can enter the upgrade bundle.
+ephemeral fictional key for the workflow. An independent candidate job compiles
+alongside those historical sources, predicting its simulated version from the
+registered baseline versions. A join job requires every source shard and verifies
+key identity, source assignments, exact APK hashes and actual version codes. It
+also requires the prebuilt candidate's simulated version to equal the code derived
+from those actual historical APKs. No missing, duplicate or unexpected source can
+enter the upgrade bundle, and the join invokes no Gradle build.
 
 Historical fixture sources first build with every `BSC_*` environment variable
 removed, reusing cached unconfigured compilation outputs. That APK must contain

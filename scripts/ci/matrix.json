@@ -1,0 +1,4 @@
+{
+  "offlineShards": [0, 1, 2, 3],
+  "upgradeShards": [0, 1, 2, 3, 4, 5]
+}

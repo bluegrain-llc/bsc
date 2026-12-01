@@ -101,6 +101,16 @@ def archive_approval(record, expected, source):
     return approval['stable']
 
 
+def required_matrix(sha):
+    # Promotion can run from a later checkout whose shard counts have changed.
+    matrix = json.loads(run(['git', 'show', sha + ':scripts/ci/matrix.json'], cwd=ROOT))
+    if (set(matrix) != {'offlineShards', 'upgradeShards'} or any(
+            not isinstance(indices, list) or not indices or any(type(i) is not int for i in indices)
+            or indices != list(range(len(indices))) for indices in matrix.values())):
+        raise ValueError('Invalid source-pinned CI matrix.')
+    return matrix
+
+
 def successful_run(run_id, sha, workflow, ci_run=None, *, extended=False):
     value = api(f'actions/runs/{int(run_id)}')
     repositories = (value.get('repository', {}), value.get('head_repository', {}))
@@ -115,8 +125,9 @@ def successful_run(run_id, sha, workflow, ci_run=None, *, extended=False):
     if not any(j['name'] == 'gate' and j['conclusion'] == 'success' for j in jobs) and workflow == 'ci.yml':
         raise ValueError('CI gate is missing.')
     if extended:
-        expected = {'pages16k'} | {f'android ({api}, offline, {index})' for api in [26, 35, 36] for index in range(4)}
-        expected |= {f'upgrades ({api}, {index})' for api in [26, 35, 36] for index in range(6)}
+        matrix = required_matrix(sha)
+        expected = {'pages16k'} | {f'android ({api}, offline, {index})' for api in [26, 35, 36] for index in matrix['offlineShards']}
+        expected |= {f'upgrades ({api}, {index})' for api in [26, 35, 36] for index in matrix['upgradeShards']}
         for name in expected:
             matches = [j for j in jobs if j['name'] == name]
             if len(matches) != 1 or matches[0]['conclusion'] != 'success':

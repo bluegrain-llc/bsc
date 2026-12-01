@@ -237,6 +237,7 @@ class ReusedCompatibilityTest(unittest.TestCase):
 
     def verify(self, *, workflow='ci.yml', ci_run=None, extended=True):
         with patch.object(release, 'api', side_effect=lambda path: self.ci if path.endswith('/11') else self.candidate), \
+                patch.object(release, 'required_matrix', return_value={'offlineShards': list(range(4)), 'upgradeShards': list(range(6))}), \
                 patch.object(release, 'pages', side_effect=lambda path, **kwargs:
                              self.jobs if '/11/' in path else self.candidate_jobs):
             return release.successful_run(11 if workflow == 'ci.yml' else 22, 'a' * 40,
@@ -278,6 +279,26 @@ class ReusedCompatibilityTest(unittest.TestCase):
     def test_historical_candidate_keeps_its_original_nested_gate_evidence(self):
         self.candidate_jobs = [dict(name=name, conclusion='success') for name in ['candidate', 'compatibility / gate']]
         self.verify(workflow='candidate.yml', extended=False)
+
+    def test_matrix_is_loaded_from_the_verified_source_not_the_current_checkout(self):
+        matrix = {'offlineShards': list(range(6)), 'upgradeShards': list(range(6))}
+        with patch.object(release, 'run', return_value=json.dumps(matrix)) as git:
+            self.assertEqual(matrix, release.required_matrix('a' * 40))
+        git.assert_called_once_with(['git', 'show', 'a' * 40 + ':scripts/ci/matrix.json'], cwd=release.ROOT)
+        for bad in [{}, matrix | {'offlineShards': []}, matrix | {'offlineShards': [0, 2]},
+                    matrix | {'offlineShards': [False]}, matrix | {'upgradeShards': '6'}]:
+            with self.subTest(matrix=bad), patch.object(release, 'run', return_value=json.dumps(bad)), \
+                    self.assertRaises(ValueError):
+                release.required_matrix('a' * 40)
+
+    def test_matrix_metadata_matches_the_workflow_worker_counts(self):
+        import re
+        workflow = (release.ROOT / '.github/workflows/ci.yml').read_text()
+        matrix = read(release.ROOT / 'scripts/ci/matrix.json')
+        for job, field in [('android', 'offlineShards'), ('upgrades', 'upgradeShards')]:
+            section = workflow.split('  ' + job + ':\n', 1)[1]
+            shards = re.search(r'^        shard: (\[[0-9, ]+\])$', section, re.MULTILINE).group(1)
+            self.assertEqual(matrix[field], json.loads(shards))
 
 
 class UpgradeInstrumentationInventoryTest(unittest.TestCase):

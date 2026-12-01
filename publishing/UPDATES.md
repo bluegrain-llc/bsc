@@ -326,7 +326,9 @@ extended matrix without repeating its builds or tests. An independent coverage
 job uses the same candidate-eligibility decision before starting the guests.
 Main sources needing a candidate run all API 26/35/36 UI and fictional upgrade
 shards plus actual 16 KB compatibility; ordinary main commits and PRs keep the
-API 35 matrix. Eligibility API errors fail the job rather than reducing coverage.
+API 35 matrix. Version tags also identify reservations when a read-only Actions
+token cannot see the private draft. Only a confirmed missing tag permits a new
+reservation; eligibility API errors fail the job rather than reducing coverage.
 The compatibility check requires the same trusted source/run,
 all expected successful workers and the final gate. Promotion revalidates that
 same CI run for new candidates; existing archives retain their original nested

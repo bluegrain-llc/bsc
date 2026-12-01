@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 from common import digest, policy, read
 import candidate_jobs as jobs
+from upgrade_rejections import prepare as prepare_rejections
 
 
 def main():
@@ -37,8 +38,10 @@ def main():
             p.error('Rehearsal baseline differs from its fixture inventory.')
     with tempfile.TemporaryDirectory(prefix='bsc-candidate-rehearsal-') as temp:
         output = Path(temp)
+        rejections = prepare_rejections(a.fixtures / 'candidate.apk', output / 'rejections', a.fixtures / 'test.p12',
+            dict(os.environ, BSC_DISTRIBUTION_STORE_PASSWORD='android', BSC_DISTRIBUTION_KEY_PASSWORD='android'))
         jobs.execute(cases, a.fixtures / 'candidate.apk', a.fixtures / 'test.apk', previous,
-            a.fixtures / 'rejections', output, mode='fixture', serial=a.serial)
+            rejections, output, mode='fixture', serial=a.serial)
         jobs.export(cases, output, a.output)
 
 

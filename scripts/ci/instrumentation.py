@@ -5,21 +5,26 @@ import math
 import xml.etree.ElementTree as ET
 
 
-def shard(selected, index, count, timings=None):
-    """Balance measured whole-class costs, falling back to method count."""
+def shard(selected, index, count, timings=None, split_classes=(), test_timings=None):
+    """Balance classes, optionally splitting independent methods of large classes."""
     if count < 1 or not 0 <= index < count:
         raise ValueError('Use a positive shard count and an index within that count.')
     classes = {}
     for test in selected:
-        classes.setdefault(test.split('#')[0], []).append(test)
+        name = test.split('#')[0]
+        classes.setdefault(test if name in split_classes else name, []).append(test)
     if count > len(classes):
         raise ValueError('Each shard must contain at least one test class.')
     loads = [0] * count
     assignments = {}
     weights = {}
     for name, tests in classes.items():
-        measured = (timings or {}).get(name)
-        weights[name] = (measured['seconds'] * len(tests) / measured['methods']
+        measured = (timings or {}).get(name.split('#')[0])
+        method_costs = [(test_timings or {}).get(test) for test in tests]
+        if any(cost is not None and (not math.isfinite(cost) or cost <= 0) for cost in method_costs):
+            raise ValueError('Test duration weights must be finite and positive.')
+        weights[name] = (sum(method_costs) if all(cost is not None for cost in method_costs) else
+                         measured['seconds'] * len(tests) / measured['methods']
                          if measured else len(tests) * (2 if timings else 1))
         if not math.isfinite(weights[name]) or weights[name] <= 0:
             raise ValueError('Test duration weights must be finite and positive.')
@@ -27,7 +32,7 @@ def shard(selected, index, count, timings=None):
         target = min(range(count), key=lambda target: loads[target])
         assignments[name] = target
         loads[target] += weights[name]
-    return [test for test in selected if assignments[test.split('#')[0]] == index]
+    return [test for test in selected if assignments[test if test.split('#')[0] in split_classes else test.split('#')[0]] == index]
 
 
 def batches(selected, api):

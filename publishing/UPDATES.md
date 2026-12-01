@@ -190,7 +190,7 @@ same-process recovery from that platform defect. See the
 [Android 8 PDF initialization/error handling](https://android.googlesource.com/platform/frameworks/base/+/android-8.0.0_r1/core/jni/android/graphics/pdf/PdfUtils.cpp). The local fixtures deliberately
 identify `fixtureSource` separately from an uncommitted owner's APK source.
 
-Nightly, manual and pre-release CI add API 26/36 coverage and an actual API 36
+Main pushes, nightly, manual and pre-release CI add API 26/36 coverage and an actual API 36
 16 KB emulator. The guest must report `PAGE_SIZE=16384`; instrumentation loads
 both native libraries. The emulator wrapper blocks guest IPv4 and IPv6 outside
 loopback, disables Wi-Fi/data and refuses an occupied serial. Local tests also
@@ -308,8 +308,13 @@ Never rebuild or relabel an APK as an older baseline.
 ## Candidate preparation and manual promotion
 
 After successful push CI for the exact current `main` SHA, `candidate.yml` checks
-whether that version needs preparation and runs the extended CI matrix without
-secrets. Its trusted signing job builds the non-debuggable `live` variant with
+whether that version needs preparation and verifies the triggering run's complete
+extended matrix without repeating its builds or tests. Main pushes run all API
+26/35/36 UI and fictional upgrade shards plus actual 16 KB compatibility; PRs keep
+the API 35 matrix. The compatibility check requires the same trusted source/run,
+all expected successful workers and the final gate. Promotion revalidates that
+same CI run for new candidates; existing archives retain their original nested
+gate evidence. Its trusted signing job builds the non-debuggable `live` variant with
 explicit private inputs and the existing key. No caching actions run there;
 Gradle build/configuration caches and configured task cache writes are disabled.
 Keys/configuration exist only in temporary private files; no build tree,

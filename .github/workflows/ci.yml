@@ -117,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended) && '[26,35,36]' || '[35]') }}
+        api: ${{ fromJSON((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended) && '[26,35,36]' || '[35]') }}
         suite: [offline]
         shard: [0, 1, 2, 3]
     steps:
@@ -338,7 +338,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended) && '[26,35,36]' || '[35]') }}
+        api: ${{ fromJSON((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended) && '[26,35,36]' || '[35]') }}
         shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -420,7 +420,7 @@ jobs:
           path: artifacts/rehearsal/*.json
   pages16k:
     needs: build-tests
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended
+    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -476,7 +476,7 @@ jobs:
           PAGES: ${{ needs.pages16k.result }}
           REHEARSAL: ${{ needs.candidate-rehearsal.result }}
           REHEARSAL_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal }}
-          EXTENDED: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
+          EXTENDED: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
         run: |
           [[ "$STATIC" == success && "$CHECKS" == success && "$BUILDS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
           if [[ "$EXTENDED" == true ]]; then [[ "$PAGES" == success ]]; else [[ "$PAGES" == skipped ]]; fi
@@ -491,7 +491,7 @@ jobs:
           path: artifacts/fixture-reports
       - name: Require complete current-run upgrade evidence
         env:
-          EXTENDED: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
+          EXTENDED: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
         run: |
           apis=(35)
           if [[ "$EXTENDED" == true ]]; then apis=(26 35 36); fi

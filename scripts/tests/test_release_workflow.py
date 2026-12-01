@@ -222,6 +222,64 @@ class ReleaseWorkflowTest(unittest.TestCase):
         gh.assert_not_called()
 
 
+class ReusedCompatibilityTest(unittest.TestCase):
+    def setUp(self):
+        self.ci = dict(head_sha='a' * 40, head_branch='main',
+            repository={'full_name': release.REPO, 'id': release.REPO_ID},
+            head_repository={'full_name': release.REPO, 'id': release.REPO_ID},
+            path='.github/workflows/ci.yml', conclusion='success', status='completed', event='push')
+        self.candidate = self.ci | {'path': '.github/workflows/candidate.yml', 'event': 'workflow_run'}
+        names = ['gate', 'pages16k']
+        names += [f'android ({api}, offline, {index})' for api in [26, 35, 36] for index in range(4)]
+        names += [f'upgrades ({api}, {index})' for api in [26, 35, 36] for index in range(6)]
+        self.jobs = [dict(name=name, conclusion='success') for name in names]
+        self.candidate_jobs = [dict(name=name, conclusion='success') for name in ['compatibility', 'candidate']]
+
+    def verify(self, *, workflow='ci.yml', ci_run=None, extended=True):
+        with patch.object(release, 'api', side_effect=lambda path: self.ci if path.endswith('/11') else self.candidate), \
+                patch.object(release, 'pages', side_effect=lambda path, **kwargs:
+                             self.jobs if '/11/' in path else self.candidate_jobs):
+            return release.successful_run(11 if workflow == 'ci.yml' else 22, 'a' * 40,
+                                          workflow, ci_run, extended=extended)
+
+    def test_complete_main_matrix_is_reused_without_running_tools(self):
+        with patch.object(release, 'run') as tools:
+            self.assertEqual(self.ci, self.verify())
+            self.assertEqual(self.candidate, self.verify(workflow='candidate.yml', ci_run=11, extended=False))
+        tools.assert_not_called()
+
+    def test_every_missing_or_skipped_extended_worker_blocks_reuse(self):
+        original = self.jobs
+        for job in original:
+            with self.subTest(worker=job['name']):
+                self.jobs = [j for j in original if j is not job]
+                with self.assertRaises(ValueError):
+                    self.verify()
+                self.jobs = [j if j is not job else j | {'conclusion': 'skipped'} for j in original]
+                with self.assertRaises(ValueError):
+                    self.verify()
+        self.jobs = original + [original[1]]
+        with self.assertRaisesRegex(ValueError, 'extended CI matrix'):
+            self.verify()
+
+    def test_ordinary_api35_ci_stays_valid_but_cannot_supply_extended_evidence(self):
+        self.jobs = [j for j in self.jobs if '26,' not in j['name'] and '36,' not in j['name'] and j['name'] != 'pages16k']
+        self.verify(extended=False)
+        with self.assertRaisesRegex(ValueError, 'extended CI matrix'):
+            self.verify()
+
+    def test_candidate_cannot_substitute_a_different_or_missing_ci_source(self):
+        with self.assertRaisesRegex(ValueError, 'compatibility evidence'):
+            self.verify(workflow='candidate.yml', extended=False)
+        self.ci = self.ci | {'head_sha': 'b' * 40}
+        with self.assertRaisesRegex(ValueError, 'exact trusted main source'):
+            self.verify(workflow='candidate.yml', ci_run=11, extended=False)
+
+    def test_historical_candidate_keeps_its_original_nested_gate_evidence(self):
+        self.candidate_jobs = [dict(name=name, conclusion='success') for name in ['candidate', 'compatibility / gate']]
+        self.verify(workflow='candidate.yml', extended=False)
+
+
 class UpgradeInstrumentationInventoryTest(unittest.TestCase):
     def test_guarded_upgrade_class_and_generated_resources_are_allowed(self):
         output = """P d 1 1 1 com.santacruz.modern

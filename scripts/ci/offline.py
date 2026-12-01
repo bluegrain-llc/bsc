@@ -12,8 +12,9 @@ p.add_argument('--serial', required=True)
 p.add_argument('--output', type=__import__('pathlib').Path, required=True)
 p.add_argument('--page-size-16k', action='store_true')
 p.add_argument('--prebuilt', action='store_true', help='Install APKs already assembled from this checkout without invoking Gradle.')
-p.add_argument('--shard-index', type=int, default=0, help='Zero-based index of a whole-class test shard.')
-p.add_argument('--shard-count', type=int, default=1, help='Number of shards covering the selected classes.')
+p.add_argument('--shard-index', type=int, default=0, help='Zero-based index of a test shard.')
+p.add_argument('--shard-count', type=int, default=1, help='Number of shards covering the selected test groups.')
+p.add_argument('--split-class', action='append', default=[], help='Shard independent methods of this large class across separate guests.')
 p.add_argument('--only', action='append', help='Run a subset of reviewed offline classes.')
 a = p.parse_args()
 adb = sdk() / 'platform-tools/adb'
@@ -35,8 +36,13 @@ if a.page_size_16k:
         p.error('This task requires an actual 16 KB guest kernel.')
     selected = ['ReleaseCompatibilityTest#nativeLibrariesLoadWithSixteenKiBPages']
 try:
+    timing_data = read(ROOT / 'scripts/ci/offline-timings.json')
+    profile = timing_data.get('apis', {}).get(str(api), timing_data)
+    unknown = set(a.split_class) - {test.split('#')[0] for test in selection['tests']}
+    if unknown:
+        p.error('Unknown split class: ' + ', '.join(sorted(unknown)))
     selected = shard(selected, a.shard_index, a.shard_count,
-                     read(ROOT / 'scripts/ci/offline-timings.json')['classes'])
+                     profile['classes'], a.split_class, profile.get('tests'))
 except ValueError as error:
     p.error(str(error))
 if os.environ.get('BSC_BANK_INTEGRATION_CONFIG') or os.environ.get('BSC_SIDELOAD_INTEGRATION_CONFIG'):
@@ -102,7 +108,7 @@ counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'fa
 actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
 report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
     batchTimings=batch_timings,
-    shard=dict(index=a.shard_index, count=a.shard_count),
+    shard=dict(index=a.shard_index, count=a.shard_count, splitClasses=a.split_class),
     unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])
 disabled = run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', '-d']).splitlines()
 report['disabledGuestLaunchers'] = [name for name in ['com.android.launcher3', 'com.google.android.apps.nexuslauncher'] if 'package:' + name in disabled]

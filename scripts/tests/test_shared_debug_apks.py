@@ -55,6 +55,31 @@ class SharedDebugApkTest(unittest.TestCase):
                         debug_apks.record(self.folder, 'a' * 40)
                     (self.folder / name).write_bytes(original)
 
+    def test_emulator_profile_requires_native_app_and_binds_manifest(self):
+        with self.assertRaisesRegex(ValueError, 'native libraries'):
+            debug_apks.record(self.folder, 'a' * 40, 'x86_64')
+        with zipfile.ZipFile(self.folder / debug_apks.APKS[0], 'a') as archive:
+            archive.writestr('lib/x86_64/libfixture.so', b'fictional native code')
+        debug_apks.record(self.folder, 'a' * 40, 'x86_64')
+        debug_apks.verify(self.folder, 'a' * 40, 'x86_64')
+        with self.assertRaises(ValueError):
+            debug_apks.verify(self.folder, 'a' * 40)
+        debug_apks.record(self.folder, 'a' * 40)
+        with self.assertRaises(ValueError):
+            debug_apks.verify(self.folder, 'a' * 40, 'x86_64')
+
+    def test_emulator_profile_rejects_other_abis_in_either_apk(self):
+        with zipfile.ZipFile(self.folder / debug_apks.APKS[0], 'a') as archive:
+            archive.writestr('lib/x86_64/libfixture.so', b'fictional native code')
+        for name in debug_apks.APKS:
+            with self.subTest(apk=name):
+                original = (self.folder / name).read_bytes()
+                with zipfile.ZipFile(self.folder / name, 'a') as archive:
+                    archive.writestr('lib/arm64-v8a/libfixture.so', b'fictional native code')
+                with self.assertRaisesRegex(ValueError, 'native libraries'):
+                    debug_apks.record(self.folder, 'a' * 40, 'x86_64')
+                (self.folder / name).write_bytes(original)
+
 
 class SplitLocalCheckTest(unittest.TestCase):
     def commands(self, args, configured=False):

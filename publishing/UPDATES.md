@@ -116,8 +116,11 @@ or distribution signing material. Ordinary CI receives no distribution key or
 private integration config.
 
 One independent job assembles the unconfigured debug APK and instrumentation APK
-for all offline UI and 16 KB guests. Consumers verify their recorded source SHA,
-checksums and absence of connection assets before installing. Static checks, JVM
+for all offline UI and 16 KB guests. That hosted producer uses `-PciAbi=x86_64`
+to package only the guest architecture. The option is restricted to unconfigured
+debug builds; release, demo and live variants retain their normal architectures.
+Consumers verify the requested ABI profile, recorded source SHA, checksums and
+absence of connection assets before installing. Static checks, JVM
 tests and release packaging run independently; their hosted invocation skips only
 the debug APK assembly owned by that producer. Local `checks.sh` still assembles
 both debug APKs by default.
@@ -191,7 +194,9 @@ same-process recovery from that platform defect. See the
 identify `fixtureSource` separately from an uncommitted owner's APK source.
 
 Nightly, manual and pre-release CI add API 26/36 coverage and an actual API 36
-16 KB emulator. The guest must report `PAGE_SIZE=16384`; instrumentation loads
+16 KB emulator. Framework UI readiness is required before installing the native
+smoke test, since instrumentation still needs a responsive app process. The guest
+must report `PAGE_SIZE=16384`; instrumentation loads
 both native libraries. The emulator wrapper blocks guest IPv4 and IPv6 outside
 loopback, disables Wi-Fi/data and refuses an occupied serial. Local tests also
 require explicit emulator serials. No personal phone is selected implicitly.

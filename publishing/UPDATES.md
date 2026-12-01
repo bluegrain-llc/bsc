@@ -162,8 +162,10 @@ share a source share exactly the same fictional APK; `fixtures.json` records the
 `baselineIdsBySource`. Trusted release tests still use a fresh emulator for every
 registered signed baseline/state, even when fixture sources coincide. UI tests and
 upgrade checks run on separate hosted runners. The UI allowlist is balanced into
-two shards by whole-class method count; every available test runs in exactly one
-shard. Each offline report records its shard index/count and exact selected tests.
+four shards by measured whole-class duration, scaling by the current method count
+and estimating new classes until measurements exist. Every available test runs in
+exactly one shard. Each offline report records its shard index/count, exact selected
+tests and batch durations; JUnit reports also retain individual test durations.
 The gate requires every shard and upgrade job to succeed and verifies the complete
 upgrade report inventory, current run, APK hashes and state-preservation assertions.
 Offline UI classes use separate instrumentation processes while retaining app data

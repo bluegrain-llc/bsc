@@ -122,6 +122,11 @@ tests and release packaging run independently; their hosted invocation skips onl
 the debug APK assembly owned by that producer. Local `checks.sh` still assembles
 both debug APKs by default.
 
+Python tests, feature references, translations and version checks run in their own
+required `static-checks` job without Java, Android SDK or Gradle setup. Hosted
+Android checks omit this already-independent work; local `checks.sh` still runs
+it by default. The final gate requires both static and Android checks to succeed.
+
 Every PR/main run checks all Python checker tests, translations and feature
 references; assembles debug and its tests; runs JVM tests, release lint and APK/AAB
 manifest/asset/16 KB alignment checks. API 35 runs the reviewed allowlist in

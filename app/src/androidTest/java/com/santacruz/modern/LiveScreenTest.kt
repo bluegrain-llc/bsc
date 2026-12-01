@@ -17,6 +17,8 @@ import com.santacruz.modern.data.PaymentRecipientCode
 import com.santacruz.modern.data.ScannedRecipient
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.graphics.asAndroidBitmap
 import java.io.IOException
@@ -24,6 +26,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assume.assumeTrue
@@ -31,7 +34,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.santacruz.modern.ui.SmsAccessSettings
 
 /** Native live UI under a simulated bank transport. No network access or real credentials. */
-@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, ExperimentalTestApi::class,
+    ExperimentalCoroutinesApi::class)
 class LiveScreenTest {
     private lateinit var autofillTree: androidx.compose.ui.autofill.AutofillTree
     @androidx.compose.runtime.Composable
@@ -48,7 +52,16 @@ class LiveScreenTest {
         ) { SantaCruzTheme(content = content) }
     }
 
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val effectDispatcher = StandardTestDispatcher()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>(effectContext = effectDispatcher)
+    @Before fun queueRecompositionOnMain() {
+        // Match the card fixtures: background snapshots may wake Compose 1.7's
+        // default unconfined dispatcher on IO. Drain the queued effects on main.
+        compose.registerIdlingResource(object : IdlingResource {
+            override val isIdleNow: Boolean
+                get() { effectDispatcher.scheduler.runCurrent(); return true }
+        })
+    }
     private enum class UnknownPayer { AVAILABLE, UNAVAILABLE, AMBIGUOUS }
     private class FakeBank(private val question: Boolean = false, private val trusted: Boolean = true,
                            var failAccounts: Boolean = false, private val combined: Boolean = false,

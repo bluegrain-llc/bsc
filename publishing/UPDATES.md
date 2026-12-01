@@ -109,9 +109,11 @@ local history over GitHub.
 extended pre-release check. Ubuntu 24.04, JDK 17, the checksum-pinned Gradle wrapper
 and SHA-pinned Actions are used. Job timeouts bound failures. New PR updates and
 main pushes cancel superseded CI runs. Pinned release compatibility calls finish
-for their requested source. Only explicit reports and fictional screenshots are
-uploaded for 14 days. Ordinary CI receives no distribution key or private
-integration config.
+for their requested source. Explicit reports and fictional screenshots are
+uploaded for 14 days. A fictional fixture APK bundle and its ephemeral test key
+are shared between jobs with one-day retention; they contain no private integration
+or distribution signing material. Ordinary CI receives no distribution key or
+private integration config.
 
 Every PR/main run checks all Python checker tests, translations and feature
 references; assembles debug and its tests; runs JVM tests, release lint and APK/AAB
@@ -133,15 +135,18 @@ a fresh temporary key and `--no-build-cache`; only that configured APK enters th
 upgrade tests. Configured task outputs never enter the shared cache.
 
 Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
-using a fresh emulator for each source/state. Baseline IDs that share a source
-share exactly the same fictional APK; `fixtures.json` records their mapping in
+using a fresh emulator for each source/state. Fixtures build once per workflow;
+six upgrade shards per API partition all source/state pairs. Baseline IDs that
+share a source share exactly the same fictional APK; `fixtures.json` records their mapping in
 `baselineIdsBySource`. Trusted release tests still use a fresh emulator for every
 registered signed baseline/state, even when fixture sources coincide. UI tests and
 upgrade checks run on separate hosted runners. The UI allowlist is balanced into
 two shards by whole-class method count; every available test runs in exactly one
 shard. Each offline report records its shard index/count and exact selected tests.
-The gate requires every shard and upgrade job to succeed. Offline UI classes use
-separate instrumentation processes while retaining app data within each shard.
+The gate requires every shard and upgrade job to succeed and verifies the complete
+upgrade report inventory, current run, APK hashes and state-preservation assertions.
+Offline UI classes use separate instrumentation processes while retaining app data
+within each shard.
 API 26 PDF cases additionally use a separate process per case to isolate native
 renderer errors. On API 26, the platform PDF library can retain an error from an
 earlier malformed document and prevent later documents from opening in the same

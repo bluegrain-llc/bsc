@@ -25,14 +25,27 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.santacruz.modern.i18n.*
 import com.santacruz.modern.ui.*
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class ReceiptPdfTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val effectDispatcher = StandardTestDispatcher()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>(effectContext = effectDispatcher)
+    @Before fun queueRecompositionOnMain() {
+        // IO snapshot notifications must not resume Compose 1.7 on their worker thread.
+        // Espresso polls this on main, including work with no pending frame awaiter.
+        compose.registerIdlingResource(object : IdlingResource {
+            override val isIdleNow: Boolean
+                get() { effectDispatcher.scheduler.runCurrent(); return true }
+        })
+    }
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun spanish(id: Int) = context.createConfigurationContext(
         android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("es")) }

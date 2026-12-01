@@ -89,5 +89,7 @@ shutil.copyfile(ROOT / 'app/build/outputs/apk/debug/app-debug.apk', folder / 'ca
 shutil.copyfile(ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk', folder / 'test.apk')
 verify_upgrade_test_apk(folder / 'test.apk')
 write(folder / 'fixtures.json', {'sources': sorted(seen), 'candidateSha256': digest(folder / 'candidate.apk'),
+    'testApkSha256': digest(folder / 'test.apk'),
+    'baselineSha256BySource': {source: digest(folder / (source + '.apk')) for source in sorted(seen)},
     'committedVersion': version(), 'fictionalCandidateCode': test_code, 'previousSourceCodes': previous_codes})
 print('Previous-source fixtures built with fictional configuration and a temporary signing key.')

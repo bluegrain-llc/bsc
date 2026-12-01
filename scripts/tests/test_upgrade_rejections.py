@@ -117,7 +117,9 @@ class UpgradeRejectionTest(unittest.TestCase):
             return ''
 
         reasons = [reason for _, reason in rejections.VARIANTS] + ['version', 'version']
-        results = [subprocess.CompletedProcess([], 1, '', reason) for reason in reasons]
+        results = [subprocess.CompletedProcess([], 1, '', reason) for reason in reasons[:4]]
+        results += [subprocess.CompletedProcess([], 0, 'Success', '')]
+        results += [subprocess.CompletedProcess([], 1, '', reason) for reason in reasons[4:]]
         argv = ['test-upgrade.py', '--mode', 'fixture', '--serial', 'emulator-5590', '--baseline-apk', str(baseline),
                 '--candidate-apk', str(self.candidate), '--test-apk', str(test_apk), '--baseline-id', 'previous',
                 '--token-phase', 'PROOF', '--report', str(report), '--rejection-apks', str(self.output)]
@@ -128,8 +130,36 @@ class UpgradeRejectionTest(unittest.TestCase):
                 patch.object(rejections, 'prepare') as prepare:
             runpy.run_path(str(common.ROOT / 'scripts/test-upgrade.py'), run_name='__main__')
         prepare.assert_not_called()
-        self.assertEqual(6, guard.call_count)
+        self.assertEqual(7, guard.call_count)
         self.assertEqual(9, sum('instrument' in command for command in commands))
         evidence = common.read(report)
         self.assertEqual(common.EXPECTED_REJECTIONS, evidence['rejections'])
         self.assertTrue(evidence['uidPreserved'])
+
+
+class UpgradeReplacementDiagnosticsTest(unittest.TestCase):
+    def setUp(self):
+        self.replace = common.module('upgrade_diagnostics_test', 'scripts/test-upgrade.py').replace_candidate
+
+    def test_fictional_failure_retains_bounded_output_without_retry(self):
+        result = subprocess.CompletedProcess([], 1, 'x' * 9000, 'fixture rejection reason')
+        with patch('subprocess.run', return_value=result) as command:
+            with self.assertRaises(RuntimeError) as failure:
+                self.replace(['python', 'update-app.py'], fictional=True)
+        command.assert_called_once()
+        self.assertIn('fixture rejection reason', str(failure.exception))
+        self.assertLess(len(str(failure.exception)), 8100)
+
+    def test_release_failure_withholds_captured_output(self):
+        result = subprocess.CompletedProcess([], 1, 'private stdout', 'private stderr')
+        with patch('subprocess.run', return_value=result):
+            with self.assertRaises(RuntimeError) as failure:
+                self.replace(['python', 'update-app.py'], fictional=False)
+        self.assertNotIn('private stdout', str(failure.exception))
+        self.assertNotIn('private stderr', str(failure.exception))
+        self.assertIn('Private output withheld', str(failure.exception))
+
+    def test_successful_replacement_runs_once(self):
+        with patch('subprocess.run', return_value=subprocess.CompletedProcess([], 0, 'Success', '')) as command:
+            self.replace(['python', 'update-app.py'], fictional=True)
+        command.assert_called_once()

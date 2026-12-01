@@ -381,6 +381,8 @@ This never repeats a started test or accepts a failed
 assertion. Unconfigured historical builds retain Gradle diagnostics; configured
 build output remains withheld. Unexpected updater rejection output is available
 only for verified fictional fixtures, while signed-release output stays private.
+Failed candidate replacements also retain up to 8,000 characters of fictional
+updater output, without retrying installation or weakening verification.
 
 The optional `candidate_rehearsal=true` CI dispatch runs the same twelve-worker
 selection, guest runner, report export and collector against fictional APKs. It

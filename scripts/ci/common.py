@@ -108,9 +108,11 @@ def sdk():
     return Path(os.environ.get('ANDROID_HOME', Path.home() / '.local/share/santacruz-tools/android-sdk'))
 
 
-def gradle(*arguments, root=ROOT):
+def gradle(*arguments, root=ROOT, workers=2):
     # Keep the hosted runner's JVM + compiler + guest within its memory budget.
-    return [root / 'gradlew', '--max-workers=2', '-Dorg.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8',
+    if type(workers) is not int or not 1 <= workers <= 4:
+        raise ValueError('Use one to four Gradle workers.')
+    return [root / 'gradlew', f'--max-workers={workers}', '-Dorg.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8',
         '-Pkotlin.compiler.execution.strategy=in-process', *arguments]
 
 

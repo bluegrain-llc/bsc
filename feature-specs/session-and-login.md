@@ -68,8 +68,10 @@ cannot replay automatically. Secrets remain memory-only; answers are masked even
 on review. The recovery action opens the official password-reset page directly.
 
 Authenticated data and bank tokens remain in memory. Idle expiry uses monotonic
-elapsed time and the bank's timeout. Logout attempts bank revocation once, clears
-local session/challenge/private state even on failure, and reports incomplete
+elapsed time including deep sleep and the bank's timeout. Resuming or interacting
+checks the existing deadline before renewing it; an expired session requires fresh
+login even when its coroutine delay has not run. Logout attempts bank revocation
+once, clears local session/challenge/private state even on failure, and reports incomplete
 remote closure. Late responses cannot resurrect a logged-out session. Saved
 biometric login remains until explicitly removed; uncertainty markers and token
 vaults follow their own recovery contracts. The deferred home token-status
@@ -356,6 +358,7 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 
 #### Test cases
 
+- Resume after deep sleep and first touch cannot renew an expired idle deadline: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:resumeAfterDeepSleepClosesIdlePrivateUiBeforeAnyTouch,firstTouchCannotRenewAnAlreadyExpiredIdleDeadline
 - Repeated identical token session failures close private UI after each fresh login: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:identicalTokenSessionFailuresClosePrivateUiAfterEachLogin
 - SMS opt-in and decline persist across recreation: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:optionalSmsDeclinePersistsWithoutBlockingLogin
 - Registration resumes via biometric re-entry without early accounts or Activity exit: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:registrationReturnsToExplicitBiometricLoginWithoutReusingPassword

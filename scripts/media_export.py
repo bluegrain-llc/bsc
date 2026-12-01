@@ -3,6 +3,11 @@ import json
 import shutil
 
 
+def write_concat(path, clips):
+    """Quote FFmpeg concat paths, including apostrophes in checkout names."""
+    path.write_text(''.join("file '" + str(clip).replace("'", "'\\''") + "'\n" for clip in clips))
+
+
 def publish_media(media, root, manifest, transcripts):
     staging = media.parent
     metadata = [

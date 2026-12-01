@@ -250,6 +250,9 @@
     "StatementsScreenTest#logoutClosesPreviewWithoutReissuingTheDownload",
     "StatementsScreenTest#protectedPdfCanBeSharedWithoutInventingAPreviewOrAskingForBankPassword",
     "StatementsScreenTest#accountEntryLoadsStatementsOnlyWhenOpened",
+    "StatementsScreenTest#unauthorizedStatementCatalogueClosesParentAndKeepsMoneyUncertainty",
+    "StatementsScreenTest#forbiddenStatementDownloadClosesParentWithoutReturningToCachedAccounts",
+    "StatementsScreenTest#previewSessionValidationClosesParentAndDeletesPrivateFiles",
     "TokenContractTranslationTest#translatesOnlyOnTapAndKeepsTheOriginalAvailable",
     "TokenContractTranslationTest#failureLeavesOriginalReadableAndExplicitRetryCanSucceed",
     "TokenContractTranslationTest#canceledLateResultCannotReplaceTheOriginalOrANewTranslation",
@@ -311,10 +314,14 @@
     "ScanRegressionTest#clearingDemoPayeeDisablesTotalBalanceUntilAChoiceIsMade",
     "ScanRegressionTest#deletingTheNewDemoBeneficiaryRemovesItsTransferShortcut",
     "ScanRegressionTest#cancellationBeforeIoDispatchDeletesTheNewStatementDestination",
+    "ScanRegressionTest#whitespaceAroundSavedDemoAccountRetainsExactTransferContinuation",
+    "ScanRegressionTest#earlierProfileSaveCannotConfirmEditsMadeWhilePersistenceWasPending",
     "RecipientShareScreenTest#pendingSaveCompletesAfterTheBankingScreenIsDisposed",
     "RecipientShareScreenTest#requestedQrSnapshotSurvivesActivityRecreation",
     "NativeTokenScreenTest#challengeArrivingWhilePausedLoadsDeliveryMediaAfterResume",
-    "LiveScreenTest#identicalTokenSessionFailuresClosePrivateUiAfterEachLogin"
+    "LiveScreenTest#identicalTokenSessionFailuresClosePrivateUiAfterEachLogin",
+    "LiveScreenTest#resumeAfterDeepSleepClosesIdlePrivateUiBeforeAnyTouch",
+    "LiveScreenTest#firstTouchCannotRenewAnAlreadyExpiredIdleDeadline"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

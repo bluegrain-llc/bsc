@@ -140,7 +140,8 @@ import kotlinx.serialization.json.jsonPrimitive
 fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankClient = ::createLiveClient,
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
     scannerFactory: ((Context) -> RecipientScanner)? = null,
-    tokenStoreFactory: (Context) -> com.santacruz.modern.security.TokenStore = { com.santacruz.modern.security.EncryptedTokenStore(it) }) {
+    tokenStoreFactory: (Context) -> com.santacruz.modern.security.TokenStore = { com.santacruz.modern.security.EncryptedTokenStore(it) },
+    elapsedRealtimeMillis: () -> Long = SystemClock::elapsedRealtime) {
     val context = LocalContext.current
     val setup = remember(context.applicationContext, clientFactory) { runCatching { clientFactory(context.applicationContext) } }
     val sharedFactory: (Context) -> MobileBankClient = remember(setup) { { setup.getOrThrow() } }
@@ -176,7 +177,8 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
         LocalNativeTokenRevision provides tokenRevision, LocalTokenPresence provides localTokenPresence, LocalTokenStore provides tokenStore) {
         androidx.compose.runtime.CompositionLocalProvider(LocalSmsFlowVisible provides !tokenOpen) {
         LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory, tokenLoginRequest, verificationVisible = !tokenOpen,
-            tokenSessionFailure = tokenSessionFailure, tokenSettingsReturnRequest = tokenSettingsReturnRequest) { success ->
+            tokenSessionFailure = tokenSessionFailure, tokenSettingsReturnRequest = tokenSettingsReturnRequest,
+            elapsedRealtimeMillis = elapsedRealtimeMillis) { success ->
             if (returnToToken && success) tokenOpen = true
             if (!success && tokenOpen) { tokenOpen = false; tokenRevision++ }
             returnToToken = false
@@ -201,6 +203,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     scannerFactory: ((Context) -> RecipientScanner)? = null,
     tokenLoginRequest: Int = 0, verificationVisible: Boolean = true, tokenSessionFailure: Pair<Int, CharSequence>? = null,
     tokenSettingsReturnRequest: Int = 0,
+    elapsedRealtimeMillis: () -> Long = SystemClock::elapsedRealtime,
     onTokenLoginFinished: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val smsConsent = LocalSmsConsent.current
@@ -305,8 +308,9 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     var terminationMessage by remember { mutableStateOf<CharSequence?>(null) }
     var sessionNotice by remember { mutableStateOf<CharSequence?>(null) }
     var exitAfterNoticeAck by remember { mutableStateOf(false) }
-    var lastInteraction by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
+    var lastInteraction by remember { mutableStateOf(elapsedRealtimeMillis()) }
     var sessionTimeoutMillis by remember { mutableStateOf(5 * 60_000L) }
+    val sessionActive = authenticated || challenge != null || devicePending != null || loginSetup != null
 
     fun restoreSavedLoginForm() {
         savedAccess = savedLogin.hasSavedCredentials()
@@ -391,6 +395,15 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
 
     fun exitSession() = closeSession(exit = true)
 
+    fun expireIdleSession(): Boolean {
+        if (terminating) return true
+        if (!sessionActive) return false
+        val elapsed = elapsedRealtimeMillis() - lastInteraction
+        if (elapsed >= 0L && elapsed < sessionTimeoutMillis) return false
+        closeSession(exit = false, message = message(R.string.msg_your_session_was_closed_due_to_inactivity_log_in))
+        return true
+    }
+
     fun openHistoryReceipt(transaction: Transaction, account: Account) {
         val bank = client ?: return
         val session = try { bank.receiptSession() } catch (failure: Exception) {
@@ -410,9 +423,9 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 
     fun perform(label: CharSequence = message(R.string.msg_consulting_the_bank), readRetry: (() -> Unit)? = null, action: suspend (MobileBankClient) -> Unit) {
-        if (busy || terminating || client == null) return
+        if (busy || terminating || client == null || expireIdleSession()) return
         focus.clearFocus()
-        lastInteraction = SystemClock.elapsedRealtime()
+        lastInteraction = elapsedRealtimeMillis()
         busyLabel = label
         busy = true
         error = null
@@ -587,7 +600,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         .getOrNull()?.takeIf { it > 0 }
                 }
                 sessionTimeoutMillis = (bankTimeout ?: 5 * 60_000L).coerceAtMost(120 * 60_000L)
-                lastInteraction = SystemClock.elapsedRealtime()
+                lastInteraction = elapsedRealtimeMillis()
                 authenticated = true
                 username = ""
                 challenge = null
@@ -921,12 +934,18 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             exitRequested = false
         }
     }
-    val sessionActive = authenticated || challenge != null || devicePending != null || loginSetup != null
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, sessionActive, sessionTimeoutMillis) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) expireIdleSession()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(sessionActive, lastInteraction, sessionTimeoutMillis) {
-        if (sessionActive) {
-            val remaining = sessionTimeoutMillis - (SystemClock.elapsedRealtime() - lastInteraction)
+        while (sessionActive && !expireIdleSession()) {
+            val remaining = sessionTimeoutMillis - (elapsedRealtimeMillis() - lastInteraction)
             delay(remaining.coerceAtLeast(0L))
-            closeSession(exit = false, message = message(R.string.msg_your_session_was_closed_due_to_inactivity_log_in))
         }
     }
     BackHandler { navigateBack() }
@@ -994,7 +1013,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     val interactionModifier = Modifier.pointerInput(sessionActive) {
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false)
-            if (sessionActive) lastInteraction = SystemClock.elapsedRealtime()
+            if (sessionActive && !expireIdleSession()) lastInteraction = elapsedRealtimeMillis()
         }
     }
     if (cardOperation != null && authenticated && client != null && !terminating) {
@@ -1006,7 +1025,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
     if (statementsAccount != null && authenticated && client != null && !terminating) {
         Box(Modifier.fillMaxSize().then(interactionModifier)) {
-            LiveStatementsScreen(client, statementsAccount!!, onBack = { statementsAccount = null })
+            LiveStatementsScreen(client, statementsAccount!!, onBack = { statementsAccount = null },
+                onSessionFailure = { closeSession(exit = false, message = liveError(it)) })
         }
         return
     }
@@ -1675,7 +1695,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 }
 
-private fun isSessionFailure(failure: Exception): Boolean = failure is BankApiException &&
+internal fun isSessionFailure(failure: Exception): Boolean = failure is BankApiException &&
     failure.code in setOf("SESSION_EXPIRED", "SESSION_CLOSED", "LOGIN_REQUIRED", "NO_CHALLENGE", "NO_LOGIN", "SETUP_UNKNOWN", "SETUP_REJECTED")
 
 private data class LiveHistorySnapshot(

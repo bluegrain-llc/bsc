@@ -44,8 +44,11 @@ debit twice. Persistence failure leaves prior memory/storage state and the retry
 identity intact. Overflow and invalid state fail visibly.
 
 Beneficiary add/delete and profile edits validate and persist locally; deleting a
-recipient does not erase historical receipts. Normal demo logout retains fictional
-state. Confirmed reset restores deterministic fixtures. Corrupt serialization or
+recipient does not erase historical receipts. A successful add keeps transfer
+continuation for the trimmed persisted account number. Profile fields remain
+editable during saving; completion confirms only the submitted edit revision,
+so later unsaved edits never display a saved confirmation. Normal demo logout
+retains fictional state. Confirmed reset restores deterministic fixtures. Corrupt serialization or
 semantically inconsistent stored state is reported, never silently overwritten
 with new fixtures; explicit reset is the recovery action.
 
@@ -146,6 +149,7 @@ Verify explicit test authorization, persistence and entry-mode isolation on an e
 #### Test cases
 
 - Multiple Activity ViewModels preserve committed transfers, cleared payment choices disable amount shortcuts, and deleted recipients lose continuation: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:staleDemoViewModelCannotOverwriteAnotherActivitysTransfer,clearingDemoPayeeDisablesTotalBalanceUntilAChoiceIsMade,deletingTheNewDemoBeneficiaryRemovesItsTransferShortcut
+- Trimmed beneficiary numbers retain exact transfer continuation, and an earlier profile save cannot confirm edits made while persistence was pending: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:whitespaceAroundSavedDemoAccountRetainsExactTransferContinuation,earlierProfileSaveCannotConfirmEditsMadeWhilePersistenceWasPending
 - Demo transfers require correct authorization and persist exactly once across restart: app/src/androidTest/java/com/santacruz/modern/BankingFlowTest.kt:transferRequiresCorrectAuthorizationAndPersistsOnceAcrossActivityRestart
 - Payment review/invalid amounts do not debit: app/src/androidTest/java/com/santacruz/modern/BankingFlowTest.kt:servicePaymentReviewDoesNotDebitUntilConfirmed,invalidAmountKeepsFormAndBalanceIntact
 - Normal accepted launch ignores stored demo entry: app/src/androidTest/java/com/santacruz/modern/FirstUseNoticeTest.kt:acceptedLaunchIgnoresPersistedDemoSessionAndShowsRealLogin

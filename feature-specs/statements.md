@@ -22,7 +22,11 @@ retain the bank calendar day; timestamps resolve in America/Santo_Domingo before
 date serialization. Downloads retain bank-only signed HTTPS transport, reject
 redirects and bound PDF bytes to 16 MiB. HTML/JSON errors, renewed challenges,
 truncation and oversized bodies cannot become PDFs. Late/canceled reads cannot
-create a preview or write to a destination.
+create a preview or write to a destination. Recognized session failures from
+catalogues, PDF downloads, save/share validation or preview checks close the
+parent banking session, remove private preview files and cached accounts/history,
+and show the actual session feedback. Durable money uncertainty remains guarded;
+Back cannot restore private data after closure.
 
 The native viewer renders one page at a time off the UI thread with bounded
 bitmaps, previous/next controls and zoom; backgrounding hides the image. Protected
@@ -129,6 +133,7 @@ the other save tests inject picker results and destinations.
 #### Test cases
 
 - Cancellation before IO dispatch cleans the provider-created destination: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:cancellationBeforeIoDispatchDeletesTheNewStatementDestination
+- Catalogue HTTP 401, PDF HTTP 403 and preview session validation close the parent, clean previews and preserve money uncertainty: app/src/androidTest/java/com/santacruz/modern/StatementsScreenTest.kt:unauthorizedStatementCatalogueClosesParentAndKeepsMoneyUncertainty,forbiddenStatementDownloadClosesParentWithoutReturningToCachedAccounts,previewSessionValidationClosesParentAndDeletesPrivateFiles
 - Listing defers downloads and viewing/sharing preserves original content: app/src/androidTest/java/com/santacruz/modern/StatementsScreenTest.kt:listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf,accountEntryLoadsStatementsOnlyWhenOpened,logoutClosesPreviewWithoutReissuingTheDownload
 - Private/protected/damaged preview behavior remains explicit: app/src/androidTest/java/com/santacruz/modern/StatementPdfTest.kt:previewIsPrivateAndOnlyExplicitExportPreservesOriginalBankBytes,damagedPdfDoesNotLeaveAPreviewFile,passwordProtectedPdfIsRetainedForExplicitExport
 - Batch saving waits for folder choice, preserves bytes/names and retains partial results: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:bulkSelectionDoesNotDownloadUntilFolderChosenAndKeepsExactBytesAndNames,canceledFolderPickerDoesNotDownloadAndRefreshClearsChecks,partialFailureRetainsCompletedFilesAndRemainingSelection

@@ -19,7 +19,10 @@ account type and currency from the same selected service may fill missing fields
 The registration ID never substitutes for a contract; returned balance identity
 wins, and unresolved contracts still block quoting. Card payments retain the number/type/currency of the
 bank-offered card context instead of replacing them with balance metadata.
-Reward points are not monetary funding accounts.
+Reward points are not monetary funding accounts. Same-account rejection for own
+and same-bank transfers compares the actual destination account, never its
+registration ID. Identical account digits at another bank or in a service
+registration do not establish that the destination is the source account.
 
 Bank-calculated electronic tax may contain fractional minor units. Validate it
 as a finite, nonnegative decimal within the existing monetary range and preserve
@@ -621,6 +624,8 @@ Validate exact amount parsing before any banking request.
 Verify raw selections, balances, quotes, exact submission and durable uncertainty.
 
 #### Test cases
+
+- Registration-ID collisions do not block different destinations; actual same-bank accounts are rejected and equal numbers at another bank remain distinct: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:registrationIdCollisionDoesNotReplaceTheDestinationAccount,actualSameBankDestinationIsRejectedEvenWithAnotherRegistrationId,anotherBanksAccountNumberMayEqualTheSourceNumber
 
 - Context/balance inputs remain bank-owned and forged selections fail before network: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:loadsExactBankContextsWithoutInventingRecipients,paymentBalanceIsRequiredAndContextRefreshInvalidatesOldBalance,rejectsUnloadedOrReconstructedBankSelectionsBeforeNetworkCalls
 - Card and service balance lookups retain their distinct destination contracts: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:cardBalanceQueriesContextIdentifierAndPaymentRetainsContextRecipient,serviceBalanceFlattensOriginalSectionsAndUsesBankResolvedTargetAndCompany,malformedServiceBalanceReportsOnlySchemaFieldAndNeverStartsPayment,registeredServiceUsesExplicitContextContractWhenBalanceOmitsIdentity,balanceContractAliasesTakePriorityOverRegisteredMetadata,resolvedBalanceIdentityWinsOverRegisteredContextMetadata

@@ -22,6 +22,8 @@ import java.io.File
 internal class StatementFakeBank(val productType: String = "SAVINGS", val protected: Boolean = false) : BankTransport {
     val calls = mutableListOf<BankRequest>()
     var periods = """[{"DateStart":"2026-09-01","DateEnd":"2026-09-30","ExportStatement":true},{"DateStart":"2026-08-01","DateEnd":"2026-08-31","ExportStatement":false}]"""
+    var catalogueStatus: Int? = null
+    var pdfStatus: Int? = null
 
     override suspend fun execute(request: BankRequest): BankHttpResponse {
         calls += request
@@ -32,8 +34,9 @@ internal class StatementFakeBank(val productType: String = "SAVINGS", val protec
             url.endsWith("initAnonymous") -> ok("""{"Code":"0000","Data":{"Token":"fake-public"}}""")
             url.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true}}""")
             url.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"001234","accountCurrency":"DOP","accountType":"$productType","alias":"Cuenta ficticia","availableBalance":100}]""")
-            url.contains("StatementDates") -> ok(periods)
-            url.contains("getAccountStatementDownloadFile") -> BankHttpResponse(200, "", statementFixture(protected), "application/pdf")
+            url.contains("StatementDates") -> catalogueStatus?.let { BankHttpResponse(it, "{}") } ?: ok(periods)
+            url.contains("getAccountStatementDownloadFile") -> pdfStatus?.let { BankHttpResponse(it, "{}") }
+                ?: BankHttpResponse(200, "", statementFixture(protected), "application/pdf")
             url.contains("getMyAccountsPayees") || url.contains("getAccountsThirdPartyPayees") || url.contains("getInterbankingPayees") -> ok("""{"Accounts":[],"Payees":[]}""")
             url.endsWith("creditcardsforactivateblock") -> ok("""{"CreditCards":[]}""")
             url.endsWith("getVisaCreditCards") || url.endsWith("getCardListNonUI") -> ok("[]")
@@ -52,6 +55,67 @@ class StatementsScreenTest {
     private fun load(bank: StatementFakeBank): Pair<MobileBankClient, Account> {
         val client = bank.client()
         return client to runBlocking { client.login("fake-user", "fake-password"); client.accounts().single() }
+    }
+    private fun openParentStatements(bank: StatementFakeBank): MobileBankClient {
+        val client = bank.client()
+        val noLogin = object : SavedLogin {
+            override fun available() = false
+            override fun hasSavedCredentials() = false
+            override fun save(credentials: BankCredentials, onSaved: () -> Unit, onError: (CharSequence) -> Unit) = Unit
+            override fun unlock(onCredentials: (BankCredentials) -> Unit, onError: (CharSequence) -> Unit) = Unit
+            override fun forget() = Unit
+            override fun cancel() = Unit
+        }
+        compose.setContent { SpanishTestTheme { LiveBankScreen({}, { client }, { noLogin }) } }
+        openFixtureLogin(compose)
+        compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
+        compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        waitFor("live-accounts")
+        compose.onNodeWithText("Cuenta ficticia").performScrollTo().performClick()
+        waitFor("live-account-actions")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("live-statements-entry"))
+        compose.onNodeWithTag("live-statements-entry").performClick()
+        return client
+    }
+    private fun assertParentClosed() {
+        waitFor("live-login-entry")
+        compose.onNodeWithTag("live-accounts").assertDoesNotExist()
+        compose.onNodeWithTag("live-account-actions").assertDoesNotExist()
+        compose.onNodeWithText("Cuenta ficticia").assertDoesNotExist()
+        assertTrue(File(context.cacheDir, "statement-previews").listFiles().orEmpty().isEmpty())
+    }
+    @Test fun unauthorizedStatementCatalogueClosesParentAndKeepsMoneyUncertainty() {
+        val guard = PersistentSubmissionGuard(context)
+        guard.acknowledgeReconciled(); guard.begin()
+        try {
+            val bank = StatementFakeBank().apply { catalogueStatus = 401 }
+            openParentStatements(bank)
+            assertParentClosed()
+            compose.onNodeWithText("La sesión del banco expiró. Vuelve a iniciar sesión.", substring = true).assertExists()
+            assertTrue(guard.isOutstanding())
+            assertEquals(1, bank.calls.count { it.url.contains("StatementDates") })
+        } finally { guard.acknowledgeReconciled() }
+    }
+    @Test fun forbiddenStatementDownloadClosesParentWithoutReturningToCachedAccounts() {
+        val bank = StatementFakeBank().apply { pdfStatus = 403 }
+        openParentStatements(bank)
+        waitFor("statement-period-0")
+        compose.onNodeWithTag("statement-period-0").performScrollTo().performClick()
+        assertParentClosed()
+        compose.onNodeWithText("La sesión del banco expiró. Vuelve a iniciar sesión.", substring = true).assertExists()
+        assertEquals(1, bank.calls.count { it.responseType == BankResponseType.PDF })
+    }
+    @Test fun previewSessionValidationClosesParentAndDeletesPrivateFiles() {
+        val bank = StatementFakeBank()
+        val client = openParentStatements(bank)
+        waitFor("statement-period-0")
+        compose.onNodeWithTag("statement-period-0").performScrollTo().performClick()
+        waitFor("statement-viewer")
+        compose.runOnIdle { client.clearSession() }
+        assertParentClosed()
+        assertEquals(1, bank.calls.count { it.responseType == BankResponseType.PDF })
     }
     @Test fun listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf() {
         val bank = StatementFakeBank(); val (client, account) = load(bank)

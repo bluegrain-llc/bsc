@@ -26,6 +26,23 @@ concurrency:
   # Pinned release compatibility calls finish even when main advances.
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      extended: ${{ steps.coverage.outputs.extended }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          persist-credentials: false
+      - id: coverage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_EVENT: ${{ github.event_name }}
+          EXTENDED_REQUEST: ${{ inputs.extended }}
+          SOURCE_SHA: ${{ inputs.source || github.sha }}
+        run: python3 scripts/ci/coverage.py
   static-checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -111,13 +128,13 @@ jobs:
             app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             app/build/outputs/apk/ci-debug-apks.json
   android:
-    needs: build-tests
+    needs: [build-tests, coverage]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended) && '[26,35,36]' || '[35]') }}
+        api: ${{ fromJSON((needs.coverage.outputs.extended == 'true') && '[26,35,36]' || '[35]') }}
         suite: [offline]
         shard: [0, 1, 2, 3]
     steps:
@@ -332,13 +349,13 @@ jobs:
           if-no-files-found: error
           path: ${{ runner.temp }}/fixtures/fixtures.json
   upgrades:
-    needs: fixtures
+    needs: [fixtures, coverage]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON((github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended) && '[26,35,36]' || '[35]') }}
+        api: ${{ fromJSON((needs.coverage.outputs.extended == 'true') && '[26,35,36]' || '[35]') }}
         shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -419,8 +436,8 @@ jobs:
           if-no-files-found: error
           path: artifacts/rehearsal/*.json
   pages16k:
-    needs: build-tests
-    if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended
+    needs: [build-tests, coverage]
+    if: needs.coverage.outputs.extended == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -458,7 +475,7 @@ jobs:
             app/build/outputs/androidTest-results/
   gate:
     if: always()
-    needs: [static-checks, checks, build-tests, android, fixtures, upgrades, pages16k, candidate-rehearsal]
+    needs: [coverage, static-checks, checks, build-tests, android, fixtures, upgrades, pages16k, candidate-rehearsal]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -468,6 +485,7 @@ jobs:
           persist-credentials: false
       - env:
           STATIC: ${{ needs.static-checks.result }}
+          COVERAGE: ${{ needs.coverage.result }}
           CHECKS: ${{ needs.checks.result }}
           BUILDS: ${{ needs.build-tests.result }}
           ANDROID: ${{ needs.android.result }}
@@ -476,9 +494,9 @@ jobs:
           PAGES: ${{ needs.pages16k.result }}
           REHEARSAL: ${{ needs.candidate-rehearsal.result }}
           REHEARSAL_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal }}
-          EXTENDED: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
+          EXTENDED: ${{ needs.coverage.outputs.extended == 'true' }}
         run: |
-          [[ "$STATIC" == success && "$CHECKS" == success && "$BUILDS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
+          [[ "$STATIC" == success && "$COVERAGE" == success && "$CHECKS" == success && "$BUILDS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
           if [[ "$EXTENDED" == true ]]; then [[ "$PAGES" == success ]]; else [[ "$PAGES" == skipped ]]; fi
           if [[ "$REHEARSAL_REQUESTED" == true ]]; then [[ "$REHEARSAL" == success ]]; else [[ "$REHEARSAL" == skipped ]]; fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -491,7 +509,7 @@ jobs:
           path: artifacts/fixture-reports
       - name: Require complete current-run upgrade evidence
         env:
-          EXTENDED: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
+          EXTENDED: ${{ needs.coverage.outputs.extended == 'true' }}
         run: |
           apis=(35)
           if [[ "$EXTENDED" == true ]]; then apis=(26 35 36); fi

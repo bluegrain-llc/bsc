@@ -646,7 +646,22 @@ class LanguageIntegrationTest {
     }
     private fun assertHomeRegionGeometry(sample: String) {
         compose.waitForIdle()
-        fun bounds(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val actionTags = listOf("live-login-entry") +
+            if (compose.onAllNodesWithTag("live-use-another-account").fetchSemanticsNodes().isNotEmpty()) listOf("live-use-another-account") else emptyList()
+        val tags = listOf("live-home-regions", "live-welcome", "live-home-actions", "live-home-supporting") + actionTags
+        val nodes = tags.associateWith { compose.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode() }
+        // Scroll/layout can advance between test queries. Sample every region in one main-thread callback.
+        val measured = compose.runOnIdle {
+            nodes.mapValues { (_, node) ->
+                with(node.layoutInfo.density) {
+                    val position = node.positionInRoot
+                    val size = node.size
+                    androidx.compose.ui.unit.DpRect(position.x.toDp(), position.y.toDp(),
+                        (position.x + size.width).toDp(), (position.y + size.height).toDp())
+                }
+            }
+        }
+        fun bounds(tag: String) = measured.getValue(tag)
         val region = bounds("live-home-regions")
         val welcome = bounds("live-welcome")
         val actions = bounds("live-home-actions")
@@ -659,8 +674,6 @@ class LanguageIntegrationTest {
         if (idealTop >= welcome.bottom.value + 24f && idealTop + (actions.bottom.value - actions.top.value) <= supporting.top.value - 24f) {
             assertEquals("Complete action group is not centered: $sample", idealTop, actions.top.value, 1f)
         }
-        val actionTags = listOf("live-login-entry") +
-            if (compose.onAllNodesWithTag("live-use-another-account").fetchSemanticsNodes().isNotEmpty()) listOf("live-use-another-account") else emptyList()
         for (tag in actionTags) {
             assertTrue("Short touch target $tag: $sample", (bounds(tag).bottom.value - bounds(tag).top.value) >= 47.9f)
         }

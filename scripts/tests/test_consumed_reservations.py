@@ -27,6 +27,9 @@ class ConsumedReservationTest(unittest.TestCase):
         self.job = dict(id=4, run_id=2, run_attempt=3, head_sha='a' * 40, name='candidate',
                         status='completed', conclusion='failure')
         self.source = dict(encoding='base64', content=base64.b64encode(json.dumps(self.entry['version']).encode()).decode())
+        # These scenarios precede consumed code 49, independently of later shipped baselines.
+        self.policy = dict(ownerBuildFloor=48, baselines=[dict(versionCode=48,
+            releaseTag='upgrade-baselines', asset='previous.apk')])
 
     def verify(self, record=None, attempt=None, job=None, source=None):
         with patch.object(release, 'check_tag') as tag, patch.object(release, 'api',
@@ -102,6 +105,7 @@ class ConsumedReservationTest(unittest.TestCase):
     def test_reconciled_empty_reservation_advances_floor_but_never_downloads_or_rebuilds_it(self):
         for code, error in [(49, 'permanently consumed'), (48, 'already used'), (50, 'Private release secrets')]:
             with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
+                    patch.object(release, 'policy', return_value=self.policy), \
                     patch.object(release, 'run', side_effect=['a' * 40, '']), \
                     patch.object(release, 'version', return_value=dict(versionName='1.12.21', versionCode=code)), \
                     patch.object(release, 'consumed_versions', return_value=[self.entry]), \
@@ -114,11 +118,12 @@ class ConsumedReservationTest(unittest.TestCase):
 
     def test_signing_preflight_failure_cannot_reserve_a_tag_or_draft(self):
         retained = dict(tag_name='upgrade-baselines', draft=True,
-                        assets=[dict(name=b['asset']) for b in release.policy()['baselines']])
+                        assets=[dict(name=b['asset']) for b in self.policy['baselines']])
         env = dict(GITHUB_RUN_ID='42', BSC_DISTRIBUTION_KEYSTORE_BASE64='a2V5',
                    BSC_DISTRIBUTION_STORE_PASSWORD='fictional', BSC_DISTRIBUTION_KEY_PASSWORD='fictional',
                    BSC_SIDELOAD_INTEGRATION_JSON=json.dumps(dict(appId='fixture', signingSecret='fixture')))
         with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
+                patch.object(release, 'policy', return_value=self.policy), \
                 patch.object(release, 'run', side_effect=['a' * 40, '']), \
                 patch.object(release, 'version', return_value=dict(versionName='1.12.21', versionCode=50)), \
                 patch.object(release, 'consumed_versions', return_value=[]), patch.object(release, 'pages', return_value=[]), \

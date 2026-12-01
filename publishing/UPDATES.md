@@ -343,8 +343,12 @@ retains successful workers without repeating the complete matrix. Collection sti
 requires all 96 reports for the same run and exact archived APK hashes; evidence
 from a different run or changed APK cannot complete a retry.
 
-Guest boot probes may time out individually within the existing five-minute boot
-deadline. This never restarts a guest, repeats a started test or accepts a failed
+Guest boot probes may time out individually within one five-minute startup
+deadline. The first boot attempt is bounded to two minutes; a boot failure may
+restart the disposable guest once with wiped data, only before installing any APK.
+Both attempts share the original deadline, and failed-attempt diagnostics are
+retained in the CI log. A failed transport must disappear before replacement.
+This never repeats a started test or accepts a failed
 assertion. Unconfigured historical builds retain Gradle diagnostics; configured
 build output remains withheld. Unexpected updater rejection output is available
 only for verified fictional fixtures, while signed-release output stays private.

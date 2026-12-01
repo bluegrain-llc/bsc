@@ -3,7 +3,7 @@
 import argparse,json,math,subprocess,tempfile,shutil,hashlib
 from pathlib import Path
 from translation_catalog import load_catalog
-from media_export import publish_media
+from media_export import publish_media, write_concat
 p=argparse.ArgumentParser();p.add_argument('--captures',type=Path,action='append',required=True);p.add_argument('--chapter',action='append');p.add_argument('--captions-only',action='store_true');a=p.parse_args()
 ROOT=Path(__file__).resolve().parents[1];MEDIA=ROOT/'docs/media';MEDIA.mkdir(parents=True,exist_ok=True)
 scene_captions=load_catalog(ROOT/'src/scene-captions.json')['languages']
@@ -21,7 +21,7 @@ for folder in a.captures:
  for metadata in sorted(folder.glob('*/complete.json')):
   info=json.loads(metadata.read_text());assert info['passed'] and info['fictional'] and info['nativeTapOverlay'] and info.get('inputMarkerVersion')==2 and info.get('storyboardRevision')==policy['revision'] and info.get('recordingMode')=='recording' and info.get('smsPreference')=='SMS' and info.get('manualBankSmsTyping') is False and (info['chapter']=='first-use' or info.get('smsAssistanceEnabled') is True), 'Capture requires synchronized input markers'
   approved[(info['chapter'],info['scenario'])]=(metadata.parent,info)
-def run(*args):subprocess.run(list(args),check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+def run(*args,cwd=None):subprocess.run(list(args),cwd=cwd,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
 def probe(path):return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(path)]))
 def align_first_ring(path,events,epoch):
  taps=[e for e in events if e['type']=='tap']
@@ -118,23 +118,22 @@ def vtt(id,duration,events):
 
 manifest=json.loads((ROOT/'src/media.json').read_text()) if a.chapter and (ROOT/'src/media.json').exists() else {}
 SOURCE_COMMIT='5587f6acc142ddc7e3b0e80f37ace6bf06a6cb67'
-if a.captions_only:
- provenance_path=MEDIA/'provenance.json'
- provenance=json.loads(provenance_path.read_text());provenance['sourceCommit']=SOURCE_COMMIT
- provenance_path.write_text(json.dumps(provenance,indent=2)+'\n')
- manifest=json.loads((ROOT/'src/media.json').read_text())
- for id in requested + ([] if a.chapter else ['overview']):
-  events=json.loads((MEDIA/'events'/f'{id}.json').read_text())['events']
-  vtt(id,manifest[id]['duration'],events)
- (ROOT/'src/transcripts.json').write_text(json.dumps({'languages':transcripts},ensure_ascii=False,indent=2)+'\n')
- print('Scene-timed captions and matching transcripts refreshed.')
- raise SystemExit(0)
-
 with tempfile.TemporaryDirectory(prefix='.bsc-media-',dir=ROOT) as temp:
  temp=Path(temp)
  published_media=MEDIA
  MEDIA=temp/'media'
  shutil.copytree(published_media,MEDIA)
+ if a.captions_only:
+  provenance_path=MEDIA/'provenance.json'
+  provenance=json.loads(provenance_path.read_text());provenance['sourceCommit']=SOURCE_COMMIT
+  provenance_path.write_text(json.dumps(provenance,indent=2)+'\n')
+  manifest=json.loads((ROOT/'src/media.json').read_text())
+  for id in requested + ([] if a.chapter else ['overview']):
+   events=json.loads((MEDIA/'events'/f'{id}.json').read_text())['events']
+   vtt(id,manifest[id]['duration'],events)
+  publish_media(MEDIA,ROOT,manifest,transcripts)
+  print('Scene-timed captions and matching transcripts refreshed.')
+  raise SystemExit(0)
  for id in requested:
   selections=[(key,pair) for key,pair in sorted(approved.items()) if key[0]==id]
   assert [key[1] for key,pair in selections]==list(range(1,expected[id]+1)), 'Missing scripted scene for '+id
@@ -183,11 +182,11 @@ with tempfile.TemporaryDirectory(prefix='.bsc-media-',dir=ROOT) as temp:
      if pos in names and cue not in featured:featured[cue]=names[pos]
    sources.append({'test':info['test'],'emulator':info['emulator'],'passed':True,'scenario':index,'scriptSha256':info['scriptSha256'],'smsPreference':info['smsPreference'],'smsAssistanceEnabled':info.get('smsAssistanceEnabled',False),'captureBuildSha256':info.get('captureBuildSha256'),'smsAutofillEvents':info['smsAutofillEvents'],'requiresSmsAutofill':info['requiresSmsAutofill'],'loginInputEvents':info.get('loginInputEvents'),'recordingMode':info.get('recordingMode'),'firstNativeRingVideoTime':first_ring,'eventAlignmentOffset':round(alignment,3),'trimStart':round(start,3),'duration':round(actual_duration,3)})
    offset+=actual_duration
-  concat=temp/f'{id}.txt';concat.write_text(''.join("file '"+str(c)+"'\n" for c in clips))
+  concat=temp/f'{id}.txt';write_concat(concat,clips)
   target=MEDIA/f'{id}.mp4'
   touch_overlay=temp/f'{id}-touches.ass';write_touch_overlay(touch_overlay,events)
   # A short chapter holds its real final frame to remain readable for at least30s.
-  run('ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(concat),'-vf',f'tpad=stop_mode=clone:stop_duration=30,ass={touch_overlay}','-t',str(max(30,offset)),'-an','-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',str(target))
+  run('ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(concat),'-vf',f'tpad=stop_mode=clone:stop_duration=30,ass={touch_overlay.name}','-t',str(max(30,offset)),'-an','-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-movflags','+faststart',str(target),cwd=temp)
   duration=probe(target);poster=MEDIA/f'{id}.jpg';shutil.copy2(MEDIA/shots[min(1,len(shots)-1)],poster)
   (MEDIA/'events').mkdir(exist_ok=True);(MEDIA/'events'/f'{id}.json').write_text(json.dumps({'coordinateSpace':{'width':540,'height':1200},'timing':'Epoch events retained; MP4 offsets aligned to the first observed native ring at30fps. Android records each actual input and native marker. A persistent one-second overlay follows those same events across native window handoffs.','events':events},indent=2)+'\n')
   manifest[id]={'duration':round(duration,3),'durationLabel':f'{int(duration)//60}:{int(duration)%60:02d}','screenshots':shots,'featuredFrames':featured,'sources':sources,'fictional':True,'nativeTapOverlay':True,'persistentFinalMarkers':True,'storyboardRevision':policy['revision'],'smsPreference':'SMS','scriptSha256':script_hash,'assetRevision':hashlib.sha256((MEDIA/f'{id}.mp4').read_bytes()).hexdigest()[:12]}
@@ -226,7 +225,7 @@ with tempfile.TemporaryDirectory(prefix='.bsc-media-',dir=ROOT) as temp:
    for event in chapter_events:
     if start<=event['timeSeconds']<start+actual:overview_events.append(dict(event,timeSeconds=round(event['timeSeconds']-start+position,3),sourceChapter=id))
    overview.append(clip)
-  concat=temp/'overview.txt';concat.write_text(''.join("file '"+str(c)+"'\n" for c in overview))
+  concat=temp/'overview.txt';write_concat(concat,overview)
   run('ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(concat),'-c','copy','-movflags','+faststart',str(MEDIA/'overview.mp4'))
   (MEDIA/'events/overview.json').write_text(json.dumps({'coordinateSpace':{'width':540,'height':1200},'events':overview_events},indent=2)+'\n')
   duration=probe(MEDIA/'overview.mp4');poster=manifest['transfers'].get('featuredFrames',{}).get('sms-filled','login.jpg');shutil.copy2(MEDIA/poster,MEDIA/'overview.jpg')

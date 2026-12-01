@@ -602,7 +602,8 @@ class LivePaymentService internal constructor(
         if (isRewardAccount(draft.source)) throw BankApiException("UNSUPPORTED_FUNDING", message(R.string.msg_payment_with_points_requires_the_bank_s_official_channel))
         val recipient = recipient(draft)
         if (draft.source.currency.isBlank() || recipient.currency.isBlank() || recipient.type.isBlank()) throw invalidLiveResponse()
-        if (numericId(JsonPrimitive(draft.source.number), "INPUT_SOURCE") == numericId(JsonPrimitive(draft.payee.number), "INPUT_PAYEE_ID")) {
+        if (draft.kind in setOf(LiveTransferKind.OWN, LiveTransferKind.SAME_BANK) &&
+            numericId(JsonPrimitive(draft.source.number), "INPUT_SOURCE") == numericId(recipient.number, "INPUT_PAYEE_NUMBER")) {
             throw BankApiException("SAME_ACCOUNT", message(R.string.msg_the_source_and_destination_account_must_be_different))
         }
         try { LocalDate.parse(draft.transactionDate, DateTimeFormatter.ofPattern("yyyy/MM/dd")) }

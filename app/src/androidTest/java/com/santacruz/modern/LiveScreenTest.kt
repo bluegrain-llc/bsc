@@ -158,13 +158,13 @@ class LiveScreenTest {
         }
         private fun ok(body: String) = BankHttpResponse(200, body)
     }
-    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null, smsConsent: com.santacruz.modern.ui.SmsConsentSession? = null, openLogin: Boolean = true, tokenStore: com.santacruz.modern.security.TokenStore = NativeTokenScreenTest.Store(), monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000L }) {
+    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null, smsConsent: com.santacruz.modern.ui.SmsConsentSession? = null, openLogin: Boolean = true, tokenStore: com.santacruz.modern.security.TokenStore = NativeTokenScreenTest.Store(), monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000L }, elapsedRealtimeMillis: () -> Long = android.os.SystemClock::elapsedRealtime) {
         val client = MobileBankClient(ClientSigningConfiguration("test-app", "test-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android", "15"), bank, monotonicMillis = monotonicMillis)
         compose.setContent { androidx.compose.runtime.CompositionLocalProvider(com.santacruz.modern.ui.LocalSmsConsent provides smsConsent) { SpanishFixture {
             key(generation?.value) {
-            if (savedLogin == null) LiveBankScreen(onExit = onExit, clientFactory = { client }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore })
-            else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore })
+            if (savedLogin == null) LiveBankScreen(onExit = onExit, clientFactory = { client }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, elapsedRealtimeMillis = elapsedRealtimeMillis)
+            else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, elapsedRealtimeMillis = elapsedRealtimeMillis)
             }
         } } }
         if (openLogin) {
@@ -1013,6 +1013,36 @@ class LiveScreenTest {
             compose.onNodeWithText("Entendido").performClick()
         }
         assertEquals(2, bank.paths.count { it.endsWith("TOTPDisable") })
+    }
+
+    @Test fun resumeAfterDeepSleepClosesIdlePrivateUiBeforeAnyTouch() {
+        val now = java.util.concurrent.atomic.AtomicLong(0L)
+        val bank = FakeBank()
+        launch(bank, elapsedRealtimeMillis = now::get)
+        signIn(); waitForText("Cuenta del simulador")
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        // Only elapsed realtime advances: the Handler/coroutine delay has not run.
+        now.set(31 * 60_000L)
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        waitForText("Tu sesión se cerró por inactividad. Vuelve a acceder.")
+        compose.onNodeWithTag("live-accounts").assertDoesNotExist()
+        compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
+        assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
+        assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
+    }
+
+    @Test fun firstTouchCannotRenewAnAlreadyExpiredIdleDeadline() {
+        val now = java.util.concurrent.atomic.AtomicLong(0L)
+        val bank = FakeBank()
+        launch(bank, elapsedRealtimeMillis = now::get)
+        signIn(); waitForText("Cuenta del simulador")
+        compose.runOnIdle { now.set(31 * 60_000L) }
+        compose.onNodeWithText("Cuenta del simulador").performTouchInput { click() }
+        waitForText("Tu sesión se cerró por inactividad. Vuelve a acceder.")
+        compose.onNodeWithTag("live-accounts").assertDoesNotExist()
+        compose.onNodeWithTag("live-account-actions").assertDoesNotExist()
+        assertTrue(bank.transferQuotes.isEmpty())
+        assertTrue(bank.transferSubmissions.isEmpty())
     }
 
     @Test fun expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard() {

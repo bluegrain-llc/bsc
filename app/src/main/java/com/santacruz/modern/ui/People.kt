@@ -50,7 +50,7 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
             ErrorBanner(vm.error, vm::clearError)
             LargeButton(if (vm.busy) "Guardando…" else message(R.string.msg_save_beneficiary), {
                 focus.clearFocus()
-                val savedNumber = number
+                val savedNumber = number.trim()
                 vm.addBeneficiary(name, if (kind == "SAME_BANK") "Banco Santa Cruz" else bank, number, Currency.valueOf(currency), BeneficiaryKind.valueOf(kind)) {
                     savedRecipient = vm.state?.beneficiaries?.lastOrNull { it.accountNumber == savedNumber }
                     adding = false; name = ""; bank = ""; number = ""
@@ -96,14 +96,19 @@ fun ProfileScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit) {
     var email by rememberSaveable { mutableStateOf(state.profile.email) }
     var phone by rememberSaveable { mutableStateOf(state.profile.phone) }
     var saved by rememberSaveable { mutableStateOf(false) }
+    var editRevision by rememberSaveable { mutableStateOf(0) }
     val focus = LocalFocusManager.current
     Page(message(R.string.msg_my_profile), onBack = onBack) {
         InfoBanner(message(R.string.msg_this_is_a_fictitious_profile_changing_it_does_not))
-        OutlinedTextField(name, { name = it; saved = false; vm.clearError() }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_test_name)) }, singleLine = true, shape = RoundedCornerShape(17.dp))
-        OutlinedTextField(email, { email = it; saved = false; vm.clearError() }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_test_email)) }, singleLine = true, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-        OutlinedTextField(phone, { phone = it; saved = false; vm.clearError() }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_test_phone)) }, singleLine = true, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
+        OutlinedTextField(name, { name = it; editRevision++; saved = false; vm.clearError() }, Modifier.fillMaxWidth().testTag("demo-profile-name"), label = { LocalizedText(message(R.string.msg_test_name)) }, singleLine = true, shape = RoundedCornerShape(17.dp))
+        OutlinedTextField(email, { email = it; editRevision++; saved = false; vm.clearError() }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_test_email)) }, singleLine = true, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+        OutlinedTextField(phone, { phone = it; editRevision++; saved = false; vm.clearError() }, Modifier.fillMaxWidth(), label = { LocalizedText(message(R.string.msg_test_phone)) }, singleLine = true, shape = RoundedCornerShape(17.dp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
         ErrorBanner(vm.error, vm::clearError)
         if (saved) InfoBanner(message(R.string.msg_your_trial_profile_has_been_successfully_saved))
-        LargeButton(if (vm.busy) "Guardando…" else message(R.string.msg_save_changes), { focus.clearFocus(); vm.updateProfile(name, email, phone) { saved = true } }, enabled = !vm.busy)
+        LargeButton(if (vm.busy) "Guardando…" else message(R.string.msg_save_changes), {
+            focus.clearFocus()
+            val submittedRevision = editRevision
+            vm.updateProfile(name, email, phone) { saved = submittedRevision == editRevision }
+        }, Modifier.testTag("demo-profile-save"), enabled = !vm.busy)
     }
 }

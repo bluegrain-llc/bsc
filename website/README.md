@@ -120,7 +120,9 @@ are accepted. Later capture directories override the same chapter/scenario pair,
 allowing retakes. Failed attempts and raw recordings stay outside Git. Fast fixture
 rehearsals are explicitly rejected as publication media. Partial `--chapter`
 encoding runs sequentially because it updates shared manifests. `--captions-only`
-refreshes timed tracks/transcripts without re-encoding video. The overview builds
+refreshes timed tracks/transcripts without re-encoding video. Caption-only exports
+stage the complete media and metadata before publication; failed generation or
+promotion restores the prior captions, provenance and transcripts together. The overview builds
 only after every chapter matches the current script and expected scene count.
 
 Canonical video is H.264 MP4, 540×1200, 15 fps, YUV420p and fast-start. The public

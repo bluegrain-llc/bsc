@@ -158,6 +158,7 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-payment](ui/layouts.md#accounts-payment) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-payments](#accounts-payments) |
 | accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-beneficiaries](ui/layouts.md#accounts-beneficiaries) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-beneficiaries](#accounts-beneficiaries) |
 | accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-statements](ui/layouts.md#details-statements) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-other](#accounts-other) |
+| accounts-other | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Request feedback](ui/glossary.md#c-feedback); Recognized session failure at the [statements boundary](statements.md#behavior) closes the parent, removes private previews and cached account/history data, and preserves durable uncertainty without retry. | [login-home](session-and-login.md#login-home) |
 | accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-share-qr](ui/layouts.md#details-share-qr) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-qr](#accounts-qr) |
 | accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-cards](ui/layouts.md#details-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
 | accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-payment](ui/layouts.md#details-payment) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-payments](#accounts-payments) |
@@ -295,6 +296,7 @@ flowchart TD
     n0 -->|"Open another journey"| n9
     n0 -->|"Open another journey"| n10
     n1 -->|"Open another journey"| n6
+    n6 -->|"Session ended"| x2
     n1 -->|"Open another journey"| n7
     n1 -->|"Open another journey"| n8
     n1 -->|"Open another journey"| n9

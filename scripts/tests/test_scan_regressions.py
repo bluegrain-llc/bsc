@@ -16,7 +16,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / 'ci'))
 import release
-from media_export import publish_media
+from media_export import publish_media, write_concat
 
 
 class ScanRegressionTest(unittest.TestCase):
@@ -134,3 +134,68 @@ class ScanRegressionTest(unittest.TestCase):
             self.assertFalse((root / 'docs/media/new.jpg').exists())
             self.assertEqual('{}', (root / 'src/media.json').read_text())
             self.assertEqual('original transcript', (root / 'src/transcripts.json').read_text())
+
+    def test_caption_only_export_stages_all_writes_and_preserves_unselected_chapters(self):
+        for failure in ['caption', 'transcript', 'promotion', None]:
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                self.media_tree(root)
+                (root / 'scripts').mkdir()
+                script = root / 'scripts/process-media.py'
+                shutil.copyfile(SCRIPTS / 'process-media.py', script)
+                (root / 'src/video-scripts.json').write_text(json.dumps(dict(revision=1, chapters=[dict(id='first-use', scenes=[{}])])))
+                (root / 'src/media.json').write_text(json.dumps({'first-use': {'duration': 10}}))
+                (root / 'src/transcripts.json').write_text(json.dumps({'languages': {'es': {'first-use': ['old cue'], 'other': ['unchanged']}}}))
+                media = root / 'docs/media'
+                (media / 'events').mkdir()
+                (media / 'events/first-use.json').write_text(json.dumps({'events': []}))
+                (media / 'captions/es').mkdir(parents=True)
+                (media / 'captions/es/first-use.vtt').write_text('old caption bytes')
+                (media / 'provenance.json').write_text(json.dumps({'sourceCommit': 'old-source'}))
+                before = {path.relative_to(root): path.read_bytes() for path in [*media.rglob('*'), root / 'src/media.json', root / 'src/transcripts.json'] if path.is_file()}
+                def catalog(path):
+                    if path.name == 'content.json':
+                        return {'languages': {'es': {'chapters': [{'id': 'first-use'}]}}}
+                    return {'languages': {'es': {'first-use': ['new cue']}}}
+                write_text = Path.write_text
+                rename = Path.rename
+                def write(path, text, *args, **kwargs):
+                    staged = '.bsc-media-' in str(path)
+                    if staged and ((failure == 'caption' and path.suffix == '.vtt') or
+                                   (failure == 'transcript' and path.name == 'transcripts.json')):
+                        write_text(path, 'partial write')
+                        raise OSError('Fixture full disk')
+                    return write_text(path, text, *args, **kwargs)
+                def promote(path, target):
+                    if failure == 'promotion' and path.name == 'transcripts.json' and '.bsc-media-' in str(path):
+                        raise OSError('Fixture full disk')
+                    return rename(path, target)
+                with patch('translation_catalog.load_catalog', side_effect=catalog), \
+                        patch.object(Path, 'write_text', write), patch.object(Path, 'rename', promote), \
+                        patch.object(sys, 'argv', [str(script), '--captures', str(root / 'captures'), '--chapter', 'first-use', '--captions-only']):
+                    if failure:
+                        with self.assertRaisesRegex(OSError, 'Fixture full disk'):
+                            runpy.run_path(str(script), run_name='__main__')
+                    else:
+                        with self.assertRaises(SystemExit) as exited:
+                            runpy.run_path(str(script), run_name='__main__')
+                        self.assertEqual(0, exited.exception.code)
+                if failure:
+                    for path, content in before.items():
+                        self.assertEqual(content, (root / path).read_bytes(), str(path))
+                else:
+                    self.assertIn('new cue', (media / 'captions/es/first-use.vtt').read_text())
+                    self.assertEqual({'first-use': ['new cue'], 'other': ['unchanged']}, json.loads((root / 'src/transcripts.json').read_text())['languages']['es'])
+                    self.assertEqual(b'original screenshot', (media / 'first-use-01.jpg').read_bytes())
+
+    @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg is needed for the real concat parser')
+    def test_ffmpeg_concat_accepts_apostrophes_and_spaces_in_checkout_paths(self):
+        with tempfile.TemporaryDirectory(prefix="John's bsc ") as temp:
+            root = Path(temp)
+            clip = root / "chapter's clip.mp4"
+            subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=s=16x16:r=1:d=1',
+                            '-c:v', 'mpeg4', str(clip)], check=True, capture_output=True)
+            concat = root / 'chapter.txt'
+            write_concat(concat, [clip, clip])
+            subprocess.run(['ffmpeg', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', str(concat),
+                            '-c', 'copy', '-f', 'null', '-'], check=True, capture_output=True)

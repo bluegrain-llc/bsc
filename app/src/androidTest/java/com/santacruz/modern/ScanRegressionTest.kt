@@ -14,6 +14,9 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import java.io.OutputStream
+import android.content.SharedPreferences
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Fictional data only; no owner device or banking transport. */
 class ScanRegressionTest {
@@ -22,6 +25,66 @@ class ScanRegressionTest {
         val application = compose.activity.application as Application
         application.getSharedPreferences("santacruz_demo", 0).edit().clear().commit()
         return AppViewModel(application) to AppViewModel(application)
+    }
+
+    @Test fun whitespaceAroundSavedDemoAccountRetainsExactTransferContinuation() {
+        lateinit var model: AppViewModel
+        var continued: Beneficiary? = null
+        compose.runOnIdle { model = freshViewModels().first }
+        val recipient = ScannedRecipient(" 000099887766 ", BeneficiaryKind.SAME_BANK, "Banco Santa Cruz", Currency.DOP, "Persona ficticia", true)
+        compose.setContent { SantaCruzTheme {
+            BeneficiariesScreen(model, model.state!!, {}, initialRecipient = recipient, onTransfer = { continued = it })
+        } }
+        compose.onNodeWithTag("demo-beneficiary-save").performScrollTo().performClick()
+        compose.waitUntil(30_000) { !model.busy && model.state!!.beneficiaries.any { it.accountNumber == recipient.accountNumber.trim() } }
+        compose.onNodeWithTag("demo-beneficiary-transfer").performScrollTo().performClick()
+        assertEquals(model.state!!.beneficiaries.single { it.accountNumber == recipient.accountNumber.trim() }, continued)
+    }
+
+    @Test fun earlierProfileSaveCannotConfirmEditsMadeWhilePersistenceWasPending() {
+        val preferences = compose.activity.getSharedPreferences("santacruz_demo", 0)
+        preferences.edit().clear().commit()
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        var blockSave = false
+        val application = object : Application() {
+            override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = object : SharedPreferences by preferences {
+                override fun edit(): SharedPreferences.Editor {
+                    val editor = preferences.edit()
+                    return object : SharedPreferences.Editor by editor {
+                        override fun putString(key: String?, value: String?): SharedPreferences.Editor {
+                            editor.putString(key, value)
+                            return this
+                        }
+                        override fun commit(): Boolean {
+                            if (blockSave) {
+                                entered.countDown()
+                                check(release.await(30, TimeUnit.SECONDS)) { "Fixture save was not released" }
+                            }
+                            return editor.commit()
+                        }
+                    }
+                }
+            }
+        }
+        lateinit var model: AppViewModel
+        compose.runOnIdle { model = AppViewModel(application) }
+        compose.setContent { SpanishTestTheme { ProfileScreen(model, model.state!!, {}) } }
+        compose.onNodeWithTag("demo-profile-name").performTextReplacement("Primer nombre ficticio")
+        compose.runOnIdle { blockSave = true }
+        try {
+            compose.onNodeWithTag("demo-profile-save").performScrollTo().performClick()
+            assertTrue(entered.await(10, TimeUnit.SECONDS))
+            compose.onNodeWithTag("demo-profile-name").performScrollTo().performTextReplacement("Cambio aún sin guardar")
+        } finally { release.countDown() }
+        compose.waitUntil(30_000) { !model.busy }
+        assertNull(model.error)
+        assertEquals("Primer nombre ficticio", model.state!!.profile.name)
+        compose.onNodeWithTag("demo-profile-name").assertTextContains("Cambio aún sin guardar")
+        compose.onNodeWithText("Tu perfil de prueba se guardó correctamente.").assertDoesNotExist()
+        compose.onNodeWithTag("demo-profile-save").performScrollTo().performClick()
+        compose.waitUntil(30_000) { !model.busy && model.state!!.profile.name == "Cambio aún sin guardar" }
+        compose.onNodeWithText("Tu perfil de prueba se guardó correctamente.").assertExists()
     }
 
     @Test fun staleDemoViewModelCannotOverwriteAnotherActivitysTransfer() {

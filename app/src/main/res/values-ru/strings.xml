@@ -1193,7 +1193,7 @@
     <string name="msg_wait_for_the_bank_s_response">Дождитесь ответа банка.</string>
     <!-- Context: Demo profile and beneficiaries. Display: Action button text. Prefer a concise verb phrase; the label must describe the action before it happens. Source: ui/People.kt:106. -->
     <string name="msg_save_changes">Сохранить изменения</string>
-    <!-- Context: Demo profile and beneficiaries. Display: Informational banner above/below the form. Full sentence may wrap; preserve review and authorization requirements. Source: ui/People.kt:105. -->
+    <!-- Context: Demo profile after persistence completes for the same edit revision; later edits suppress this confirmation. Display: Informational saved-status banner; confirms only the submitted profile fields. Source: ui/People.kt:107. Args: none. -->
     <string name="msg_your_trial_profile_has_been_successfully_saved">Тестовый профиль сохранён.</string>
     <!-- Context: Demo profile and beneficiaries. Display: Form field, selector or filter label. Keep it concise and distinguish the requested value from an action. Source: ui/People.kt:103. -->
     <string name="msg_test_phone">Тестовый номер телефона</string>
@@ -1381,7 +1381,7 @@
     <string name="msg_your_account_details_will_no_longer_be_displayed_in">Данные ваших счетов больше не будут отображаться в этом приложении.</string>
     <!-- Context: Live login, accounts and history. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveBankScreen.kt:843. -->
     <string name="msg_log_out">Выйти?</string>
-    <!-- Context: Live login, accounts and history. Display: App-generated state, validation or result text surfaced by the calling screen. Keep pending, failed and confirmed outcomes distinct; do not translate bank-supplied values. Source: ui/LiveBankScreen.kt:835. -->
+    <!-- Context: Live session idle deadline checked on resume and before renewing activity, including time in deep sleep. Display: Session-closure notice requiring fresh login; no private data remains accessible. Source: ui/LiveBankScreen.kt:403. Args: none. -->
     <string name="msg_your_session_was_closed_due_to_inactivity_log_in">Ваша сессия закрыта из-за неактивности. Войдите снова.</string>
     <!-- Context: Live login, accounts and history. Display: Logout feedback: local access is closed, but bank-side logout is unconfirmed. Preserve both facts. Source: ui/LiveBankScreen.kt:805, ui/LiveBankScreen.kt:810. -->
     <string name="msg_local_access_closed_we_could_not_confirm_the_closing">Локальный доступ закрыт. Не удалось подтвердить закрытие сессии в банке.</string>
@@ -1761,9 +1761,9 @@
     <string name="st_downloading">Скачивание выписки…</string>
     <!-- Context: Invalid bank date/document response. Display: error; no fabricated PDF or successful download is implied. Source: network/BankStatements.kt:55. Args: none. -->
     <string name="st_invalid_pdf">Банк не вернул корректную выписку в поддерживаемом формате.</string>
-    <!-- Context: Native statement preview/export failure. Display: error after failed rendering or explicit sharing. Source: network/MobileBankClient.kt:610, ui/LiveStatementsScreen.kt:83. Args: none. -->
+    <!-- Context: Native statement preview/export failure after non-session rendering or explicit sharing errors; recognized session failures close the parent separately. Display: Error; no successful download or sharing is implied. Source: ui/LiveStatementsScreen.kt:93. Args: none. -->
     <string name="st_download_failed">Не удалось открыть выписку или поделиться ею. Повторите попытку.</string>
-    <!-- Context: Expired session or stale statement selection. Display: requires renewed login/date lookup; no automatic private-data retry. Source: network/MobileBankClient.kt:575, ui/LiveStatementsScreen.kt:163. Args: none. -->
+    <!-- Context: Stale statement selection or invalidated preview; recognized session failures also close the parent banking session. Display: Requires renewed login/date lookup when applicable; no automatic private-data retry. Source: ui/LiveStatementsScreen.kt:175. Args: none. -->
     <string name="st_refresh_required">При необходимости войдите заново и обновите периоды перед открытием этой выписки.</string>
     <!-- Context: Statement request for an unconfirmed or unsupported product. Display: access-boundary error. Source: network/MobileBankClient.kt:580. Args: none. -->
     <string name="st_account_unavailable">В этой сессии выписки по данному продукту недоступны.</string>

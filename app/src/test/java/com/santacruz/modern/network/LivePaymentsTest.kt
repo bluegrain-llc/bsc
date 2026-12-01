@@ -10,6 +10,51 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LivePaymentsTest {
+    @Test fun registrationIdCollisionDoesNotReplaceTheDestinationAccount() = runBlocking {
+        val api = FakeApi().apply {
+            val base = context()
+            val payee = JsonObject(base["Payees"]!!.jsonArray.single().jsonObject + mapOf(
+                "number" to JsonPrimitive("100001"), "payeeNumber" to JsonPrimitive("200002")))
+            contextResponse = JsonObject(base + ("Payees" to JsonArray(listOf(payee))))
+        }
+        val service = api.service()
+        val options = service.options(LiveTransferKind.SAME_BANK)
+        assertTrue(service.preflight(draft(options)) is LivePaymentResult.Review)
+        val body = api.calls.last().body!!
+        assertEquals("100001", body["accountFrom"]!!.jsonPrimitive.content)
+        assertEquals("100001", body["payeeID"]!!.jsonPrimitive.content)
+        assertEquals("200002", body["payeeNumber"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun actualSameBankDestinationIsRejectedEvenWithAnotherRegistrationId() = runBlocking {
+        for (kind in listOf(LiveTransferKind.OWN, LiveTransferKind.SAME_BANK)) {
+            val api = FakeApi().apply {
+                val base = context()
+                val payee = JsonObject(base["Payees"]!!.jsonArray.single().jsonObject +
+                    ("payeeNumber" to JsonPrimitive("0100001")))
+                contextResponse = JsonObject(base + ("Payees" to JsonArray(listOf(payee))))
+            }
+            val service = api.service()
+            val options = service.options(kind)
+            try { service.preflight(draft(options)); fail("Same destination accepted") }
+            catch (failure: BankApiException) { assertEquals("SAME_ACCOUNT", failure.code) }
+            assertTrue(api.calls.none { it.path.endsWith("checkTransaction") || it.path.endsWith("submitTransaction") })
+        }
+    }
+
+    @Test fun anotherBanksAccountNumberMayEqualTheSourceNumber() = runBlocking {
+        val api = FakeApi().apply {
+            val base = context()
+            val payee = JsonObject(base["Payees"]!!.jsonArray.single().jsonObject +
+                ("payeeNumber" to JsonPrimitive("100001")))
+            contextResponse = JsonObject(base + ("Payees" to JsonArray(listOf(payee))))
+        }
+        val service = api.service()
+        val options = service.options(LiveTransferKind.OTHER_BANK)
+        assertTrue(service.preflight(draft(options)) is LivePaymentResult.Review)
+        assertEquals("100001", api.calls.last().body!!["payeeNumber"]!!.jsonPrimitive.content)
+    }
+
     @Test fun completedCachedCategoryDoesNotWaitForPendingOwnRead() = runBlocking {
         withTimeout(5_000) {
             val entered = CompletableDeferred<Unit>()

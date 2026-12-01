@@ -37,7 +37,7 @@ import kotlinx.coroutines.*
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () -> Unit,
-    destination: StatementDestination? = null) {
+    destination: StatementDestination? = null, onSessionFailure: ((Exception) -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val output = remember(context, destination) { destination ?: AndroidStatementDestination(context) }
@@ -72,6 +72,16 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); pdfJob?.cancel(); document?.close() }
     }
+    fun handleFailure(failure: Exception, fallback: CharSequence) {
+        if (isSessionFailure(failure)) {
+            closeDocument()
+            checked = emptySet(); periods = emptyList(); loaded = false
+            pendingSave = null; pendingBatch = emptyList()
+            saving = false; pickerOpen = false
+            if (onSessionFailure != null) { onSessionFailure(failure); return }
+        }
+        error = if (failure is BankApiException) plainText(failure.displayMessage) else fallback
+    }
     fun request(progress: CharSequence, action: suspend () -> Unit) {
         if (busy) return
         busy = true; label = progress; revision++; error = null
@@ -80,7 +90,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
             try { action() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                error = if (failure is BankApiException) plainText(failure.displayMessage) else message(if (saving) R.string.st_save_failed else R.string.st_download_failed)
+                handleFailure(failure, message(if (saving) R.string.st_save_failed else R.string.st_download_failed))
             } finally { if (generation == requestGeneration) { busy = false; saving = false } }
         }
     }
@@ -160,7 +170,12 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
         val period = selected ?: return@LaunchedEffect
         while (document != null) {
             try { client.validateStatement(account, period) }
-            catch (_: BankApiException) { closeDocument(); error = message(R.string.st_refresh_required); revision++; return@LaunchedEffect }
+            catch (failure: BankApiException) {
+                closeDocument()
+                if (isSessionFailure(failure)) handleFailure(failure, message(R.string.st_refresh_required))
+                else error = message(R.string.st_refresh_required)
+                revision++; return@LaunchedEffect
+            }
             delay(1000)
         }
     }

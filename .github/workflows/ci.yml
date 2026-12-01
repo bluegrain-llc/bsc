@@ -49,9 +49,9 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           if [[ -n "$BASE_SHA" ]]; then
-            scripts/ci/checks.sh --base "$BASE_SHA"
+            scripts/ci/checks.sh --skip-debug-assembly --base "$BASE_SHA"
           else
-            scripts/ci/checks.sh
+            scripts/ci/checks.sh --skip-debug-assembly
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
@@ -63,7 +63,40 @@ jobs:
             app/build/reports/tests/
             app/build/reports/lint-results-release.*
             app/build/test-results/
+  build-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        with:
+          cache-read-only: false
+      - name: Assemble unconfigured app and tests once
+        env:
+          SOURCE: ${{ inputs.source || github.sha }}
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+          python3 scripts/ci/debug_apks.py record --source "$SOURCE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: debug-apks-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            app/build/outputs/apk/ci-debug-apks.json
   android:
+    needs: build-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
@@ -82,10 +115,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
-        with:
-          # PR caches stay scoped to the PR; configured task outputs cannot be cached.
-          cache-read-only: false
       - name: Enable KVM and install SDK
         env:
           API: ${{ matrix.api }}
@@ -93,14 +122,14 @@ jobs:
           scripts/ci/hosted-sdk-space.sh
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' "system-images;android-$API;default;x86_64"
-      # Restore unconfigured app classes before fixture builds disable task caching.
-      - name: Build unconfigured APKs before booting guests
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: debug-apks-${{ github.run_id }}
+          path: app/build/outputs/apk
+      - name: Verify exact unconfigured app and test APKs
         env:
-          SUITE: ${{ matrix.suite }}
-        run: |
-          gradle_tasks=(:app:assembleDebug)
-          if [[ "$SUITE" == offline ]]; then gradle_tasks+=(:app:assembleDebugAndroidTest); fi
-          python3 scripts/ci/gradle.py --no-daemon --console=plain "${gradle_tasks[@]}"
+          SOURCE: ${{ inputs.source || github.sha }}
+        run: python3 scripts/ci/debug_apks.py verify --source "$SOURCE"
       - name: Offline suite, seven languages and large text
         if: matrix.suite == 'offline'
         env:
@@ -116,7 +145,69 @@ jobs:
             artifacts/ci/
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
+  fixture-key:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Create one fictional signing identity for these builds
+        run: python3 scripts/ci/fixture-build.py --key-only --output "$RUNNER_TEMP/fixture-key"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fixture-key-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/fixture-key/test.p12
+  historical-builds:
+    needs: fixture-key
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        with:
+          cache-read-only: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fixture-key-${{ github.run_id }}
+          path: ${{ runner.temp }}/fixture-key
+      - name: Compile historical source shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          scripts/ci/hosted-sdk-space.sh
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          python3 scripts/ci/fixture-build.py --historical-only --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-index "$SHARD" --shard-count 5 --output "$RUNNER_TEMP/previous"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: historical-source-${{ matrix.shard }}-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            ${{ runner.temp }}/previous/*.apk
+            ${{ runner.temp }}/previous/previous.json
   fixtures:
+    needs: historical-builds
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -132,12 +223,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
         with:
           cache-read-only: false
-      - name: Build fictional previous-source fixtures once for all APIs and shards
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fixture-key-${{ github.run_id }}
+          path: ${{ runner.temp }}/fixture-key
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: historical-source-*-${{ github.run_id }}
+          path: ${{ runner.temp }}/previous
+      - name: Verify historical inventory and build the fictional candidate once
         run: |
           scripts/ci/hosted-sdk-space.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug
-          python3 scripts/ci/fixture-build.py --output "$RUNNER_TEMP/fixtures"
+          python3 scripts/ci/fixture-build.py --previous-fixtures "$RUNNER_TEMP/previous" --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-count 5 --output "$RUNNER_TEMP/fixtures"
       # This bundle contains only fictional integration and an ephemeral test key.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -238,6 +337,7 @@ jobs:
           if-no-files-found: error
           path: artifacts/rehearsal/*.json
   pages16k:
+    needs: build-tests
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -250,17 +350,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
-        with:
-          # PR caches stay scoped to the PR; configured task outputs cannot be cached.
-          cache-read-only: false
       - name: Install actual 16 KB system image
         run: |
           scripts/ci/hosted-sdk-space.sh
           sudo chmod a+rw /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'emulator' 'system-images;android-36;google_apis_ps16k;x86_64'
-      - name: Build UI fixtures before booting guest
-        run: python3 scripts/ci/gradle.py --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: debug-apks-${{ github.run_id }}
+          path: app/build/outputs/apk
+      - name: Verify exact unconfigured app and test APKs
+        env:
+          SOURCE: ${{ inputs.source || github.sha }}
+        run: python3 scripts/ci/debug_apks.py verify --source "$SOURCE"
       - name: Assert guest page size and load packaged native libraries
         run: python3 scripts/ci/emulator.py --api 36 --page-size-16k -- python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --page-size-16k --output artifacts/ci/16k
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -274,7 +376,7 @@ jobs:
             app/build/outputs/androidTest-results/
   gate:
     if: always()
-    needs: [checks, android, fixtures, upgrades, pages16k, candidate-rehearsal]
+    needs: [checks, build-tests, android, fixtures, upgrades, pages16k, candidate-rehearsal]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -284,6 +386,7 @@ jobs:
           persist-credentials: false
       - env:
           CHECKS: ${{ needs.checks.result }}
+          BUILDS: ${{ needs.build-tests.result }}
           ANDROID: ${{ needs.android.result }}
           FIXTURES: ${{ needs.fixtures.result }}
           UPGRADES: ${{ needs.upgrades.result }}
@@ -292,7 +395,7 @@ jobs:
           REHEARSAL_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal }}
           EXTENDED: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.extended }}
         run: |
-          [[ "$CHECKS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
+          [[ "$CHECKS" == success && "$BUILDS" == success && "$ANDROID" == success && "$FIXTURES" == success && "$UPGRADES" == success ]]
           if [[ "$EXTENDED" == true ]]; then [[ "$PAGES" == success ]]; else [[ "$PAGES" == skipped ]]; fi
           if [[ "$REHEARSAL_REQUESTED" == true ]]; then [[ "$REHEARSAL" == success ]]; else [[ "$REHEARSAL" == skipped ]]; fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0

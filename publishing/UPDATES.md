@@ -115,6 +115,13 @@ are shared between jobs with one-day retention; they contain no private integrat
 or distribution signing material. Ordinary CI receives no distribution key or
 private integration config.
 
+One independent job assembles the unconfigured debug APK and instrumentation APK
+for all offline UI and 16 KB guests. Consumers verify their recorded source SHA,
+checksums and absence of connection assets before installing. Static checks, JVM
+tests and release packaging run independently; their hosted invocation skips only
+the debug APK assembly owned by that producer. Local `checks.sh` still assembles
+both debug APKs by default.
+
 Every PR/main run checks all Python checker tests, translations and feature
 references; assembles debug and its tests; runs JVM tests, release lint and APK/AAB
 manifest/asset/16 KB alignment checks. API 35 runs the reviewed allowlist in
@@ -127,6 +134,12 @@ candidate fixture receives a test-only code above its previous-source fixtures.
 production builds, tags, release manifests and owner installs use committed metadata.
 Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
+
+Historical fixture sources compile across five independent build jobs using one
+ephemeral fictional key for the workflow. A candidate job requires every source
+shard and verifies their key identity, source assignments, exact APK hashes and
+version codes before assembling the candidate fixture. No missing, duplicate or
+unexpected source can enter the upgrade bundle.
 
 Historical fixture sources first build with every `BSC_*` environment variable
 removed, reusing cached unconfigured compilation outputs. That APK must contain

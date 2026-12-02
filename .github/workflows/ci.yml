@@ -57,7 +57,17 @@ jobs:
           ref: ${{ inputs.source || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Identify Python dependency cache
+        id: python-cache
+        run: python3 -c 'import platform; print("version=" + platform.python_version())' >> "$GITHUB_OUTPUT"
+      - name: Restore Python dependency downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ runner.temp }}/python-test-pip
+          key: python-test-pip-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.python-cache.outputs.version }}-${{ hashFiles('requirements-test.txt') }}
       - name: Install Python test dependencies
+        env:
+          PIP_CACHE_DIR: ${{ runner.temp }}/python-test-pip
         run: |
           python3 -m venv --without-pip .venv
           python3 -m pip --python .venv install --disable-pip-version-check -r requirements-test.txt

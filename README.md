@@ -222,6 +222,21 @@ For emulator checks:
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
+Python tooling tests run through pytest-xdist with four worker processes. Install
+their dependencies in a virtual environment before running local static checks:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements-test.txt
+python3 -m pytest scripts/tests --quiet --numprocesses 4
+```
+
+`scripts/ci/static-checks.sh` uses the same runner. Set
+`BSC_PYTHON_TEST_WORKERS=1` to reduce concurrency, or `0` for an in-process
+pytest run. Existing unittest cases and assertions run without conversion;
+Android/JVM tests continue through Gradle.
+
 Tests use fictitious data and fake transports. They never send personal credentials or monetary instructions to the bank. Biometric payload and Keystore tests run on an emulator/device; the key test requires an enrolled strong biometric. The interactive system-prompt round trip is opt-in:
 
 ```sh

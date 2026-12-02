@@ -44,7 +44,8 @@ def profile(reports, api, source, inventory):
         names = {test.split('#')[0] for test in batch['tests']}
         if len(names) != 1 or not math.isfinite(batch['seconds']) or batch['seconds'] <= 0:
             raise ValueError('Invalid class batch timing.')
-        item = classes.setdefault(names.pop(), dict(methods=0, seconds=0))
+        item = classes.setdefault(names.pop(), dict(methods=0, seconds=0, batches=0))
+        item['batches'] += 1
         item['methods'] += len(batch['tests'])
         item['seconds'] += batch['seconds']
     return dict(source=source, classes=classes, tests=durations)

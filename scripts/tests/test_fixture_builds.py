@@ -47,6 +47,10 @@ class HistoricalBuildTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'shards'):
             self.collect()
         common.write(first, common.read(self.inputs / '1/previous.json'))
+        # Both duplicate records must have valid bytes so directory iteration
+        # order cannot turn this into the separate missing-APK failure case.
+        shutil.copyfile(self.inputs / '1' / ('b' * 40 + '.apk'),
+                        self.inputs / '0' / ('b' * 40 + '.apk'))
         with self.assertRaises(ValueError):
             self.collect()
         self.assertEqual([], list(self.output.iterdir()))

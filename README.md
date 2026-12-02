@@ -222,6 +222,19 @@ For emulator checks:
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
+Python tooling tests run one subprocess per test module, with up to four active
+at once, using Python's standard-library asyncio scheduler:
+
+```sh
+python3 scripts/ci/python-tests.py --workers 4
+```
+
+`scripts/ci/static-checks.sh` uses the same runner. Set
+`BSC_PYTHON_TEST_WORKERS=1` to run one module at a time. Existing unittest
+methods stay synchronous; concurrency comes from separate processes with
+isolated mocks and module state. Each module's output is retained and any
+failing module fails the check. Android/JVM tests continue through Gradle.
+
 Tests use fictitious data and fake transports. They never send personal credentials or monetary instructions to the bank. Biometric payload and Keystore tests run on an emulator/device; the key test requires an enrolled strong biometric. The interactive system-prompt round trip is opt-in:
 
 ```sh

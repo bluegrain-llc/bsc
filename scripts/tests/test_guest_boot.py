@@ -73,13 +73,13 @@ class GuestBootTest(unittest.TestCase):
         run.assert_not_called()
         self.assertEqual(0, self.elapsed)
 
-    def start(self, wait, *, timeout=300):
+    def start(self, wait, *, timeout=300, wipe_data=True):
         self.processes = [Mock(), Mock()]
         with patch.object(guest_boot.subprocess, 'Popen', side_effect=self.processes) as launch, \
                 patch.object(guest_boot, 'wait_for_boot', side_effect=wait) as boot, \
                 patch.object(guest_boot, 'stop_failed_boot') as stop:
             result = guest_boot.start_guest(['emulator', '-no-snapshot'], '/sdk/adb', 'emulator-5590',
-                                            self.folder, {'FICTIONAL': '1'}, timeout)
+                                            self.folder, {'FICTIONAL': '1'}, timeout, wipe_data=wipe_data)
         return result, launch, boot, stop
 
     def test_healthy_boot_returns_once_without_restarting(self):
@@ -89,6 +89,13 @@ class GuestBootTest(unittest.TestCase):
         self.assertIn('-wipe-data', launch.call_args.args[0])
         self.assertEqual(120, boot.call_args.args[-1])
         stop.assert_not_called()
+
+    def test_snapshot_restore_preserves_clean_disk_and_failed_boot_retries_wiped(self):
+        result, launch, boot, stop = self.start([guest_boot.BootError('restore stalled'), None], wipe_data=False)
+        self.assertIs(result, self.processes[1])
+        self.assertNotIn('-wipe-data', launch.call_args_list[0].args[0])
+        self.assertIn('-wipe-data', launch.call_args_list[1].args[0])
+        stop.assert_called_once_with('/sdk/adb', 'emulator-5590', self.processes[0])
 
     def test_only_failed_preinstallation_boot_is_restarted_and_deadline_is_shared(self):
         calls = 0

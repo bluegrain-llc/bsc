@@ -54,7 +54,7 @@ def stop_failed_boot(adb, serial, process):
         time.sleep(0.5)
 
 
-def start_guest(command, adb, serial, folder, env, timeout=300):
+def start_guest(command, adb, serial, folder, env, timeout=300, *, wipe_data=True):
     """Boot at most twice within one deadline, before returning a guest to any test."""
     deadline = time.monotonic() + timeout
     for attempt in range(2):
@@ -62,7 +62,8 @@ def start_guest(command, adb, serial, folder, env, timeout=300):
         if remaining <= 0:
             raise BootError('Guest startup deadline expired before another attempt.')
         with (folder / 'emulator.log').open('w') as log:
-            process = subprocess.Popen([*command, '-wipe-data'], env=env, stdout=log, stderr=log)
+            process = subprocess.Popen([*command, *(['-wipe-data'] if wipe_data or attempt else [])],
+                                       env=env, stdout=log, stderr=log)
         try:
             wait_for_boot(adb, serial, process, folder, min(120, remaining) if attempt == 0 else remaining)
             return process

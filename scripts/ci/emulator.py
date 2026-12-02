@@ -16,9 +16,13 @@ p.add_argument('--page-size-16k', action='store_true')
 p.add_argument('--image-tag', choices=['google_apis', 'default'], default='default')
 p.add_argument('--serial', default='emulator-5580')
 p.add_argument('--keep-launcher', action='store_true', help='Keep the system home app for separate launcher-dependent checks.')
+p.add_argument('--save-clean-template', type=Path, help='Save a local pre-installation snapshot without running a test command.')
+p.add_argument('--clean-template', type=Path, help='Clone a locally prepared clean guest before this scenario.')
 p.add_argument('--ui', action='store_true', help='Verify framework window focus before installing UI test fixtures.')
 p.add_argument('command', nargs=argparse.REMAINDER, help='Replace {serial} in the command with this fresh emulator serial.')
 a = p.parse_args()
+if a.save_clean_template and (a.clean_template or a.command or a.save_clean_template.exists()):
+    p.error('Saving a clean template requires a new directory and no test command or source template.')
 port = a.serial.removeprefix('emulator-')
 if not a.serial.startswith('emulator-') or not port.isdigit() or int(port) % 2:
     p.error('Use an explicit even emulator port.')
@@ -30,11 +34,25 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
     folder = Path(temp)
     env = dict(os.environ, ANDROID_AVD_HOME=str(folder), ANDROID_SERIAL=a.serial)
     avd = 'bsc-ci-' + folder.name.removeprefix('bsc-ci-avd-')
-    run([sdk() / 'cmdline-tools/latest/bin/avdmanager', 'create', 'avd', '-n', avd, '-k', image, '-p', folder / 'guest.avd', '--device', 'pixel_2'], input='no\n', env=env)
+    if a.clean_template:
+        from clean_snapshots import clone
+        avd = clone(a.clean_template, folder, sdk(), a.api, image)
+    else:
+        run([sdk() / 'cmdline-tools/latest/bin/avdmanager', 'create', 'avd', '-n', avd, '-k', image, '-p', folder / 'guest.avd', '--device', 'pixel_2'], input='no\n', env=env)
+        if a.save_clean_template:
+            config = folder / 'guest.avd/config.ini'
+            lines = [line for line in config.read_text().splitlines() if line.split('=', 1)[0].strip() != 'disk.dataPartition.size']
+            config.write_text('\n'.join([*lines, 'disk.dataPartition.size=1G', '']))
+    snapshot_args = (['-snapshot', 'bsc-clean', '-no-snapshot-save'] if a.clean_template else
+                     ['-no-snapshot-load', '-no-snapshot-save'] if a.save_clean_template else ['-no-snapshot'])
     process = start_guest([str(sdk() / 'emulator/emulator'), '-avd', avd, '-port', port, '-no-window', '-no-audio',
-        '-no-snapshot', '-gpu', 'swiftshader_indirect', '-no-boot-anim', '-memory', '3072', '-cores', '2'],
-        adb, a.serial, folder, env)
+        *(['-partition-size', '1024'] if a.clean_template or a.save_clean_template else []),
+        *snapshot_args, '-gpu', 'swiftshader_indirect', '-no-boot-anim', '-memory', '3072', '-cores', '2'],
+        adb, a.serial, folder, env, wipe_data=not bool(a.clean_template))
     try:
+        if a.clean_template:
+            from clean_snapshots import require_restored
+            require_restored(folder)
         for attempt in range(5):
             # adbd can disconnect before acknowledging a successful root restart.
             subprocess.run([str(adb), '-s', a.serial, 'root'], capture_output=True, timeout=30)
@@ -85,10 +103,18 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
             readiness = prepare_ui(adb, a.serial)
             env['BSC_GUEST_UI_BOOTSTRAP'] = json.dumps(readiness)
             print('Guest framework UI readiness: ' + json.dumps(readiness, sort_keys=True), flush=True)
-        command = a.command[1:] if a.command[:1] == ['--'] else a.command
-        if not command:
-            p.error('A test command is required.')
-        subprocess.run([arg.replace('{serial}', a.serial) for arg in command], env=env, check=True)
+        if a.save_clean_template or a.clean_template:
+            if run([adb, '-s', a.serial, 'shell', 'pm', 'list', 'packages', 'com.santacruz.modern']).strip():
+                raise RuntimeError('Clean snapshot guest already contains app state.')
+        if a.save_clean_template:
+            saved = run([adb, '-s', a.serial, 'emu', 'avd', 'snapshot', 'save', 'bsc-clean'])
+            if 'OK' not in saved.splitlines():
+                raise RuntimeError('Emulator did not confirm the clean snapshot save.')
+        else:
+            command = a.command[1:] if a.command[:1] == ['--'] else a.command
+            if not command:
+                p.error('A test command is required.')
+            subprocess.run([arg.replace('{serial}', a.serial) for arg in command], env=env, check=True)
     finally:
         subprocess.run([str(adb), '-s', a.serial, 'emu', 'kill'], capture_output=True, timeout=20)
         try:
@@ -103,3 +129,7 @@ with tempfile.TemporaryDirectory(prefix='bsc-ci-avd-') as temp:
             time.sleep(0.5)
         if a.serial in run([adb, 'devices']).split():
             raise RuntimeError('Disposable emulator transport did not disappear after shutdown.')
+    if a.save_clean_template:
+        from clean_snapshots import export
+        export(folder, a.save_clean_template, avd, sdk(), a.api, image)
+        print('Saved clean pre-installation template: ' + str(a.save_clean_template), flush=True)

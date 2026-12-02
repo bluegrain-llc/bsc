@@ -16,6 +16,7 @@ def main():
     p.add_argument('--fixtures', required=True, type=Path)
     p.add_argument('--api', required=True, type=int)
     p.add_argument('--output', required=True, type=Path)
+    p.add_argument('--clean-snapshots', action='store_true', help='Trial independent clones of one pre-installation guest snapshot per worker.')
     p.add_argument('--shard-index', type=int, default=0)
     p.add_argument('--shard-count', type=int, default=1)
     a = p.parse_args()
@@ -35,10 +36,16 @@ def main():
         # additional APKs to every shard. The fixture key is deliberately fictional.
         rejections = prepare_rejections(a.fixtures / 'candidate.apk', Path(temp) / 'apks', a.fixtures / 'test.p12',
             dict(os.environ, BSC_DISTRIBUTION_STORE_PASSWORD='android', BSC_DISTRIBUTION_KEY_PASSWORD='android'))
+        snapshot_args = []
+        if a.clean_snapshots:
+            template = Path(temp) / 'clean-template'
+            subprocess.run([sys.executable, str(ROOT / 'scripts/ci/emulator.py'), '--api', str(a.api),
+                            '--save-clean-template', str(template)], check=True)
+            snapshot_args = ['--clean-template', str(template)]
         for case in selected:
             source, baseline_id, phase = case['source'], case['baseline'], case['phase']
             print(f"Testing source {source}, {phase} for baseline IDs: {', '.join(by_source[source])}", flush=True)
-            subprocess.run(list(map(str, [sys.executable, ROOT / 'scripts/ci/emulator.py', '--api', a.api, '--', sys.executable,
+            subprocess.run(list(map(str, [sys.executable, ROOT / 'scripts/ci/emulator.py', '--api', a.api, *snapshot_args, '--', sys.executable,
                 ROOT / 'scripts/test-upgrade.py', '--mode', 'fixture', '--serial', '{serial}', '--baseline-id', baseline_id,
                 '--baseline-apk', a.fixtures / (source + '.apk'), '--candidate-apk', a.fixtures / 'candidate.apk',
                 '--test-apk', a.fixtures / 'test.apk', '--token-phase', phase,

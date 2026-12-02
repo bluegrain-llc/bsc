@@ -386,7 +386,7 @@ jobs:
         env:
           API: ${{ matrix.api }}
           SHARD: ${{ matrix.shard }}
-        run: python3 scripts/ci/fixture-test.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 15 --output "artifacts/ci/fixture$API-$SHARD"
+        run: python3 scripts/ci/fixture-test.py --clean-snapshots --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 15 --output "artifacts/ci/fixture$API-$SHARD"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

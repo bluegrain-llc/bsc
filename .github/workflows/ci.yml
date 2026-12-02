@@ -171,7 +171,7 @@ jobs:
       matrix:
         api: ${{ fromJSON((needs.coverage.outputs.extended == 'true') && '[26,35,36]' || '[35]') }}
         suite: [offline]
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -206,7 +206,7 @@ jobs:
         run: |
           args=()
           if [[ "$CAPTURE_EVIDENCE" == true ]]; then args+=(--capture-evidence); fi
-          python3 scripts/ci/emulator.py --api "$API" --ui -- python3 scripts/ci/offline.py "${args[@]}" --prebuilt --serial '{serial}' --shard-index "$SHARD" --shard-count 3 --split-class LiveScreenTest --split-class LanguageIntegrationTest --split-class AccountSourceScreenTest --output "artifacts/ci/api$API"
+          python3 scripts/ci/emulator.py --api "$API" --ui -- python3 scripts/ci/offline.py "${args[@]}" --prebuilt --serial '{serial}' --shard-index "$SHARD" --shard-count 6 --split-class LiveScreenTest --split-class LanguageIntegrationTest --split-class AccountSourceScreenTest --output "artifacts/ci/api$API"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

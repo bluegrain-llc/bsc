@@ -67,6 +67,10 @@ jobs:
       - name: Verify website generation and media
         if: needs.coverage.outputs.website == 'true'
         run: |
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y ffmpeg
+          fi
           python3 scripts/build.py
           python3 scripts/check.py
           git diff --exit-code -- docs
@@ -386,7 +390,7 @@ jobs:
       fail-fast: false
       matrix:
         api: ${{ fromJSON((needs.coverage.outputs.extended == 'true') && '[26,35,36]' || '[35]') }}
-        shard: [0, 1, 2, 3, 4]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -407,7 +411,7 @@ jobs:
         id: selection
         env:
           SHARD: ${{ matrix.shard }}
-        run: python3 scripts/ci/fixture_exchange.py group --build-count 5 --shard-count 5 --shard-index "$SHARD" >> "$GITHUB_OUTPUT"
+        run: python3 scripts/ci/fixture_exchange.py group --build-count 5 --shard-count 10 --shard-index "$SHARD" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: historical-source-${{ steps.selection.outputs.group }}-${{ github.run_id }}
@@ -423,12 +427,12 @@ jobs:
       - name: Verify original producer APKs and select this worker's inputs
         env:
           SHARD: ${{ matrix.shard }}
-        run: python3 scripts/ci/fixture_exchange.py worker --build-count 5 --shard-count 5 --previous "$RUNNER_TEMP/previous" --candidate "$RUNNER_TEMP/candidate" --inventory "$RUNNER_TEMP/inventory/fixtures.json" --shard-index "$SHARD" --output "$RUNNER_TEMP/fixtures"
+        run: python3 scripts/ci/fixture_exchange.py worker --build-count 5 --shard-count 10 --previous "$RUNNER_TEMP/previous" --candidate "$RUNNER_TEMP/candidate" --inventory "$RUNNER_TEMP/inventory/fixtures.json" --shard-index "$SHARD" --output "$RUNNER_TEMP/fixtures"
       - name: Pending and active upgrade paths
         env:
           API: ${{ matrix.api }}
           SHARD: ${{ matrix.shard }}
-        run: python3 scripts/ci/fixture-test.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 5 --output "artifacts/ci/fixture$API-$SHARD"
+        run: python3 scripts/ci/fixture-test.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 10 --output "artifacts/ci/fixture$API-$SHARD"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -562,7 +566,7 @@ jobs:
         run: |
           apis=(35)
           if [[ "$EXTENDED" == true ]]; then apis=(26 35 36); fi
-          python3 scripts/ci/verify-fixtures.py --reports artifacts/fixture-reports --inventory artifacts/fixture-inventory/fixtures.json --apis "${apis[@]}" --shard-count 5
+          python3 scripts/ci/verify-fixtures.py --reports artifacts/fixture-reports --inventory artifacts/fixture-inventory/fixtures.json --apis "${apis[@]}" --shard-count 10
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
         with:

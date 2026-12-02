@@ -14,7 +14,7 @@ def main():
     p.add_argument('--fixtures', required=True, type=Path)
     p.add_argument('--api', type=int)
     p.add_argument('--shard-index', type=int, default=0)
-    p.add_argument('--shard-count', type=int, default=4)
+    p.add_argument('--shard-count', type=int, default=8)
     p.add_argument('--output', required=True, type=Path)
     p.add_argument('--reports', type=Path, help='Collect the full rehearsal instead of running a shard.')
     p.add_argument('--serial', default='emulator-5580')

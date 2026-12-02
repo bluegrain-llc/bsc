@@ -59,8 +59,8 @@ jobs:
           persist-credentials: false
       - name: Install Python test dependencies
         run: |
-          python3 -m venv .venv
-          .venv/bin/python -m pip install --disable-pip-version-check -r requirements-test.txt
+          python3 -m venv --without-pip .venv
+          python3 -m pip --python .venv install --disable-pip-version-check -r requirements-test.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Python, feature references, translations and version checks
         env:

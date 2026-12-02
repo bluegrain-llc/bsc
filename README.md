@@ -222,16 +222,19 @@ For emulator checks:
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-Python tooling tests split individual test cases across four persistent worker
-processes, using Python's standard-library asyncio scheduler:
+Python tooling tests split individual test cases across persistent worker
+processes, using Python's standard-library asyncio scheduler. The default
+worker count is the available CPU count, capped at four:
 
 ```sh
-python3 scripts/ci/python-tests.py --workers 4
+python3 scripts/ci/python-tests.py
 ```
 
-`scripts/ci/static-checks.sh` uses the same runner. Set
-`BSC_PYTHON_TEST_WORKERS=1` to run one worker, or a higher value on a larger
-runner. Existing unittest
+`scripts/ci/static-checks.sh` uses the same policy: the tightest detected CPU count,
+affinity and visible Linux cgroup quota. Set `BSC_PYTHON_TEST_MAX_WORKERS=8`
+to raise the automatic cap on a larger runner. An explicit `--workers` argument
+or `BSC_PYTHON_TEST_WORKERS` value overrides automatic selection for benchmarks.
+Use `BSC_PYTHON_TEST_WORKERS=1` to run one worker. Existing unittest
 methods stay synchronous; concurrency comes from separate processes with
 isolated mocks and module state. Each worker's output is retained and any
 failing worker fails the check. Worker inventories must agree, and every

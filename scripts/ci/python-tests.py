@@ -7,16 +7,10 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from python_workers import worker_count
 
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def positive_integer(value):
-    number = int(value)
-    if number < 1:
-        raise argparse.ArgumentTypeError('workers must be at least 1')
-    return number
 
 
 def cases(suite):
@@ -85,11 +79,15 @@ async def run(directory, workers):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--workers', type=positive_integer, default=4)
+    parser.add_argument('--workers', help='Process count; default auto, limited by the configured cap')
     parser.add_argument('--start-directory', type=Path, default=ROOT / 'scripts/tests')
     parser.add_argument('--worker-index', type=int, help=argparse.SUPPRESS)
     parser.add_argument('--report', type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    try:
+        args.workers = worker_count(args.workers)
+    except ValueError as error:
+        parser.error(str(error))
     directory = args.start_directory.resolve()
     if not any(directory.rglob('test*.py')):
         parser.error(f'No test modules found in {directory}')

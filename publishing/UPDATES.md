@@ -228,6 +228,14 @@ strong-biometric key authentication/prompts, real folder selection, real Play Se
 Services camera scanner, translation-model download, public TLS probing and
 owner-account banking validation. They do not run as an implicit offline suite.
 
+Successful localization PNG evidence is retained by extended CI. Ordinary PR runs
+execute the same language, geometry and text-size assertions without encoding PNGs.
+For local evidence, pass `--capture-evidence` to `scripts/ci/offline.py`; direct
+instrumentation retains screenshots by default. Failure diagnostics are always
+captured. Credential-dialog pixel and secure-window checks always execute, including
+when successful PNG evidence is disabled. Logout deadline and token polling tests
+advance controlled coroutine/Compose clocks while retaining their outcome assertions.
+
 Fictional credential-dialog screenshots use Compose capture on API 28 and newer.
 On API 26/27, Compose does not support dialog capture, so the fixture draws its
 own dialog view in-process. That path requires an emulator, retains

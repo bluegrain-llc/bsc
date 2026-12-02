@@ -16,6 +16,7 @@ import com.santacruz.modern.data.Currency
 import com.santacruz.modern.data.PaymentRecipientCode
 import com.santacruz.modern.data.ScannedRecipient
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -69,6 +70,7 @@ class LiveScreenTest {
                            private val accountRead: CompletableDeferred<Unit>? = null,
                            private val loginGate: CompletableDeferred<Unit>? = null,
                            private val logoutGate: CompletableDeferred<Unit>? = null,
+                           private val onLogout: () -> Unit = {},
                            private val logoutFailure: Exception? = null,
                            private val failLogin: Boolean = false, private val offerDelivery: Boolean = false,
                            private val beneficiaryRead: CompletableDeferred<Unit>? = null,
@@ -162,6 +164,7 @@ class LiveScreenTest {
                 path.endsWith("home/getFAQ") && failFaq -> BankHttpResponse(500, """{"Code":"FIXTURE_FAQ_FAILED","Message":"Preguntas ficticias no disponibles"}""")
                 path.endsWith("home/getFAQ") -> ok("""{"groups":[{"description":"APP","groupName":"APP"}],"faqs":[{"question":"Consulta del simulador","answer":"<p>Respuesta pública de prueba</p>","groupName":"APP"}]}""")
                 path.endsWith("home/signOut") -> {
+                    onLogout()
                     logoutGate?.await()
                     logoutFailure?.let { throw it }
                     ok("null")
@@ -171,13 +174,13 @@ class LiveScreenTest {
         }
         private fun ok(body: String) = BankHttpResponse(200, body)
     }
-    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null, smsConsent: com.santacruz.modern.ui.SmsConsentSession? = null, openLogin: Boolean = true, tokenStore: com.santacruz.modern.security.TokenStore = NativeTokenScreenTest.Store(), monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000L }, elapsedRealtimeMillis: () -> Long = android.os.SystemClock::elapsedRealtime) {
+    private fun launch(bank: FakeBank, savedLogin: SavedLogin? = null, onExit: () -> Unit = {}, generation: State<Int>? = null, smsConsent: com.santacruz.modern.ui.SmsConsentSession? = null, openLogin: Boolean = true, tokenStore: com.santacruz.modern.security.TokenStore = NativeTokenScreenTest.Store(), monotonicMillis: () -> Long = { System.nanoTime() / 1_000_000L }, elapsedRealtimeMillis: () -> Long = android.os.SystemClock::elapsedRealtime, revocationDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate) {
         val client = MobileBankClient(ClientSigningConfiguration("test-app", "test-secret"),
             DeviceIdentity("fake-device", "Pixel", "Google", "Android", "15"), bank, monotonicMillis = monotonicMillis)
         compose.setContent { androidx.compose.runtime.CompositionLocalProvider(com.santacruz.modern.ui.LocalSmsConsent provides smsConsent) { SpanishFixture {
             key(generation?.value) {
-            if (savedLogin == null) LiveBankScreen(onExit = onExit, clientFactory = { client }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, elapsedRealtimeMillis = elapsedRealtimeMillis)
-            else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, elapsedRealtimeMillis = elapsedRealtimeMillis)
+            if (savedLogin == null) LiveBankScreen(onExit = onExit, clientFactory = { client }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, revocationDispatcher = revocationDispatcher, elapsedRealtimeMillis = elapsedRealtimeMillis)
+            else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, revocationDispatcher = revocationDispatcher, elapsedRealtimeMillis = elapsedRealtimeMillis)
             }
         } } }
         if (openLogin) {
@@ -1199,15 +1202,35 @@ class LiveScreenTest {
     }
 
     @Test fun timedOutLogoutClosesLocallyAndShowsSessionNoticeWithoutRetrying() {
-        val bank = FakeBank(logoutGate = CompletableDeferred())
+        var startedAt: Long? = null
+        val bank = FakeBank(logoutGate = CompletableDeferred(), onLogout = {
+            startedAt = effectDispatcher.scheduler.currentTime
+            compose.mainClock.autoAdvance = false
+        })
         var exits = 0
-        launch(bank, onExit = { exits++ }); signIn(); waitForText("Cuenta del simulador")
-        confirmLogout()
-        waitForText("Sesión cerrada en este dispositivo")
-        compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
-        compose.onNodeWithText("Entendido").performClick()
-        compose.runOnIdle { assertEquals(0, exits) }
-        assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
+        try {
+            launch(bank, onExit = { exits++ }, revocationDispatcher = effectDispatcher)
+            signIn(); waitForText("Cuenta del simulador")
+            confirmLogout()
+            compose.waitUntil(5_000) { startedAt != null }
+            compose.runOnUiThread {
+                effectDispatcher.scheduler.advanceTimeBy(startedAt!! + 4_999 - effectDispatcher.scheduler.currentTime)
+                effectDispatcher.scheduler.runCurrent()
+            }
+            compose.onNodeWithText("Sesión cerrada en este dispositivo").assertDoesNotExist()
+            compose.runOnUiThread {
+                effectDispatcher.scheduler.advanceTimeBy(1)
+                effectDispatcher.scheduler.runCurrent()
+            }
+            compose.mainClock.autoAdvance = true
+            waitForText("Sesión cerrada en este dispositivo")
+            compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
+            compose.onNodeWithText("Entendido").performClick()
+            compose.runOnIdle { assertEquals(0, exits) }
+            assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
+        } finally {
+            compose.mainClock.autoAdvance = true
+        }
     }
     @Test fun publicFaqDoesNotSubmitPersonalLogin() {
         val bank = FakeBank()

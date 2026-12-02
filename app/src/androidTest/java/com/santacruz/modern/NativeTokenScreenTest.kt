@@ -190,6 +190,7 @@ class NativeTokenScreenTest {
         compose.onNodeWithTag("native-token-check-proof").performScrollTo().performClick()
         compose.waitForIdle()
         bank.proofResponse = null; bank.approved = true
+        compose.mainClock.advanceTimeBy(10_000)
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("native-token-active").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, bank.paths.count { it == "TOTPEnroll" })
         assertEquals(1, bank.paths.count { it == "TOTPEnrollmentConfirm" })

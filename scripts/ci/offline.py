@@ -11,6 +11,7 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--serial', required=True)
 p.add_argument('--output', type=__import__('pathlib').Path, required=True)
 p.add_argument('--page-size-16k', action='store_true')
+p.add_argument('--capture-evidence', action='store_true', help='Retain successful localization screenshots; assertions and failure diagnostics always run.')
 p.add_argument('--prebuilt', action='store_true', help='Install APKs already assembled from this checkout without invoking Gradle.')
 p.add_argument('--shard-index', type=int, default=0, help='Zero-based index of a test shard.')
 p.add_argument('--shard-count', type=int, default=1, help='Number of shards covering the selected test groups.')
@@ -79,6 +80,7 @@ with (a.output / 'instrumentation.txt').open('w') as log, (a.output / 'logcat-co
             args = [adb, '-s', a.serial, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
                 ','.join('com.santacruz.modern.' + test for test in batch), '-e', 'pageSize16k', str(a.page_size_16k).lower(),
                 '-e', 'listener', 'com.santacruz.modern.CiTimingListener',
+                '-e', 'captureEvidence', str(a.capture_evidence).lower(),
                 'com.santacruz.modern.test/androidx.test.runner.AndroidJUnitRunner']
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -106,7 +108,7 @@ cases = results((a.output / 'instrumentation.txt').read_text())
 junit(cases, a.output / 'junit.xml')
 counts = {key: sum(c['outcome'] == key for c in cases) for key in ['passed', 'failed', 'skipped']}
 actual = [c['classname'].removeprefix('com.santacruz.modern.') + '#' + c['name'] for c in cases]
-report = dict(api=api, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
+report = dict(api=api, captureEvidence=a.capture_evidence, selected=selected, outcomes=counts, excluded=selection['excluded'], excludedMethods=selection['excludedMethods'], manualChecks=selection.get('manualChecks', {}),
     batchTimings=batch_timings,
     shard=dict(index=a.shard_index, count=a.shard_count, splitClasses=a.split_class),
     unavailableOnApi=[t for t in selection['tests'] if t not in selected and api < selection['minimumApi'].get(t, 26)])

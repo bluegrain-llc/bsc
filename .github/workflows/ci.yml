@@ -167,7 +167,11 @@ jobs:
         env:
           API: ${{ matrix.api }}
           SHARD: ${{ matrix.shard }}
-        run: python3 scripts/ci/emulator.py --api "$API" --ui -- python3 scripts/ci/offline.py --prebuilt --serial '{serial}' --shard-index "$SHARD" --shard-count 6 --split-class LiveScreenTest --split-class LanguageIntegrationTest --split-class AccountSourceScreenTest --output "artifacts/ci/api$API"
+          CAPTURE_EVIDENCE: ${{ needs.coverage.outputs.extended }}
+        run: |
+          args=()
+          if [[ "$CAPTURE_EVIDENCE" == true ]]; then args+=(--capture-evidence); fi
+          python3 scripts/ci/emulator.py --api "$API" --ui -- python3 scripts/ci/offline.py "${args[@]}" --prebuilt --serial '{serial}' --shard-index "$SHARD" --shard-count 6 --split-class LiveScreenTest --split-class LanguageIntegrationTest --split-class AccountSourceScreenTest --output "artifacts/ci/api$API"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

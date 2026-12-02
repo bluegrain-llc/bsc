@@ -122,6 +122,12 @@ class LanguageIntegrationTest {
         }
         compose.waitForIdle()
     }
+    private fun saveEvidence(file: java.io.File, capture: () -> android.graphics.Bitmap) {
+        val enabled = androidx.test.platform.app.InstrumentationRegistry.getArguments()
+            .getString("captureEvidence", "true").toBooleanStrict()
+        if (enabled) file.outputStream().use { capture().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     private fun dialogScreenshot(): android.graphics.Bitmap =
         if (Build.VERSION.SDK_INT >= 28) compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
         else androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
@@ -171,10 +177,7 @@ class LanguageIntegrationTest {
                 for (action in listOf("receipt-save", "receipt-share", "receipt-print")) {
                     compose.onNodeWithTag(action).performScrollTo().assertIsDisplayed().assertIsEnabled()
                 }
-                val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-receipt-$size.png").outputStream().use {
-                    screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-                }
+                saveEvidence(java.io.File(folder, "$tag-receipt-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
     }
@@ -201,8 +204,7 @@ class LanguageIntegrationTest {
                 }
                 compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains(displayContext.getString(R.string.history_receipt_title), substring = true)
                 compose.onNodeWithText(displayContext.getString(R.string.history_receipt_title)).performScrollTo().assertIsDisplayed()
-                val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-history-receipt-$size.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-history-receipt-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
     }
@@ -249,8 +251,7 @@ class LanguageIntegrationTest {
                         compose.onNodeWithText("4111111111111111", substring = true).assertDoesNotExist()
                         compose.onAllNodesWithText("•••• 1111").assertCountEquals(2)
                     }
-                    val image = compose.onRoot().captureToImage().asAndroidBitmap()
-                    java.io.File(folder, "$tag-screen-$screen-$textScale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    saveEvidence(java.io.File(folder, "$tag-screen-$screen-$textScale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 }
             }
         }
@@ -268,12 +269,10 @@ class LanguageIntegrationTest {
             for (tag in AppLanguage.supported.keys) {
                 language(tag)
                 compose.onNodeWithTag("privacy-policy-body").assertExists()
-                val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-privacy-$scale.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-privacy-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 compose.onNode(hasScrollAction()).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, 100000f) }
                 compose.waitForIdle()
-                val end = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-privacy-end-$scale.png").outputStream().use { end.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-privacy-end-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 compose.onNode(hasScrollAction()).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, -100000f) }
             }
             content {
@@ -285,8 +284,7 @@ class LanguageIntegrationTest {
             for (tag in AppLanguage.supported.keys) {
                 language(tag)
                 compose.onNodeWithTag("privacy-open-settings").performScrollTo().assertIsDisplayed()
-                val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-settings-$scale.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-settings-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
     }
@@ -320,11 +318,11 @@ class LanguageIntegrationTest {
                 compose.onNodeWithTag("live-password").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("live-remember-access").performScrollTo().assertIsDisplayed()
                 captureFictionalLoginDialog(compose).let { image ->
-                    java.io.File(folder, "$tag-login-fields-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    saveEvidence(java.io.File(folder, "$tag-login-fields-$scale.png")) { image }
                 }
                 compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 captureFictionalLoginDialog(compose).let { image ->
-                    java.io.File(folder, "$tag-login-submit-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    saveEvidence(java.io.File(folder, "$tag-login-submit-$scale.png")) { image }
                 }
                 assertTrue(bank.requests.isEmpty())
             }
@@ -356,10 +354,9 @@ class LanguageIntegrationTest {
             language(tag)
             compose.onNodeWithText(message(R.string.msg_token_delivery_unavailable).resolve(displayContext)).assertIsDisplayed()
             compose.onNodeWithText(message(R.string.msg_got_it).resolve(displayContext)).assertIsDisplayed()
-            val screenshot = dialogScreenshot()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             val scale = displayContext.resources.configuration.fontScale
-            java.io.File(folder, "$tag-token-delivery-$scale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-token-delivery-$scale.png")) { dialogScreenshot() }
         }
     }
 
@@ -374,10 +371,9 @@ class LanguageIntegrationTest {
         fun scroll(tag: String) = compose.onNodeWithTag("statements-period-list").performScrollToNode(hasTestTag(tag))
         scroll("statements-select-all"); compose.onNodeWithTag("statements-select-all").performClick()
         fun capture(stage: String, tag: String) {
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             val scale = displayContext.resources.configuration.fontScale
-            java.io.File(folder, "$tag-statements-save-$stage-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-statements-save-$stage-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
         }
         for (tag in AppLanguage.supported.keys) {
             language(tag)
@@ -415,17 +411,15 @@ class LanguageIntegrationTest {
             language(tag)
             compose.onNodeWithTag("recipient-share-service").performScrollTo().assertTextContains("Servicio ficticio")
             compose.onNodeWithTag("recipient-share-amount").assertTextContains("123,45")
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             val scale = displayContext.resources.configuration.fontScale
-            java.io.File(folder, "$tag-qr-payment-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-qr-payment-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             for (fontScale in listOf(1f, 1.5f)) {
                 compose.runOnIdle { textScale = fontScale }
                 compose.onNodeWithTag("recipient-share-send").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 compose.onNodeWithContentDescription(displayContext.getString(R.string.qr_save)).assertIsDisplayed().assertIsEnabled()
                 compose.onNodeWithContentDescription(displayContext.getString(R.string.qr_print)).assertIsDisplayed().assertIsEnabled()
-                val actions = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-qr-actions-$fontScale.png").outputStream().use { actions.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-qr-actions-$fontScale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
     }
@@ -449,10 +443,9 @@ class LanguageIntegrationTest {
                 compose.onNodeWithText("[$tag] Fictitious translated contract.").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("token-contract-translation-warning").assertExists()
             }
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             val scale = displayContext.resources.configuration.fontScale
-            java.io.File(folder, "$tag-token-translation-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-token-translation-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             if (tag != "es") {
                 compose.onNodeWithTag("token-contract-translate").performScrollTo().performClick()
                 compose.onNodeWithText("Contrato ficticio. No autoriza pagos.").assertExists()
@@ -468,10 +461,9 @@ class LanguageIntegrationTest {
         content { NativeTokenScreen(client, {}, store) }
         compose.waitUntil(8000) { compose.onAllNodesWithTag("native-token-contract-text").fetchSemanticsNodes().isNotEmpty() }
         fun capture(stage: String, tag: String) {
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             val scale = displayContext.resources.configuration.fontScale
-            java.io.File(folder, "$tag-token-html-$stage-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-token-html-$stage-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
         }
         val contractRequests = bank.paths.size
         for (tag in AppLanguage.supported.keys) {
@@ -509,9 +501,8 @@ class LanguageIntegrationTest {
         }
         compose.waitUntil(8000) { compose.onAllNodesWithTag("native-token-enroll").fetchSemanticsNodes().isNotEmpty() }
         fun capture(stage: String, tag: String) {
-            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
-            java.io.File(folder, "$tag-token-onboarding-$stage-$textScale.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-token-onboarding-$stage-$textScale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
         }
         for (scale in listOf(1f, 1.5f)) {
             compose.runOnUiThread { textScale = scale }
@@ -553,9 +544,8 @@ class LanguageIntegrationTest {
         val listingCalls = bank.calls.size
         val scale = displayContext.resources.configuration.fontScale
         fun capture(stage: String, tag: String) {
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
-            java.io.File(folder, "$tag-statements-$stage-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-statements-$stage-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
         }
         for (tag in AppLanguage.supported.keys) {
             language(tag)
@@ -635,12 +625,9 @@ class LanguageIntegrationTest {
             compose.onNodeWithTag("live-account-reveal").performScrollTo().assertIsDisplayed()
             compose.onNodeWithContentDescription(message(R.string.msg_show_number).resolve(displayContext)).assertIsDisplayed()
             compose.onNodeWithContentDescription(message(R.string.msg_copy).resolve(displayContext)).assertIsDisplayed()
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
             val scale = displayContext.resources.configuration.fontScale
-            java.io.File(folder, "$tag-account-actions-$scale.png").outputStream().use {
-                image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-            }
+            saveEvidence(java.io.File(folder, "$tag-account-actions-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             assertEquals(requests, bank.requests.toList())
         }
     }
@@ -692,10 +679,7 @@ class LanguageIntegrationTest {
         }
         val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
         fun capture(tag: String, size: Float, stage: String) {
-            val image = compose.onRoot().captureToImage().asAndroidBitmap()
-            java.io.File(folder, "$tag-welcome-$size-$stage.png").outputStream().use {
-                image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-            }
+            saveEvidence(java.io.File(folder, "$tag-welcome-$size-$stage.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
         }
         for (tag in AppLanguage.supported.keys) {
             language(tag)
@@ -796,8 +780,7 @@ class LanguageIntegrationTest {
                 compose.onNodeWithTag("live-use-another-account").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 compose.onNodeWithTag("live-login-preview", useUnmergedTree = true).assertTextContains("Fictional-long-username-for-layout-validation-1234567890", substring = true)
                 compose.onNodeWithTag("live-password").assertDoesNotExist()
-                val image = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-saved-login-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-saved-login-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 assertEquals(0, unlocks)
                 assertTrue(bank.requests.isEmpty())
             }
@@ -841,10 +824,7 @@ class LanguageIntegrationTest {
                         .assertTextEquals(message(label).resolve(displayContext).toString()).assertIsDisplayed()
                     compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed().assertIsEnabled()
                     if (value == TokenNoticeStatus.NEEDS_ATTENTION || value == TokenNoticeStatus.UNAVAILABLE) {
-                        val image = compose.onRoot().captureToImage().asAndroidBitmap()
-                        java.io.File(folder, "$tag-token-${value.name.lowercase(Locale.ROOT)}-$size.png").outputStream().use {
-                            image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-                        }
+                        saveEvidence(java.io.File(folder, "$tag-token-${value.name.lowercase(Locale.ROOT)}-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                     }
                     assertEquals(0, openedManagement)
                 }
@@ -871,10 +851,7 @@ class LanguageIntegrationTest {
         }
         val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
         fun capture(stage: String, tag: String) {
-            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-            java.io.File(folder, "$tag-token-active-$stage-$scale.png").outputStream().use {
-                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-            }
+            saveEvidence(java.io.File(folder, "$tag-token-active-$stage-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
         }
         for (tag in AppLanguage.supported.keys) {
             language(tag)
@@ -919,8 +896,7 @@ class LanguageIntegrationTest {
                     compose.onNodeWithTag("token-settings-active").assertDoesNotExist()
                     compose.onNodeWithTag("token-settings-revoke").assertDoesNotExist()
                     compose.onNodeWithTag("token-bsc-help").performScrollTo().assertIsDisplayed()
-                    val image = compose.onRoot().captureToImage().asAndroidBitmap()
-                    java.io.File(folder, "$tag-token-settings-$state-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    saveEvidence(java.io.File(folder, "$tag-token-settings-$state-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 }
             }
         }
@@ -951,8 +927,7 @@ class LanguageIntegrationTest {
                     compose.onNodeWithTag("native-token-code").assertDoesNotExist()
                     compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
                     compose.onNodeWithTag("native-token-done").performScrollTo().assertIsDisplayed()
-                    val image = compose.onRoot().captureToImage().asAndroidBitmap()
-                    java.io.File(folder, "$tag-token-$stage-$scale.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    saveEvidence(java.io.File(folder, "$tag-token-$stage-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 }
             }
         }
@@ -990,8 +965,7 @@ class LanguageIntegrationTest {
                 compose.onNodeWithTag("live-home-transfer").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("live-home-payment").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("live-more-actions").assertIsDisplayed()
-                val image = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-simplified-home-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-simplified-home-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
         compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
@@ -1008,8 +982,7 @@ class LanguageIntegrationTest {
             for (size in listOf(1f, 1.5f)) {
                 compose.runOnIdle { scale = size }
                 compose.onNodeWithTag("live-transfer-submit").performScrollTo().assertIsDisplayed().assertIsEnabled()
-                val image = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-simplified-review-$size.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-simplified-review-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 assertEquals("Locale or font changes cannot authorize money", reviewedRequests, bank.requests.toList())
             }
         }
@@ -1082,8 +1055,7 @@ class LanguageIntegrationTest {
                 assertSame(record, fixture.value)
                 assertEquals(if (branch == "restart") 3 else 2, bank.paths.size)
                 assertTrue(bank.paths.none { it in setOf("TOTPEnroll", "TOTPEnrollmentConfirm", "TOTPDisable") })
-                val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
-                java.io.File(folder, "$tag-token-recovery-$branch-$size.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-token-recovery-$branch-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
     }
@@ -1139,9 +1111,8 @@ class LanguageIntegrationTest {
                     compose.onNodeWithTag("native-token-done").performScrollTo().assertIsDisplayed().assertIsEnabled()
                     assertEquals(TokenPhase.CONFIRMING, store.value!!.phase)
                 }
-                val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
-                java.io.File(folder, "$tag-native-token-$index-$fontScale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-native-token-$index-$fontScale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 assertEquals(2 + proofChecks + contractReads, requests.size)
             }
         }
@@ -1157,9 +1128,8 @@ class LanguageIntegrationTest {
             compose.onNodeWithText(message(R.string.token_bsc_activation).resolve(displayContext)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithText(message(R.string.token_bsc_code_help).resolve(displayContext)).performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("token-bsc-open-native").assertIsDisplayed()
-            val screenshot = dialogScreenshot()
             val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
-            java.io.File(folder, "$tag-token-$fontScale.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            saveEvidence(java.io.File(folder, "$tag-token-$fontScale.png")) { dialogScreenshot() }
             compose.onNodeWithText(message(R.string.msg_back).resolve(displayContext)).performClick()
         }
     }
@@ -1184,9 +1154,8 @@ class LanguageIntegrationTest {
                 compose.runOnUiThread { page = screen }
                 compose.waitForIdle()
                 compose.onRoot().assertExists()
-                val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
-                java.io.File(folder, "$tag-$screen.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-$screen.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
             compose.runOnUiThread { page = 0 }
             compose.onNodeWithTag("terms-open").performScrollTo().performClick()
@@ -1297,9 +1266,8 @@ class LanguageIntegrationTest {
                 compose.onNodeWithText(message(R.string.co_review).resolve(displayContext)).performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("card-operation-confirm").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 assertTrue("Locale and font changes must not submit the review", writes.isEmpty())
-                val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                 val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
-                java.io.File(folder, "$tag-card-operation-$size.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                saveEvidence(java.io.File(folder, "$tag-card-operation-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
         compose.onNodeWithTag("card-operation-confirm").performClick()
@@ -1338,9 +1306,8 @@ class LanguageIntegrationTest {
                     val button = when (screen) { 0 -> "login-setup-submit"; 1 -> "login-setup-review"; else -> "card-operation-add-destination" }
                     compose.onNodeWithTag(button).performScrollTo().assertIsDisplayed()
                     if (screen < 2) compose.onNodeWithTag(button).assertIsNotEnabled()
-                    val screenshot = compose.onRoot().captureToImage().asAndroidBitmap()
                     val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
-                    java.io.File(folder, "$tag-native-form-$screen-$size.png").outputStream().use { screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                    saveEvidence(java.io.File(folder, "$tag-native-form-$screen-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
                 }
             }
         }

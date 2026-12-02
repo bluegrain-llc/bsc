@@ -121,6 +121,7 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -141,6 +142,7 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
     savedLoginFactory: (Context) -> SavedLogin = ::BiometricLogin,
     scannerFactory: ((Context) -> RecipientScanner)? = null,
     tokenStoreFactory: (Context) -> com.santacruz.modern.security.TokenStore = { com.santacruz.modern.security.EncryptedTokenStore(it) },
+    revocationDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     elapsedRealtimeMillis: () -> Long = SystemClock::elapsedRealtime) {
     val context = LocalContext.current
     val setup = remember(context.applicationContext, clientFactory) { runCatching { clientFactory(context.applicationContext) } }
@@ -178,7 +180,7 @@ fun LiveBankScreen(onExit: () -> Unit, clientFactory: (Context) -> MobileBankCli
         androidx.compose.runtime.CompositionLocalProvider(LocalSmsFlowVisible provides !tokenOpen) {
         LiveBankContent(onExit, sharedFactory, savedLoginFactory, scannerFactory, tokenLoginRequest, verificationVisible = !tokenOpen,
             tokenSessionFailure = tokenSessionFailure, tokenSettingsReturnRequest = tokenSettingsReturnRequest,
-            elapsedRealtimeMillis = elapsedRealtimeMillis) { success ->
+            revocationDispatcher = revocationDispatcher, elapsedRealtimeMillis = elapsedRealtimeMillis) { success ->
             if (returnToToken && success) tokenOpen = true
             if (!success && tokenOpen) { tokenOpen = false; tokenRevision++ }
             returnToToken = false
@@ -203,6 +205,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     scannerFactory: ((Context) -> RecipientScanner)? = null,
     tokenLoginRequest: Int = 0, verificationVisible: Boolean = true, tokenSessionFailure: Pair<Int, CharSequence>? = null,
     tokenSettingsReturnRequest: Int = 0,
+    revocationDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     elapsedRealtimeMillis: () -> Long = SystemClock::elapsedRealtime,
     onTokenLoginFinished: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
@@ -214,7 +217,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     val lifetime = remember { LiveScreenLifetime() }
     val revocationScope = remember {
         // The client bounds logout by a timeout; closing the Activity must not cancel it.
-        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        CoroutineScope(SupervisorJob() + revocationDispatcher)
     }
     val submissionGuard = remember(context.applicationContext) { PersistentSubmissionGuard(context.applicationContext) }
     val setup = remember(context.applicationContext, clientFactory) {

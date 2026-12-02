@@ -97,7 +97,7 @@ class FixtureExchangeTest(unittest.TestCase):
 
     def test_every_worker_uses_its_original_producer_and_only_stages_required_apks(self):
         for index in range(15):
-            group = exchange.selection_group(self.baselines, index, 15, build_count)
+            group = exchange.selection_group(self.baselines, index, 15, 5)
             self.assertEqual(str(index % 5), group)
             output = self.root / f'worker-{index}'
             self.worker(self.previous / group, output, index)

@@ -260,3 +260,4 @@ all deployed documents and signed APK downloads anonymously over HTTPS.
 `src/downloads.json` pins each edition's package, version, tag, filename, size and
 SHA-256. Installation illustrations and walkthrough metadata retain their original
 capture version and source; a new APK does not relabel historical media.
+

@@ -47,13 +47,13 @@ class FixtureExchangeTest(unittest.TestCase):
     def inventory(self):
         return exchange.inventory(self.indexes, self.candidate / 'fixtures.json', self.baselines, 5)
 
-    def worker(self, previous, output, index=0, expected=None, code=None):
+    def worker(self, previous, output, index=0, expected=None, code=None, build_count=5):
         updater = SimpleNamespace(tools=lambda: ('adb', 'aapt', 'signer'), identity=lambda path, *args:
             SimpleNamespace(code=(self.code if code is None else code) if path.name == 'candidate.apk'
                             else self.codes[path.stem]))
         with patch.object(exchange, 'module', return_value=updater):
             exchange.worker(previous, self.candidate, expected or self.inventory(), output,
-                            self.baselines, index, 15, 5)
+                            self.baselines, index, 15, build_count)
 
     def test_small_indexes_match_every_producer_hash_and_actual_version(self):
         value = self.inventory()
@@ -97,7 +97,7 @@ class FixtureExchangeTest(unittest.TestCase):
 
     def test_every_worker_uses_its_original_producer_and_only_stages_required_apks(self):
         for index in range(15):
-            group = exchange.selection_group(self.baselines, index, 15, 5)
+            group = exchange.selection_group(self.baselines, index, 15, build_count)
             self.assertEqual(str(index % 5), group)
             output = self.root / f'worker-{index}'
             self.worker(self.previous / group, output, index)
@@ -106,6 +106,20 @@ class FixtureExchangeTest(unittest.TestCase):
                              {path.name for path in output.iterdir()})
             self.assertEqual(source.encode(), (output / (source + '.apk')).read_bytes())
             self.assertEqual(self.inventory(), common.read(output / 'fixtures.json'))
+
+    def test_fifteen_single_apk_producers_join_and_feed_the_matching_worker(self):
+        previous = self.root / 'single-producers'
+        for index, source in enumerate(sources(self.baselines)):
+            folder = previous / str(index)
+            folder.mkdir(parents=True)
+            (folder / (source + '.apk')).write_bytes(source.encode())
+            record(folder, self.baselines, self.key, index, 15, {source: self.codes[source]})
+        expected = exchange.inventory(previous, self.candidate / 'fixtures.json', self.baselines, 15)
+        for index in range(15):
+            group = exchange.selection_group(self.baselines, index, 15, 15)
+            self.assertEqual(str(index), group)
+            self.worker(previous / group, self.root / f'single-worker-{index}', index,
+                        expected=expected, build_count=15)
 
     def test_growing_registry_can_select_multiple_original_producers(self):
         extended = self.baselines + [dict(id='another', fixtureSource='f' * 40)]

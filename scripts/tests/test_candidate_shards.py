@@ -22,8 +22,8 @@ class CandidateShardsTest(unittest.TestCase):
         self.baselines = policy()['baselines']
         self.all_cases = []
         for api in jobs.APIS:
-            for shard in range(4):
-                for case in jobs.selection(self.baselines, api, shard, 4):
+            for shard in range(8):
+                for case in jobs.selection(self.baselines, api, shard, 8):
                     baseline = next(b for b in self.baselines if b['id'] == case['baseline'])
                     write(self.reports / str(api) / str(shard) / jobs.name(case), self.report(case, baseline))
                     self.all_cases.append(case)
@@ -45,6 +45,23 @@ class CandidateShardsTest(unittest.TestCase):
             self.assertEqual(6, sum(c['baseline'] == baseline['id'] for c in self.all_cases))
         self.assertEqual(96, self.collect())
         self.assertEqual(96, len(list((self.root / 'archive').glob('*.json'))))
+
+    def test_candidate_and_rehearsal_workflows_use_the_same_eight_partitions(self):
+        import json
+        import re
+        from common import ROOT
+        actual = []
+        for name, job in [('candidate.yml', 'verify'), ('ci.yml', 'candidate-rehearsal')]:
+            section = (ROOT / '.github/workflows' / name).read_text().split('  ' + job + ':\n', 1)[1]
+            actual.append(json.loads(re.search(r'^        shard: (\[[0-9, ]+\])$', section, re.MULTILINE).group(1)))
+            self.assertIn('--shard-count 8', section)
+        self.assertEqual([list(range(8)), list(range(8))], actual)
+        for api in jobs.APIS:
+            for index in range(8):
+                cases = jobs.selection(self.baselines, api, index, 8)
+                self.assertEqual(2 * len(self.baselines[index::8]), len(cases))
+                for baseline in {case['baseline'] for case in cases}:
+                    self.assertEqual({'PROOF', 'ACTIVE'}, {case['phase'] for case in cases if case['baseline'] == baseline})
 
     def test_invalid_partitions_fail_before_touching_a_guest(self):
         for api, index, count in [(34, 0, 4), (35, -1, 4), (35, 4, 4), (35, 0, 0), (35, 0, 17)]:

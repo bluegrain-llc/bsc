@@ -362,7 +362,7 @@ fixtures or test assets before archiving it. Fixture-upgrade CI exercises the sa
 restricted build profile; ordinary UI CI retains its full suite.
 
 The exact archived candidate then replaces every registered original signed APK.
-Twelve verification jobs partition the original baseline IDs across four workers
+Twenty-four verification jobs partition the original baseline IDs across eight workers
 per API (26, 35 and 36), with pending and active token state on a fresh guest for
 every scenario. Baselines that share fictional fixture sources still retain all
 their original signed-APK scenarios. Workers download from private drafts, keep
@@ -391,7 +391,7 @@ only for verified fictional fixtures, while signed-release output stays private.
 Failed candidate replacements also retain up to 8,000 characters of fictional
 updater output, without retrying installation or weakening verification.
 
-The optional `candidate_rehearsal=true` CI dispatch runs the same twelve-worker
+The optional `candidate_rehearsal=true` CI dispatch runs the same twenty-four-worker
 selection, guest runner, report export and collector against fictional APKs. It
 requires the full baseline/API/state matrix and no release credentials; it never
 reserves a version or writes a release archive.

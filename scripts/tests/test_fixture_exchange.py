@@ -47,13 +47,27 @@ class FixtureExchangeTest(unittest.TestCase):
     def inventory(self):
         return exchange.inventory(self.indexes, self.candidate / 'fixtures.json', self.baselines, 5)
 
-    def worker(self, previous, output, index=0, expected=None, code=None, build_count=5):
+    def worker(self, previous, output, index=0, expected=None, code=None, build_count=5, count=15):
         updater = SimpleNamespace(tools=lambda: ('adb', 'aapt', 'signer'), identity=lambda path, *args:
             SimpleNamespace(code=(self.code if code is None else code) if path.name == 'candidate.apk'
                             else self.codes[path.stem]))
         with patch.object(exchange, 'module', return_value=updater):
             exchange.worker(previous, self.candidate, expected or self.inventory(), output,
-                            self.baselines, index, 15, build_count)
+                            self.baselines, index, count, build_count)
+
+    def test_five_workers_cover_all_sources_without_downloading_other_producers(self):
+        from fixture_selection import scenarios
+        covered = set()
+        for index in range(5):
+            group = exchange.selection_group(self.baselines, index, 5, 5)
+            self.assertEqual(str(index), group)
+            output = self.root / f'consolidated-{index}'
+            self.worker(self.previous / group, output, index, count=5)
+            required = {case['source'] for case in partition(scenarios(self.baselines, 35), index, 5)}
+            self.assertEqual(required, {path.stem for path in output.glob('*.apk')} - {'candidate', 'test'})
+            self.assertFalse(covered & required)
+            covered.update(required)
+        self.assertEqual(set(sources(self.baselines)), covered)
 
     def test_small_indexes_match_every_producer_hash_and_actual_version(self):
         value = self.inventory()

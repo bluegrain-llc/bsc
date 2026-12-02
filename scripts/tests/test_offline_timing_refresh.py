@@ -35,7 +35,7 @@ class TimingRefreshTest(unittest.TestCase):
     def test_complete_reports_retain_method_and_combined_class_costs(self):
         result = self.refresh()
         self.assertEqual(self.source, result['source'])
-        self.assertEqual({'Large': dict(methods=2, seconds=4), 'Other': dict(methods=1, seconds=2)}, result['classes'])
+        self.assertEqual({'Large': dict(methods=2, seconds=4, batches=2), 'Other': dict(methods=1, seconds=2, batches=1)}, result['classes'])
         self.assertEqual({test: 1.5 for test in self.inventory['tests']}, result['tests'])
 
     def test_missing_duplicate_failed_or_mixed_api_shards_cannot_refresh(self):

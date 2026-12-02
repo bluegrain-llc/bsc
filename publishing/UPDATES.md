@@ -186,11 +186,12 @@ share a source share exactly the same fictional APK; `fixtures.json` records the
 registered signed baseline/state, even when fixture sources coincide. UI tests and
 upgrade checks run on separate hosted runners. The UI allowlist is balanced into
 six shards by measured duration, scaling by the current method count and
-estimating new classes until measurements exist. Independent methods of the two
-largest classes, `LiveScreenTest` and `LanguageIntegrationTest`, may run on different
-guests; methods within each scenario still execute together. Other classes keep
+estimating new classes until measurements exist. Independent methods of `LiveScreenTest`, `LanguageIntegrationTest` and
+`AccountSourceScreenTest` may run on different guests; methods within each scenario still execute together. Other classes keep
 their process boundaries. API-specific method timings take precedence when
-available, with the shared measured class costs as a fallback. Every available test runs in
+available, with the shared measured class costs as a fallback. Complete batch
+profiles also charge instrumentation startup once per class on each assigned
+worker, rather than balancing method execution alone. Every available test runs in
 exactly one shard. Each offline report records its shard index/count, exact selected
 tests and batch durations; JUnit reports also retain individual test durations.
 The gate requires every shard and upgrade job to succeed and verifies the complete

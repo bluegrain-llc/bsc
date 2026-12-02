@@ -50,7 +50,7 @@ class OfflineShardTest(unittest.TestCase):
     def test_six_shards_split_only_large_classes_and_keep_every_method_once(self):
         inventory = read(ROOT / 'scripts/ci/offline-tests.json')
         timings = read(ROOT / 'scripts/ci/offline-timings.json')['classes']
-        split = ['LiveScreenTest', 'LanguageIntegrationTest']
+        split = ['LiveScreenTest', 'LanguageIntegrationTest', 'AccountSourceScreenTest']
         for api in [26, 35, 36]:
             selected = [t for t in inventory['tests'] if api >= inventory['minimumApi'].get(t, 26)]
             parts = [shard(selected, i, 6, timings, split) for i in range(6)]
@@ -74,3 +74,15 @@ class OfflineShardTest(unittest.TestCase):
         for duration in [-1, 0, float('inf'), float('nan')]:
             with self.assertRaises(ValueError):
                 shard(selected, 0, 2, timings, ['Large'], {'Large#slow': duration})
+
+    def test_startup_cost_is_charged_once_per_class_on_each_worker(self):
+        selected = ['Large#a', 'Large#b', 'Other#a']
+        measured = {'Large': dict(methods=2, seconds=22, batches=1),
+                    'Other': dict(methods=1, seconds=3, batches=1)}
+        methods = {'Large#a': 1, 'Large#b': 1, 'Other#a': 3}
+        self.assertEqual(['Large#a', 'Large#b'], shard(selected, 1, 2, measured, ['Large'], methods))
+        self.assertEqual(['Other#a'], shard(selected, 0, 2, measured, ['Large'], methods))
+        for count in [0, -1, True, 1.5]:
+            measured['Large']['batches'] = count
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                shard(selected, 0, 2, measured, ['Large'], methods)

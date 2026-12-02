@@ -28,10 +28,26 @@ def shard(selected, index, count, timings=None, split_classes=(), test_timings=N
                          if measured else len(tests) * (2 if timings else 1))
         if not math.isfinite(weights[name]) or weights[name] <= 0:
             raise ValueError('Test duration weights must be finite and positive.')
+    # A split class incurs startup once on every worker that receives a method.
+    # Only complete measured batch profiles can establish that marginal cost.
+    startup = {}
+    for name in {test.split('#')[0] for test in selected}:
+        measured = (timings or {}).get(name, {})
+        methods = [test for test in selected if test.split('#')[0] == name]
+        costs = [(test_timings or {}).get(test) for test in methods]
+        if 'batches' in measured:
+            if type(measured['batches']) is not int or measured['batches'] < 1:
+                raise ValueError('Class batch counts must be positive integers.')
+            if len(methods) == measured['methods'] and all(cost is not None for cost in costs):
+                startup[name] = max(0, measured['seconds'] - sum(costs)) / measured['batches']
+    workers = [set() for _ in range(count)]
     for name in sorted(classes, key=lambda name: (-weights[name], name)):
-        target = min(range(count), key=lambda target: loads[target])
+        class_name = name.split('#')[0]
+        overhead = lambda target: startup.get(class_name, 0) if class_name not in workers[target] else 0
+        target = min(range(count), key=lambda target: loads[target] + overhead(target))
         assignments[name] = target
-        loads[target] += weights[name]
+        loads[target] += weights[name] + overhead(target)
+        workers[target].add(class_name)
     return [test for test in selected if assignments[test if test.split('#')[0] in split_classes else test.split('#')[0]] == index]
 
 

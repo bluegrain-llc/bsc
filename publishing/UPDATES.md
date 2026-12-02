@@ -143,18 +143,19 @@ production builds, tags, release manifests and owner installs use committed meta
 Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
-Historical fixture sources compile across five independent build jobs using one
-ephemeral fictional key for the workflow. Each disposable historical-build job
-reuses its Gradle daemon across unconfigured and fictional builds, with the
-existing two-worker and 2 GiB limits. Daemon reuse is an explicit historical-only
-option; configured outputs remain excluded from the build cache. An independent
-candidate job compiles
-alongside those historical sources, predicting its simulated version from the
-registered baseline versions. A join job requires every source shard and verifies
-key identity, source assignments, exact APK hashes and actual version codes. It
-also requires the prebuilt candidate's simulated version to equal the code derived
-from those actual historical APKs. No missing, duplicate or unexpected source can
-enter the upgrade bundle, and the join invokes no Gradle build.
+Historical fixture sources compile across fifteen independent build jobs using one
+ephemeral fictional key for the workflow. With the current fifteen sources, each
+producer uploads one original APK and a separate small source index. Each disposable
+producer reuses its Gradle daemon for the unconfigured and fictional builds, with
+the existing two-worker and 2 GiB limits and configured output cache exclusion.
+An independent
+candidate job compiles alongside those sources. A metadata-only join checks all
+source assignments, signing-key identity, APK hashes and actual recorded version
+codes, then checks the candidate's simulated version against all historical codes.
+Upgrade workers download original producer artifacts and the candidate directly,
+verify every received APK hash and the selected APKs' actual version codes before
+staging their inputs. The join downloads no APKs and invokes no Java or SDK tools.
+Only an explicit candidate rehearsal collects the complete APK bundle in one job.
 
 Historical fixture sources first build with every `BSC_*` environment variable
 removed, reusing cached unconfigured compilation outputs. That APK must contain
@@ -175,8 +176,10 @@ using a fresh emulator for each source/state. Fixtures build once per workflow;
 fifteen upgrade shards per API partition all source/state pairs. With the current
 fifteen distinct sources, each worker runs both states of one source. Phase-major
 ordering keeps every source/state pair exactly once as the baseline registry grows.
-Each worker downloads one of three artifact groups containing its selected
-historical sources plus the candidate, guarded test APK and fictional key. APK artifacts use compression level 1; the complete bundle is
+Each worker downloads its original historical producer artifact plus the candidate,
+guarded test APK and fictional key. A growing registry can assign multiple
+producers to a worker; that worker downloads and verifies the full original
+artifact set before staging its selected sources. APK artifacts use compression level 1; the complete bundle is
 uploaded only for an explicitly requested candidate rehearsal. Baseline IDs that
 share a source share exactly the same fictional APK; `fixtures.json` records their mapping in
 `baselineIdsBySource`. Trusted release tests still use a fresh emulator for every

@@ -204,7 +204,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -228,7 +228,7 @@ jobs:
         run: |
           scripts/ci/hosted-sdk-space.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          python3 scripts/ci/fixture-build.py --historical-only --reuse-gradle-daemon --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-index "$SHARD" --shard-count 5 --output "$RUNNER_TEMP/previous"
+          python3 scripts/ci/fixture-build.py --historical-only --reuse-gradle-daemon --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-index "$SHARD" --shard-count 15 --output "$RUNNER_TEMP/previous"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: historical-source-${{ matrix.shard }}-${{ github.run_id }}
@@ -238,6 +238,12 @@ jobs:
           path: |
             ${{ runner.temp }}/previous/*.apk
             ${{ runner.temp }}/previous/previous.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: historical-index-${{ matrix.shard }}-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/previous/previous.json
   fixture-candidate:
     needs: fixture-key
     runs-on: ubuntu-24.04
@@ -276,7 +282,39 @@ jobs:
             ${{ runner.temp }}/candidate/test.apk
             ${{ runner.temp }}/candidate/test.p12
             ${{ runner.temp }}/candidate/fixtures.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: candidate-index-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/candidate/fixtures.json
   fixtures:
+    needs: [historical-builds, fixture-candidate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.source || github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: historical-index-*-${{ github.run_id }}
+          path: ${{ runner.temp }}/indexes
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: candidate-index-${{ github.run_id }}
+          path: ${{ runner.temp }}/candidate-index
+      - name: Verify the complete small fixture inventory
+        run: python3 scripts/ci/fixture_exchange.py inventory --previous "$RUNNER_TEMP/indexes" --candidate "$RUNNER_TEMP/candidate-index" --output "$RUNNER_TEMP/inventory/fixtures.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fixture-inventory-${{ github.run_id }}
+          retention-days: 1
+          if-no-files-found: error
+          path: ${{ runner.temp }}/inventory/fixtures.json
+  rehearsal-fixtures:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
     needs: [historical-builds, fixture-candidate]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -306,30 +344,7 @@ jobs:
         run: |
           scripts/ci/hosted-sdk-space.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          python3 scripts/ci/fixture-build.py --previous-fixtures "$RUNNER_TEMP/previous" --candidate-fixtures "$RUNNER_TEMP/candidate" --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-count 5 --output "$RUNNER_TEMP/fixtures"
-      - name: Stage verified source groups for upgrade workers
-        run: python3 scripts/ci/fixture_artifacts.py stage --shard-count 15 --fixtures "$RUNNER_TEMP/fixtures" --output "$RUNNER_TEMP/upgrade-artifacts"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: fixture-upgrades-0-${{ github.run_id }}
-          retention-days: 1
-          if-no-files-found: error
-          compression-level: 1
-          path: ${{ runner.temp }}/upgrade-artifacts/0/
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: fixture-upgrades-1-${{ github.run_id }}
-          retention-days: 1
-          if-no-files-found: error
-          compression-level: 1
-          path: ${{ runner.temp }}/upgrade-artifacts/1/
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: fixture-upgrades-2-${{ github.run_id }}
-          retention-days: 1
-          if-no-files-found: error
-          compression-level: 1
-          path: ${{ runner.temp }}/upgrade-artifacts/2/
+          python3 scripts/ci/fixture-build.py --previous-fixtures "$RUNNER_TEMP/previous" --candidate-fixtures "$RUNNER_TEMP/candidate" --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-count 15 --output "$RUNNER_TEMP/fixtures"
       # This bundle contains only fictional integration and an ephemeral test key.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
@@ -342,12 +357,6 @@ jobs:
             ${{ runner.temp }}/fixtures/*.apk
             ${{ runner.temp }}/fixtures/test.p12
             ${{ runner.temp }}/fixtures/fixtures.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: fixture-inventory-${{ github.run_id }}
-          retention-days: 1
-          if-no-files-found: error
-          path: ${{ runner.temp }}/fixtures/fixtures.json
   upgrades:
     needs: [fixtures, coverage]
     runs-on: ubuntu-24.04
@@ -377,11 +386,23 @@ jobs:
         id: selection
         env:
           SHARD: ${{ matrix.shard }}
-        run: python3 scripts/ci/fixture_artifacts.py group --shard-index "$SHARD" >> "$GITHUB_OUTPUT"
+        run: python3 scripts/ci/fixture_exchange.py group --shard-index "$SHARD" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: fixture-upgrades-${{ steps.selection.outputs.group }}-${{ github.run_id }}
-          path: ${{ runner.temp }}/fixtures
+          pattern: historical-source-${{ steps.selection.outputs.group }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/previous
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fixture-candidate-${{ github.run_id }}
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: fixture-inventory-${{ github.run_id }}
+          path: ${{ runner.temp }}/inventory
+      - name: Verify original producer APKs and select this worker's inputs
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 scripts/ci/fixture_exchange.py worker --previous "$RUNNER_TEMP/previous" --candidate "$RUNNER_TEMP/candidate" --inventory "$RUNNER_TEMP/inventory/fixtures.json" --shard-index "$SHARD" --output "$RUNNER_TEMP/fixtures"
       - name: Pending and active upgrade paths
         env:
           API: ${{ matrix.api }}
@@ -396,7 +417,7 @@ jobs:
           path: artifacts/ci/fixture${{ matrix.api }}-${{ matrix.shard }}/
   candidate-rehearsal:
     if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
-    needs: fixtures
+    needs: rehearsal-fixtures
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:

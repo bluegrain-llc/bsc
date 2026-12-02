@@ -19,6 +19,7 @@ p.add_argument('--output', type=Path, required=True)
 p.add_argument('--key-store', type=Path, help='Use the ephemeral key shared only by this workflow run.')
 p.add_argument('--key-only', action='store_true')
 p.add_argument('--historical-only', action='store_true')
+p.add_argument('--reuse-gradle-daemon', action='store_true', help='Reuse one compiler process within a disposable historical-build job.')
 p.add_argument('--candidate-only', action='store_true', help='Compile the candidate concurrently with historical sources.')
 p.add_argument('--candidate-fixtures', type=Path, help='Join a prebuilt candidate without invoking Gradle.')
 p.add_argument('--previous-fixtures', type=Path, help='Join all historical build shards instead of rebuilding them.')
@@ -30,6 +31,8 @@ try:
     selected = partition(list(sources(baselines)), a.shard_index, a.shard_count)
 except ValueError as error:
     p.error(str(error))
+if a.reuse_gradle_daemon and not a.historical_only:
+    p.error('Gradle daemon reuse is limited to disposable historical-build jobs.')
 if ((a.previous_fixtures and (a.historical_only or not a.key_store or a.shard_index != 0))
         or (a.key_only and (a.key_store or a.previous_fixtures or a.historical_only or a.candidate_only or a.candidate_fixtures))
         or (a.candidate_only and (a.previous_fixtures or a.historical_only or a.candidate_fixtures))
@@ -81,6 +84,7 @@ if a.previous_fixtures:
         if updater.identity(folder / (source + '.apk'), aapt, signer).code != expected_code:
             raise ValueError('Historical APK version does not match its build metadata.')
     previous_codes = list(codes_by_source.values())
+historical_process = '--daemon' if a.reuse_gradle_daemon else '--no-daemon'
 for source in ([] if a.previous_fixtures or a.candidate_only else selected):
     with tempfile.TemporaryDirectory(prefix='bsc-previous-source-') as temp:
         previous = Path(temp)
@@ -92,14 +96,14 @@ for source in ([] if a.previous_fixtures or a.candidate_only else selected):
         archive.unlink()
         started = time.monotonic()
         # This environment has no BSC inputs; retain build/network failures in the public CI log.
-        subprocess.run(list(map(str, gradle('--no-daemon', '--console=plain', ':app:assembleDebug', root=previous))),
+        subprocess.run(list(map(str, gradle(historical_process, '--console=plain', ':app:assembleDebug', root=previous))),
             cwd=previous, env=unconfigured_env, check=True, timeout=1800)
         with zipfile.ZipFile(previous / 'app/build/outputs/apk/debug/app-debug.apk') as unconfigured_apk:
             if {'assets/bank-integration.json', 'assets/client-config.json'} & set(unconfigured_apk.namelist()):
                 raise ValueError('Unconfigured source build contains connection configuration.')
         unconfigured_seconds = time.monotonic() - started
         started = time.monotonic()
-        run(gradle('--no-daemon', '--no-build-cache', '--console=plain', '-I', init, ':app:assembleDebug', root=previous), cwd=previous, env=env)
+        run(gradle(historical_process, '--no-build-cache', '--console=plain', '-I', init, ':app:assembleDebug', root=previous), cwd=previous, env=env)
         configured_seconds = time.monotonic() - started
         print(f'Built previous source {source}: unconfigured {unconfigured_seconds:.1f}s, '
               f'configured {configured_seconds:.1f}s.', flush=True)

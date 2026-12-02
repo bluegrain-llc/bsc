@@ -230,7 +230,7 @@ their dependencies in a virtual environment before running local static checks:
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements-test.txt
-python3 -m pytest scripts/tests --quiet --numprocesses 4
+bash scripts/ci/static-checks.sh
 ```
 
 `scripts/ci/static-checks.sh` selects workers from the tightest detected CPU count,

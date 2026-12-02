@@ -228,7 +228,7 @@ jobs:
         run: |
           scripts/ci/hosted-sdk-space.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-          python3 scripts/ci/fixture-build.py --historical-only --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-index "$SHARD" --shard-count 5 --output "$RUNNER_TEMP/previous"
+          python3 scripts/ci/fixture-build.py --historical-only --reuse-gradle-daemon --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-index "$SHARD" --shard-count 5 --output "$RUNNER_TEMP/previous"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: historical-source-${{ matrix.shard }}-${{ github.run_id }}

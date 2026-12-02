@@ -144,7 +144,11 @@ Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
 Historical fixture sources compile across five independent build jobs using one
-ephemeral fictional key for the workflow. An independent candidate job compiles
+ephemeral fictional key for the workflow. Each disposable historical-build job
+reuses its Gradle daemon across unconfigured and fictional builds, with the
+existing two-worker and 2 GiB limits. Daemon reuse is an explicit historical-only
+option; configured outputs remain excluded from the build cache. An independent
+candidate job compiles
 alongside those historical sources, predicting its simulated version from the
 registered baseline versions. A join job requires every source shard and verifies
 key identity, source assignments, exact APK hashes and actual version codes. It

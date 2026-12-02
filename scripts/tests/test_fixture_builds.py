@@ -99,6 +99,16 @@ class HistoricalBuildTest(unittest.TestCase):
             runpy.run_path(str(common.ROOT / 'scripts/ci/fixture-build.py'), run_name='__main__')
         tools.assert_not_called()
 
+    def test_daemon_reuse_cannot_enter_candidate_or_join_builds(self):
+        for mode in [[], ['--candidate-only'], ['--key-only']]:
+            argv = ['fixture-build.py', '--reuse-gradle-daemon', '--output', str(self.root / 'invalid'), *mode]
+            with self.subTest(mode=mode), patch.object(sys, 'argv', argv), patch('subprocess.run') as process, \
+                    patch.object(common, 'run') as tools, patch('sys.stderr'), self.assertRaises(SystemExit):
+                runpy.run_path(str(common.ROOT / 'scripts/ci/fixture-build.py'), run_name='__main__')
+            tools.assert_not_called()
+            process.assert_not_called()
+            self.assertFalse((self.root / 'invalid').exists())
+
     def candidate_input(self):
         folder = self.root / 'prebuilt'
         folder.mkdir()

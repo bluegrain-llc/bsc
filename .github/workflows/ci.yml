@@ -307,8 +307,8 @@ jobs:
           scripts/ci/hosted-sdk-space.sh
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           python3 scripts/ci/fixture-build.py --previous-fixtures "$RUNNER_TEMP/previous" --candidate-fixtures "$RUNNER_TEMP/candidate" --key-store "$RUNNER_TEMP/fixture-key/test.p12" --shard-count 5 --output "$RUNNER_TEMP/fixtures"
-      - name: Stage only the sources selected by each upgrade group
-        run: python3 scripts/ci/fixture_artifacts.py stage --fixtures "$RUNNER_TEMP/fixtures" --output "$RUNNER_TEMP/upgrade-artifacts"
+      - name: Stage verified source groups for upgrade workers
+        run: python3 scripts/ci/fixture_artifacts.py stage --shard-count 15 --fixtures "$RUNNER_TEMP/fixtures" --output "$RUNNER_TEMP/upgrade-artifacts"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: fixture-upgrades-0-${{ github.run_id }}
@@ -356,7 +356,7 @@ jobs:
       fail-fast: false
       matrix:
         api: ${{ fromJSON((needs.coverage.outputs.extended == 'true') && '[26,35,36]' || '[35]') }}
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -386,7 +386,7 @@ jobs:
         env:
           API: ${{ matrix.api }}
           SHARD: ${{ matrix.shard }}
-        run: python3 scripts/ci/fixture-test.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 6 --output "artifacts/ci/fixture$API-$SHARD"
+        run: python3 scripts/ci/fixture-test.py --fixtures "$RUNNER_TEMP/fixtures" --api "$API" --shard-index "$SHARD" --shard-count 15 --output "artifacts/ci/fixture$API-$SHARD"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -513,7 +513,7 @@ jobs:
         run: |
           apis=(35)
           if [[ "$EXTENDED" == true ]]; then apis=(26 35 36); fi
-          python3 scripts/ci/verify-fixtures.py --reports artifacts/fixture-reports --inventory artifacts/fixture-inventory/fixtures.json --apis "${apis[@]}" --shard-count 6
+          python3 scripts/ci/verify-fixtures.py --reports artifacts/fixture-reports --inventory artifacts/fixture-inventory/fixtures.json --apis "${apis[@]}" --shard-count 15
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         if: github.event_name == 'workflow_dispatch' && inputs.candidate_rehearsal
         with:

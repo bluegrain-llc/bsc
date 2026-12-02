@@ -13,11 +13,19 @@ def selections(baselines, count):
             for index in range(count)]
 
 
-def group(baselines, index, count):
+def artifact_selections(baselines, count):
     selected = selections(baselines, count)
+    if count < 3:
+        raise ValueError('The hosted artifact upload requires at least three workers.')
+    return [tuple(sorted({source for index, items in enumerate(selected) if index % 3 == group
+                          for source in items})) for group in range(3)]
+
+
+def group(baselines, index, count):
     # Validate the index with the same partition rules as the test runner.
     partition(scenarios(baselines, 35), index, count)
-    return list(dict.fromkeys(selected)).index(selected[index])
+    artifact_selections(baselines, count)
+    return index % 3
 
 
 def stage(fixtures, output, baselines, count):
@@ -32,9 +40,7 @@ def stage(fixtures, output, baselines, count):
             raise ValueError('Fixture artifact APK bytes differ from the inventory.')
     if {p.name for p in fixtures.glob('*.apk')} != set(expected):
         raise ValueError('Unexpected fixture APK inventory.')
-    groups = list(dict.fromkeys(selections(baselines, count)))
-    if len(groups) != 3:
-        raise ValueError('The hosted artifact upload expects three distinct upgrade source groups.')
+    groups = artifact_selections(baselines, count)
     output.mkdir()
     for index, selected in enumerate(groups):
         folder = output / str(index)
@@ -54,7 +60,7 @@ def main():
     parser.add_argument('action', choices=['stage', 'group'])
     parser.add_argument('--fixtures', type=Path)
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--shard-count', type=int, default=6)
+    parser.add_argument('--shard-count', type=int, default=15)
     parser.add_argument('--shard-index', type=int)
     args = parser.parse_args()
     baselines = policy()['baselines']

@@ -27,6 +27,17 @@ class FixtureShardTest(unittest.TestCase):
             self.assertLessEqual(max(map(len, parts)) - min(map(len, parts)), 1)
             self.assertEqual(parts, [partition(cases, i, 6) for i in range(6)])
 
+    def test_fifteen_workers_cover_both_states_of_one_source_each(self):
+        baselines = [dict(id=f'baseline-{index}', fixtureSource=f'{index:040x}') for index in range(15)]
+        for api in [26, 35, 36]:
+            cases = scenarios(baselines, api)
+            parts = [partition(cases, index, 15) for index in range(15)]
+            self.assertEqual(Counter((case['source'], case['phase']) for case in cases),
+                             Counter((case['source'], case['phase']) for part in parts for case in part))
+            for part in parts:
+                self.assertEqual(1, len({case['source'] for case in part}))
+                self.assertEqual({'PROOF', 'ACTIVE'}, {case['phase'] for case in part})
+
     def test_invalid_and_empty_shards_fail(self):
         for index, count in [(-1, 2), (2, 2), (0, 0), (0, -1), (0, 3)]:
             with self.subTest(index=index, count=count), self.assertRaises(ValueError):

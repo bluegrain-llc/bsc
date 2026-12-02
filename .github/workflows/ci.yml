@@ -67,6 +67,10 @@ jobs:
       - name: Verify website generation and media
         if: needs.coverage.outputs.website == 'true'
         run: |
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y ffmpeg
+          fi
           python3 scripts/build.py
           python3 scripts/check.py
           git diff --exit-code -- docs

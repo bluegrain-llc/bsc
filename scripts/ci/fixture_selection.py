@@ -10,7 +10,7 @@ def sources(baselines):
 
 def scenarios(baselines, api):
     return [dict(source=source, baseline=ids[0], api=api, phase=phase)
-            for source, ids in sources(baselines).items() for phase in ['PROOF', 'ACTIVE']]
+            for phase in ['PROOF', 'ACTIVE'] for source, ids in sources(baselines).items()]
 
 
 def partition(cases, index, count):

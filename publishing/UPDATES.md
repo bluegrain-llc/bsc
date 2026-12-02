@@ -168,10 +168,11 @@ the trusted job's private temporary directory; they are never public downloads.
 
 Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
 using a fresh emulator for each source/state. Fixtures build once per workflow;
-six upgrade shards per API partition all source/state pairs. Each worker downloads
-only its selected historical sources plus the candidate, guarded test APK and
-fictional key. Pending/active workers with the same sources share one of three
-artifact groups. APK artifacts use compression level 1; the complete bundle is
+fifteen upgrade shards per API partition all source/state pairs. With the current
+fifteen distinct sources, each worker runs both states of one source. Phase-major
+ordering keeps every source/state pair exactly once as the baseline registry grows.
+Each worker downloads one of three artifact groups containing its selected
+historical sources plus the candidate, guarded test APK and fictional key. APK artifacts use compression level 1; the complete bundle is
 uploaded only for an explicitly requested candidate rehearsal. Baseline IDs that
 share a source share exactly the same fictional APK; `fixtures.json` records their mapping in
 `baselineIdsBySource`. Trusted release tests still use a fresh emulator for every

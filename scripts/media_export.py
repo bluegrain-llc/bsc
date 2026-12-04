@@ -31,7 +31,7 @@ def publish_media(media, root, manifest, transcripts):
     except BaseException:
         for destination, backup, existed in reversed(replaced):
             # A failed backup rename leaves the original destination untouched.
-            if existed and not backup.exists():
+            if existed and not (backup.exists() or backup.is_symlink()):
                 continue
             if destination.is_dir():
                 shutil.rmtree(destination)

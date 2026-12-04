@@ -51,6 +51,7 @@
     "AccountSourceScreenTest#passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks",
     "AccountSourceScreenTest#accountEntryUsesCompactFundingLabelAcrossLanguagesAndTextSizesWithoutWriting",
     "AccountSourceScreenTest#destinationTabsShowEmptyChoiceAndRestoreTheLastRecipientInItsOwnTabOrAll",
+    "AccountSourceScreenTest#typingWhileAFilterHidesTheRecipientClearsItsRememberedIdentity",
     "AccountSourceScreenTest#addBeneficiaryDefaultsToExplicitOtherBankFilterWithoutWritingAndRetainsDraftOnCancel",
     "AccountSourceScreenTest#missingRequiredQuotedCostsShowMissingChargesAndDisableSendWithoutChallengeOrSubmission",
     "AmountCurrencyScreenTest#ownTransferUsesRecipientCurrencyAndUpdatesOnSelection",

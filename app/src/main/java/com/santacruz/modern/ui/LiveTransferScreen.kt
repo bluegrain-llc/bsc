@@ -552,7 +552,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 AccountPicker(if (paymentMode) (if (kind == LiveTransferKind.CREDIT_CARD) message(R.string.msg_card) else message(R.string.msg_registered_service)) else message(R.string.msg_destination),
                                     selectedDestinationId, destinationOptions,
-                                    { selected -> if (!busy && selected != selectedDestinationId) {
+                                    { selected -> if (!busy && (selected.isEmpty() || selected != selectedDestinationId)) {
                                         pendingBeneficiary = null; destinationUnavailable = false
                                         if (selected.isEmpty()) payeeKey = "" else {
                                             val selectedKind = LiveTransferKind.valueOf(selected.substringBefore(':'))

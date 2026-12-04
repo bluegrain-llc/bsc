@@ -775,6 +775,25 @@ class AccountSourceScreenTest {
         assertFalse(bank.routes.contains("submitTransaction"))
     }
 
+    @Test fun typingWhileAFilterHidesTheRecipientClearsItsRememberedIdentity() {
+        val bank = Bank(); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-options-loading").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.onNodeWithText("Otros bancos").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performTextInput("unselected search")
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithText("Todos los destinos").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        assertTrue(bank.quotes.isEmpty())
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
     @Test fun destinationTabsShowEmptyChoiceAndRestoreTheLastRecipientInItsOwnTabOrAll() {
         val bank = Bank(); launch(bank)
         waitFor("live-transfer-amount")

@@ -144,7 +144,7 @@ class StatementSavingScreenTest {
         compose.waitUntil(5000) { compose.onAllNodesWithTag("statement-save").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("statement-save").performClick()
         compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/single")) }
-        compose.waitUntil(5000) { files.completed.size == 1 }
+        compose.waitUntil(5000) { compose.onAllNodesWithTag("statements-save-result").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("statements-back").performClick()
         scroll("statement-check-0"); compose.onNodeWithTag("statement-check-0").assertIsOff()
         scroll("statement-check-1"); compose.onNodeWithTag("statement-check-1").assertIsOn()
@@ -164,7 +164,7 @@ class StatementSavingScreenTest {
         assertEquals(Intent.ACTION_CREATE_DOCUMENT, picker.intent!!.action)
         assertEquals("statement-1234-2026-Sep.pdf", picker.intent!!.getStringExtra(Intent.EXTRA_TITLE))
         compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/single")) }
-        compose.waitUntil(5000) { files.completed.isNotEmpty() }
+        compose.waitUntil(5000) { compose.onAllNodesWithTag("statements-save-result").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("statements-save-result").assertTextContains("1 de 1", substring = true)
         assertArrayEquals(statementFixture(), files.completed.values.single())
         assertEquals(1, bank.calls.count { it.responseType == BankResponseType.PDF })

@@ -25,8 +25,8 @@ registration ID. Identical account digits at another bank or in a service
 registration do not establish that the destination is the source account.
 
 Tax payments are a separate Pay category. Payment category chips wrap at enlarged
-text sizes so the active category remains visible. Live transfer/payment content
-respects system display insets so review and Send remain reachable. `getPayTaxInfo` supplies monetary
+text sizes so the active category remains visible. Live payment content respects
+system display insets so review and Send remain reachable. `getPayTaxInfo` supplies monetary
 `Accounts` and `Companies`, not registered `Payees`. The bank authority supplies
 its reference label, currency, minimum/maximum length and letters/digits rule.
 Supporting text explains the reference length and allowed input.

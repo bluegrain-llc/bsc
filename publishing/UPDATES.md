@@ -143,9 +143,10 @@ production builds, tags, release manifests and owner installs use committed meta
 Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
-Historical fixture sources compile across fifteen independent build jobs using one
-ephemeral fictional key for the workflow. With the current fifteen sources, each
-producer uploads one original APK and a separate small source index. Each disposable
+Historical fixture sources compile across five independent build jobs using one
+ephemeral fictional key for the workflow. The current sixteen sources are
+partitioned across those producers; each uploads its original APKs and a small
+source index. Each disposable
 producer reuses its Gradle daemon for the unconfigured and fictional builds, with
 the existing two-worker and 2 GiB limits and configured output cache exclusion.
 An independent
@@ -173,8 +174,8 @@ the trusted job's private temporary directory; they are never public downloads.
 
 Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
 using a fresh emulator for each source/state. Fixtures build once per workflow;
-fifteen upgrade shards per API partition all source/state pairs. With the current
-fifteen distinct sources, each worker runs both states of one source. Phase-major
+ten upgrade shards per API partition all source/state pairs. With the current
+sixteen distinct sources, workers run three or four source/state scenarios. Phase-major
 ordering keeps every source/state pair exactly once as the baseline registry grows.
 Each worker downloads its original historical producer artifact plus the candidate,
 guarded test APK and fictional key. A growing registry can assign multiple
@@ -409,7 +410,8 @@ requires the full baseline/API/state matrix and no release credentials; it never
 reserves a version or writes a release archive.
 
 In each scenario, the harness
-seeds only fictional state, never starts an Activity/bank client, verifies target
+seeds only fictional state, flushes pending preference writes before instrumentation
+exits, never starts an Activity/bank client, verifies target
 and instrumentation certificates, and uses the guarded updater. It checks UID,
 configuration/package, saved-login ciphertext/username binding/Keystore keys,
 token seed/account/device binding and phase, locales (including pre-33 storage),

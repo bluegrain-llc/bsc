@@ -47,8 +47,9 @@ and original bytes. Saving a current preview reuses its bytes. No broad storage
 permission or persistent folder grant is taken. Recheck session/selection before
 downloads and destination writes; pending picker results cannot outlive the session.
 
-Completed provider writes are counted and removed from selection even if cancellation
-occurs before their continuation returns to the UI. Completed saves remain in the
+A save completes after the provider closes successfully and the session/selection
+validation still passes. Completed saves are counted and removed from selection
+even if cancellation occurs during provider close or before returning to the UI. Completed saves remain in the
 chosen provider and survive app logout/cache cleanup. Failure/cancel stops further work, reports
 completed/requested counts, preserves completed copies and attempts removal only
 of the current incomplete newly created file, including cancellation before IO dispatch after a blocking provider has created its URI. Uncompleted periods remain selected;
@@ -142,6 +143,8 @@ the other save tests inject picker results and destinations.
 - Android provider receives exact bytes through the actual folder-picker integration: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:realFolderPickerSavesExactPdfBytesThroughAndroidProvider
 
 - Cancellation after a provider write but before Main completion dispatch still counts it, removes its selection and retains the file: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile
+
+- Cancellation during successful provider close retains/counts the PDF, while expired post-close session validation removes it without counting: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement,expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt
 
 ## Test Generation Notes
 

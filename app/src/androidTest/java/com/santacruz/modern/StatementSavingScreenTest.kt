@@ -47,8 +47,8 @@ class StatementSavingScreenTest {
         override fun write(uri: Uri, writer: (OutputStream) -> Unit) {
             writes++
             val stream = ByteArrayOutputStream()
+            check(writeGate?.await(10, java.util.concurrent.TimeUnit.SECONDS) != false) { "Fixture write was not released" }
             writer(stream)
-            writeGate?.await(10, java.util.concurrent.TimeUnit.SECONDS)
             completed[uri] = stream.toByteArray()
             if (writes == failWrite) error("Synthetic storage failure")
         }
@@ -146,6 +146,7 @@ class StatementSavingScreenTest {
         assertEquals("statement-1234-2026-Sep.pdf", picker.intent!!.getStringExtra(Intent.EXTRA_TITLE))
         compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/single")) }
         compose.waitUntil(5000) { files.completed.isNotEmpty() }
+        compose.onNodeWithTag("statements-save-result").assertTextContains("1 de 1", substring = true)
         assertArrayEquals(statementFixture(), files.completed.values.single())
         assertEquals(1, bank.calls.count { it.responseType == BankResponseType.PDF })
         compose.waitForIdle(); compose.onNodeWithTag("statement-save").performClick()

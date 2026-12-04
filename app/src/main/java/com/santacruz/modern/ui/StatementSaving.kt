@@ -40,7 +40,8 @@ internal suspend fun saveStatementDocument(destination: StatementDestination, ur
             fun checkCurrent() { coroutine.ensureActive(); validate() }
             checkCurrent()
             destination.write(uri) { output -> writer(output, ::checkCurrent); checkCurrent() }
-            checkCurrent()
+            // Closing may commit the provider's file after Cancel; session validity still applies.
+            validate()
             saved = true
             // A completed write must be counted even when cancellation wins the return to Main.
             if (onSaved != null) withContext(NonCancellable + Dispatchers.Main.immediate) { onSaved() }

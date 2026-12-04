@@ -334,7 +334,9 @@
     "LiveScreenTest#firstTouchCannotRenewAnAlreadyExpiredIdleDeadline",
     "LiveScreenTest#successfulCodeLoginDiscardsTheEarlierDeliveryMethodError",
     "LiveCardsScreenTest#refreshReloadsTheVisibleCardHistoryWithoutReadingAccountSummaries",
-    "ScanRegressionTest#cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile"
+    "ScanRegressionTest#cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile",
+    "ScanRegressionTest#cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement",
+    "ScanRegressionTest#expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

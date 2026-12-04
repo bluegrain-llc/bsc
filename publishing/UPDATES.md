@@ -9,12 +9,13 @@ in `release/baselines.json` before preparing another release. The pipeline also
 checks all existing app archive drafts; unknown/incomplete version
 records fail closed. A reserved code is never reused for different source/bytes.
 
-The current registry requires the promoted **1.12.21 (50)** APK as the
+The current registry requires the promoted **1.12.22 (51)** APK as the
 previous shipped release. Retain owner build 32 and shipped 1.12.2, 1.12.5,
 1.12.6 and 1.12.7 as older compatibility/persistence boundaries when preparing
-the next forward update. The next candidate is **1.12.22 (51)**; its upgrade
-matrix includes the exact archived 1.12.21 APK, retained 1.12.19 and 1.12.18 APKs,
-and earlier retained originals.
+the next forward update. The committed **1.12.22 (51)** release is already
+published; the next candidate must advance beyond code 51. Its upgrade matrix
+includes the exact archived 1.12.22 APK, retained 1.12.21, 1.12.19 and 1.12.18
+APKs, and earlier retained originals.
 
 Version **1.12.20 (49)** was reserved at
 `dbb5b6d6b9ae56ec38c454e3822223fa19fca13a`, but its trusted configured
@@ -144,7 +145,7 @@ Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
 Historical fixture sources compile across five independent build jobs using one
-ephemeral fictional key for the workflow. The current sixteen sources are
+ephemeral fictional key for the workflow. The current seventeen sources are
 partitioned across those producers; each uploads its original APKs and a small
 source index. Each disposable
 producer reuses its Gradle daemon for the unconfigured and fictional builds, with
@@ -175,7 +176,7 @@ the trusted job's private temporary directory; they are never public downloads.
 Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
 using a fresh emulator for each source/state. Fixtures build once per workflow;
 ten upgrade shards per API partition all source/state pairs. With the current
-sixteen distinct sources, workers run three or four source/state scenarios. Phase-major
+seventeen distinct sources, workers run three or four source/state scenarios. Phase-major
 ordering keeps every source/state pair exactly once as the baseline registry grows.
 Each worker downloads its original historical producer artifact plus the candidate,
 guarded test APK and fictional key. A growing registry can assign multiple
@@ -382,14 +383,14 @@ their original signed-APK scenarios. Workers download from private drafts, keep
 keys/configured APKs in temporary private directories, and prepare rejection APKs
 once per worker. They receive the existing signing key for these rejection APKs,
 without the integration-configuration secret or a configured build. A final job
-requires exactly all 102 current-run reports, matching the immutable positive APK,
+requires exactly all 108 current-run reports, matching the immutable positive APK,
 instrumentation APK and baseline hashes, before sealing the draft. Missing,
 duplicate, failed or stale evidence blocks sealing. The lock/archive schema and
 serial local command remain compatible; sealed retries reuse the original bytes.
 Worker report artifacts have stable names within the workflow run. The download
 action selects the latest artifact for each worker, so rerunning failed jobs
 retains successful workers without repeating the complete matrix. Collection still
-requires all 102 reports for the same run and exact archived APK hashes; evidence
+requires all 108 reports for the same run and exact archived APK hashes; evidence
 from a different run or changed APK cannot complete a retry.
 
 Guest boot probes may time out individually within one five-minute startup
@@ -572,8 +573,7 @@ version, exact installed bytes and unchanged-UID checks still apply.
 After installation, register the exact original APK/hash/source and advance the
 owner build floor in a PR. Import its original bytes into the private baseline
 container without rebuilding. A later CI release must advance the committed
-version; the current forward candidate is 1.12.22 (51), above published code 50
-and consumed code 49.
+version beyond the published 1.12.22 (51) release and consumed code 49.
 Keep all older compatibility/persistence boundaries. Local verification
 establishes only its recorded upgrade scope, not authenticated banking
 compatibility or settlement.

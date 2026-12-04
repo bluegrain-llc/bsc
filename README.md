@@ -83,8 +83,8 @@ remove Android's installation-source permission or establish Google registration
 
 ## Build and run
 
-The committed release candidate is **1.12.22 (51)** in `release/version.json`,
-following the published 1.12.21 (50) release.
+The committed and published release is **1.12.22 (51)** in `release/version.json`.
+Its exact signed APK is registered as the previous shipped upgrade baseline.
 [Signed release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft
 promotion. Prepare versions and release notes through a PR. Owner installation

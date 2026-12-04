@@ -3,13 +3,13 @@
 ## Summary
 
 Prepare, review and explicitly authorize supported own/saved-recipient transfers,
-credit-card payments and registered-service payments using actual bank choices,
+credit-card, registered-service and tax payments using actual bank choices,
 balances and quotes. Preserve uncertain outcomes without automatic resubmission.
 
 ## Behavior
 
 Supported contexts are own accounts, same-bank recipients, other-bank recipients,
-credit cards and services. Server-returned raw payer/payee records remain the
+credit cards, services and taxes. Server-returned raw payer/payee records remain the
 authoritative inputs. Reconstructed or stale selections cannot reach preflight.
 Both card and service payments require a fresh balance lookup. Service payments
 use its bank-resolved contract, account type and currency with the selected
@@ -24,6 +24,43 @@ and same-bank transfers compares the actual destination account, never its
 registration ID. Identical account digits at another bank or in a service
 registration do not establish that the destination is the source account.
 
+Tax payments are a separate Pay category. Payment category chips wrap at enlarged
+text sizes so the active category remains visible. Live payment content respects
+system display insets so review and Send remain reachable. `getPayTaxInfo` supplies monetary
+`Accounts` and `Companies`, not registered `Payees`. The bank authority supplies
+its reference label, currency, minimum/maximum length and letters/digits rule.
+Supporting text explains the reference length and allowed input.
+Only selecting an offered authority and entering a valid reference enables
+Validate reference. That action POSTs `getTaxBalance` with `PayeesInfo` containing
+`payeeType=BILLER`, the authority ID, exact entered reference and catalogue
+currency. Validation alone never quotes or sends money.
+
+A valid `PayeesInfo` response must supply a resolved contract, currency and
+positive balance representable exactly in integer minor units. Show authority,
+entered reference, resolved destination when different, taxpayer and due date
+when supplied, and the fixed bank amount/currency. Bank text remains bank text.
+There is no editable tax amount. Missing/invalid assessments block continuation;
+validation failure stays visible with explicit retry. Changing authority or
+reference invalidates the assessment. Category changes, context reload and
+review Back also require validation again; a late canceled validation cannot
+restore eligibility. The entered reference and selected authority survive review
+Back when still offered. Language/large-text rerenders retain the draft and
+assessment without repeating bank reads.
+
+Tax preflight uses `PAYTAX` as transaction type and action, ad-hoc `payeeID=0`,
+`payeeType=GL`, bank-resolved contract/currency, selected company ID and the
+original entered `contractNumber`. Both requested principal amounts come from the
+validated balance. The exact issued assessment, selected raw bank payer and
+unchanged amount are required; reconstructed assessments cannot quote. Quotes
+cannot change the authority, destination, currency, type or destination principal.
+Same-currency source principal also stays fixed; foreign-currency funding requires
+an explicit positive bank-quoted debit and exchange rate for review. The standard explicit
+Send, bank authorization/contract replay, receipt, session and persistent money
+uncertainty protections apply. Account-scoped Pay retains its fixed payer across
+the tax category; unavailable funding cannot silently select another account.
+Taxes remain an unmigrated payments boundary in the linked UI pilot; these
+behavior requirements do not claim a new modeled flow or live-bank verification.
+
 Bank-calculated electronic tax may contain fractional minor units. Validate it
 as a finite, nonnegative decimal within the existing monetary range and preserve
 its exact JSON value through review and explicit submission, without rounding or
@@ -31,7 +68,7 @@ inventing a tax. Principal amounts still require exact integer minor units.
 Missing required costs, malformed/negative/out-of-range tax and altered principal
 amounts continue to block submission.
 
-Each bank-provided payment balance is an amount-choice button showing its label,
+Each bank-provided card/service payment balance is an amount-choice button showing its label,
 exact amount and currency. Tapping one fills the amount field without requesting
 a quote or submitting payment. Disabled bank options, nonpositive amounts and
 amounts that cannot be represented exactly in minor units remain disabled. The
@@ -41,7 +78,7 @@ Opening Pay or Transfer from an account fixes that account as the payer and hide
 the source picker. Its fixed summary uses the same compact account name/type and
 masked digits as a picker selection, with currency and available funds on a
 separate supporting line respecting privacy. This applies when changing transfer
-kind or switching between cards and services. Resolve its complete account number and currency to exactly
+kind or switching between cards, services and taxes. Resolve its complete account number and currency to exactly
 one current bank-offered payer; equivalent zero-padded identifiers and currency
 aliases do not require selection again. Missing, ambiguous or reward funding
 blocks quoting instead of selecting another account. General entry without an
@@ -570,6 +607,7 @@ flowchart TD
 
 ## Entry Points
 
+- [LiveTaxes.kt](../app/src/main/java/com/santacruz/modern/network/LiveTaxes.kt)
 - [LivePayments.kt](../app/src/main/java/com/santacruz/modern/network/LivePayments.kt)
 - [SubmissionGuard.kt](../app/src/main/java/com/santacruz/modern/network/SubmissionGuard.kt)
 - [LiveTransferOptionsCache.kt](../app/src/main/java/com/santacruz/modern/network/LiveTransferOptionsCache.kt)
@@ -626,6 +664,7 @@ Verify raw selections, balances, quotes, exact submission and durable uncertaint
 #### Test cases
 
 - Registration-ID collisions do not block different destinations; actual same-bank accounts are rejected and equal numbers at another bank remain distinct: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:registrationIdCollisionDoesNotReplaceTheDestinationAccount,actualSameBankDestinationIsRejectedEvenWithAnotherRegistrationId,anotherBanksAccountNumberMayEqualTheSourceNumber
+- Tax catalogue/validation routes, exact ad-hoc payload, fixed identity/amount, stale and invalid assessments, quote tampering, challenge replay, late cancellation and uncertain outcomes: app/src/test/java/com/santacruz/modern/network/LiveTaxesTest.kt:catalogueUsesCompaniesAndValidationDoesNotQuoteOrSend,taxPreflightAndSubmissionKeepValidatedIdentityFixedAmountAndPreciseCosts,changedAmountForgedAssessmentOrClearedValidationCannotQuote,invalidReferencesAndUnlistedOrAlteredCompaniesNeverReachLookup,malformedOrNonpositiveAssessmentClearsPreviousValidation,bankCannotReplaceTaxCompanyRecipientCurrencyOrAmountInQuote,submissionChallengeReplaysOnlyTheReviewedTaxEnvelope,unknownTaxPaymentBlocksFurtherMoneyUntilReconciliation,cancellationRejectsLateTaxValidation
 
 - Context/balance inputs remain bank-owned and forged selections fail before network: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:loadsExactBankContextsWithoutInventingRecipients,paymentBalanceIsRequiredAndContextRefreshInvalidatesOldBalance,rejectsUnloadedOrReconstructedBankSelectionsBeforeNetworkCalls
 - Card and service balance lookups retain their distinct destination contracts: app/src/test/java/com/santacruz/modern/network/LivePaymentsTest.kt:cardBalanceQueriesContextIdentifierAndPaymentRetainsContextRecipient,serviceBalanceFlattensOriginalSectionsAndUsesBankResolvedTargetAndCompany,malformedServiceBalanceReportsOnlySchemaFieldAndNeverStartsPayment,registeredServiceUsesExplicitContextContractWhenBalanceOmitsIdentity,balanceContractAliasesTakePriorityOverRegisteredMetadata,resolvedBalanceIdentityWinsOverRegisteredContextMetadata
@@ -677,6 +716,8 @@ Verify bank choice labels, search and missing-balance handling.
 Exercise selection identity, explicit Send from review, visible currency and independent markers.
 
 #### Test cases
+
+- Tax validation/review Back, reference edits, retryable lookup errors, fixed-source rejection and seven-language normal/150% text state retention: app/src/androidTest/java/com/santacruz/modern/TaxPaymentScreenTest.kt:validatesFixedAssessmentAndReviewBackRequiresFreshValidation,referenceEditsInvalidateBankAmountAndValidationFailureCanRetry,accountScopedTaxPaymentCannotUseDifferentOfferedPayer,taxDraftAndReviewRetainStateAcrossSevenLanguagesAndLargeText
 
 - Pending choices show inline progress in all seven languages at normal/150% text without repeating reads; toolbar/system Back leave and cancel a blocked read, and finished choices/amount editing remain usable while another category loads: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:initialOptionsShowInlineProgressAndToolbarBackCancelsTheRead,androidBackLeavesWhileInitialOptionsAreStillPending,completedChoicesAndAmountStayUsableWhileAnotherCategoryLoads
 - A fake transport actually returns options after toolbar Back cancellation without restoring the form; retained cached recipients remain selectable while an own-account read is pending, preserving draft edits and the quote gate: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:toolbarBackRejectsAnActualLateOptionsResponse,cachedRecipientChoicesStayUsableWhileOwnReadIsPending

@@ -323,6 +323,34 @@ POST beneficiary routes include `payee/validatePayeeMobile`, `validatePayee`, `a
 
 These are concrete route-config constants, not an assertion every type is enabled for the personal account.
 
+### Tax payments
+
+Static original-client evidence: redacted bundle lines 168597–168637 (route),
+199241–199246 and 199277–199281 (HTTP methods), 189321–189374 (validation),
+189251–189274 (resolved destination); `module/paymentsIndividualTaxes/taxes.html`
+(authority/reference controls, fixed amount), shared check/submit at 188443–188469
+and 188690–188778. Rechecked against the retained local research archive; no
+original code, assets or credentials are copied into application/test inputs.
+
+- `GET payee/getPayTaxInfo`: `Accounts` and `Companies`. Company fields used by
+  the original form: `id`, `name`, `shortName`, `currency`, `nicLabel`, `minDigits`,
+  `maxDigits`, `allowLetters`.
+- `POST payee/getTaxBalance`: `{PayeesInfo:{payeeType:"BILLER",companyID:<numeric
+  selected id>,contractNumber:<exact entered reference>,currency:<company currency>}}`.
+- Response `PayeesInfo` supplies `contractNumber`, `currency`, `balance`,
+  `customerName`, `dueDate`. The original sets ad-hoc `payeeID=0`, `payeeType=GL`,
+  resolved `payeeNumber`, company ID and the returned positive balance. The user
+  does not choose an arbitrary amount in the tax form.
+- `checkTransaction` includes `transactionType=PAYTAX`, `actionName=PAYTAX`, the
+  actual bank payer, validated destination/currency, amount, `companyServiceID`
+  and original entered `contractNumber` for ad-hoc ID zero. Standard submit
+  partitions reviewed transaction and payee fields; lookup is never a payment.
+- Token delivery uses the originating `PAYMENTS_INDIVIDUAL_TAXES` motive.
+
+Native support follows this source-established contract with synthetic transport
+and UI fixtures. Current account eligibility and authenticated response shapes
+still require owner validation; no tax lookup or payment was sent to the bank.
+
 ### Preflight
 
 `POST /wsapp/api/v1/payments/checkTransaction`

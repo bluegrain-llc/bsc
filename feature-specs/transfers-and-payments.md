@@ -11,7 +11,9 @@ balances and quotes. Preserve uncertain outcomes without automatic resubmission.
 Supported contexts are own accounts, same-bank recipients, other-bank recipients,
 credit cards, services and taxes. Server-returned raw payer/payee records remain the
 authoritative inputs. Reconstructed or stale selections cannot reach preflight.
-Both card and service payments require a fresh balance lookup. Service payments
+Both card and service payments require a fresh balance lookup when the destination
+changes. Reselecting the current destination retains its loaded balance, payer and
+entered amount without another lookup or a payment request. Service payments
 use its bank-resolved contract, account type and currency with the selected
 service's company ID. When a registered biller omits identity fields from its
 balance response, only explicit bank-supplied `payeeNumber`/`contractNumber`,

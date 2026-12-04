@@ -47,8 +47,9 @@ and original bytes. Saving a current preview reuses its bytes. No broad storage
 permission or persistent folder grant is taken. Recheck session/selection before
 downloads and destination writes; pending picker results cannot outlive the session.
 
-Completed saves remain in the chosen provider, are removed from the selection and
-survive app logout/cache cleanup. Failure/cancel stops further work, reports
+Completed provider writes are counted and removed from selection even if cancellation
+occurs before their continuation returns to the UI. Completed saves remain in the
+chosen provider and survive app logout/cache cleanup. Failure/cancel stops further work, reports
 completed/requested counts, preserves completed copies and attempts removal only
 of the current incomplete newly created file, including cancellation before IO dispatch after a blocking provider has created its URI. Uncompleted periods remain selected;
 refresh clears selection. Copies may synchronize through the selected provider.
@@ -139,6 +140,8 @@ the other save tests inject picker results and destinations.
 - Batch saving waits for folder choice, preserves bytes/names and retains partial results: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:bulkSelectionDoesNotDownloadUntilFolderChosenAndKeepsExactBytesAndNames,canceledFolderPickerDoesNotDownloadAndRefreshClearsChecks,partialFailureRetainsCompletedFilesAndRemainingSelection
 - Cancel removes only incomplete output and expired single-picker results cannot write: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:cancelStopsTheBatchAndRemovesItsIncompleteFile,individualSaveUsesPreviewWithoutRedownloadingAndExpiredPickerCannotWrite
 - Android provider receives exact bytes through the actual folder-picker integration: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:realFolderPickerSavesExactPdfBytesThroughAndroidProvider
+
+- Cancellation after a provider write but before Main completion dispatch still counts it, removes its selection and retains the file: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile
 
 ## Test Generation Notes
 

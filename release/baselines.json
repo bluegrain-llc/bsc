@@ -105,7 +105,7 @@
       "sha256": "e9c287bf382a076cb912d9e9a455a7ea432da0823940dfbdfbb1bc7c05186d4b",
       "releaseTag": "v1.12.19",
       "asset": "santa-cruz-modern-1.12.19-48-live.apk",
-      "role": "previous-shipped-release",
+      "role": "retained-shipped-release",
       "source": {
         "kind": "commit",
         "sha": "0c88b9aaf94b6d8c65b7eb68dea9017b099d360f",
@@ -247,6 +247,21 @@
         "description": "Owner-authorized local signed proof-check header/deadline parity build with retained identity/configuration; exact APK tested from owner-build-45 on fresh offline API 35 emulators with pending/active token states, then installed through the guarded updater. No GitHub candidate, CI or promotion evidence is claimed."
       },
       "fixtureSource": "24e4f6bb48f946d2d0c14fc8049c33082f38f675"
+    },
+    {
+      "id": "shipped-1.12.21",
+      "versionName": "1.12.21",
+      "versionCode": 50,
+      "sha256": "5fc0cc00ada4e9732b112e8240dab62d9ea325d2f073cc5da7579475d334b42c",
+      "releaseTag": "v1.12.21",
+      "asset": "santa-cruz-modern-1.12.21-50-live.apk",
+      "role": "previous-shipped-release",
+      "source": {
+        "kind": "commit",
+        "sha": "c7414592daff6a632a1b51d0e3cf0a02a496b213",
+        "description": "Promoted stable release; exact signed APK retained in its approved private archive and published unchanged as website-v1.12.21."
+      },
+      "fixtureSource": "c7414592daff6a632a1b51d0e3cf0a02a496b213"
     }
   ],
   "persistenceBoundaries": [

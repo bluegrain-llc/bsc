@@ -331,7 +331,10 @@
     "NativeTokenScreenTest#challengeArrivingWhilePausedLoadsDeliveryMediaAfterResume",
     "LiveScreenTest#identicalTokenSessionFailuresClosePrivateUiAfterEachLogin",
     "LiveScreenTest#resumeAfterDeepSleepClosesIdlePrivateUiBeforeAnyTouch",
-    "LiveScreenTest#firstTouchCannotRenewAnAlreadyExpiredIdleDeadline"
+    "LiveScreenTest#firstTouchCannotRenewAnAlreadyExpiredIdleDeadline",
+    "LiveScreenTest#successfulCodeLoginDiscardsTheEarlierDeliveryMethodError",
+    "LiveCardsScreenTest#refreshReloadsTheVisibleCardHistoryWithoutReadingAccountSummaries",
+    "ScanRegressionTest#cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

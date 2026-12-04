@@ -17,6 +17,10 @@ import java.io.OutputStream
 import android.content.SharedPreferences
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.resetMain
+import kotlin.coroutines.CoroutineContext
 
 /** Fictional data only; no owner device or banking transport. */
 class ScanRegressionTest {
@@ -141,6 +145,49 @@ class ScanRegressionTest {
         compose.onNodeWithTag("demo-beneficiary-confirm-delete").performClick()
         compose.waitUntil(30_000) { !model.busy && model.state!!.beneficiaries.none { it.id == beneficiary.id } }
         compose.onNodeWithTag("demo-beneficiary-transfer").assertDoesNotExist()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile() = runBlocking {
+        val queued = CountDownLatch(1)
+        val main = StandardTestDispatcher()
+        val dispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                main.dispatch(context, block)
+                queued.countDown()
+            }
+        }
+        val deleted = mutableListOf<Uri>()
+        val uri = Uri.parse("content://fixture/completed-document")
+        val destination = object : StatementDestination {
+            override fun createPdf(folder: Uri, name: String) = uri
+            override fun write(uri: Uri, writer: (OutputStream) -> Unit) {
+                java.io.ByteArrayOutputStream().use(writer)
+            }
+            override fun delete(uri: Uri): Boolean { deleted += uri; return true }
+        }
+        var completed = 0
+        var selected = true
+        Dispatchers.setMain(dispatcher)
+        var job: Job? = null
+        try {
+            job = launch(Dispatchers.Default) {
+                saveStatementDocument(destination, uri, {}, onSaved = { completed++; selected = false }) { output, _ -> output.write(42) }
+            }
+            assertTrue("Completed save never queued its Main callback", queued.await(10, TimeUnit.SECONDS))
+            job.cancel()
+            main.scheduler.runCurrent()
+            withTimeout(10_000) { job.join() }
+            assertEquals(1, completed)
+            assertFalse(selected)
+            assertTrue(deleted.isEmpty())
+        } finally {
+            try {
+                job?.cancel()
+                main.scheduler.runCurrent()
+                withContext(NonCancellable) { withTimeout(10_000) { job?.join() } }
+            } finally { Dispatchers.resetMain() }
+        }
     }
 
     @Test fun cancellationBeforeIoDispatchDeletesTheNewStatementDestination() = runBlocking {

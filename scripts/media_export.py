@@ -24,12 +24,15 @@ def publish_media(media, root, manifest, transcripts):
         for index, (source, destination) in enumerate(outputs):
             backup = staging / f'previous-{index}'
             existed = destination.exists()
+            replaced.append((destination, backup, existed))
             if existed:
                 destination.rename(backup)
-            replaced.append((destination, backup, existed))
             source.rename(destination)
     except BaseException:
         for destination, backup, existed in reversed(replaced):
+            # A failed backup rename leaves the original destination untouched.
+            if existed and not backup.exists():
+                continue
             if destination.is_dir():
                 shutil.rmtree(destination)
             elif destination.exists():

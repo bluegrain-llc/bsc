@@ -135,6 +135,31 @@ class ScanRegressionTest(unittest.TestCase):
             self.assertEqual('{}', (root / 'src/media.json').read_text())
             self.assertEqual('original transcript', (root / 'src/transcripts.json').read_text())
 
+    def test_interrupt_before_or_after_each_backup_rename_preserves_original_exports(self):
+        for index in range(3):
+            for after_rename in [False, True]:
+                with self.subTest(index=index, after_rename=after_rename), tempfile.TemporaryDirectory() as temp:
+                    root = Path(temp)
+                    self.media_tree(root)
+                    destinations = [root / 'docs/media', root / 'src/media.json', root / 'src/transcripts.json']
+                    with tempfile.TemporaryDirectory(dir=root) as stage:
+                        media = Path(stage) / 'media'
+                        media.mkdir()
+                        (media / 'new.jpg').write_bytes(b'new')
+                        rename = Path.rename
+                        def interrupt(path, target):
+                            if path == destinations[index]:
+                                if after_rename:
+                                    rename(path, target)
+                                raise KeyboardInterrupt('Interrupted backup')
+                            return rename(path, target)
+                        with patch.object(Path, 'rename', interrupt), self.assertRaises(KeyboardInterrupt):
+                            publish_media(media, root, {'new': True}, {'es': {}})
+                    self.assertEqual(b'original screenshot', (root / 'docs/media/first-use-01.jpg').read_bytes())
+                    self.assertFalse((root / 'docs/media/new.jpg').exists())
+                    self.assertEqual('{}', (root / 'src/media.json').read_text())
+                    self.assertEqual('original transcript', (root / 'src/transcripts.json').read_text())
+
     def test_caption_only_export_stages_all_writes_and_preserves_unselected_chapters(self):
         for failure in ['caption', 'transcript', 'promotion', None]:
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as temp:

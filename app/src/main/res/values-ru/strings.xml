@@ -1317,7 +1317,7 @@
     <string name="msg_i_have_already_reviewed_the_status_of_my_operation">Я уже проверил статус своей операции</string>
     <!-- Context: Live login, accounts and history. Display: Outstanding-operation warning before further submissions. User must inspect history or confirm the result with the bank. Source: ui/LiveBankScreen.kt:1184. -->
     <string name="msg_there_is_an_operation_whose_result_you_must_check_cf929">Результат одной из операций нужно проверить. Просмотрите операции по счёту списания или уточните статус в банке, прежде чем отправлять новую операцию.</string>
-    <!-- Context: Live login, accounts and history. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/LiveBankScreen.kt:1016. -->
+    <!-- Context: Live accounts, account history and card history. Display: Icon accessibility label for Refresh. Reloads the currently displayed account or card history in its selected currency; other account screens reload account summaries. Source: ui/LiveBankScreen.kt:1135. Args: none. -->
     <string name="msg_update">Обновить</string>
     <!-- Context: Live login, accounts and history. Display: Account-history subtitle describing the requested last-30-days window, not the number of loaded rows. Source: ui/LiveBankScreen.kt:1081. Args: %1$s = bank account title. -->
     <string name="msg_last_days">%1$s · Последние 30 дней</string>
@@ -1395,7 +1395,7 @@
     <string name="msg_enter_your_username_and_password">Введите имя пользователя и пароль.</string>
     <!-- Context: Live login, accounts and history. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveBankScreen.kt:559. -->
     <string name="msg_validating_your_access_with_the_bank">Проверка вашего доступа в банке…</string>
-    <!-- Context: Live login, accounts and history. Display: Failure text surfaced through an error banner/dialog or sharing feedback. Preserve the named failure and the available recovery action. Source: ui/LiveBankScreen.kt:497. -->
+    <!-- Context: Live login with a current bank challenge after optional delivery-method lookup fails. Display: Error feedback allows the existing verification or official-channel fallback. Successful authentication clears this obsolete challenge feedback. Source: ui/LiveBankScreen.kt:580. Args: none. -->
     <string name="msg_we_were_unable_to_query_the_code_methods_you">Не удалось загрузить способы получения кода. Используйте зарегистрированный BSC Token или BSC en Línea.</string>
     <!-- Context: Live login, accounts and history. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveBankScreen.kt:427. -->
     <string name="msg_loading_your_accounts">Загрузка ваших счетов…</string>
@@ -1823,7 +1823,7 @@
     <string name="st_save_failed">Не удалось завершить сохранение. Проверьте папку: сохраните готовые PDF и удалите неполные файлы перед повторной попыткой.</string>
     <!-- Context: Live bulk statement saving. Display: progress for the current PDF in the user-selected batch. Source: ui/LiveStatementsScreen.kt:107. Args: %1$d = the one-based current file index; %2$d = total selected files. -->
     <string name="st_saving_progress">Сохранение PDF %1$d из %2$d…</string>
-    <!-- Context: Live individual or batch statement saving, including a partial failure or cancellation. Display: Numeric result preserves both completed/requested counts; completed PDF copies remain at the chosen provider. For a single save both are 1; interrupted batches may have 0 or fewer completed than requested. Use a count label valid at 0, 1 and many. Source: ui/LiveStatementsScreen.kt:125, ui/LiveStatementsScreen.kt:94. Args: %1$d = successfully saved PDF count; %2$d = requested count. -->
+    <!-- Context: Live individual or batch statement saving, including failure or cancellation. Display: Numeric result counts completed provider writes even when cancellation precedes return to the UI; completed batch periods are removed from selection and completed PDF copies remain at the chosen provider. For a single save both counts are 1; interrupted batches may have 0 or fewer completed than requested. Source: ui/LiveStatementsScreen.kt:104, ui/LiveStatementsScreen.kt:135. Args: %1$d = successfully saved PDF count; %2$d = requested count. -->
     <string name="st_saved">Сохранено PDF: %1$d из %2$d. Готовые файлы остаются в папке.</string>
     <!-- Context: My QR in live or demo account-details mode. Display: Mode chip and exported PNG/text heading for receiving-account information. Contains account number, currency and optional owner name; never login credentials. Source: ui/RecipientCodes.kt:207, ui/RecipientCodes.kt:250. Args: none. -->
     <string name="qr_account_details">Реквизиты счёта</string>

@@ -39,6 +39,9 @@ class ConsumedReservationTest(unittest.TestCase):
     def test_matching_empty_failed_reservation_is_read_only_and_keeps_original_version(self):
         self.assertEqual(self.entry['version'], self.verify())
 
+    def test_failed_prepare_job_can_reconcile_an_empty_reservation(self):
+        self.assertEqual(self.entry['version'], self.verify(job=self.job | {'name': 'prepare'}))
+
     def test_unknown_payload_published_archive_wrong_release_or_tag_cannot_be_reconciled(self):
         for changed in [dict(assets=[{'name': 'partial.apk'}]), dict(draft=False), dict(id=9), dict(tag_name='v1.12.19')]:
             with self.subTest(changed=changed), patch.object(release, 'api') as api, self.assertRaises(ValueError):
@@ -54,10 +57,12 @@ class ConsumedReservationTest(unittest.TestCase):
                 self.verify(attempt=self.attempt | changed)
 
     def test_failed_job_must_be_the_trusted_candidate_in_that_attempt(self):
-        for changed in [dict(id=8), dict(run_id=9), dict(run_attempt=2), dict(head_sha='b' * 40),
-                        dict(name='compatibility / checks'), dict(status='in_progress'), dict(conclusion='success')]:
-            with self.subTest(changed=changed), self.assertRaises(ValueError):
-                self.verify(job=self.job | changed)
+        for name in ['candidate', 'prepare']:
+            for changed in [dict(id=8), dict(run_id=9), dict(run_attempt=2), dict(head_sha='b' * 40),
+                            dict(name='compatibility / checks'), dict(status='in_progress'),
+                            dict(conclusion='success'), dict(conclusion='skipped'), dict(conclusion='cancelled')]:
+                with self.subTest(name=name, changed=changed), self.assertRaises(ValueError):
+                    self.verify(job=self.job | {'name': name} | changed)
 
     def test_original_committed_version_cannot_be_relabelled(self):
         source = dict(encoding='base64', content=base64.b64encode(json.dumps(self.entry['version'] | {'versionCode': 48}).encode()).decode())
@@ -100,7 +105,7 @@ class ConsumedReservationTest(unittest.TestCase):
         api.assert_not_called()
 
     def test_reconciled_empty_reservation_advances_floor_but_never_downloads_or_rebuilds_it(self):
-        for code, error in [(49, 'permanently consumed'), (48, 'already used'), (50, 'Private release secrets')]:
+        for code, error in [(49, 'permanently consumed'), (48, 'already used'), (release.version()['versionCode'], 'Private release secrets')]:
             with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
                     patch.object(release, 'run', side_effect=['a' * 40, '']), \
                     patch.object(release, 'version', return_value=dict(versionName='1.12.21', versionCode=code)), \
@@ -120,7 +125,7 @@ class ConsumedReservationTest(unittest.TestCase):
                    BSC_SIDELOAD_INTEGRATION_JSON=json.dumps(dict(appId='fixture', signingSecret='fixture')))
         with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
                 patch.object(release, 'run', side_effect=['a' * 40, '']), \
-                patch.object(release, 'version', return_value=dict(versionName='1.12.21', versionCode=50)), \
+                patch.object(release, 'version', return_value=release.version()), \
                 patch.object(release, 'consumed_versions', return_value=[]), patch.object(release, 'pages', return_value=[]), \
                 patch.object(release, 'find_release', return_value=retained), \
                 patch.object(release, 'verify_signing_key', side_effect=ValueError('bad retained key')), \

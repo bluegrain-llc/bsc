@@ -535,7 +535,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
 
     fun openCard(card: LiveCard) {
         if (busy) return
-        selectedCard = card; cardHistoryOpen = false; cardHistory = null; cardHistoryCurrency = null; cardManagement = false
+        selectedCard = card; cardHistoryOpen = false; cardHistory = null; cardHistoryCurrency = null; cardHistoryAccount = null; cardManagement = false
         loadCardMetadata(card)
     }
 
@@ -608,6 +608,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 username = ""
                 challenge = null
                 tokenMedia = emptyList()
+                mediaError = null
                 devicePending = null
                 onTokenLoginFinished(true)
                 loadAccounts(bank)
@@ -1127,7 +1128,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     if (authenticated && !faqOpen && historyReceipt == null) IconButton(onClick = {
                         val account = selectedAccount
                         historyCache.clear()
-                        if (account != null && historyOpen) loadHistory(account)
+                        if (cardHistoryOpen) cardHistoryAccount?.let { loadCardHistory(it) }
+                        else if (account != null && historyOpen) loadHistory(account)
                         else perform { bank -> loadAccounts(bank) }
                     }, enabled = !busy && !terminating, modifier = Modifier.testTag("live-refresh")) {
                         LocalizedIcon(Icons.Default.Refresh, message(R.string.msg_update))
@@ -1283,7 +1285,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         onPay = { paymentMode = true; transferOpen = true },
                         onHistory = {
                             val creditProducts = card.linkedProducts(products).filter { it.type == LiveProductType.CREDIT_CARD }
-                            cardHistoryOpen = true; cardHistory = null; cardHistoryCurrency = null
+                            cardHistoryOpen = true; cardHistory = null; cardHistoryCurrency = null; cardHistoryAccount = null
                             creditProducts.singleOrNull()?.let { product ->
                                 loadCardHistory(product.account)
                             }

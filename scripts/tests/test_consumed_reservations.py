@@ -27,6 +27,8 @@ class ConsumedReservationTest(unittest.TestCase):
         self.job = dict(id=4, run_id=2, run_attempt=3, head_sha='a' * 40, name='candidate',
                         status='completed', conclusion='failure')
         self.source = dict(encoding='base64', content=base64.b64encode(json.dumps(self.entry['version']).encode()).decode())
+        self.forward_version = release.version() | {'versionCode': max(release.policy()['ownerBuildFloor'],
+            *(b['versionCode'] for b in release.policy()['baselines']), release.version()['versionCode']) + 1}
 
     def verify(self, record=None, attempt=None, job=None, source=None):
         with patch.object(release, 'check_tag') as tag, patch.object(release, 'api',
@@ -105,7 +107,7 @@ class ConsumedReservationTest(unittest.TestCase):
         api.assert_not_called()
 
     def test_reconciled_empty_reservation_advances_floor_but_never_downloads_or_rebuilds_it(self):
-        for code, error in [(49, 'permanently consumed'), (48, 'already used'), (release.version()['versionCode'], 'Private release secrets')]:
+        for code, error in [(49, 'permanently consumed'), (48, 'already used'), (self.forward_version['versionCode'], 'Private release secrets')]:
             with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
                     patch.object(release, 'run', side_effect=['a' * 40, '']), \
                     patch.object(release, 'version', return_value=dict(versionName='1.12.21', versionCode=code)), \
@@ -125,7 +127,7 @@ class ConsumedReservationTest(unittest.TestCase):
                    BSC_SIDELOAD_INTEGRATION_JSON=json.dumps(dict(appId='fixture', signingSecret='fixture')))
         with patch.object(release, 'trusted_repository'), patch.object(release, 'successful_run'), \
                 patch.object(release, 'run', side_effect=['a' * 40, '']), \
-                patch.object(release, 'version', return_value=release.version()), \
+                patch.object(release, 'version', return_value=self.forward_version), \
                 patch.object(release, 'consumed_versions', return_value=[]), patch.object(release, 'pages', return_value=[]), \
                 patch.object(release, 'find_release', return_value=retained), \
                 patch.object(release, 'verify_signing_key', side_effect=ValueError('bad retained key')), \

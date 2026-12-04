@@ -36,4 +36,24 @@
     <string name="ux_service_contract_number">Contract number</string>
     <!-- Context: Passive compact sage welcome above the centered login action group on normal configured home. Display: Banco Santa Cruz bank-name heading; keep the name unchanged and allow natural wrapping at large text sizes. The independent-client notice remains below the actions. Source: ui/SignedOutWelcome.kt:24. Args: none. -->
     <string name="ux_welcome_bank">Banco Santa Cruz</string>
+    <!-- Context: Live payment draft category selector. Display: Short tab label opening the bank tax-authority catalogue; never validates or sends. Source: ui/LiveTransferScreen.kt:479. Args: none. -->
+    <string name="tax_payments">Taxes</string>
+    <!-- Context: Live tax draft and review. Display: Authority picker label and read-only selected bank authority label. Source: ui/LiveTransferScreen.kt:515, ui/LiveTransferScreen.kt:745. Args: none. -->
+    <string name="tax_authority">Tax authority</string>
+    <!-- Context: Live tax reference input and validated assessment/review. Display: Fallback reference field label and read-only entered reference label; preserve bank-specific field labels when supplied. Source: ui/LiveTransferScreen.kt:522, ui/LiveTransferScreen.kt:525, ui/LiveTransferScreen.kt:746. Args: none. -->
+    <string name="tax_reference">Tax reference</string>
+    <!-- Context: Live tax draft with a selected authority and a reference satisfying bank constraints. Display: Button reads the tax assessment from the bank; does not quote or pay. Source: ui/LiveTransferScreen.kt:528. Args: none. -->
+    <string name="tax_validate">Validate reference</string>
+    <!-- Context: Validated live tax assessment and payment review. Display: Read-only label for the bank-returned taxpayer name; value stays bank text. Source: ui/LiveTransferScreen.kt:749. Args: none. -->
+    <string name="tax_taxpayer">Taxpayer</string>
+    <!-- Context: Validated live tax assessment and payment review when bank supplies a due date. Display: Read-only label for bank due date; never card expiration. Source: ui/LiveTransferScreen.kt:750. Args: none. -->
+    <string name="tax_due_date">Payment due date</string>
+    <!-- Context: Live tax validation before any bank lookup. Display: Error requires correcting the reference according to the selected bank authority constraints. Source: network/LivePayments.kt:188. Args: none. -->
+    <string name="tax_invalid_reference">Check the tax reference and the selected authority’s requirements.</string>
+    <!-- Context: Live bank tax catalogue or validation returned malformed data, missing identity or a nonpositive/invalid assessment amount. Display: Error blocks review/payment; asks for a fresh validation without claiming that money moved. Source: network/LiveTaxes.kt:51. Args: none. -->
+    <string name="tax_invalid_response">The bank did not return valid tax details. Validate the reference again.</string>
+    <!-- Context: Live tax reference entry for the selected bank authority (digits only). Display: Supporting text explaining bank-supplied length and character constraints before validation; does not imply payment. Source: ui/LiveTransferScreen.kt:525. Args: %1$d = integer minimum reference length supplied by the bank; %2$d = integer maximum reference length supplied by the bank. -->
+    <string name="tax_reference_digits">Use %1$d–%2$d digits.</string>
+    <!-- Context: Live tax reference entry for the selected bank authority (letters permitted). Display: Supporting text explaining bank-supplied length and character constraints before validation; does not imply payment. Source: ui/LiveTransferScreen.kt:525. Args: %1$d = integer minimum reference length supplied by the bank; %2$d = integer maximum reference length supplied by the bank. -->
+    <string name="tax_reference_text">Use %1$d–%2$d characters without spaces.</string>
 </resources>

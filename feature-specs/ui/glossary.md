@@ -164,7 +164,7 @@
 | <a id="s-recovery"></a>s-recovery | Official password recovery | state | Open official reset page; failed launch preserves the [credential dialog](#p-credentials) and shows transient platform [feedback](#c-feedback) without app acknowledgment; no native password reset. See [Journey boundary](glossary.md#c-boundary). |
 | <a id="s-settings"></a>s-settings | Settings and public FAQ | state | Existing language/SMS/privacy settings and public FAQ; no personal login submitted by public reads. See [Journey boundary](glossary.md#c-boundary). |
 | <a id="s-privacy"></a>s-privacy | Privacy information | state | Read app privacy without granting consent. See [Journey boundary](glossary.md#c-boundary). |
-| <a id="s-other-transfer"></a>s-other-transfer | Other transfers and payments | state | Saved-recipient, card/service and other operation journeys outside the own-account pilot. See [Journey boundary](glossary.md#c-boundary). |
+| <a id="s-other-transfer"></a>s-other-transfer | Other transfers and payments | state | Saved-recipient, card/service/tax and other operation journeys outside the own-account pilot. See [Journey boundary](glossary.md#c-boundary). |
 | <a id="s-beneficiaries"></a>s-beneficiaries | Beneficiary management | state | Existing beneficiary creation/management and return; preserve transfer amount/memo, refresh options, never submit money on return. See [Journey boundary](glossary.md#c-boundary). |
 | <a id="s-statements"></a>s-statements | Statements | state | Supported product statement catalogue/PDF journey. See [Journey boundary](glossary.md#c-boundary). |
 | <a id="s-qr"></a>s-qr | Recipient QR | state | Existing scan/share QR journey. See [Journey boundary](glossary.md#c-boundary). |

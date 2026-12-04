@@ -20,6 +20,7 @@ enum class LiveTransferKind(val transactionType: String, internal val contextRou
     OTHER_BANK("TRANSFER_LBTR_SEND", "getInterbankingPayees", "TRANSFERS_INTERBANKING_LOCAL"),
     CREDIT_CARD("PAYCREDITCARD", "getCreditCardPayees", "PAYMENTS_INDIVIDUAL_CC"),
     SERVICE("PAYSERVICE", "getContractServices", "PAYMENTS_INDIVIDUAL_SERVICES"),
+    TAX("PAYTAX", "getPayTaxInfo", "PAYMENTS_INDIVIDUAL_TAXES"),
 }
 
 /** Retains the actual payer/payee object; summary-account DTOs have a different bank schema. */
@@ -37,6 +38,7 @@ data class LiveTransferOptions(
     val accounts: List<LiveParty>,
     val payees: List<LiveParty>,
     val raw: JsonObject,
+    val taxCompanies: List<LiveTaxCompany> = emptyList(),
 ) {
     override fun toString(): String = "LiveTransferOptions($kind, [redacted])"
 }
@@ -50,6 +52,7 @@ data class LiveTransferDraft(
     val amountToMinor: Long = amountMinor,
     val intertradeNumber: String = "",
     val transactionDate: String = LocalDate.now(ZoneId.of("America/Santo_Domingo")).format(DateTimeFormatter.ofPattern("yyyy/MM/dd")),
+    val taxAssessment: LiveTaxAssessment? = null,
 ) {
     override fun toString(): String = "LiveTransferDraft($kind, [redacted])"
 }
@@ -109,6 +112,7 @@ class LivePaymentService internal constructor(
     private var ambiguousSubmission = false
     private var completedQuoteId: String? = null
     private var deliverySelection: DeliverySelection? = null
+    private var taxAssessment: LiveTaxAssessment? = null
 
     private data class BalanceKey(val kind: LiveTransferKind, val payee: JsonObject)
     private data class Recipient(val number: JsonElement, val type: String, val currency: String, val companyId: JsonElement? = null)
@@ -138,6 +142,7 @@ class LivePaymentService internal constructor(
         pending = null
         contexts = emptyMap()
         balances = emptyMap()
+        taxAssessment = null
         deliverySelection = null
         completedQuoteId = null
         if (guard.isOutstanding()) markUnknown() else if (!ambiguousSubmission) result = LivePaymentResult.Idle
@@ -168,10 +173,35 @@ class LivePaymentService internal constructor(
                 ensureRevision(generation)
                 contexts = contexts + (kind to options)
                 balances = balances.filterKeys { it.kind != kind }
+                if (kind == LiveTransferKind.TAX) taxAssessment = null
             }
             options
         }
     }
+
+    /** Validation reads the owner's intended tax reference; it never quotes or sends money. */
+    suspend fun taxBalance(company: LiveTaxCompany, reference: String): LiveTaxAssessment = requests.withLock {
+        val generation = synchronized(lock) {
+            taxAssessment = null
+            val context = contexts[LiveTransferKind.TAX] ?: throw invalidLiveResponse("TAX_OPTIONS")
+            if (context.taxCompanies.count { it == company } != 1) throw invalidLiveResponse("TAX_COMPANY")
+            if (!company.accepts(reference)) throw BankApiException("INVALID_TAX_REFERENCE", message(R.string.tax_invalid_reference))
+            revision
+        }
+        val response = liveData(request("POST", BankProtocol.API + "payee/getTaxBalance", buildJsonObject {
+            put("PayeesInfo", buildJsonObject {
+                put("payeeType", "BILLER")
+                put("companyID", numericId(company.raw.getValue("id")))
+                put("contractNumber", reference)
+                put("currency", company.currency)
+            })
+        })).second.liveObject()
+        val assessment = readLiveTaxAssessment(company, reference, response)
+        synchronized(lock) { ensureRevision(generation); taxAssessment = assessment }
+        assessment
+    }
+
+    fun clearTaxAssessment() = synchronized(lock) { taxAssessment = null }
 
     /** Bank-owned balances and recipient metadata, never a locally calculated payment limit. */
     suspend fun balance(kind: LiveTransferKind, payee: LiveParty): JsonObject = requests.withLock {
@@ -530,7 +560,7 @@ class LivePaymentService internal constructor(
             if (key in TRANSACTION_FIELDS) transaction[key] = value
             if (key in PAYEE_FIELDS) payee[key] = value
         }
-        if (draft.kind == LiveTransferKind.SERVICE) {
+        if (draft.kind in setOf(LiveTransferKind.SERVICE, LiveTransferKind.TAX)) {
             val companyId = preflight["companyServiceID"] ?: throw invalidLiveResponse()
             raw["companyServiceID"]?.let { if (!samePartyNumber(it, companyId)) throw invalidLiveResponse("QUOTE_COMPANY") }
             // Original PAYSERVICE submit restores selectedPayee.companyId after quote overlays.
@@ -546,7 +576,7 @@ class LivePaymentService internal constructor(
         if (payeeInfo.liveText("payeeCurrency")?.let(::normalizedCurrency) != preflight.liveText("payeeCurrency")?.let(::normalizedCurrency)) throw invalidLiveResponse("QUOTE_PAYEE_CURRENCY")
         if (payeeInfo.liveText("payeeType") != preflight.liveText("payeeType")) throw invalidLiveResponse("QUOTE_PAYEE_TYPE")
         if (!samePartyNumber(payeeInfo["payeeNumber"] ?: throw invalidLiveResponse("QUOTE_PAYEE_NUMBER"), preflight["payeeNumber"]!!)) throw invalidLiveResponse("QUOTE_PAYEE_NUMBER")
-        if (draft.kind == LiveTransferKind.SERVICE && !samePartyNumber(payeeInfo["companyServiceID"] ?: throw invalidLiveResponse("QUOTE_COMPANY"), preflight["companyServiceID"]!!)) throw invalidLiveResponse("QUOTE_COMPANY")
+        if (draft.kind in setOf(LiveTransferKind.SERVICE, LiveTransferKind.TAX) && !samePartyNumber(payeeInfo["companyServiceID"] ?: throw invalidLiveResponse("QUOTE_COMPANY"), preflight["companyServiceID"]!!)) throw invalidLiveResponse("QUOTE_COMPANY")
         validateFinancialQuote(raw, info, draft, preflight.liveText("payeeCurrency") ?: throw invalidLiveResponse(), finalConfirmation = false)
         return LivePaymentQuote(UUID.randomUUID().toString(), draft, raw, info, payeeInfo)
     }
@@ -596,7 +626,12 @@ class LivePaymentService internal constructor(
             throw BankApiException("INVALID_NOTE", message(R.string.msg_the_concept_must_be_between_and_characters))
         }
         val context = contexts[draft.kind] ?: throw BankApiException("OPTIONS_REQUIRED", message(R.string.msg_load_the_bank_accounts_and_beneficiaries_before_continuing))
-        if (context.accounts.none { it.raw == draft.source.raw } || context.payees.none { it.raw == draft.payee.raw }) {
+        val validPayee = if (draft.kind == LiveTransferKind.TAX) {
+            val assessed = taxAssessment
+            assessed != null && draft.taxAssessment === assessed && draft.payee.raw == assessed.payee.raw &&
+                draft.amountMinor == assessed.amountMinor && draft.amountToMinor == assessed.amountMinor
+        } else context.payees.any { it.raw == draft.payee.raw }
+        if (context.accounts.none { it.raw == draft.source.raw } || !validPayee) {
             throw BankApiException("STALE_OPTIONS", message(R.string.msg_the_account_or_beneficiary_does_not_belong_to_the))
         }
         if (isRewardAccount(draft.source)) throw BankApiException("UNSUPPORTED_FUNDING", message(R.string.msg_payment_with_points_requires_the_bank_s_official_channel))
@@ -614,6 +649,10 @@ class LivePaymentService internal constructor(
     }
 
     private fun recipient(draft: LiveTransferDraft): Recipient {
+        if (draft.kind == LiveTransferKind.TAX) {
+            val assessed = draft.taxAssessment?.takeIf { it === taxAssessment } ?: throw invalidLiveResponse("TAX_VALIDATION")
+            return Recipient(JsonPrimitive(assessed.contractNumber), "GL", assessed.currency, assessed.company.raw.getValue("id"))
+        }
         if (draft.kind == LiveTransferKind.CREDIT_CARD || draft.kind == LiveTransferKind.SERVICE) {
             val balance = balances[BalanceKey(draft.kind, draft.payee.raw)]
                 ?: throw BankApiException("BALANCE_REQUIRED", message(R.string.msg_check_the_product_balance_in_the_bank_before_continuing))
@@ -641,9 +680,10 @@ class LivePaymentService internal constructor(
             put("payeeCurrency", recipient.currency)
             put("amountTo", decimalMinor(draft.amountToMinor))
             put("intertradeNumber", draft.intertradeNumber)
-            if (draft.kind == LiveTransferKind.CREDIT_CARD || draft.kind == LiveTransferKind.SERVICE) put("actionName", draft.kind.transactionType)
+            if (draft.kind in setOf(LiveTransferKind.CREDIT_CARD, LiveTransferKind.SERVICE, LiveTransferKind.TAX)) put("actionName", draft.kind.transactionType)
             recipient.companyId?.let { put("companyServiceID", it) }
             draft.payee.raw["contractNumber"]?.takeUnless { it == JsonNull }?.let { put("contractNumber", it) }
+            draft.taxAssessment?.takeIf { draft.kind == LiveTransferKind.TAX }?.let { put("contractNumber", it.reference) }
         }
     }
 
@@ -693,7 +733,15 @@ internal suspend fun readLiveTransferOptions(kind: LiveTransferKind, read: suspe
         }
     }
     // Reward-point funding has a separate PAYCREDITCARD_REWARD protocol, unsupported here.
-    return LiveTransferOptions(kind, rows("Accounts").filterNot { it.raw.liveText("typeShortName")?.uppercase(Locale.ROOT) == "REWARD" }, rows("Payees"), data)
+    val accounts = rows("Accounts").filterNot { it.raw.liveText("typeShortName")?.uppercase(Locale.ROOT) == "REWARD" }
+    if (kind == LiveTransferKind.TAX) {
+        val companies = (data["Companies"] as? JsonArray ?: throw invalidLiveResponse("TAX_COMPANIES")).map {
+            readLiveTaxCompany(it.liveObject())
+        }
+        if (companies.map { numericId(it.raw.getValue("id")) }.distinct().size != companies.size) throw invalidLiveResponse("TAX_COMPANIES")
+        return LiveTransferOptions(kind, accounts, emptyList(), data, companies)
+    }
+    return LiveTransferOptions(kind, accounts, rows("Payees"), data)
 }
 
 private fun JsonElement.liveObject(): JsonObject = this as? JsonObject ?: throw invalidLiveResponse()

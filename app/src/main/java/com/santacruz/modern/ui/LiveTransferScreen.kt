@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 
 /** Real account context only. Bank requests, quotes and receipts never enter the demo ledger. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted: () -> Unit,
     paymentMode: Boolean = false, initialSourceAccount: com.santacruz.modern.data.Account? = null,
@@ -90,6 +91,10 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     var generation by remember { mutableStateOf(0) }
     var confirmingReconciliation by remember { mutableStateOf(false) }
     var reconciliationChecked by remember { mutableStateOf(false) }
+    var taxCompanyId by remember { mutableStateOf("") }
+    var taxReference by remember { mutableStateOf("") }
+    var taxAssessment by remember { mutableStateOf<LiveTaxAssessment?>(null) }
+    fun invalidateTax() { taxAssessment = null; service.clearTaxAssessment(); error = null; selectionError = null }
     var selectedBalance by remember { mutableStateOf<JsonObject?>(null) }
     var balanceError by remember { mutableStateOf<CharSequence?>(null) }
     var tokenMedia by remember { mutableStateOf<List<BankTokenMedium>>(emptyList()) }
@@ -168,7 +173,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         retainedSource = resolved ?: previous
         retainedPayerIdentity = resolvedIdentity ?: identity
         if (initialCard != null && selected.payees.size == 1) payeeKey = transferPartyKey(selected.payees.single())
-        selectedBalance = null; balanceError = null; optionsGeneration++
+        selectedBalance = null; balanceError = null; taxAssessment = null; optionsGeneration++
     }
 
     suspend fun loadOptions() {
@@ -255,7 +260,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
 
     LaunchedEffect(kind, payeeKey, options, optionsGeneration) {
         val payee = options?.payees?.let { uniqueTransferParty(it, payeeKey) }
-        if (paymentMode && payee != null && (result is LivePaymentResult.Idle || result is LivePaymentResult.Rejected)) {
+        if (paymentMode && kind != LiveTransferKind.TAX && payee != null && (result is LivePaymentResult.Idle || result is LivePaymentResult.Rejected)) {
             request(message(R.string.msg_checking_destination_balance)) {
                 try {
                     selectedBalance = checkedPaymentBalance(kind, payee, service.balance(kind, payee))
@@ -324,7 +329,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     val uncertain = result as? LivePaymentResult.Unknown
     BankFeedbackHost(busy, busyLabel, uncertain?.message ?: securityError ?: tokenMediaError, generation,
         errorTitle = if (uncertain != null) message(R.string.msg_result_to_be_confirmed) else message(R.string.msg_the_request_could_not_be_completed)) {
-    Column(Modifier.fillMaxSize().background(Ivory)) {
+    Column(Modifier.fillMaxSize().background(Ivory).safeDrawingPadding()) {
         when (val current = result) {
             is LivePaymentResult.Review -> {
                 val quote = current.quote
@@ -332,6 +337,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                 Page(if (paymentMode) message(R.string.msg_review_payment) else message(R.string.msg_review_transfer), message(R.string.msg_quote_sent_by_the_bank), onBack = ::leave) {
                     Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
                         Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                            quote.draft.taxAssessment?.let { TaxAssessmentDetails(it) }
                             DetailLine(message(R.string.msg_towards), quotedDestination(quote))
                             DetailLine(message(R.string.msg_from), partyDescription(quote.draft.source))
                             if (quote.draft.note.isNotBlank()) DetailLine(message(R.string.msg_concept), quote.draft.note)
@@ -464,7 +470,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
             }
             else -> {
                 val source = options?.accounts?.let { uniqueTransferParty(it, sourceKey) }
-                val selectedPayee = options?.payees?.let { uniqueTransferParty(it, payeeKey) }
+                val selectedPayee = if (kind == LiveTransferKind.TAX) taxAssessment?.payee else options?.payees?.let { uniqueTransferParty(it, payeeKey) }
                 // Keep the last choice for its own tab/All, but never quote a recipient hidden by another tab.
                 val payee = selectedPayee?.takeIf { paymentMode || destinationFilter == null || destinationFilter == kind }
                 val recipientCurrency = (if (kind == LiveTransferKind.SERVICE) selectedBalance?.liveString("currency")?.takeIf { it.isNotBlank() } ?: payee?.currency else payee?.currency)
@@ -478,18 +484,20 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     }
                     if (current is LivePaymentResult.Rejected) ErrorBanner(joinedText(plainBankText(current.message), " (${current.bankCode})"))
                     ErrorBanner(error)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val choices = if (initialCard != null) listOf(LiveTransferKind.CREDIT_CARD to message(R.string.msg_selected_card)) else if (paymentMode) listOf(LiveTransferKind.CREDIT_CARD to message(R.string.msg_my_cards), LiveTransferKind.SERVICE to message(R.string.msg_services))
+                    val categoryChips: @Composable () -> Unit = {
+                        val choices = if (initialCard != null) listOf(LiveTransferKind.CREDIT_CARD to message(R.string.msg_selected_card)) else if (paymentMode) listOf(LiveTransferKind.CREDIT_CARD to message(R.string.msg_my_cards), LiveTransferKind.SERVICE to message(R.string.msg_services), LiveTransferKind.TAX to message(R.string.tax_payments))
                             else listOf(LiveTransferKind.OWN to message(R.string.msg_among_my_accounts), LiveTransferKind.SAME_BANK to "Banco Santa Cruz", LiveTransferKind.OTHER_BANK to message(R.string.msg_other_banks))
                         if (!paymentMode) FilterChip(selected = destinationFilter == null, onClick = { destinationFilter = null; selectionError = null },
                             label = { LocalizedText(message(R.string.ux_all_destinations)) }, enabled = !busy)
                         choices.forEach { (value, label) ->
                             FilterChip(selected = if (paymentMode) kind == value else destinationFilter == value, onClick = {
                                 if (!paymentMode) { destinationFilter = value; selectionError = null }
-                                else if (!busy && kind != value) { optionsLoadJob?.cancel(); service.cancel(); result = service.snapshot(); options = null; kind = value; payeeKey = ""; error = null; selectedBalance = null; balanceError = null; optionsLoadFailed = false }
-                            }, label = { LocalizedText(label) }, enabled = !busy)
+                                else if (!busy && kind != value) { optionsLoadJob?.cancel(); service.cancel(); result = service.snapshot(); options = null; taxAssessment = null; kind = value; payeeKey = ""; error = null; selectedBalance = null; balanceError = null; amountError = null; selectionError = null; optionsLoadFailed = false }
+                            }, label = { LocalizedText(label) }, enabled = !busy, modifier = Modifier.testTag("$tagPrefix-category-${value.name}"))
                         }
                     }
+                    if (paymentMode) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { categoryChips() }
+                    else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { categoryChips() }
                     val destinationContexts = if (paymentMode) listOfNotNull(options) else contexts.values.filter { destinationFilter == null || it.kind == destinationFilter }
                     val destinationOptions = destinationContexts.flatMap { bankContext -> bankContext.payees.filter { uniqueTransferParty(bankContext.payees, transferPartyKey(it)) != null }.map { party ->
                         val item = liveAccountOption(bankContext.kind.name + ":" + transferPartyKey(party), party, own = bankContext.kind == LiveTransferKind.OWN,
@@ -515,9 +523,32 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                     LocalizedText(account.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
                                 }
                             }
-                            if (paymentMode && payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), livePartySummary(payee, own = false, card = kind == LiveTransferKind.CREDIT_CARD, service = kind == LiveTransferKind.SERVICE))
+                            if (paymentMode && kind != LiveTransferKind.TAX && payee != null && destinationOptions.none { it.id == selectedDestinationId }) DetailLine(message(R.string.msg_destination), livePartySummary(payee, own = false, card = kind == LiveTransferKind.CREDIT_CARD, service = kind == LiveTransferKind.SERVICE))
                         }
-                        key("destination-picker", if (paymentMode) null else destinationFilter) {
+                        if (kind == LiveTransferKind.TAX) {
+                            val companies = options?.taxCompanies.orEmpty()
+                            val company = companies.singleOrNull { it.id == taxCompanyId }
+                            AccountPicker(message(R.string.tax_authority), taxCompanyId, companies.map {
+                                AccountPickerOption(it.id, plainBankText(it.name), it.currency, joinedText(it.name, " ", it.currency))
+                            }, { taxCompanyId = it; invalidateTax() }, Modifier.testTag("live-tax-company"),
+                                ready = options != null, onLoad = ::openPicker, enabled = !busy)
+                            if (company != null) {
+                                OutlinedTextField(taxReference, { taxReference = it; invalidateTax() },
+                                    Modifier.fillMaxWidth().testTag("live-tax-reference"), enabled = !busy,
+                                    label = { LocalizedText(company.referenceLabel?.let(::plainBankText) ?: message(R.string.tax_reference)) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = if (company.allowLetters) KeyboardType.Text else KeyboardType.Number, imeAction = ImeAction.Done),
+                                    singleLine = true, shape = RoundedCornerShape(17.dp), supportingText = {
+                                        LocalizedText(message(if (company.allowLetters) R.string.tax_reference_text else R.string.tax_reference_digits,
+                                            company.minLength, company.maxLength))
+                                    })
+                                LargeButton(message(R.string.tax_validate), {
+                                    focus.clearFocus()
+                                    taxAssessment = null
+                                    request { taxAssessment = service.taxBalance(company, taxReference) }
+                                }, Modifier.testTag("live-tax-validate"), enabled = !busy && company.accepts(taxReference))
+                            }
+                            taxAssessment?.let { TaxAssessmentDetails(it, includeInput = false) }
+                        } else key("destination-picker", if (paymentMode) null else destinationFilter) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 AccountPicker(if (paymentMode) (if (kind == LiveTransferKind.CREDIT_CARD) message(R.string.msg_card) else message(R.string.msg_registered_service)) else message(R.string.msg_destination),
                                     selectedDestinationId, destinationOptions,
@@ -555,13 +586,13 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     if (options != null) {
                         if ((accountSourceLocked || sourceExplicitlySelected) && source == null) ErrorBanner(message(R.string.msg_selected_source_unavailable))
                         val destinationReadFailed = contextFailures.keys.any { paymentMode || destinationFilter == null || it == destinationFilter }
-                        if (options!!.accounts.isEmpty() || (destinationOptions.isEmpty() && !destinationReadFailed && !optionsLoading)) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
-                        if (paymentMode && payee != null) {
+                        if (options!!.accounts.isEmpty() || ((if (kind == LiveTransferKind.TAX) options!!.taxCompanies.isEmpty() else destinationOptions.isEmpty()) && !destinationReadFailed && !optionsLoading)) InfoBanner(message(R.string.msg_the_bank_did_not_return_any_accounts_or_destinations, operation))
+                        if (paymentMode && kind != LiveTransferKind.TAX && payee != null) {
                             LiveBalanceCard(selectedBalance, balanceError, recipientCurrency ?: payee.currency, kind == LiveTransferKind.CREDIT_CARD, !busy,
                                 { request(message(R.string.msg_checking_destination_balance)) { selectedBalance = checkedPaymentBalance(kind, payee, service.balance(kind, payee)); balanceError = null } },
                                 { value -> amount = value; error = null }, loading = busy && busyLabel == message(R.string.msg_checking_destination_balance))
                         }
-                        AmountField(amount, { amount = it; error = null; amountError = null },
+                        if (kind != LiveTransferKind.TAX) AmountField(amount, { amount = it; error = null; amountError = null },
                             if (paymentMode) message(R.string.msg_amount_to_pay) else message(R.string.msg_amount_to_transfer), recipientCurrency,
                             Modifier.testTag("$tagPrefix-amount"), enabled = !busy, supportingText = {
                                 LocalizedText(message(R.string.msg_without_thousands_separators_the_bank_quotes_the_debit_before, source?.currency?.let { joinedText(" ", message(R.string.msg_in, it)) } ?: ""))
@@ -574,18 +605,18 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                         InfoBanner(message(R.string.msg_continue_request_a_quote_from_the_bank_review_the))
                         LargeButton(if (paymentMode) message(R.string.msg_pay) else message(R.string.msg_continue_and_check_quote), {
                             focus.clearFocus()
-                            val parsedAmount = runCatching { Money.parseMinor(amount) }.getOrNull()
+                            val parsedAmount = if (kind == LiveTransferKind.TAX) taxAssessment?.amountMinor else runCatching { Money.parseMinor(amount) }.getOrNull()
                             amountError = if (parsedAmount == null) message(R.string.msg_check_the_amount_of_the_operation) else null
                             noteError = if ((note.isNotBlank() && note.trim().length !in 3..100) || note.any(Char::isISOControl)) message(R.string.msg_if_you_write_a_concept_use_to_characters) else null
                             if (noteError != null) additionalDetails = true
                             if (source == null || payee == null) selectionError = message(R.string.msg_select_a_source_and_destination_account)
                             else if (parsedAmount != null && noteError == null) {
                                 try {
-                                    val draft = LiveTransferDraft(kind, source, payee, parsedAmount, note)
+                                    val draft = LiveTransferDraft(kind, source, payee, parsedAmount, note, taxAssessment = if (kind == LiveTransferKind.TAX) taxAssessment else null)
                                     request(message(R.string.msg_consulting_amount_charges_and_quote)) { service.preflight(draft); answer = ""; tokenInfo = null }
                                 } catch (failure: Exception) { error = failure.displayMessage ?: message(R.string.msg_check_the_amount_of_the_operation) }
                             }
-                        }, Modifier.testTag("$tagPrefix-next"), enabled = !busy && !optionsLoading && (!accountSourceLocked || source != null) && (!paymentMode || selectedBalance != null), loading = busy)
+                        }, Modifier.testTag("$tagPrefix-next"), enabled = !busy && !optionsLoading && (!accountSourceLocked || source != null) && (!paymentMode || (if (kind == LiveTransferKind.TAX) taxAssessment != null else selectedBalance != null)), loading = busy)
                     }
                 }
             }
@@ -720,6 +751,20 @@ private data class LiveQuoteDisplay(
                 info.liveDecimal("exchangeRate"), info.liveDecimal("electronicTaxAmount"), info.liveDecimal("electronicTaxPercent"), info.liveDecimal("commissionAmount"),
                 raw.liveDecimal("netAmountTo"))
         }
+    }
+}
+
+@Composable
+private fun TaxAssessmentDetails(assessment: LiveTaxAssessment, includeInput: Boolean = true) {
+    Column(Modifier.fillMaxWidth().testTag("live-tax-details"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (includeInput) {
+            DetailLine(message(R.string.tax_authority), plainBankText(assessment.company.name))
+            DetailLine(message(R.string.tax_reference), assessment.reference)
+        }
+        if (assessment.contractNumber != assessment.reference) DetailLine(message(R.string.msg_destination), assessment.contractNumber)
+        assessment.customerName?.let { DetailLine(message(R.string.tax_taxpayer), plainBankText(it)) }
+        assessment.dueDate?.let { DetailLine(message(R.string.tax_due_date), displayDate(it)) }
+        DetailLine(message(R.string.msg_amount_to_pay), decimalText(BigDecimal.valueOf(assessment.amountMinor, 2), assessment.currency))
     }
 }
 

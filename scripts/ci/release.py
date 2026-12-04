@@ -119,7 +119,7 @@ def successful_run(run_id, sha, workflow, ci_run=None, *, extended=False):
             or value['path'] != '.github/workflows/' + workflow or value['conclusion'] != 'success'
             or value['status'] != 'completed' or (workflow == 'ci.yml' and value['event'] != 'push')):
         raise ValueError('Required workflow did not succeed for this exact trusted main source.')
-    jobs = pages(f'actions/runs/{int(run_id)}/jobs?filter=latest&per_page=100', key='jobs')
+    jobs = pages(f'actions/runs/{int(run_id)}/jobs?filter=latest&per_page=30', key='jobs')
     if not jobs or any(j['conclusion'] not in ('success', 'skipped') for j in jobs):
         raise ValueError('Required workflow jobs are incomplete or failed.')
     if not any(j['name'] == 'gate' and j['conclusion'] == 'success' for j in jobs) and workflow == 'ci.yml':

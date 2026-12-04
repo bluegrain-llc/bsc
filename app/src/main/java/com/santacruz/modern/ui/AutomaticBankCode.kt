@@ -87,12 +87,11 @@ fun rememberAutomaticBankCode(
         if (!mediaLoaded || mediaFailed) return@LaunchedEffect
         if (state.selected == null) {
             if (!automaticDelivery) state.requested = true
-            state.selected = if (purpose != VerificationPurpose.EXPLICIT)
-                media.singleOrNull { it.supported && it.shortName == "SMS" }
-                    ?: media.singleOrNull { it.supported && it.shortName == preferred }
-                    ?: media.singleOrNull { it.supported && it.shortName == "TOKEN" }
-            else media.singleOrNull { it.supported && it.shortName == "TOKEN" }
-                ?: media.singleOrNull { it.supported && it.shortName == preferred }
+            state.selected = media.singleOrNull { it.supported && it.shortName == preferred }
+                ?: if (purpose != VerificationPurpose.EXPLICIT)
+                    media.singleOrNull { it.supported && it.shortName == "SMS" }
+                        ?: media.singleOrNull { it.supported && it.shortName == "TOKEN" }
+                else media.singleOrNull { it.supported && it.shortName == "TOKEN" }
         }
         val chosen = state.selected ?: return@LaunchedEffect
         if (state.requested || chosen.shortName == "TOKEN" || chosen !in media) return@LaunchedEffect

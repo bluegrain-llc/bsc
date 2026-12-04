@@ -54,7 +54,12 @@ class UpgradeStateTest {
         if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("uk")
         val editor = fixture.edit().putInt("uid", context.applicationInfo.uid).putString("package", context.packageName)
         if (Build.VERSION.SDK_INT < 33) editor.putString("locales", context.openFileInput("androidx.appcompat.app.AppCompatDelegate.application_locales_record_file").bufferedReader().use { it.readText() })
-        stores.forEach { name -> editor.putString(name, JSONObject(context.getSharedPreferences(name, 0).all).toString()) }
+        stores.forEach { name ->
+            val preferences = context.getSharedPreferences(name, 0)
+            // Seeding may use apply(); finish its disk writes before instrumentation exits.
+            assertTrue("Fixture store was not persisted: $name", preferences.edit().commit())
+            editor.putString(name, JSONObject(preferences.all).toString())
+        }
         assertTrue(editor.commit())
     }
 

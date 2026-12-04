@@ -254,7 +254,7 @@ def verify_consumed_reservation(record, entry):
     job = api(f"actions/jobs/{entry['jobId']}")
     if (job.get('id') != entry['jobId'] or job.get('run_id') != entry['runId']
             or job.get('run_attempt') != entry['runAttempt'] or job.get('head_sha') != entry['sourceSha']
-            or job.get('name') != 'candidate' or job.get('status') != 'completed' or job.get('conclusion') != 'failure'):
+            or job.get('name') not in {'candidate', 'prepare'} or job.get('status') != 'completed' or job.get('conclusion') != 'failure'):
         raise ValueError('Consumed reservation has no matching failed candidate job.')
     return entry['version']
 

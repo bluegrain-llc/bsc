@@ -43,8 +43,8 @@ class CandidateShardsTest(unittest.TestCase):
         self.assertEqual(len(self.all_cases), len({jobs.name(c) for c in self.all_cases}))
         for baseline in self.baselines:
             self.assertEqual(6, sum(c['baseline'] == baseline['id'] for c in self.all_cases))
-        self.assertEqual(96, self.collect())
-        self.assertEqual(96, len(list((self.root / 'archive').glob('*.json'))))
+        self.assertEqual(6 * len(self.baselines), self.collect())
+        self.assertEqual(6 * len(self.baselines), len(list((self.root / 'archive').glob('*.json'))))
 
     def test_candidate_and_rehearsal_workflows_use_the_same_eight_partitions(self):
         import json
@@ -64,7 +64,7 @@ class CandidateShardsTest(unittest.TestCase):
                     self.assertEqual({'PROOF', 'ACTIVE'}, {case['phase'] for case in cases if case['baseline'] == baseline})
 
     def test_invalid_partitions_fail_before_touching_a_guest(self):
-        for api, index, count in [(34, 0, 4), (35, -1, 4), (35, 4, 4), (35, 0, 0), (35, 0, 17)]:
+        for api, index, count in [(34, 0, 4), (35, -1, 4), (35, 4, 4), (35, 0, 0), (35, 0, len(self.baselines) + 1)]:
             with self.subTest(api=api, index=index, count=count), self.assertRaises(ValueError):
                 jobs.selection(self.baselines, api, index, count)
 

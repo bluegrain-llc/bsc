@@ -17,6 +17,10 @@ import java.io.OutputStream
 import android.content.SharedPreferences
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.resetMain
+import kotlin.coroutines.CoroutineContext
 
 /** Fictional data only; no owner device or banking transport. */
 class ScanRegressionTest {
@@ -141,6 +145,113 @@ class ScanRegressionTest {
         compose.onNodeWithTag("demo-beneficiary-confirm-delete").performClick()
         compose.waitUntil(30_000) { !model.busy && model.state!!.beneficiaries.none { it.id == beneficiary.id } }
         compose.onNodeWithTag("demo-beneficiary-transfer").assertDoesNotExist()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test fun cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile() = runBlocking {
+        val queued = CountDownLatch(1)
+        val main = StandardTestDispatcher()
+        val dispatchLock = Any()
+        var draining = false
+        val dispatcher = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                synchronized(dispatchLock) {
+                    if (draining) Dispatchers.Default.dispatch(context, block)
+                    else main.dispatch(context, block)
+                }
+                queued.countDown()
+            }
+        }
+        val deleted = mutableListOf<Uri>()
+        val uri = Uri.parse("content://fixture/completed-document")
+        val destination = object : StatementDestination {
+            override fun createPdf(folder: Uri, name: String) = uri
+            override fun write(uri: Uri, writer: (OutputStream) -> Unit) {
+                java.io.ByteArrayOutputStream().use(writer)
+            }
+            override fun delete(uri: Uri): Boolean { deleted += uri; return true }
+        }
+        var completed = 0
+        var selected = true
+        Dispatchers.setMain(dispatcher)
+        var job: Job? = null
+        try {
+            job = launch(Dispatchers.Default) {
+                saveStatementDocument(destination, uri, {}, onSaved = { completed++; selected = false }) { output, _ -> output.write(42) }
+            }
+            assertTrue("Completed save never queued its Main callback", queued.await(10, TimeUnit.SECONDS))
+            job.cancel()
+            main.scheduler.runCurrent()
+            withTimeout(10_000) { job.join() }
+            assertEquals(1, completed)
+            assertFalse(selected)
+            assertTrue(deleted.isEmpty())
+        } finally {
+            try {
+                job?.cancel()
+                // Future dispatches must not join a manual queue that was already drained.
+                synchronized(dispatchLock) { draining = true }
+                main.scheduler.runCurrent()
+                withContext(NonCancellable) { withTimeout(10_000) { job?.join() } }
+            } finally { Dispatchers.resetMain() }
+        }
+    }
+
+    @Test fun cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement() = runBlocking {
+        val closing = CountDownLatch(1)
+        val finishClose = CountDownLatch(1)
+        val uri = Uri.parse("content://fixture/closed-document")
+        var completed = 0
+        var retained: ByteArray? = null
+        var deleted = false
+        val destination = object : StatementDestination {
+            override fun createPdf(folder: Uri, name: String) = uri
+            override fun write(uri: Uri, writer: (OutputStream) -> Unit) {
+                val stream = java.io.ByteArrayOutputStream()
+                writer(stream)
+                closing.countDown()
+                check(finishClose.await(10, TimeUnit.SECONDS)) { "Fixture close was not released" }
+                stream.close()
+                retained = stream.toByteArray()
+            }
+            override fun delete(uri: Uri): Boolean { deleted = true; retained = null; return true }
+        }
+        val job = launch(Dispatchers.Default) {
+            saveStatementDocument(destination, uri, {}, onSaved = { completed++ }) { output, _ -> output.write(42) }
+        }
+        try {
+            assertTrue("Provider never began closing", closing.await(10, TimeUnit.SECONDS))
+            job.cancel()
+        } finally {
+            finishClose.countDown()
+            job.cancel()
+            withContext(NonCancellable) { withTimeout(10_000) { job.join() } }
+        }
+        assertEquals(1, completed)
+        assertArrayEquals(byteArrayOf(42), retained)
+        assertFalse(deleted)
+    }
+
+    @Test fun expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt() = runBlocking {
+        val uri = Uri.parse("content://fixture/expired-document")
+        var valid = true
+        var completed = false
+        var deleted = false
+        val destination = object : StatementDestination {
+            override fun createPdf(folder: Uri, name: String) = uri
+            override fun write(uri: Uri, writer: (OutputStream) -> Unit) {
+                java.io.ByteArrayOutputStream().use(writer)
+                valid = false
+            }
+            override fun delete(uri: Uri): Boolean { deleted = true; return true }
+        }
+        try {
+            saveStatementDocument(destination, uri, { check(valid) { "Expired fictional session" } },
+                onSaved = { completed = true }) { output, _ -> output.write(42) }
+            fail("Expired session completed a save")
+        } catch (expected: IllegalStateException) { assertEquals("Expired fictional session", expected.message) }
+        assertTrue(deleted)
+        assertFalse(completed)
     }
 
     @Test fun cancellationBeforeIoDispatchDeletesTheNewStatementDestination() = runBlocking {

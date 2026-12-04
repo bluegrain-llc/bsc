@@ -91,6 +91,7 @@ class LiveScreenTest {
         var accountBalance = "1500.25"
         var expireTokenDisable = false
         var customerId: String? = null
+        var failMedia = false
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
             paths += path
@@ -114,6 +115,7 @@ class LiveScreenTest {
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"CHALLENGE-QUESTIONS-PLUS-TOKEN","__challengeId":"fake-question","__challengeIdExt":"fake-token","__challengeContent":"<p>¿Cuál es tu color?</p>","__challengeContentExt":"Código del token bancario","ShowTokenMediaOption":$offerDelivery,"Token":"fake-pending","isDeviceSecure":false,"Medias":[{"ShortName":"SMS","Label":"SMS registrado","ContactInfos":[]}]}}""")
                 path.endsWith("/auth/api/auth/init/") && offerDelivery && request.body?.contains("challenge") != true ->
                     ok("""{"Code":"SEC-0001","Data":{"Token":"fake-provisional","__type":"CHALLENGE-TOKEN","__challengeId":"fake-delivery-original","__challengeContent":"Código bancario","ShowTokenMediaOption":true}}""")
+                path.endsWith("customer/GetCustomerAllowedMedias") && failMedia -> BankHttpResponse(500, """{"Code":"MEDIA_UNAVAILABLE","Message":"Fallo ficticio de métodos"}""")
                 path.endsWith("customer/GetCustomerAllowedMedias") -> { onMediaLoaded(); ok("""{"Medias":[{"ShortName":"SMS","Label":"SMS registrado","ContactInfos":[]},{"ShortName":"EMAIL","Label":"Correo registrado","ContactInfos":[]}]}""") }
                 path.endsWith("device/askToken") -> ok("""{"__challengeId":"fake-delivered-code","__challengeIdExt":null}""")
                 path.endsWith("/auth/api/auth/init/") && token && request.body?.contains("challenge") != true ->
@@ -535,6 +537,24 @@ class LiveScreenTest {
         compose.waitUntil(5000) { autofillTree.children.isNotEmpty() }
         compose.runOnIdle { autofillTree.children.values.single().onFill!!(code) }
     }
+    @Test fun successfulCodeLoginDiscardsTheEarlierDeliveryMethodError() {
+        val bank = FakeBank(offerDelivery = true).apply { failMedia = true }
+        launch(bank); signIn()
+        waitForText("Entendido")
+        assertEquals(1, bank.paths.count { it.endsWith("customer/GetCustomerAllowedMedias") })
+        compose.onNodeWithText("Entendido").performClick()
+        compose.onNodeWithTag("live-challenge-answer").performTextInput("654321")
+        submitChallenge()
+        waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Entendido").assertDoesNotExist()
+        compose.onNodeWithTag("live-refresh").performClick()
+        compose.waitUntil(10_000) { bank.paths.count { it.endsWith("summary/summary/accounts") } == 2 }
+        compose.waitForIdle()
+        compose.onNodeWithText("Entendido").assertDoesNotExist()
+        assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
+        assertFalse(bank.paths.any { it.endsWith("device/askToken") })
+    }
+
     @Test fun systemSmsAutofillRequiresExplicitLoginVerification() {
         SmsAccessSettings(InstrumentationRegistry.getInstrumentation().targetContext).setAssistanceEnabled(true)
         val bank = FakeBank(token = true)

@@ -11,7 +11,9 @@ balances and quotes. Preserve uncertain outcomes without automatic resubmission.
 Supported contexts are own accounts, same-bank recipients, other-bank recipients,
 credit cards, services and taxes. Server-returned raw payer/payee records remain the
 authoritative inputs. Reconstructed or stale selections cannot reach preflight.
-Both card and service payments require a fresh balance lookup. Service payments
+Both card and service payments require a fresh balance lookup when the destination
+changes. Reselecting the current destination retains its loaded balance, payer and
+entered amount without another lookup or a payment request. Service payments
 use its bank-resolved contract, account type and currency with the selected
 service's company ID. When a registered biller omits identity fields from its
 balance response, only explicit bank-supplied `payeeNumber`/`contractNumber`,
@@ -728,6 +730,7 @@ Exercise selection identity, explicit Send from review, visible currency and ind
 - Adding a beneficiary opens its form, returns with the transfer amount intact and never submits money: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:addBeneficiaryOpensFormAndReturnsToTransferWithoutSubmittingMoney
 - Nested search-only metadata resolves into the current display language independently of visible titles/details, and search/selection stays responsive through all seven languages: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:nestedLocalizedSearchMetadataFollowsAllSevenLanguages
 - Typing invalidates selected identity and pending preselection cannot overwrite search: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:typingClearsSelectionAndOnlyChoosingAResultRestoresIt,pendingInitialSelectionCannotOverrideAnActiveSearch
+- Typing while a category filter hides the remembered recipient clears that identity before returning to All: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:typingWhileAFilterHidesTheRecipientClearsItsRememberedIdentity
 - Pending picker opening waits for ready options and the end of blocking feedback: app/src/androidTest/java/com/santacruz/modern/AccountPickerScreenTest.kt:pendingPickerOpensOnlyAfterOptionsAndBusyModalAreReady
 - Destination currency follows transfers and resolved payment targets: app/src/androidTest/java/com/santacruz/modern/AmountCurrencyScreenTest.kt:ownTransferUsesRecipientCurrencyAndUpdatesOnSelection,cardPaymentShowsCardCurrencyInsteadOfFundingCurrency,servicePaymentUsesCurrencyResolvedByBillBalance,emptyAmountKeepsCurrencyVisibleAtLargeFontSize
 - Reviewed operations require explicit verification after system SMS autofill: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:transferRetainsExplicitReviewThenFillsSmsAndWaitsForVerify,paymentRetainsExplicitReviewThenFillsSmsAndWaitsForVerify

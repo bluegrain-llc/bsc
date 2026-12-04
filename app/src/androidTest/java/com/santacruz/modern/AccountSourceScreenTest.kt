@@ -347,7 +347,13 @@ class AccountSourceScreenTest {
             assertTrue(bank.quotes.isEmpty())
             assertFalse(bank.routes.contains("submitTransaction"))
         }
-        compose.onNodeWithTag("live-payment-next").performScrollTo().assertTextContains("Pagar").performClick()
+        val reads = bank.routes.toList()
+        compose.onNodeWithTag("live-payment-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithTag("live-balance-currentBalance").performScrollTo().assertIsEnabled()
+        compose.onNodeWithTag("live-payment-amount").assertTextContains("88.50")
+        assertEquals(reads, bank.routes)
+        compose.onNodeWithTag("live-payment-next").performScrollTo().assertTextContains("Pagar").assertIsEnabled().performClick()
         waitFor("live-payment-submit")
         assertEquals(8850L, Money.parseMinor(bank.quotes.single()["amountTo"]!!.jsonPrimitive.content))
         if (service) compose.onNodeWithText("DOP 0,13275").assertExists()
@@ -766,6 +772,25 @@ class AccountSourceScreenTest {
         waitFor("live-transfer-submit")
         assertEquals("5555444433332222", bank.quotes.single()["payeeNumber"]!!.jsonPrimitive.content)
         assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
+        assertFalse(bank.routes.contains("submitTransaction"))
+    }
+
+    @Test fun typingWhileAFilterHidesTheRecipientClearsItsRememberedIdentity() {
+        val bank = Bank(); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-options-loading").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        compose.onNodeWithText("Otros bancos").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").performScrollTo().performTextInput("unselected search")
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithText("Todos los destinos").performScrollTo().performClick()
+        pickerInput("live-transfer-destination").assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        assertTrue(bank.quotes.isEmpty())
         assertFalse(bank.routes.contains("submitTransaction"))
     }
 

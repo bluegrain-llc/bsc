@@ -100,8 +100,8 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
         if (uri != null) request(message(R.string.st_saving)) {
             saving = true; saveOutcome = null
             if (pending == null) { withContext(Dispatchers.IO) { output.delete(uri) }; return@request }
-            saveStatementDocument(output, uri, { client.validateStatement(account, pending.first) }) { stream, validate -> pending.second.writeTo(stream, validate) }
-            saveOutcome = message(R.string.st_saved, 1, 1)
+            saveStatementDocument(output, uri, { client.validateStatement(account, pending.first) },
+                onSaved = { checked = checked - pending.first; saveOutcome = message(R.string.st_saved, 1, 1) }) { stream, validate -> pending.second.writeTo(stream, validate) }
         }
     }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
@@ -120,7 +120,8 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                         withContext(Dispatchers.IO) {
                             currentCoroutineContext().ensureActive(); client.validateStatement(account, offered)
                             val uri = output.createPdf(folder, statementFileName(account.number, offered.end))
-                            saveStatementDocument(output, uri, { client.validateStatement(account, offered) }) { stream, validate ->
+                            saveStatementDocument(output, uri, { client.validateStatement(account, offered) },
+                                onSaved = { completed++; checked = checked - offered }) { stream, validate ->
                                 var offset = 0
                                 while (offset < bytes.size) {
                                     validate()
@@ -129,7 +130,6 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                                 }
                             }
                         }
-                        completed++; checked = checked - offered
                     } finally { bytes.fill(0) }
                 }
             } finally { saveOutcome = message(R.string.st_saved, completed, batch.size) }

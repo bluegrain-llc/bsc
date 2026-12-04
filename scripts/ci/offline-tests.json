@@ -51,6 +51,7 @@
     "AccountSourceScreenTest#passiveSourceAndFilteredCardRecipientSummariesNeverExposeUnboundedBankMasks",
     "AccountSourceScreenTest#accountEntryUsesCompactFundingLabelAcrossLanguagesAndTextSizesWithoutWriting",
     "AccountSourceScreenTest#destinationTabsShowEmptyChoiceAndRestoreTheLastRecipientInItsOwnTabOrAll",
+    "AccountSourceScreenTest#typingWhileAFilterHidesTheRecipientClearsItsRememberedIdentity",
     "AccountSourceScreenTest#addBeneficiaryDefaultsToExplicitOtherBankFilterWithoutWritingAndRetainsDraftOnCancel",
     "AccountSourceScreenTest#missingRequiredQuotedCostsShowMissingChargesAndDisableSendWithoutChallengeOrSubmission",
     "AmountCurrencyScreenTest#ownTransferUsesRecipientCurrencyAndUpdatesOnSelection",
@@ -331,7 +332,13 @@
     "NativeTokenScreenTest#challengeArrivingWhilePausedLoadsDeliveryMediaAfterResume",
     "LiveScreenTest#identicalTokenSessionFailuresClosePrivateUiAfterEachLogin",
     "LiveScreenTest#resumeAfterDeepSleepClosesIdlePrivateUiBeforeAnyTouch",
-    "LiveScreenTest#firstTouchCannotRenewAnAlreadyExpiredIdleDeadline"
+    "LiveScreenTest#firstTouchCannotRenewAnAlreadyExpiredIdleDeadline",
+    "LiveScreenTest#successfulCodeLoginDiscardsTheEarlierDeliveryMethodError",
+    "LiveCardsScreenTest#refreshReloadsTheVisibleCardHistoryWithoutReadingAccountSummaries",
+    "ScanRegressionTest#cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile",
+    "ScanRegressionTest#cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement",
+    "ScanRegressionTest#expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt",
+    "StatementSavingScreenTest#individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

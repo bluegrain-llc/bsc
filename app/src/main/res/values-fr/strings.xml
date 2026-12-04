@@ -1317,7 +1317,7 @@
     <string name="msg_i_have_already_reviewed_the_status_of_my_operation">J\'ai déjà consulté le statut de mon opération</string>
     <!-- Context: Live login, accounts and history. Display: Outstanding-operation warning before further submissions. User must inspect history or confirm the result with the bank. Source: ui/LiveBankScreen.kt:1184. -->
     <string name="msg_there_is_an_operation_whose_result_you_must_check_cf929">Il existe une opération dont vous devez vérifier le résultat. Vérifiez les opérations du compte d\'origine ou confirmez le statut auprès de la banque avant d\'en envoyer un autre.</string>
-    <!-- Context: Live login, accounts and history. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/LiveBankScreen.kt:1016. -->
+    <!-- Context: Live accounts, account history and card history. Display: Icon accessibility label for Refresh. Reloads the currently displayed account or card history in its selected currency; other account screens reload account summaries. Source: ui/LiveBankScreen.kt:1135. Args: none. -->
     <string name="msg_update">Actualiser</string>
     <!-- Context: Live login, accounts and history. Display: Account-history subtitle describing the requested last-30-days window, not the number of loaded rows. Source: ui/LiveBankScreen.kt:1081. Args: %1$s = bank account title. -->
     <string name="msg_last_days">%1$s · 30 derniers jours</string>
@@ -1395,7 +1395,7 @@
     <string name="msg_enter_your_username_and_password">Entrez votre nom d\'utilisateur et votre mot de passe.</string>
     <!-- Context: Live login, accounts and history. Display: Progress label while the named bank request is running. Some callers pass it through loading state; use ongoing-action wording, not completion wording. Source: ui/LiveBankScreen.kt:559. -->
     <string name="msg_validating_your_access_with_the_bank">Validation de votre accès auprès de la banque…</string>
-    <!-- Context: Live login, accounts and history. Display: Failure text surfaced through an error banner/dialog or sharing feedback. Preserve the named failure and the available recovery action. Source: ui/LiveBankScreen.kt:497. -->
+    <!-- Context: Live login with a current bank challenge after optional delivery-method lookup fails. Display: Error feedback allows the existing verification or official-channel fallback. Successful authentication clears this obsolete challenge feedback. Source: ui/LiveBankScreen.kt:580. Args: none. -->
     <string name="msg_we_were_unable_to_query_the_code_methods_you">Nous n\'avons pas pu interroger les méthodes de code. Vous pouvez utiliser votre jeton BSC enregistré ou BSC en Línea.</string>
     <!-- Context: Live login, accounts and history. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveBankScreen.kt:427. -->
     <string name="msg_loading_your_accounts">Chargement de vos comptes…</string>
@@ -1823,7 +1823,7 @@
     <string name="st_save_failed">L’enregistrement n’a pas pu être terminé. Vérifiez le dossier : conservez les PDF complets et supprimez tout fichier incomplet avant de réessayer.</string>
     <!-- Context: Live bulk statement saving. Display: progress for the current PDF in the user-selected batch. Source: ui/LiveStatementsScreen.kt:107. Args: %1$d = the one-based current file index; %2$d = total selected files. -->
     <string name="st_saving_progress">Enregistrement du PDF %1$d sur %2$d…</string>
-    <!-- Context: Live individual or batch statement saving, including a partial failure or cancellation. Display: Numeric result preserves both completed/requested counts; completed PDF copies remain at the chosen provider. For a single save both are 1; interrupted batches may have 0 or fewer completed than requested. Use a count label valid at 0, 1 and many. Source: ui/LiveStatementsScreen.kt:125, ui/LiveStatementsScreen.kt:94. Args: %1$d = successfully saved PDF count; %2$d = requested count. -->
+    <!-- Context: Live individual or batch statement saving, including failure or cancellation. Display: Numeric result counts provider writes after successful close and final session/selection validation, even when cancellation occurs during close or return to the UI; completed individual and batch periods are removed from selection and completed PDF copies remain at the chosen provider. For a single save both counts are 1; interrupted batches may have 0 or fewer completed than requested. Source: ui/LiveStatementsScreen.kt:104, ui/LiveStatementsScreen.kt:135. Args: %1$d = successfully saved PDF count; %2$d = requested count. -->
     <string name="st_saved">PDF enregistrés : %1$d sur %2$d. Les fichiers terminés sont conservés.</string>
     <!-- Context: My QR in live or demo account-details mode. Display: Mode chip and exported PNG/text heading for receiving-account information. Contains account number, currency and optional owner name; never login credentials. Source: ui/RecipientCodes.kt:207, ui/RecipientCodes.kt:250. Args: none. -->
     <string name="qr_account_details">Coordonnées bancaires</string>

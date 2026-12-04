@@ -26,7 +26,9 @@ credit-product debt labels accurate. History requires an explicit tap. Initial
 history entry and explicit currency changes use the same read/retry behavior:
 a failed read shows bank-provided message/code inline when available, otherwise
 localized read feedback, with explicit Retry,
-without a modal acknowledgment, empty-success result or automatic reread. Retry
+without a modal acknowledgment, empty-success result or automatic reread. Toolbar
+Refresh reloads the currently displayed card history using its selected account
+and currency, replacing stale rows without reloading account summaries. Retry
 repeats the requested card/currency read only; no payment or administration write
 is implied. Session-required failures retain prominent session closure.
 
@@ -173,6 +175,8 @@ Exercise quiet reads, accessible navigation, privacy and explicit card changes.
 - Initial card-history and currency-change failures retain actual bank message/code inline; only explicit Retry loads history, without payment/admin writes: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting
 
 - Card history receipts retain the selected currency/reference and return to loaded history without another read or payment quote: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:cardHistoryReceiptUsesSelectedCurrencyWithoutAdditionalReads
+
+- Toolbar Refresh replaces the visible card history without account-summary reads or writes: app/src/androidTest/java/com/santacruz/modern/LiveCardsScreenTest.kt:refreshReloadsTheVisibleCardHistoryWithoutReadingAccountSummaries
 
 ## Test Generation Notes
 

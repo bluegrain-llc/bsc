@@ -69,6 +69,7 @@ class LiveCardsScreenTest {
         val quotes = mutableListOf<JsonObject>()
         var blocked = false
         var failCardHistory = false
+        var historyDescription = "Consumo ficticio"
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
             paths += path
@@ -99,7 +100,7 @@ class LiveCardsScreenTest {
                 path.endsWith("payee/getCreditCardBalance") -> ok("""{"currency":"DOP","currentBalance":1000,"minPayment":100,"activateCurrentBalance":true,"activateMinPayment":true}""")
                 path.endsWith("account/getRecentTransactions") && failCardHistory -> BankHttpResponse(500,
                     """{"Code":"CARD_HISTORY_FAILED","Message":"Movimientos ficticios no disponibles"}""")
-                path.endsWith("account/getRecentTransactions") -> ok("""{"maxResults":1,"transactions":[{"postedDate":"2026-10-14T00:00:00Z","description":"Consumo ficticio","type":"DEBIT","amount":25,"referenceNumber":"FAKE-CARD"}]}""")
+                path.endsWith("account/getRecentTransactions") -> ok("""{"maxResults":1,"transactions":[{"postedDate":"2026-10-14T00:00:00Z","description":"$historyDescription","type":"DEBIT","amount":25,"referenceNumber":"FAKE-CARD"}]}""")
                 path.endsWith("getStatementDates") || path.endsWith("getCreditCardStatementDates") -> ok("[]")
                 path.endsWith("payments/checkTransaction") -> {
                     val body = BankProtocol.json.parseToJsonElement(request.body!!).jsonObject
@@ -297,6 +298,23 @@ class LiveCardsScreenTest {
         assertTrue(bank.quotes.isEmpty())
         back(); compose.onNodeWithText("Consumo ficticio").assertExists()
         back(); compose.onNodeWithTag("live-card-details").assertExists()
+    }
+
+    @Test fun refreshReloadsTheVisibleCardHistoryWithoutReadingAccountSummaries() {
+        val bank = FakeBank(); launch(bank)
+        scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
+        compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
+        scroll(hasTestTag("live-card-history")); compose.onNodeWithTag("live-card-history").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Consumo ficticio").fetchSemanticsNodes().isNotEmpty() }
+        val accountReads = bank.paths.count { it.endsWith("summary/summary/accounts") }
+        compose.runOnIdle { bank.historyDescription = "Movimiento actualizado" }
+        compose.onNodeWithTag("live-refresh").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Movimiento actualizado").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Consumo ficticio").assertDoesNotExist()
+        assertEquals(2, bank.paths.count { it.endsWith("getRecentTransactions") })
+        assertEquals(accountReads, bank.paths.count { it.endsWith("summary/summary/accounts") })
+        assertTrue(bank.cardBodies.isEmpty())
+        assertTrue(bank.quotes.isEmpty())
     }
 
     @Test fun cardHistoryFailuresRetryInlineFromInitialAndCurrencyActionsWithoutWriting() {

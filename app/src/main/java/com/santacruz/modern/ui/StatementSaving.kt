@@ -31,17 +31,23 @@ class AndroidStatementDestination(context: Context) : StatementDestination {
 
 /** On failure delete only the newly created destination, never a completed or existing PDF. */
 internal suspend fun saveStatementDocument(destination: StatementDestination, uri: Uri, validate: () -> Unit,
+    onSaved: (() -> Unit)? = null,
     writer: (OutputStream, () -> Unit) -> Unit) {
+    var saved = false
     try {
         withContext(Dispatchers.IO) {
             val coroutine = currentCoroutineContext()
             fun checkCurrent() { coroutine.ensureActive(); validate() }
             checkCurrent()
             destination.write(uri) { output -> writer(output, ::checkCurrent); checkCurrent() }
-            checkCurrent()
+            // Closing may commit the provider's file after Cancel; session validity still applies.
+            validate()
+            saved = true
+            // A completed write must be counted even when cancellation wins the return to Main.
+            if (onSaved != null) withContext(NonCancellable + Dispatchers.Main.immediate) { onSaved() }
         }
     } catch (failure: Exception) {
-        withContext(NonCancellable + Dispatchers.IO) { runCatching { destination.delete(uri) } }
+        if (!saved) withContext(NonCancellable + Dispatchers.IO) { runCatching { destination.delete(uri) } }
         throw failure
     }
 }

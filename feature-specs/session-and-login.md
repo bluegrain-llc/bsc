@@ -54,7 +54,9 @@ reopening the same unconfigured APK is not offered as a fix.
 
 A login response may require a question/token, device enrollment, waiting for
 approval, a bank contract, a required password change or initial security questions. Provisional sessions cannot read private
-accounts. Device enrollment is explicit, cooldowns stay pending, and approval
+accounts. Successful authentication clears delivery-method lookup errors from the
+completed challenge, including after later account refreshes. Device enrollment is
+explicit, cooldowns stay pending, and approval
 checks only continue after actual bank confirmation. Follow
 [bank-authorization](bank-authorization.md) for challenge handling.
 
@@ -385,6 +387,8 @@ interactive system-prompt round trip is separately opt-in as documented in READM
 - Transfer preparation LOGIN_REQUIRED responses close the parent session through the session-expiry callback without quote or money requests: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:loginRequiredDuringInitialOptionsTerminatesSessionWithoutBankRequests,loginRequiredBeforeQuoteTerminatesSessionWithoutQuotingOrSending
 
 - Deferred home token-status observation of an expired client session closes private UI with expiry feedback and retains the money marker without further bank requests: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredBankSessionDuringHomeTokenStatusClosesPrivateUiAndKeepsMoneyGuard
+
+- Successful code login discards an earlier optional delivery-method error and account refresh cannot restore it: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:successfulCodeLoginDiscardsTheEarlierDeliveryMethodError
 
 ## Test Generation Notes
 

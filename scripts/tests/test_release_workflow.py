@@ -249,6 +249,19 @@ class ReusedCompatibilityTest(unittest.TestCase):
             self.assertEqual(self.candidate, self.verify(workflow='candidate.yml', ci_run=11, extended=False))
         tools.assert_not_called()
 
+    def test_smaller_job_pages_still_reject_a_failure_on_the_last_page(self):
+        jobs = self.jobs + [dict(name=f'preparation-{i}', conclusion='success') for i in range(32)]
+        with patch.object(release, 'api', return_value=self.ci), \
+                patch.object(release, 'required_matrix', return_value={'offlineShards': list(range(4)), 'upgradeShards': list(range(6))}), \
+                patch.object(release, 'run') as request:
+            request.return_value = json.dumps([{'jobs': jobs[i:i + 30]} for i in range(0, len(jobs), 30)])
+            self.assertEqual(self.ci, release.successful_run(11, 'a' * 40, 'ci.yml', extended=True))
+            self.assertIn('actions/runs/11/jobs?filter=latest&per_page=30', request.call_args.args[0][-1])
+            jobs[-1]['conclusion'] = 'failure'
+            request.return_value = json.dumps([{'jobs': jobs[i:i + 30]} for i in range(0, len(jobs), 30)])
+            with self.assertRaisesRegex(ValueError, 'incomplete or failed'):
+                release.successful_run(11, 'a' * 40, 'ci.yml', extended=True)
+
     def test_every_missing_or_skipped_extended_worker_blocks_reuse(self):
         original = self.jobs
         for job in original:

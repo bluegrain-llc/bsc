@@ -49,10 +49,12 @@ assessment without repeating bank reads.
 
 Tax preflight uses `PAYTAX` as transaction type and action, ad-hoc `payeeID=0`,
 `payeeType=GL`, bank-resolved contract/currency, selected company ID and the
-original entered `contractNumber`. Both principal amounts come from the validated
-balance. The exact issued assessment, selected raw bank payer and unchanged
-amount are required; reconstructed assessments cannot quote. Quotes cannot change
-the authority, destination, currency, type or principal. The standard explicit
+original entered `contractNumber`. Both requested principal amounts come from the
+validated balance. The exact issued assessment, selected raw bank payer and
+unchanged amount are required; reconstructed assessments cannot quote. Quotes
+cannot change the authority, destination, currency, type or destination principal.
+Same-currency source principal also stays fixed; foreign-currency funding requires
+an explicit positive bank-quoted debit and exchange rate for review. The standard explicit
 Send, bank authorization/contract replay, receipt, session and persistent money
 uncertainty protections apply. Account-scoped Pay retains its fixed payer across
 the tax category; unavailable funding cannot silently select another account.

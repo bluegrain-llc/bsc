@@ -4,6 +4,7 @@ import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -95,7 +96,8 @@ class LiveTaxesTest {
 
     @Test fun malformedOrNonpositiveAssessmentClearsPreviousValidation() = runBlocking {
         for (patch in listOf("""{"balance":0}""", """{"balance":-1}""", """{"balance":"NaN"}""",
-            """{"balance":"1.001"}""", """{"balance":"92233720368547758.08"}""", """{"contractNumber":""}""", """{"currency":""}""")) {
+            """{"balance":"1.001"}""", """{"balance":"92233720368547758.08"}""", """{"contractNumber":""}""", """{"currency":""}""",
+            """{"contractNumber":false}""", """{"currency":true}""", """{"balance":true}""")) {
             val api = Api()
             val draft = draft(api)
             api.assessment = buildJsonObject { put("PayeesInfo", JsonObject(assessment()["PayeesInfo"]!!.jsonObject + json(patch).jsonObject)) }
@@ -141,15 +143,18 @@ class LiveTaxesTest {
     }
 
     @Test fun cancellationRejectsLateTaxValidation() = runBlocking {
-        val api = Api()
-        val company = api.service.options(LiveTransferKind.TAX).taxCompanies.single()
-        api.gate = CompletableDeferred()
-        val request = async { rejected { api.service.taxBalance(company, "00012345") } }
-        while (api.calls.none { it.second == "getTaxBalance" }) kotlinx.coroutines.yield()
-        api.service.cancel()
-        api.gate!!.complete(Unit)
-        request.await()
-        assertEquals(LivePaymentResult.Idle, api.service.snapshot())
+        withTimeout(5_000) {
+            val api = Api()
+            val company = api.service.options(LiveTransferKind.TAX).taxCompanies.single()
+            api.gate = CompletableDeferred()
+            val request = async { rejected { api.service.taxBalance(company, "00012345") } }
+            try {
+                while (api.calls.none { it.second == "getTaxBalance" }) kotlinx.coroutines.yield()
+                api.service.cancel()
+            } finally { api.gate!!.complete(Unit) }
+            request.await()
+            assertEquals(LivePaymentResult.Idle, api.service.snapshot())
+        }
     }
 
     private suspend fun draft(api: Api): LiveTransferDraft {

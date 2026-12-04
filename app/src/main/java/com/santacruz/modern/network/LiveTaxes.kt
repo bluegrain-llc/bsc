@@ -29,7 +29,7 @@ data class LiveTaxAssessment(val company: LiveTaxCompany, val reference: String,
 }
 
 internal fun readLiveTaxCompany(raw: JsonObject): LiveTaxCompany {
-    fun text(key: String) = (raw[key] as? JsonPrimitive)?.takeUnless { it is JsonNull }?.contentOrNull?.takeIf { it.isNotBlank() }
+    fun text(key: String) = raw.taxText(key)
     val id = text("id")?.takeIf { it.matches(Regex("[0-9]{1,34}")) && BigInteger(it).signum() > 0 } ?: throw invalidTaxResponse()
     val min = text("minDigits")?.toIntOrNull()?.takeIf { it > 0 } ?: throw invalidTaxResponse()
     val max = text("maxDigits")?.toIntOrNull()?.takeIf { it >= min && it <= 1024 } ?: throw invalidTaxResponse()
@@ -40,12 +40,16 @@ internal fun readLiveTaxCompany(raw: JsonObject): LiveTaxCompany {
 
 internal fun readLiveTaxAssessment(company: LiveTaxCompany, reference: String, response: JsonObject): LiveTaxAssessment {
     val info = response["PayeesInfo"] as? JsonObject ?: throw invalidTaxResponse()
-    fun text(key: String) = (info[key] as? JsonPrimitive)?.takeUnless { it is JsonNull }?.contentOrNull?.takeIf { it.isNotBlank() }
+    fun text(key: String) = info.taxText(key)
     val amount = try { BigDecimal(text("balance") ?: throw invalidTaxResponse()).movePointRight(2).longValueExact().also {
         if (it <= 0) throw invalidTaxResponse()
     } } catch (_: Exception) { throw invalidTaxResponse() }
     return LiveTaxAssessment(company, reference, info, text("contractNumber") ?: throw invalidTaxResponse(),
         text("currency") ?: throw invalidTaxResponse(), amount, text("customerName"), text("dueDate"))
 }
+
+private fun JsonObject.taxText(key: String): String? = (this[key] as? JsonPrimitive)
+    ?.takeUnless { it is JsonNull || (!it.isString && it.booleanOrNull != null) }
+    ?.contentOrNull?.takeIf { it.isNotBlank() }
 
 private fun invalidTaxResponse() = BankApiException("INVALID_RESPONSE", message(R.string.tax_invalid_response))

@@ -101,7 +101,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
             saving = true; saveOutcome = null
             if (pending == null) { withContext(Dispatchers.IO) { output.delete(uri) }; return@request }
             saveStatementDocument(output, uri, { client.validateStatement(account, pending.first) },
-                onSaved = { saveOutcome = message(R.string.st_saved, 1, 1) }) { stream, validate -> pending.second.writeTo(stream, validate) }
+                onSaved = { checked = checked - pending.first; saveOutcome = message(R.string.st_saved, 1, 1) }) { stream, validate -> pending.second.writeTo(stream, validate) }
         }
     }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->

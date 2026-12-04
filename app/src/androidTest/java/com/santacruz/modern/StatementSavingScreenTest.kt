@@ -137,6 +137,25 @@ class StatementSavingScreenTest {
         assertTrue(files.completed.isEmpty())
         assertEquals(1, bank.calls.count { it.responseType == BankResponseType.PDF })
     }
+    @Test fun individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave() {
+        val bank = bulkBank(); val files = Files(); val picker = Picker(); launch(bank, files, picker)
+        scroll("statements-select-all"); compose.onNodeWithTag("statements-select-all").performClick()
+        scroll("statement-period-0"); compose.onNodeWithTag("statement-period-0").performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithTag("statement-save").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("statement-save").performClick()
+        compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/single")) }
+        compose.waitUntil(5000) { files.completed.size == 1 }
+        compose.onNodeWithTag("statements-back").performClick()
+        scroll("statement-check-0"); compose.onNodeWithTag("statement-check-0").assertIsOff()
+        scroll("statement-check-1"); compose.onNodeWithTag("statement-check-1").assertIsOn()
+        scroll("statements-save-selected"); compose.onNodeWithTag("statements-save-selected").performClick()
+        compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/tree/folder")) }
+        compose.waitUntil(5000) { files.completed.size == 2 && compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isEmpty() }
+        assertEquals(listOf("statement-1234-2026-Aug.pdf"), files.names)
+        assertEquals(2, bank.calls.count { it.responseType == BankResponseType.PDF })
+        compose.onNodeWithTag("statements-save-selected").assertIsNotEnabled()
+    }
+
     @Test fun individualSaveUsesPreviewWithoutRedownloadingAndExpiredPickerCannotWrite() {
         val bank = StatementFakeBank(); val files = Files(); val picker = Picker(); val client = launch(bank, files, picker)
         scroll("statement-period-0"); compose.onNodeWithTag("statement-period-0").performClick()

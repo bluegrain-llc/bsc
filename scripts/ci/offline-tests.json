@@ -336,7 +336,8 @@
     "LiveCardsScreenTest#refreshReloadsTheVisibleCardHistoryWithoutReadingAccountSummaries",
     "ScanRegressionTest#cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile",
     "ScanRegressionTest#cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement",
-    "ScanRegressionTest#expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt"
+    "ScanRegressionTest#expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt",
+    "StatementSavingScreenTest#individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

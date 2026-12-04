@@ -146,6 +146,8 @@ the other save tests inject picker results and destinations.
 
 - Cancellation during successful provider close retains/counts the PDF, while expired post-close session validation removes it without counting: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement,expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt
 
+- Saving a checked period individually clears only its checkbox; a later batch downloads only the remaining selected period: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave
+
 ## Test Generation Notes
 
 Cover maximum response/page boundaries, duplicate dates, timezone midnight,

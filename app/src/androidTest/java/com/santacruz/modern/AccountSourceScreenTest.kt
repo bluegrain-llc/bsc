@@ -396,6 +396,7 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("live-balance-currentBalance").performScrollTo().assertIsEnabled()
         compose.onNodeWithTag("live-payment-amount").assertTextContains("88.50")
         assertEquals(reads, bank.routes)
+        hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-payment-next").performScrollTo().assertTextContains("Pagar").assertIsEnabled().performClick()
         waitFor("live-payment-submit")
         assertEquals(8850L, Money.parseMinor(bank.quotes.single()["amountTo"]!!.jsonPrimitive.content))

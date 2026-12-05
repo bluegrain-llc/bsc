@@ -1,15 +1,13 @@
-# 1.12.22
+# 1.13.0
 
-- Refresh the card transactions currently displayed, keeping their selected currency.
-- Keep the loaded balance and entered amount when choosing the same card or service
-  payment destination again.
-- Remove obsolete code-delivery lookup feedback after successful login.
-- Count completed statement PDFs and remove them from the selection even when a
-  batch is canceled while returning from the file write.
-- Preserve existing website media and metadata when an export is interrupted
-  during backup creation.
-- Allow an empty failed release reservation to be reconciled when its trusted
-  preparation job failed, retaining source, repository and attempt checks.
+- Introduce a forest-green login and task header, compact account summaries and
+  icon shortcuts for transfers, payments, beneficiaries and more actions.
+- Tighten operation reviews while preserving the payer, recipient, costs, total
+  debit, consent and bank authorization steps.
+- Bring bank references, receipt PDF exports and statement periods into a clearer
+  document layout, with light/dark themes and enlarged-text support.
+- Refresh the seven-language public showcase with actual fictional app captures
+  and shorter journey videos.
 
-This update preserves saved access, token enrollment, language, settings and
+This update preserves saved access, token enrollment, languages, settings and
 operation-outcome protections. It does not claim new live-bank verification.

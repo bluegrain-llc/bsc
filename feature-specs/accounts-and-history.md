@@ -21,10 +21,13 @@ is absent, clear its selection rather than substitute another account. Refresh i
 transfer contexts and statement selections; logout clears private memory.
 
 The authenticated home shows an account-list heading above the account catalogue.
-Refresh and balance privacy remain in the top bar. Transfer and Pay actions
-precede the account catalogue, so a long list cannot bury them. Settings, Help and
-Logout are in the toolbar overflow; language selection is inside Settings.
-Recipients/Beneficiaries follows the catalogue.
+Refresh and balance privacy remain in the forest top bar. Compact white account
+cards retain an explicit activity action. Transfer, Pay, Beneficiaries and More
+form an icon shortcut row after the catalogue. More opens the same Settings, Help
+and Logout menu as the toolbar overflow; language selection is inside Settings.
+Nonurgent local token guidance follows the shortcut row. Read errors, session
+closure and money uncertainty retain their earlier prominent positions. No greeting
+or account activity is invented or fetched just to fill the home composition.
 
 Tapping an account opens details/actions. Details and history show the account
 name without a repeated masked-number/currency subtitle. The balance card shows
@@ -220,6 +223,7 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-list | [Show account cards](ui/glossary.md#a-account-cards) | [accounts-cards-more](ui/layouts.md#accounts-cards-more) | [Account-linked cards](ui/glossary.md#c-linked-cards) · [Bank account](ui/glossary.md#c-account); only with more than two linked cards; select the enclosing account, keep history closed and focus its cards panel. | [accounts-detail](#accounts-detail) |
 | accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account); successful catalogue reload has no matching account ID/currency; clear selected account and invalidate dependent transfer contexts. Remaining accounts may be empty or nonempty, using the list's existing empty-result presentation. | [accounts-list](#accounts-list) |
 | accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-overflow](ui/layouts.md#accounts-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-list](#accounts-list) |
+| accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-more](ui/layouts.md#accounts-more) | [Toolbar menu](ui/glossary.md#c-overflow); open secondary actions without a bank request. | [accounts-list](#accounts-list) |
 | accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-overflow](ui/layouts.md#details-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-detail](#accounts-detail) |
 | accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-overflow](ui/layouts.md#history-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-history](#accounts-history) |
 | accounts-history-pending | [Toggle choice](ui/glossary.md#a-toggle) | [history-overflow](ui/layouts.md#history-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-history-pending](#accounts-history-pending) |
@@ -358,6 +362,7 @@ flowchart TD
     n0 -->|"Show account cards"| n1
     n1 -->|"Refresh"| n0
     n0 -->|"Toggle choice"| n0
+    n0 -->|"Toggle choice"| n0
     n1 -->|"Toggle choice"| n1
     n2 -->|"Toggle choice"| n2
     n13 -->|"Toggle choice"| n13
@@ -470,6 +475,8 @@ Account summaries used by pickers must avoid ambiguous or fabricated balances.
 Exercise account actions, explicit history loading, local filters and export isolation.
 
 #### Test cases
+
+- Home More reaches the existing Settings surface without reading activity, quoting or submitting a transfer: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:homeMoreOpensExistingSettingsWithoutReadingActivity
 
 - Account details defer history until requested and filters make no extra bank calls: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:accountCardOpensActionsAndOnlyHistoryActionFetchesTransactions,loadedHistorySearchDirectionAndAccountDetailsWorkWithoutExtraBankCalls
 - Public FAQ and failed reads do not initiate personal login or show demo balances: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:publicFaqDoesNotSubmitPersonalLogin,failedLiveReadShowsBankErrorWithoutDemoBalances

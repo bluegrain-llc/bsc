@@ -1,0 +1,315 @@
+{
+  "chapter": "history",
+  "scenario": 1,
+  "test": "ShowcaseHistoryChapterTest#loadedHistorySearchDirectionAndRetainedFilters",
+  "language": "es",
+  "passed": true,
+  "emulator": "emulator-5554",
+  "fictional": true,
+  "nativeTapOverlay": true,
+  "inputMarkerVersion": 2,
+  "storyboardRevision": 7,
+  "scriptSha256": "abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708",
+  "runnerVersion": 3,
+  "recordingBudgetSeconds": 165,
+  "recordingMode": "recording",
+  "requiresSmsAutofill": false,
+  "manualBankSmsTyping": false,
+  "source": "scripted isolated debug instrumentation; fake bank transports only",
+  "captureBuildSha256": "55a6f51b96f14f733859257c0198a8ba1fa1c16b4868ce64ecc0fbff28258537",
+  "captureTestBuildSha256": "eb6b62075b5e76f8a5c4a47d4725a35c6262e0f3905f1882b6cb63e313ff4104",
+  "recordingStartEpochMs": 1796481162496,
+  "rawDurationSeconds": 103.117333,
+  "errors": [],
+  "smsPreference": "SMS",
+  "smsAssistanceEnabled": true,
+  "smsAutofillEvents": 0,
+  "scheduledHoldMs": 81000,
+  "loginInputEvents": 0,
+  "export": {
+    "type": "brisk silent preview",
+    "source": "media-work/android-classic/history-01/raw.mp4",
+    "sourceSha256": "be331bb036ead2c4a831946bedc3297675819d9e7c806479f3d1ac0c60e02436",
+    "sourceEventsSha256": "8be724cc7191c274798733ac413b4e85c40f25069f7ccbcbe564eb4283a305c9",
+    "sourceDuration": 103.117333,
+    "duration": 37.733,
+    "sha256": "c91d7b2bac0598f055913fb9c9deb35ffe5a343af008a67124480f8c0ecbe0fa",
+    "fps": 15,
+    "actionsAtOriginalSpeed": true,
+    "eventAlignmentOffset": 0.0,
+    "timing": "Emulator recording-start epoch; input guards retained",
+    "cuts": [
+      {
+        "start": 0,
+        "end": 3.933333333333333,
+        "reason": "Before scene"
+      },
+      {
+        "start": 4.4,
+        "end": 8.666666666666666,
+        "reason": "Shortened hold: opening"
+      },
+      {
+        "start": 11.733333333333333,
+        "end": 14.066666666666666,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 15.533333333333333,
+        "end": 22.133333333333333,
+        "reason": "Shortened hold: history-loaded-partial"
+      },
+      {
+        "start": 25.133333333333333,
+        "end": 27.466666666666665,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 28.2,
+        "end": 31.4,
+        "reason": "Shortened hold: history-account-identity"
+      },
+      {
+        "start": 34.46666666666667,
+        "end": 36.733333333333334,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 40.333333333333336,
+        "end": 41.6,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 43.46666666666667,
+        "end": 46.13333333333333,
+        "reason": "Shortened hold: history-search-results"
+      },
+      {
+        "start": 49.13333333333333,
+        "end": 51.333333333333336,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 52.8,
+        "end": 59.46666666666667,
+        "reason": "Shortened hold: history-no-matches"
+      },
+      {
+        "start": 62.4,
+        "end": 64.66666666666667,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 67.66666666666667,
+        "end": 69.8,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 71.26666666666667,
+        "end": 78.0,
+        "reason": "Shortened hold: history-outgoing-result"
+      },
+      {
+        "start": 80.93333333333334,
+        "end": 83.2,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 86.13333333333334,
+        "end": 88.4,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 89.86666666666666,
+        "end": 96.53333333333333,
+        "reason": "Shortened hold: history-retained-filters"
+      },
+      {
+        "start": 97.26666666666667,
+        "end": 102.46666666666667,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 103.0,
+        "end": 103.117333,
+        "reason": "After scene"
+      }
+    ],
+    "inputs": [
+      {
+        "type": "semantic-scroll",
+        "action": "live-account-history-00123456",
+        "epochMs": 1796481171631,
+        "sourceTimeSeconds": 9.135,
+        "timeSeconds": 0.935
+      },
+      {
+        "type": "tap",
+        "action": "live-account-history-00123456",
+        "x": 540,
+        "y": 785.5,
+        "epochMs": 1796481173139,
+        "sourceTimeSeconds": 10.643,
+        "timeSeconds": 2.443
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "2 visibles · 2 cargados de 5",
+        "epochMs": 1796481176918,
+        "sourceTimeSeconds": 14.422,
+        "timeSeconds": 3.889
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-account-reveal",
+        "epochMs": 1796481185028,
+        "sourceTimeSeconds": 22.532,
+        "timeSeconds": 5.399
+      },
+      {
+        "type": "tap",
+        "action": "live-account-reveal",
+        "x": 812,
+        "y": 850,
+        "epochMs": 1796481186534,
+        "sourceTimeSeconds": 24.038,
+        "timeSeconds": 6.905
+      },
+      {
+        "type": "tap",
+        "action": "live-account-reveal",
+        "x": 812,
+        "y": 850,
+        "epochMs": 1796481195902,
+        "sourceTimeSeconds": 33.406,
+        "timeSeconds": 10.739
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-history-search",
+        "epochMs": 1796481199619,
+        "sourceTimeSeconds": 37.123,
+        "timeSeconds": 12.19
+      },
+      {
+        "type": "typing",
+        "characters": 6,
+        "action": "live-history-search",
+        "replacement": false,
+        "epochMs": 1796481201120,
+        "sourceTimeSeconds": 38.624,
+        "timeSeconds": 13.691
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "1 visible · 2 cargados de 5",
+        "epochMs": 1796481204902,
+        "sourceTimeSeconds": 42.406,
+        "timeSeconds": 16.206
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-history-IN",
+        "epochMs": 1796481209010,
+        "sourceTimeSeconds": 46.514,
+        "timeSeconds": 17.647
+      },
+      {
+        "type": "tap",
+        "action": "live-history-IN",
+        "x": 359,
+        "y": 1202,
+        "epochMs": 1796481210514,
+        "sourceTimeSeconds": 48.018,
+        "timeSeconds": 19.151
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "0 visibles · 2 cargados de 5",
+        "epochMs": 1796481214234,
+        "sourceTimeSeconds": 51.738,
+        "timeSeconds": 20.671
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "No hay movimientos que coincidan con estos filtros.",
+        "epochMs": 1796481214236,
+        "sourceTimeSeconds": 51.74,
+        "timeSeconds": 20.673
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-history-OUT",
+        "epochMs": 1796481222339,
+        "sourceTimeSeconds": 59.843,
+        "timeSeconds": 22.11
+      },
+      {
+        "type": "tap",
+        "action": "live-history-OUT",
+        "x": 593.5,
+        "y": 1202,
+        "epochMs": 1796481223842,
+        "sourceTimeSeconds": 61.346,
+        "timeSeconds": 23.613
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "1 visible · 2 cargados de 5",
+        "epochMs": 1796481227549,
+        "sourceTimeSeconds": 65.053,
+        "timeSeconds": 25.053
+      },
+      {
+        "type": "swipe",
+        "action": "swipe",
+        "x": 540,
+        "y": 1720.16,
+        "endX": 540,
+        "endY": 1047.64,
+        "epochMs": 1796481229051,
+        "sourceTimeSeconds": 66.555,
+        "timeSeconds": 26.555
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "Compra ficticia",
+        "epochMs": 1796481232710,
+        "sourceTimeSeconds": 70.214,
+        "timeSeconds": 28.081
+      },
+      {
+        "type": "tap",
+        "action": "Volver",
+        "x": 84.5,
+        "y": 212.5,
+        "epochMs": 1796481242329,
+        "sourceTimeSeconds": 79.833,
+        "timeSeconds": 30.966
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-history-entry",
+        "epochMs": 1796481246051,
+        "sourceTimeSeconds": 83.555,
+        "timeSeconds": 32.422
+      },
+      {
+        "type": "tap",
+        "action": "live-history-entry",
+        "x": 540,
+        "y": 1434.5,
+        "epochMs": 1796481247554,
+        "sourceTimeSeconds": 85.058,
+        "timeSeconds": 33.925
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "1 visible · 2 cargados de 5",
+        "epochMs": 1796481251250,
+        "sourceTimeSeconds": 88.754,
+        "timeSeconds": 35.354
+      }
+    ]
+  }
+}

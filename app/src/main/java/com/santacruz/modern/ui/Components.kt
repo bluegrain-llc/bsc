@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -73,10 +74,10 @@ fun dateText(timestamp: Long, includeTime: Boolean = false): String = Instant.of
 @Composable
 fun BrandMark(modifier: Modifier = Modifier, dark: Boolean = false) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(if (dark) Lime else Forest), contentAlignment = Alignment.Center) {
-            LocalizedIcon(Icons.Default.AccountBalance, null, tint = if (dark) Forest else Lime, modifier = Modifier.size(20.dp))
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(if (dark) BrandAccent else BrandSurface), contentAlignment = Alignment.Center) {
+            LocalizedIcon(Icons.Default.AccountBalance, null, tint = if (dark) BrandSurface else BrandAccent, modifier = Modifier.size(20.dp))
         }
-        LocalizedText("santa cruz", style = MaterialTheme.typography.titleLarge, color = if (dark) Color.White else Forest)
+        LocalizedText("Santa Cruz Modern", style = MaterialTheme.typography.titleMedium, color = if (dark) BrandOnSurface else Forest)
     }
 }
 
@@ -86,6 +87,47 @@ fun DemoLabel() {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(Modifier.size(5.dp).clip(CircleShape).background(Teal))
         LocalizedText(message(R.string.msg_test_mode), style = MaterialTheme.typography.labelSmall, color = Forest)
+    }
+}
+
+/** Compact, shared forest chrome; navigation keeps the caller's Back handler. */
+@Composable
+fun TaskHeader(title: CharSequence, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, backModifier: Modifier = Modifier) {
+    ForestStatusBar()
+    Surface(color = BrandSurface, contentColor = BrandOnSurface, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) TextButton(onClick = onBack, modifier = backModifier,
+                colors = ButtonDefaults.textButtonColors(contentColor = BrandOnSurface),
+                contentPadding = PaddingValues(horizontal = 8.dp)) {
+                LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(20.dp))
+                Spacer(Modifier.width(4.dp))
+                LocalizedText(message(R.string.msg_back), style = MaterialTheme.typography.labelMedium)
+            }
+            LocalizedText(title, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@Composable
+fun ReviewParty(label: CharSequence, value: CharSequence, icon: ImageVector) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(32.dp).background(Lime, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
+            LocalizedIcon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            LocalizedText(label, style = MaterialTheme.typography.bodySmall, color = Muted)
+            LocalizedText(value, style = MaterialTheme.typography.bodyMedium, color = Forest)
+        }
+    }
+}
+
+@Composable
+fun ReviewLine(label: CharSequence, value: CharSequence) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LocalizedText(label, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Muted)
+        LocalizedText(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+            color = Forest, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -99,10 +141,10 @@ fun SectionTitle(title: CharSequence, action: CharSequence? = null, onAction: ((
 
 @Composable
 fun InfoBanner(text: CharSequence, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Lime.copy(alpha = .35f)).padding(14.dp),
+    Row(modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.secondaryContainer).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        LocalizedIcon(Icons.Default.Info, null, tint = Teal, modifier = Modifier.size(19.dp))
-        LocalizedText(text, style = MaterialTheme.typography.bodySmall, color = Forest)
+        LocalizedIcon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(20.dp))
+        LocalizedText(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
     }
 }
 
@@ -129,16 +171,11 @@ fun EmptyState(title: CharSequence, description: CharSequence? = null) {
 @Composable
 fun WalletCard(account: Account, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val isDollar = account.currency == Currency.USD
-    Card(onClick = onClick, modifier = modifier.height(168.dp), shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = if (isDollar) Color(0xFFE7ECDC) else Forest)) {
+    Card(onClick = onClick, modifier = modifier.heightIn(min = 168.dp), shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = if (isDollar) MaterialTheme.colorScheme.tertiaryContainer else BrandSurface)) {
         Box(Modifier.fillMaxSize()) {
-            Canvas(Modifier.fillMaxSize()) {
-                val tint = if (isDollar) Teal.copy(alpha = .08f) else Lime.copy(alpha = .09f)
-                drawCircle(tint, radius = size.width * .42f, center = Offset(size.width * 1.05f, size.height * .4f), style = Stroke(width = 35.dp.toPx()))
-                drawCircle(tint, radius = size.width * .24f, center = Offset(size.width * 1.05f, size.height * .4f), style = Stroke(width = 20.dp.toPx()))
-            }
-            val textColor = if (isDollar) Forest else Color.White
-            Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            val textColor = if (isDollar) MaterialTheme.colorScheme.onTertiaryContainer else BrandOnSurface
+            Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     LocalizedText(accountDisplayName(account, demo = true), color = textColor, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     LocalizedText(account.currency.name, color = textColor.copy(alpha = .75f), style = MaterialTheme.typography.labelMedium)
@@ -157,13 +194,13 @@ fun WalletCard(account: Account, hidden: Boolean, onClick: () -> Unit, modifier:
 }
 
 @Composable
-fun QuickAction(label: CharSequence, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(vertical = 14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(50.dp).clip(RoundedCornerShape(17.dp)).background(Color.White), contentAlignment = Alignment.Center) {
-            LocalizedIcon(icon, null, tint = Forest, modifier = Modifier.size(23.dp))
+fun QuickAction(label: CharSequence, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    Column(modifier.heightIn(min = 64.dp).clip(MaterialTheme.shapes.medium).clickable(enabled = enabled, onClick = onClick).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.small).background(Lime), contentAlignment = Alignment.Center) {
+            LocalizedIcon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
         }
-        LocalizedText(label, style = MaterialTheme.typography.labelMedium, color = Forest)
+        LocalizedText(label, style = MaterialTheme.typography.labelSmall, color = Forest)
     }
 }
 
@@ -173,7 +210,7 @@ fun MovementRow(transaction: Transaction, currency: Currency, hidden: Boolean = 
     val icon = when (transaction.kind) { TransactionKind.CREDIT -> Icons.Default.SouthWest; TransactionKind.TRANSFER -> Icons.Default.NorthEast; TransactionKind.PAYMENT -> Icons.Default.ReceiptLong }
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(if (incoming) Lime.copy(alpha = .6f) else Color(0xFFEDF0E9)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.medium).background(if (incoming) Lime else MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
             LocalizedIcon(icon, null, tint = Teal, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -202,14 +239,32 @@ fun DetailsToggle(text: CharSequence, expanded: Boolean, onClick: () -> Unit,
 fun DetailLine(label: CharSequence, value: CharSequence) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LocalizedText(label, style = MaterialTheme.typography.bodySmall, color = Muted)
-        LocalizedText(value, style = MaterialTheme.typography.bodyLarge)
+        LocalizedText(value, style = MaterialTheme.typography.bodyLarge, color = Forest)
+    }
+}
+
+/** A financial total keeps its currency and complete value visible at enlarged text sizes. */
+@Composable
+fun MoneySummary(label: CharSequence, value: CharSequence, modifier: Modifier = Modifier) {
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            LocalizedText(label, style = MaterialTheme.typography.labelLarge)
+            LocalizedText(value, style = MaterialTheme.typography.titleLarge)
+        }
     }
 }
 
 @Composable
 fun LargeButton(text: CharSequence, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
     loading: Boolean = false) {
-    Button(onClick = onClick, enabled = enabled && !loading, modifier = modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(17.dp)) {
+    Button(onClick = onClick, enabled = enabled && !loading, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp), shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
+            Spacer(Modifier.width(10.dp))
+        }
         LocalizedText(text)
     }
 }
@@ -218,7 +273,7 @@ fun LargeButton(text: CharSequence, onClick: () -> Unit, modifier: Modifier = Mo
 @Composable
 fun TransferActionButton(onTransfer: () -> Unit, onScan: (() -> Unit)?, modifier: Modifier = Modifier,
     enabled: Boolean = true, transferModifier: Modifier = Modifier, scanModifier: Modifier = Modifier) {
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp), color = Color.Transparent) {
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = Color.Transparent) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Button(onClick = onTransfer, enabled = enabled, shape = RectangleShape,
                 modifier = transferModifier.weight(1f).heightIn(min = 54.dp), contentPadding = PaddingValues(18.dp)) {

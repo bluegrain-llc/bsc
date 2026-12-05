@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -182,18 +183,18 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
     BackHandler { if (document != null) { closeDocument(); busy = false } else onBack() }
     BankFeedbackHost(busy && !saving, label, error, revision) {
         Surface(color = Ivory, modifier = Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextButton(onClick = { if (document != null) { closeDocument(); busy = false } else onBack() }, modifier = Modifier.testTag("statements-back")) {
-                    LocalizedText(message(R.string.msg_back))
-                }
-                LocalizedText(message(R.string.st_title), style = MaterialTheme.typography.headlineMedium)
-                LocalizedText(joinedText(accountDisplayName(account), " · •••• ", account.number.takeLast(4), " · ", account.currency.name))
+            Column(Modifier.fillMaxSize().background(BrandSurface).statusBarsPadding().navigationBarsPadding()) {
+                TaskHeader(message(R.string.st_title),
+                    { if (document != null) { closeDocument(); busy = false } else onBack() },
+                    backModifier = Modifier.testTag("statements-back"))
+                Column(Modifier.fillMaxSize().background(Ivory).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LocalizedText(joinedText(accountDisplayName(account), " · •••• ", account.number.takeLast(4), " · ", account.currency.name),
+                        style = MaterialTheme.typography.bodySmall, color = Muted)
                 saveOutcome?.let { LocalizedText(it, Modifier.testTag("statements-save-result"), style = MaterialTheme.typography.bodyMedium) }
                 val preview = document
                 val period = selected
                 if (preview == null || period == null) {
                     LazyColumn(Modifier.weight(1f).testTag("statements-period-list"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        item { LocalizedText(message(R.string.st_privacy), color = Muted) }
                         item {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = ::loadPeriods, enabled = !busy && !pickerOpen, modifier = Modifier.testTag("statements-refresh")) { LocalizedText(message(R.string.st_refresh)) }
@@ -202,13 +203,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                                     LocalizedText(message(if (checked.isNotEmpty() && checked.size == periods.count { it.downloadable }) R.string.st_clear_selection else R.string.st_select_all))
                                 }
                             }
-                            Button(onClick = {
-                                pendingBatch = periods.filter { it in checked }; pickerOpen = true
-                                try { folderPicker.launch(null) } catch (_: Exception) { pickerOpen = false; pendingBatch = emptyList(); error = message(R.string.st_save_failed); revision++ }
-                            }, enabled = checked.isNotEmpty() && !busy && !pickerOpen, modifier = Modifier.fillMaxWidth().testTag("statements-save-selected")) {
-                                LocalizedText(message(R.string.st_save_selected, checked.size))
-                            }
-                            LocalizedText(message(R.string.st_save_help), style = MaterialTheme.typography.bodySmall, color = Muted)
+
                         }
                         if (loaded && periods.isEmpty()) item { LocalizedText(message(R.string.st_empty), Modifier.testTag("statements-empty")) }
                         itemsIndexed(periods) { index, offered ->
@@ -217,13 +212,27 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                                 Checkbox(checked = offered in checked, onCheckedChange = { if (it) checked = checked + offered else checked = checked - offered },
                                     enabled = offered.downloadable && !busy && !pickerOpen, modifier = Modifier.testTag("statement-check-$index").semantics { contentDescription = selectionLabel })
                             OutlinedButton(onClick = { download(offered) }, enabled = offered.downloadable && !busy && !pickerOpen,
-                                modifier = Modifier.weight(1f).testTag("statement-period-$index")) {
-                                Column(Modifier.padding(vertical = 8.dp)) {
+                                modifier = Modifier.weight(1f).testTag("statement-period-$index"),
+                                shape = MaterialTheme.shapes.medium) {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    LocalizedIcon(androidx.compose.material.icons.Icons.Default.PictureAsPdf, null, Modifier.size(24.dp))
+                                    Column(Modifier.weight(1f)) {
                                     LocalizedText(message(R.string.st_period, displayDate(offered.start.toString()), displayDate(offered.end.toString())))
                                     LocalizedText(message(if (offered.downloadable) R.string.st_open else R.string.st_unavailable), style = MaterialTheme.typography.labelMedium)
+                                    }
                                 }
                             }
                             }
+                        }
+                        item {
+                            LocalizedText(message(R.string.st_privacy), style = MaterialTheme.typography.bodySmall, color = Muted)
+                            Button(onClick = {
+                                pendingBatch = periods.filter { it in checked }; pickerOpen = true
+                                try { folderPicker.launch(null) } catch (_: Exception) { pickerOpen = false; pendingBatch = emptyList(); error = message(R.string.st_save_failed); revision++ }
+                            }, enabled = checked.isNotEmpty() && !busy && !pickerOpen, modifier = Modifier.fillMaxWidth().testTag("statements-save-selected")) {
+                                LocalizedText(message(R.string.st_save_selected, checked.size))
+                            }
+                            LocalizedText(message(R.string.st_save_help), style = MaterialTheme.typography.bodySmall, color = Muted)
                         }
                     }
                 } else {
@@ -236,7 +245,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (preview.canPreview) TextButton(onClick = { zoom = (zoom - .5f).coerceAtLeast(1f) }, enabled = zoom > 1f && !busy) { LocalizedText(message(R.string.st_zoom_out)) }
                         if (preview.canPreview) TextButton(onClick = { zoom = (zoom + .5f).coerceAtMost(3f) }, enabled = zoom < 3f && !busy, modifier = Modifier.testTag("statement-zoom")) { LocalizedText(message(R.string.st_zoom_in)) }
-                        TextButton(onClick = {
+                        Button(onClick = {
                             pendingSave = period to preview; pickerOpen = true
                             try { savePicker.launch(statementFileName(account.number, period.end)) }
                             catch (_: Exception) { pendingSave = null; pickerOpen = false; error = message(R.string.st_save_failed); revision++ }
@@ -252,7 +261,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                         } }, enabled = !busy && !pickerOpen && foreground, modifier = Modifier.testTag("statement-share")) { LocalizedText(message(R.string.st_share)) }
                     }
                     if (!preview.canPreview) LocalizedText(message(R.string.st_preview_unavailable), Modifier.testTag("statement-preview-unavailable"))
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds().background(Color.White).testTag("statement-viewer")) {
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds().background(MaterialTheme.colorScheme.surface).testTag("statement-viewer")) {
                         val width = maxWidth
                         val rendered = bitmap
                         if (foreground && rendered != null) Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState()).verticalScroll(rememberScrollState())) {
@@ -268,4 +277,5 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
         text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { CircularProgressIndicator(); LocalizedText(label) } },
         confirmButton = { TextButton(onClick = { pdfJob?.cancel() }, modifier = Modifier.testTag("statements-cancel-save")) { LocalizedText(message(R.string.msg_cancel)) } })
 
+    }
 }

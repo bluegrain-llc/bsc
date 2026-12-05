@@ -366,7 +366,7 @@ class LiveScreenTest {
         compose.waitUntil(5000) { compose.onAllNodesWithTag("native-token-disable-confirm").fetchSemanticsNodes().isNotEmpty() }
         assertFalse(bank.paths.any { it.endsWith("TOTPDisable") })
         compose.onNodeWithText("Cancelar").performClick()
-        compose.onNode(hasText("Volver") and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        compose.onNode(hasText("Volver") and hasAnyAncestor(isDialog())).assertIsDisplayed().performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("token-settings-active").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(com.santacruz.modern.security.TokenPhase.ACTIVE, store.value!!.phase)
         assertFalse(bank.paths.any { it.endsWith("TOTPDisable") })
@@ -1400,6 +1400,19 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-accounts").assertExists()
     }
 
+    @Test fun homeMoreOpensExistingSettingsWithoutReadingActivity() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-home-more").performScrollTo().performClick()
+        compose.onNodeWithTag("live-settings").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("sms-assistance-switch").assertExists()
+        compose.onNodeWithText("Volver").performClick()
+        compose.onNodeWithTag("live-accounts").assertExists()
+        assertFalse(bank.paths.any { it.endsWith("account/searchTransactions") })
+        assertTrue(bank.transferQuotes.isEmpty())
+        assertTrue(bank.transferSubmissions.isEmpty())
+    }
+
     @Test fun directAccountHistoryRetainsFiltersUntilRefresh() {
         val bank = FakeBank()
         launch(bank); signIn(); waitForText("Cuenta del simulador")
@@ -1493,7 +1506,7 @@ class LiveScreenTest {
             submitUnknownTransfer(bank, chooseSource = !scoped)
             assertTrue(guard.isOutstanding())
             if (restoreOnOtherAccount) {
-                compose.onNodeWithText("Volver", substring = false).performScrollTo().performClick()
+                compose.onNodeWithText("Volver", substring = false).assertIsDisplayed().performClick()
                 scrollTo(hasText("Cuenta del simulador"))
                 compose.onNodeWithText("Cuenta del simulador").performClick()
                 compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
@@ -1541,7 +1554,7 @@ class LiveScreenTest {
             compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
             submitUnknownTransfer(bank, chooseSource = false)
             assertTrue(guard.isOutstanding())
-            compose.onNodeWithText("Volver", substring = false).performScrollTo().performClick()
+            compose.onNodeWithText("Volver", substring = false).assertIsDisplayed().performClick()
             waitForText("Hay una operación cuyo resultado debes comprobar.")
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             assertEquals(listOf("00876543"), bank.historyAccounts)
@@ -1643,7 +1656,7 @@ class LiveScreenTest {
             compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("live-transfer-amount") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             assertFalse(guard.isOutstanding())
             assertEquals("", compose.onNodeWithTag("live-transfer-amount").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
-            compose.onNodeWithText("Volver", substring = false).performScrollTo().performClick()
+            compose.onNodeWithText("Volver", substring = false).assertIsDisplayed().performClick()
             compose.onNodeWithText("Hay una operación cuyo resultado debes comprobar.", substring = true).assertDoesNotExist()
             // A different account selection must not cache the old active snapshot again after acknowledgment.
             compose.onNodeWithContentDescription("Volver").performClick()

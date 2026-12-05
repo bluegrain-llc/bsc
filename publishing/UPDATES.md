@@ -12,8 +12,9 @@ records fail closed. A reserved code is never reused for different source/bytes.
 The current registry requires the promoted **1.12.22 (51)** APK as the
 previous shipped release. Retain owner build 32 and shipped 1.12.2, 1.12.5,
 1.12.6 and 1.12.7 as older compatibility/persistence boundaries when preparing
-the next forward update. The committed **1.12.22 (51)** release is already
-published; the next candidate must advance beyond code 51. Its upgrade matrix
+the next forward update. The **1.12.22 (51)** release is already published. The prepared **1.13.0 (52)**
+candidate advances beyond code 51 and changes presentation without a persisted-state
+migration. Its upgrade matrix
 includes the exact archived 1.12.22 APK, retained 1.12.21, 1.12.19 and 1.12.18
 APKs, and earlier retained originals.
 

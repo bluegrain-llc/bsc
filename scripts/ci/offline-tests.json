@@ -187,6 +187,7 @@
     "LiveScreenTest#useAnotherAccountOpensEditableManualLoginWithoutBiometrics",
     "LiveScreenTest#faqReadFailureRetriesOnlyAfterExplicitTap",
     "LiveScreenTest#directAccountHistoryRetainsFiltersUntilRefresh",
+    "LiveScreenTest#homeMoreOpensExistingSettingsWithoutReadingActivity",
     "LiveScreenTest#unknownTransferOpensFreshHistoryForExactReviewedPayer",
     "LiveScreenTest#unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory",
     "LiveScreenTest#unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory",

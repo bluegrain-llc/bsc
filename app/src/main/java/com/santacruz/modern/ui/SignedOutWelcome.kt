@@ -18,11 +18,12 @@ import com.santacruz.modern.i18n.*
 /** Passive signed-out copy: no requests, credentials, biometrics or navigation. */
 @Composable
 internal fun SignedOutWelcome() {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(16.dp),
+    Surface(color = BrandSurface, shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth().testTag("live-welcome")) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LocalizedText(message(R.string.ux_welcome_bank), color = Forest,
-                style = MaterialTheme.typography.titleLarge,
+        Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BrandMark(Modifier.padding(bottom = 12.dp), dark = true)
+            LocalizedText(message(R.string.ux_welcome_bank), color = BrandOnSurface,
+                style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.testTag("live-welcome-headline").semantics { heading() })
         }
     }
@@ -31,7 +32,7 @@ internal fun SignedOutWelcome() {
 @Composable
 internal fun SignedOutSupportingText() {
     LocalizedText(message(R.string.msg_independent_application_of_banco_santa_cruz_the_bank_may),
-        style = MaterialTheme.typography.bodySmall, color = Muted)
+        style = MaterialTheme.typography.bodySmall, color = BrandOnSurface.copy(alpha = .85f))
 }
 
 /** The host supplies the viewport minimum height, with the list's padding removed.

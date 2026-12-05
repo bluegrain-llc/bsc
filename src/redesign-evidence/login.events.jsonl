@@ -1,0 +1,21 @@
+{"type":"configuration","chapter":"login","language":"es","preferredMedium":"SMS","smsAssistanceEnabled":true,"storyboardRevision":7,"scriptSha256":"abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708","recordingMode":"recording","epochMs":1796481931161}
+{"type":"scene-start","preferredMedium":"SMS","epochMs":1796481933186}
+{"type":"screenshot","file":"screen-000.png","epochMs":1796481933308}
+{"type":"hold","cue":"opening","durationMs":5000,"epochMs":1796481933308}
+{"type":"screenshot","file":"screen-001.png","epochMs":1796481938381}
+{"type":"semantic-scroll","action":"live-challenge-submit","epochMs":1796481938384}
+{"type":"screenshot","file":"screen-002.png","epochMs":1796481938453}
+{"type":"hold","cue":"sms-wait","durationMs":3000,"epochMs":1796481938453}
+{"type":"screenshot","file":"screen-003.png","epochMs":1796481941524}
+{"type":"screenshot","file":"screen-004.png","epochMs":1796481941591}
+{"type":"hold","cue":"sms-consent-result-explanation","durationMs":4000,"epochMs":1796481941592}
+{"type":"screenshot","file":"screen-005.png","epochMs":1796481945656}
+{"type":"sms-autofill","method":"synthetic approved one-message result","manualTyping":false,"systemDialogShown":false,"epochMs":1796481945657}
+{"type":"screenshot","file":"screen-006.png","epochMs":1796481947205}
+{"type":"hold","cue":"accounts-after-approved-sms","durationMs":8000,"epochMs":1796481947205}
+{"type":"screenshot","file":"screen-007.png","epochMs":1796481955271}
+{"type":"screenshot","file":"screen-008.png","epochMs":1796481955330}
+{"type":"hold","cue":"read","durationMs":6000,"epochMs":1796481955330}
+{"type":"screenshot","file":"screen-009.png","epochMs":1796481961392}
+{"type":"scene-end","preferredMedium":"SMS","smsAssistanceEnabled":true,"epochMs":1796481961392}
+{"type":"test-finished","passed":true,"test":"com.santacruz.modern.ShowcaseLoginChapterTest#approvedOneMessageSmsContinuesCurrentLoginOnce","epochMs":1796481961576}

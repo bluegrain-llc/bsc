@@ -1,10 +1,10 @@
-# Santa Cruz Modern — fewer steps, more clarity
+# Santa Cruz Modern — app journeys
 
 Seven-language static app showcase at https://bsc.apps.bluegrain.org/.
 Spanish is the default; English, German, French, Russian, Ukrainian and Portuguese
 have direct URLs and matching privacy pages. Native fictional screenshots and a
-feature tour show SMS autofill, remembered biometric access, searchable history
-and recipients, separate currencies, native PDFs, QR requests and clear reviews.
+six short current previews lead through login, services and taxes, transfers,
+receipts and statements. Earlier narrated tours remain in a labeled archive.
 
 The Android and website source share https://github.com/bluegrain-llc/bsc. APKs and checksums
 are public versioned Release assets, excluded from website history. The live
@@ -34,15 +34,15 @@ Routes are `/<language>/`, `/<language>/download/` and `/<language>/privacy/`;
 `/` renders Spanish. All landing-page download actions lead to the separate
 edition-choice page. The unofficial APK link follows the bank-independence,
 security and liability disclosures and the illustrated Android installation guide.
-Chapter anchors stay shareable and persist when changing languages. The language selector
-remains available while scrolling. JPG previews appear before playback; chapter
-previews load lazily. Video players and caption tracks stay in inert templates
+Chapter anchors stay shareable and persist when changing languages. The language selector uses short language codes with native-name titles.
+Real PNG previews lead the current clips; archived JPG chapter previews load lazily. Video players and caption tracks stay in inert templates
 until a visitor clicks Play, so browsing chapters requests no video data. Native
 controls, playback speed, seven caption tracks, transcripts and keyboard-accessible
-screenshot dialogs are available. Each video displays its file size. Without
-JavaScript the JPG links open MP4s directly and all chapter content remains readable.
-Playback uses the selected page language's pre-rendered narration; other language
-videos are not requested. Speech generation never runs in a visitor's browser.
+screenshot dialogs are available. Archived videos display file size; current clips display duration. Without
+JavaScript preview links open MP4s directly and all chapter content remains readable.
+Archived playback uses the selected page language's pre-rendered narration; other language
+videos are not requested. The six current videos are silent, show Spanish UI and
+provide whole-clip descriptive summary captions in the selected page language. Speech generation never runs in a visitor's browser.
 
 The site has no banking login, credential collection, analytics or backend.
 
@@ -73,7 +73,27 @@ not personal-session recordings or proof of live access. Advanced walkthroughs d
 not imply every feature is in the simpler downloadable demo. Translation checks
 and visual review do not certify native-speaker or independent legal review.
 
-## Capture and reproduce videos
+## Current short previews
+
+`src/redesign-media.json` identifies six fictional development captures and their
+APK hashes. They were recorded from uncommitted 1.12.22 debug development builds;
+they are not recordings of the signed 1.13.0 candidate. Keep that distinction when
+updating release metadata. `src/redesign-evidence/` preserves original event bytes
+and each export's source hashes, cuts and mapped inputs. Real screenshot origins
+and hashes are in `assets/plates/provenance.json` and `src/redesign-media.json`.
+
+`scripts/preview-media.py --captures /private/raw --output /private/previews`
+exports original-speed actions and shortens only scripted idle holds or footage
+outside the scene. It uses the emulator recording-start epoch with input guards,
+not native overlay calibration. The committed six clips are 9–38 seconds, silent
+H.264 at 15 fps. `scripts/redesign_media.py` copies approved plates/fonts and
+writes seven-language whole-clip summary cues from `ux-copy.json.showcase` during
+normal HTML generation. These summaries describe the task; they are not spoken
+transcripts or per-action timing claims. `scripts/check-redesign-media.py` verifies
+the exact input mapping, hashes, durations, captions and screenshot evidence.
+The historical archive below is preserved independently.
+
+## Capture and reproduce historical videos
 
 Normal generation and validation use the committed media and hash-pinned small
 historical evidence in `src/historical-media/`. Rebuilding raw historical videos
@@ -125,7 +145,7 @@ stage the complete media and metadata before publication; failed generation or
 promotion restores the prior captions, provenance and transcripts together. The overview builds
 only after every chapter matches the current script and expected scene count.
 
-Canonical video is H.264 MP4, 540×1200, 15 fps, YUV420p and fast-start. The public
+Historical video is H.264 MP4, 540×1200, 15 fps, YUV420p and fast-start. Archived
 players use seven localized versions with AAC mono narration. Every media
 file stays below 100 MB; the complete deployment stays below 250 MB. Actual native
 tap/swipe events retain coordinates and timestamps. An expanding contrasting ring

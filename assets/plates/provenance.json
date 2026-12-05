@@ -1,0 +1,56 @@
+[
+  {
+    "file": "assets/plates/login-phone.png",
+    "source": "/tmp/bsc-classic-contrast-no/es-login-submit-1.0.png",
+    "sourceSha256": "52b6fe1103929313467455bb8dc272b52b9161b2d098a1c14ef1fefe721c8642",
+    "sha256": "09bf8b9f84e59219811dd89cc66abec8804a517462714a3e6a3b65f77c679944",
+    "fictional": true,
+    "type": "emulator screenshot",
+    "region": "login-phone"
+  },
+  {
+    "file": "assets/plates/home-phone.png",
+    "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/login-01/captures/screen-009.png",
+    "sourceSha256": "fe91e1b69113631c1a595975b57a8335507e827e26639a0d30d3ab5a219f9348",
+    "sha256": "adb1eae96be9d338b9d5f77c2e0260e0a83c7f0217b44e50f9de53d31b4162d9",
+    "fictional": true,
+    "type": "emulator screenshot",
+    "region": "home-phone"
+  },
+  {
+    "file": "assets/plates/payment-phone.png",
+    "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/payments-01/captures/screen-021.png",
+    "sourceSha256": "f31d44e0c2d63428f3f14cbd9184a309f827de516da9c5d62b9d376f7a21754d",
+    "sha256": "05d8e3d9b210fa86044f0b1a2a8b298636919e66e87463bdb1b1a6cd92e47264",
+    "fictional": true,
+    "type": "emulator screenshot",
+    "region": "payment-phone"
+  },
+  {
+    "file": "assets/plates/transfer-phone.png",
+    "source": "/tmp/bsc-classic-contrast-no/es-simplified-review-1.0.png",
+    "sourceSha256": "affbdcb9abce314cb5ad6b7ce2f3340ca6e866606f91ac0f47936e39e4d7da0a",
+    "sha256": "ebecdb5d245b76fb19ccda29a2772af995a7baf127fb55db740a584548915a7e",
+    "fictional": true,
+    "type": "emulator screenshot",
+    "region": "transfer-phone"
+  },
+  {
+    "file": "assets/plates/receipt-phone.png",
+    "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/payments-01/captures/screen-035.png",
+    "sourceSha256": "09e692f509858b006c7c80bab97fbef6008a46aed6314f96da5775e3ab5dd4ca",
+    "sha256": "783b9fc8315cfd39ae8f40ebe6ac5f55176e7bc077478b042bcf245cb95a577a",
+    "fictional": true,
+    "type": "emulator screenshot",
+    "region": "receipt-phone"
+  },
+  {
+    "file": "assets/plates/statement-phone.png",
+    "source": "/tmp/bsc-classic-contrast-no/es-statements-save-preview-1.0.png",
+    "sourceSha256": "2eb60d26b1085bc2d1cd6635f14b6474627d7ef9ec1233c01dad8fa8ae75f0d5",
+    "sha256": "8a92bb9ee1ab0ac961884450c39bb030f4c0b5b162b42f5c6a51c38f9298d651",
+    "fictional": true,
+    "type": "emulator screenshot",
+    "region": "statement-phone"
+  }
+]

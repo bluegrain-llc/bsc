@@ -108,12 +108,14 @@ for lang,c in content.items():
   assert f'<link rel="canonical" href="{SITE}/{lang}/{section}">' in s
   assert all(f'hreflang="{code}" href="{SITE}/{code}/{section}"' in s for code in content)
   assert f'<nav class="languages" aria-label="{E(c["languageNavLabel"])}">' in s, (lang, 'Language navigation accessible name')
-  description=c['privacyIntro'] if path.parent.name=='privacy' else download_copy['languages'][lang]['intro'] if path.parent.name=='download' else ux[lang]['intro']
+  description=c['privacyIntro'] if path.parent.name=='privacy' else download_copy['languages'][lang]['intro'] if path.parent.name=='download' else ux[lang]['showcase']['intro']
   assert f'<meta name="description" content="{E(description)}">' in s, (lang, path, 'Route-specific localized description')
   assert len(p.ids)==len(set(p.ids))
   if path.parent.name not in ('privacy','download'):
-   assert p.video==p.templates==p.previews==14 and p.tracks==98
-   assert all(f'/narrated/{lang}/' in src for src in p.sources),'Page must use its own narrated language'
+   assert p.video==p.templates==p.previews==20 and p.tracks==140
+   assert all(f'/narrated/{lang}/' in src for src in p.sources if '/redesign/' not in src),'Historical players must use their own narrated language'
+   assert sum('/redesign/' in src for src in p.sources)==6
+   assert {'journeys','journey-login','journey-payments','journey-transfers','journey-receipts','journey-statements','journey-tax','journey-history'}<=set(p.ids)
    for id,frame in posters['frames'].items():
     assert f'media/{id}.jpg?v={frame["sha256"][:12]}' in s,(lang,id,'Preview URL must track image bytes')
    assert not any(urlsplit(ref).path.endswith('.apk') for ref in p.refs),'Landing pages must show the edition choice before APK downloads'
@@ -246,8 +248,9 @@ for chapter in ('login','transfers'):
  excerpt=next(e for e in media['overview']['excerpts'] if e['chapter']==chapter)
  start=excerpt['playbackStart'];end=start+excerpt['playbackDuration']
  assert any(e['type']=='sms-autofill' and e.get('sourceChapter')==chapter and start<=e['timeSeconds']<=end for e in overview_events)
+subprocess.run([__import__('sys').executable,str(ROOT/'scripts/check-redesign-media.py')],check=True)
 size=sum(p.stat().st_size for p in DOCS.rglob('*') if p.is_file());assert size<250*1024*1024
 for p in DOCS.rglob('*'):
  if not p.is_file() or '.git' in p.parts:continue
  assert p.suffix not in ('.apk','.aab','.jks','.p12','.keystore'),f'Excluded binary in website: {p}'
-print(f'Seven languages, privacy routes, links, 14 paced videos, 98 narrated H.264/AAC videos, 98 caption tracks, action timing, no forms and file budgets passed ({size/1024/1024:.1f} MiB).')
+print(f'Seven languages, privacy routes, links, 6 current silent previews, 14 archived paced videos, 98 narrated H.264/AAC videos, 42 current summary and 98 archive caption tracks, action timing, no forms and file budgets passed ({size/1024/1024:.1f} MiB).')

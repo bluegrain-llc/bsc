@@ -96,7 +96,7 @@ fun AccountPicker(label: CharSequence, selected: String, options: List<AccountPi
             },
         )
         ExposedDropdownMenu(expanded = expanded && enabled && ready, onDismissRequest = { expanded = false },
-            shape = RoundedCornerShape(16.dp), containerColor = Color.White, border = BorderStroke(1.dp, Border)) {
+            shape = RoundedCornerShape(16.dp), containerColor = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Border)) {
             if (results.isEmpty()) {
                 DropdownMenuItem(text = { LocalizedText(if (options.isEmpty()) message(R.string.msg_no_options_available) else message(R.string.msg_no_matches_try_another_piece_of_information)) }, onClick = {}, enabled = false)
             }

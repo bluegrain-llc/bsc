@@ -174,7 +174,7 @@ class AccountSourceScreenTest {
             review("live-transfer")
             assertEquals("123456", bank.quotes.last()["accountFrom"]!!.jsonPrimitive.content)
             assertFalse(bank.routes.contains("submitTransaction"))
-            compose.onNodeWithText("Volver").performScrollTo().performClick()
+            compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         }
         assertEquals(3, bank.quotes.size)
     }
@@ -186,7 +186,7 @@ class AccountSourceScreenTest {
             assertEquals("123456", bank.quotes.last()["accountFrom"]!!.jsonPrimitive.content)
             assertEquals(if (index == 1) 10000L else 1000L, Money.parseMinor(bank.quotes.last()["amountTo"]!!.jsonPrimitive.content))
             assertFalse(bank.routes.contains("submitTransaction"))
-            compose.onNodeWithText("Volver").performScrollTo().performClick()
+            compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         }
         assertEquals(2, bank.quotes.size)
     }
@@ -453,7 +453,7 @@ class AccountSourceScreenTest {
         language.value = "es"; textScale.value = 1f
         compose.waitForIdle()
         pickerInput("live-transfer-destination").performScrollTo().performClick()
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         compose.onNodeWithTag("returned-to-accounts").assertIsDisplayed()
         compose.waitUntil(5_000) { bank.cancelledReads == 1 }
         gate.complete(Unit)
@@ -480,7 +480,7 @@ class AccountSourceScreenTest {
         try {
             launch(bank)
             compose.waitUntil(5_000) { bank.routes.contains("getMyAccountsPayees") }
-            compose.onNodeWithText("Volver").performScrollTo().performClick()
+            compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
             compose.onNodeWithTag("returned-to-accounts").assertIsDisplayed()
             compose.waitUntil(5_000) { bank.cancelledReads == 1 }
             assertEquals(0, bank.completedDelayedReads)
@@ -578,7 +578,7 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().performClick()
         waitFor("live-beneficiaries-number")
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").assertTextContains("25.00")
         compose.onNodeWithTag("live-transfer-note").performScrollTo().assertTextContains("Fictional memo")
@@ -596,7 +596,7 @@ class AccountSourceScreenTest {
         compose.onNodeWithText("DOP 0,20").assertExists()
         compose.onNodeWithText("Enviarás DOP 11,70 desde Chosen bank account · •••• 3456 · RD$ hacia Fictional destination · •••• 0002 · DOP. Se debitarán los fondos de tu cuenta.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("live-transfer-submit").assertIsEnabled()
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         waitFor("live-transfer-amount")
         pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().assertTextContains("10.00").performTextClearance()
@@ -824,7 +824,7 @@ class AccountSourceScreenTest {
         waitFor("live-transfer-submit")
         assertEquals("TRANSFER", bank.quotes.single()["transactionType"]!!.jsonPrimitive.content)
         assertEquals("123456", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         waitFor("live-transfer-amount")
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-options-loading").fetchSemanticsNodes().isEmpty() }
         pickerInput("live-transfer-destination").assertTextContains("Fictional destination", substring = true)
@@ -888,7 +888,7 @@ class AccountSourceScreenTest {
         assertTrue(bank.routes.contains("getBankList"))
         assertFalse(bank.routes.any { it in setOf("validatePayee", "validateDocumentNumber", "addPayee", "addPayees", "submitTransaction") })
         assertTrue(bank.quotes.isEmpty())
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").assertTextContains("25.00")
         compose.onNodeWithTag("live-transfer-note").performScrollTo().assertTextContains("Fictional other-bank memo")

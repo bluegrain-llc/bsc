@@ -684,6 +684,42 @@
         "uk": "АКТИВНА",
         "pt": "ATIVO"
       }
+    },
+    {
+      "context": "Context: fictional tax capture fixture data. Display: fake bank authority, reference label or taxpayer; never real bank data. Source: scripts/capture/ShowcaseTaxChapterTest.kt. Args: none; identifiers and monetary amounts remain unchanged.",
+      "text": {
+        "es": "Autoridad fiscal ficticia",
+        "en": "Fictional tax authority",
+        "de": "Fiktive Steuerbehörde",
+        "fr": "Administration fiscale fictive",
+        "ru": "Вымышленная налоговая служба",
+        "uk": "Вигадана податкова служба",
+        "pt": "Autoridade fiscal fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional tax capture fixture data. Display: fake bank authority, reference label or taxpayer; never real bank data. Source: scripts/capture/ShowcaseTaxChapterTest.kt. Args: none; identifiers and monetary amounts remain unchanged.",
+      "text": {
+        "es": "Referencia ficticia",
+        "en": "Fictional reference",
+        "de": "Fiktive Referenz",
+        "fr": "Référence fictive",
+        "ru": "Вымышленный номер",
+        "uk": "Вигаданий номер",
+        "pt": "Referência fictícia"
+      }
+    },
+    {
+      "context": "Context: fictional tax capture fixture data. Display: fake bank authority, reference label or taxpayer; never real bank data. Source: scripts/capture/ShowcaseTaxChapterTest.kt. Args: none; identifiers and monetary amounts remain unchanged.",
+      "text": {
+        "es": "Contribuyente ficticio",
+        "en": "Fictional taxpayer",
+        "de": "Fiktiver Steuerzahler",
+        "fr": "Contribuable fictif",
+        "ru": "Вымышленный налогоплательщик",
+        "uk": "Вигаданий платник податків",
+        "pt": "Contribuinte fictício"
+      }
     }
   ]
 }

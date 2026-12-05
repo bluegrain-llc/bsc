@@ -1,3 +1,8 @@
+> Current silent development previews use `src/redesign-media.json` and
+> `src/redesign-evidence/`, with seven-language whole-clip summary cues sourced
+> from `ux-copy.json.showcase`. They are separate from the historical narrated
+> archive described below. See `website/README.md` for current capture provenance.
+
 # Caption copy and recording context
 
 Source caption fields now carry adjacent `_fieldContext` English metadata in

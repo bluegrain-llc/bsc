@@ -1,18 +1,560 @@
-# Santa Cruz Modern Android
+---
+name: Santa Cruz Modern
+description: Native banking and a real-interface public showcase with explicit financial meaning.
+colors:
+  primary: '#087443'
+  on-primary: '#FFFFFF'
+  primary-container: '#D5F8DF'
+  on-primary-container: '#073B29'
+  secondary: '#315C50'
+  on-secondary: '#FFFFFF'
+  secondary-container: '#E4F1EC'
+  on-secondary-container: '#123D30'
+  tertiary: '#275ABF'
+  on-tertiary: '#FFFFFF'
+  tertiary-container: '#E5EDFF'
+  on-tertiary-container: '#163E86'
+  background: '#F8FAF9'
+  on-background: '#102E24'
+  surface: '#FFFFFF'
+  on-surface: '#102E24'
+  surface-variant: '#EBF1EE'
+  on-surface-variant: '#50645B'
+  surface-container-lowest: '#FFFFFF'
+  surface-container-low: '#F9FBFA'
+  surface-container: '#EEF4F0'
+  surface-container-high: '#E8F0EB'
+  surface-container-highest: '#E2ECE6'
+  outline: '#778C80'
+  outline-variant: '#D6E2DA'
+  error: '#B32632'
+  on-error: '#FFFFFF'
+  error-container: '#FFE9E9'
+  on-error-container: '#811A25'
+  dark-primary: '#79E6A0'
+  dark-on-primary: '#00391D'
+  dark-primary-container: '#124E32'
+  dark-on-primary-container: '#BFF3CF'
+  dark-secondary: '#A7CDBB'
+  dark-on-secondary: '#163C2D'
+  dark-secondary-container: '#2C5141'
+  dark-on-secondary-container: '#C7EBD9'
+  dark-tertiary: '#B3C8FF'
+  dark-on-tertiary: '#092E73'
+  dark-tertiary-container: '#254680'
+  dark-on-tertiary-container: '#DCE5FF'
+  dark-background: '#0D1813'
+  dark-on-background: '#E0EDE3'
+  dark-surface: '#15231B'
+  dark-on-surface: '#E0EDE3'
+  dark-surface-variant: '#25372C'
+  dark-on-surface-variant: '#B3C7B9'
+  dark-surface-container-lowest: '#0A130E'
+  dark-surface-container-low: '#17281E'
+  dark-surface-container: '#1B2D22'
+  dark-surface-container-high: '#25372C'
+  dark-surface-container-highest: '#304336'
+  dark-outline: '#819A89'
+  dark-outline-variant: '#3C5244'
+  dark-error: '#FFB4B9'
+  dark-on-error: '#640F1A'
+  dark-error-container: '#72232D'
+  dark-on-error-container: '#FFDADC'
+  brand-surface: '#063C2D'
+  brand-accent: '#70F58B'
+  brand-on-surface: '#FFFFFF'
+  web-forest: '#063c2d'
+  web-ink: '#072d24'
+  web-canvas: '#fff'
+  web-cobalt: '#001cff'
+  web-mint: '#e4f8ee'
+  web-lime: '#70f58b'
+  web-muted: '#475960'
+  web-line: '#dce5e3'
+  web-cobalt-hover: '#0015c2'
+  web-sweep-green: '#43ec35'
+  web-supporting-ink: '#30384a'
+  web-media-surface: '#eef4f1'
+typography:
+  display-small:
+    fontFamily: sans-serif
+    fontSize: 36sp
+    fontWeight: 700
+    lineHeight: 44sp
+    fontFeature: tnum
+  headline-large:
+    fontFamily: sans-serif
+    fontSize: 26sp
+    fontWeight: 700
+    lineHeight: 32sp
+    fontFeature: tnum
+  headline-medium:
+    fontFamily: sans-serif
+    fontSize: 22sp
+    fontWeight: 700
+    lineHeight: 28sp
+    fontFeature: tnum
+  headline-small:
+    fontFamily: sans-serif
+    fontSize: 20sp
+    fontWeight: 600
+    lineHeight: 26sp
+    fontFeature: tnum
+  title-large:
+    fontFamily: sans-serif
+    fontSize: 20sp
+    fontWeight: 600
+    lineHeight: 27sp
+    fontFeature: tnum
+  title-medium:
+    fontFamily: sans-serif
+    fontSize: 16sp
+    fontWeight: 600
+    lineHeight: 23sp
+    fontFeature: tnum
+  title-small:
+    fontFamily: sans-serif
+    fontSize: 14sp
+    fontWeight: 600
+    lineHeight: 20sp
+    fontFeature: tnum
+  body-large:
+    fontFamily: sans-serif
+    fontSize: 16sp
+    fontWeight: 400
+    lineHeight: 24sp
+    fontFeature: tnum
+  body-medium:
+    fontFamily: sans-serif
+    fontSize: 14sp
+    fontWeight: 400
+    lineHeight: 21sp
+    fontFeature: tnum
+  body-small:
+    fontFamily: sans-serif
+    fontSize: 12sp
+    fontWeight: 400
+    lineHeight: 18sp
+    fontFeature: tnum
+  label-large:
+    fontFamily: sans-serif
+    fontSize: 14sp
+    fontWeight: 600
+    lineHeight: 20sp
+    fontFeature: tnum
+  label-medium:
+    fontFamily: sans-serif
+    fontSize: 12sp
+    fontWeight: 600
+    lineHeight: 18sp
+    fontFeature: tnum
+  label-small:
+    fontFamily: sans-serif
+    fontSize: 11sp
+    fontWeight: 500
+    lineHeight: 16sp
+    fontFeature: tnum
+  web-display:
+    fontFamily: Murecho, 'Noto Sans', sans-serif
+    fontSize: clamp(48px, 4.88vw, 75px)
+    fontWeight: 700
+    lineHeight: '1.08'
+    letterSpacing: -0.04em
+  web-headline:
+    fontFamily: Murecho, 'Noto Sans', sans-serif
+    fontSize: clamp(30px, 3.2vw, 48px)
+    fontWeight: 750
+    lineHeight: '1.15'
+    letterSpacing: -0.035em
+  web-title:
+    fontFamily: Murecho, 'Noto Sans', sans-serif
+    fontSize: 22px
+    fontWeight: 750
+    lineHeight: '1.25'
+    letterSpacing: -0.025em
+  web-body:
+    fontFamily: Murecho, 'Noto Sans', sans-serif
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: '1.65'
+  web-lead:
+    fontFamily: Murecho, 'Noto Sans', sans-serif
+    fontSize: clamp(18px, 1.65vw, 25px)
+    fontWeight: 400
+    lineHeight: '1.45'
+  web-label:
+    fontFamily: Murecho, 'Noto Sans', sans-serif
+    fontSize: 16px
+    fontWeight: 750
+rounded:
+  extra-small: 6dp
+  small: 10dp
+  medium: 14dp
+  large: 18dp
+  extra-large: 24dp
+  field: 16dp
+  action: 17dp
+  card: 22dp
+  full: 50%
+  square: 0dp
+  web-control: 14px
+  web-container: 16px
+  web-compact: 12px
+  web-tag: 6px
+  web-phone: 30px
+  web-ribbon: 100% 0 45% 0 / 100% 0 35% 0
+spacing:
+  space-8: 8dp
+  space-10: 10dp
+  space-12: 12dp
+  space-14: 14dp
+  space-16: 16dp
+  space-18: 18dp
+  space-20: 20dp
+  space-22: 22dp
+  space-24: 24dp
+  web-gap-small: 12px
+  web-gap: 14px
+  web-page-gutter: 32px
+  web-page-gutter-phone: 22px
+  web-section: 64px
+  web-section-phone: 42px
+components:
+  button-primary:
+    backgroundColor: '{colors.primary}'
+    textColor: '{colors.on-primary}'
+    typography: '{typography.label-large}'
+    rounded: '{rounded.full}'
+  button-large:
+    backgroundColor: '{colors.primary}'
+    textColor: '{colors.on-primary}'
+    typography: '{typography.label-large}'
+    rounded: '{rounded.medium}'
+    padding: 16dp 20dp
+  button-outlined:
+    backgroundColor: transparent
+    textColor: '{colors.primary}'
+    typography: '{typography.label-large}'
+    rounded: '{rounded.full}'
+  button-text:
+    backgroundColor: transparent
+    textColor: '{colors.primary}'
+    typography: '{typography.label-large}'
+    rounded: '{rounded.full}'
+  input-outlined:
+    backgroundColor: transparent
+    textColor: '{colors.on-surface}'
+    typography: '{typography.body-large}'
+    rounded: '{rounded.field}'
+  chip-selected:
+    backgroundColor: '{colors.secondary-container}'
+    textColor: '{colors.on-secondary-container}'
+    typography: '{typography.label-large}'
+    rounded: '{rounded.small}'
+  account-card:
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.on-surface}'
+    rounded: '{rounded.medium}'
+    padding: 14dp
+  context-header:
+    backgroundColor: '{colors.brand-surface}'
+    textColor: '{colors.brand-on-surface}'
+    typography: '{typography.title-medium}'
+    rounded: '{rounded.square}'
+    padding: 0dp 8dp
+  money-summary:
+    backgroundColor: '{colors.primary-container}'
+    textColor: '{colors.on-primary-container}'
+    typography: '{typography.title-large}'
+    rounded: '{rounded.medium}'
+    padding: 12dp
+  navigation-selected:
+    backgroundColor: '{colors.primary-container}'
+    textColor: '{colors.on-primary-container}'
+    typography: '{typography.label-small}'
+    rounded: '{rounded.full}'
+  button-credential:
+    backgroundColor: '{colors.brand-accent}'
+    textColor: '{colors.brand-surface}'
+    typography: '{typography.label-large}'
+    rounded: '{rounded.small}'
+    padding: 18dp
+  input-credential:
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.on-surface}'
+    typography: '{typography.body-large}'
+    rounded: '{rounded.small}'
+  review-party:
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.on-surface}'
+    typography: '{typography.body-medium}'
+    padding: 8dp 0dp
+  receipt-reference:
+    backgroundColor: '{colors.primary-container}'
+    textColor: '{colors.on-primary-container}'
+    typography: '{typography.title-medium}'
+    rounded: '{rounded.medium}'
+    padding: 14dp
+  web-button-primary:
+    backgroundColor: '{colors.web-cobalt}'
+    textColor: '{colors.web-canvas}'
+    typography: '{typography.web-label}'
+    rounded: '{rounded.web-control}'
+    padding: 15px 20px
+  web-button-primary-hover:
+    backgroundColor: '{colors.web-cobalt-hover}'
+  web-button-secondary:
+    backgroundColor: '{colors.web-canvas}'
+    textColor: '{colors.web-forest}'
+    typography: '{typography.web-label}'
+    rounded: '{rounded.web-control}'
+    padding: 15px 20px
+  web-journey-card:
+    backgroundColor: '{colors.web-canvas}'
+    textColor: '{colors.web-ink}'
+    rounded: '{rounded.web-container}'
+    padding: 18px
+  web-language-current:
+    backgroundColor: '{colors.web-cobalt}'
+    textColor: '{colors.web-canvas}'
+    rounded: '{rounded.web-compact}'
+    padding: 8px 10px
+  web-player:
+    backgroundColor: '{colors.web-media-surface}'
+    rounded: '{rounded.web-container}'
+  web-tag:
+    backgroundColor: '{colors.web-mint}'
+    textColor: '{colors.web-ink}'
+    rounded: '{rounded.web-tag}'
+    padding: 6px 10px
+  web-cobalt-ribbon:
+    backgroundColor: '{colors.web-cobalt}'
+    rounded: '{rounded.web-ribbon}'
+    height: 200px
+---
 
-## Objective
+# Design System: Santa Cruz Modern
+
+## Overview
+
+**Creative North Star: "Clear Native Banking"**
+
+Integrated forest entry, compact task bars and white account summaries bring the selected classic app-preview composition into the native Android interface. Icon shortcut groups, compact party/cost rows and visible document content reduce the space between account context and the next explicit action. White and cool pale surfaces define the light theme; dark mode retains its own complete green-neutral roles.
+
+This system records the Kotlin/Jetpack Compose implementation in `Theme.kt`, `Components.kt`, `BankingApp.kt`, `LiveBankScreen.kt`, `LiveTransferScreen.kt`, `LiveStatementsScreen.kt`, `ReceiptPdf.kt` and `SignedOutWelcome.kt`. The owner requested layouts as close as possible to the selected concept 3 `classic.png` app previews. Composition is adapted to actual native flows, enlarged text and known bank data: there is no invented live greeting or preloaded history, and a receipt reference is not proof of settlement. The generated “M” mark is not an authentic identity asset; the app keeps its Material bank-building mark and “Santa Cruz Modern” identity. Native fonts, Android prompts, keyboard behavior and file flows remain integral. The website has a separate product boundary in `website/PRODUCT.md`.
+
+**Key Characteristics:**
+
+- Full-height forest credential entry and compact forest task bars.
+- Compact account cards over forest context, four icon shortcuts and quiet token status.
+- Green actions, mint totals and factual bank-reference panels.
+- Native sans-serif typography with tabular money and room for enlarged text.
+- Bounded task and live account content, with platform-native navigation and disclosure.
+- Factual account, consent, verification and operation-outcome presentation.
+- Bright web canvas, forest identity, cobalt actions and soft device depth.
+- Real fictional screenshots and explicitly qualified, accessible media across seven website languages.
+
+The native direction contract is `.impeccable/surfaces/app-src-main-java-com-santacruz-modern-ui-theme-kt.md`; the selected seed reference (`seed:f5b2dac20b052979`) resides in that committed surface brief. This is a code-led native Operate direction, with no catalog-world provenance. Current public exported capture evidence is recorded in `assets/plates/provenance.json`, `src/redesign-media.json` and `src/redesign-evidence/`. Temporary emulator QA directories and ignored `.impeccable/mocks/review/` material are development working evidence, not durable release records. The capture manifests identify the development APKs by hash; these captures are not recordings of the advertised 1.13.0 release. Earlier recordings remain explicitly labeled as an archive. The banking requirements retained below remain binding, including their explicit later-version supersessions.
+
+### Public website scope
+
+The public showcase uses the same forest identity in a brighter web expression: white canvas, cobalt actions, green sweeps and real native screen imagery. Its durable direction is `.impeccable/surfaces/src-style-css.md`, its product boundary is `website/PRODUCT.md`, and its implementation is `src/style.css`, `scripts/build.py` and `src/site.js`, exported to `docs/es/index.html` and the other six language routes. Website primitives use the `web-` namespace; they do not redefine Android roles or units.
+
+Self-hosted Murecho Latin and extended Latin, with Noto Sans Cyrillic coverage, give the web typography its own character. Inline bank-building SVG identity and fictional native captures retain the actual app identity. The showcase collects no banking credentials and preserves independence, experimental-access, edition and privacy disclosures. The user explicitly bypassed the unavailable browser asset checkpoint; that authorization is not a component-gate pass or evidence that the user reviewed the assembled page. The numeric finish score remains pending.
+
+## Colors
+
+The palette joins forest brand context, green action and mint summary surfaces with cool green-neutral text, containers and boundaries. Frontmatter records the actual `Theme.kt` roles; unprefixed roles are light, `dark-` roles are the system-dark counterparts, and `brand-` roles retain the same pair in both themes.
+
+### Primary
+
+- **Action green** (`primary` / `dark-primary`): standard enabled task buttons, active fields and links, paired with their `on-primary` foregrounds. Compact live home balances use the reading foreground rather than action color.
+- **Summary mint** (`primary-container` / `dark-primary-container`): total-debit summaries, party/quick-action icon wells, receipt-reference panels and selected navigation indicators; use the matching `on-primary-container` text.
+- **Context forest** (`brand-surface`): integrated live credential entry, signed-out home, compact task/navigation bars, the upper live home backdrop and selected account-detail surfaces. **Context white** (`brand-on-surface`) supplies its text; **Fresh green** (`brand-accent`) with forest text supplies the credential CTA and identity icon well in both themes. Credential fields use theme-surface fills: white in light mode, their explicit dark counterpart in dark mode.
+
+### Secondary
+
+- **Quiet green** (`secondary` and `secondary-container`, with dark counterparts): supporting Material controls, selected filter chips and informational banners. Read banner text with `on-secondary-container`.
+
+### Tertiary
+
+- **Document blue** (`tertiary` and `tertiary-container`, with dark counterparts): the distinct USD demo wallet treatment and Material tertiary roles. Currency labels and factual values carry the meaning independently of color.
+
+### Neutral
+
+- **Cool canvas** (`background`) and **Task white** (`surface`): the light-theme page and content layers. Their dark counterparts are separate opaque green-neutral surfaces, rather than a tint or inversion of white.
+- **Reading forest** (`on-surface` / `on-background`) and **Supporting gray-green** (`on-surface-variant`): primary and secondary text.
+- **Quiet containers** (`surface-container-lowest` through `surface-container-highest`, plus `surface-variant`): the theme's tonal hierarchy for Material surfaces.
+- **Control outline** (`outline`) and **Quiet boundary** (`outline-variant`): outlined controls and content dividers.
+- **Error red** (`error` and `error-container`, with their foregrounds and dark counterparts): errors, paired with explicit explanatory text. A successful response and an unknown result remain different states regardless of visual emphasis.
+
+### Named Rules
+
+**The Paired Roles Rule.** Use each semantic container with its matching foreground; fixed brand surfaces keep their explicit brand foregrounds in both themes.
+
+**The Meaning Before Color Rule.** Preserve labels, currency, amounts and actual operation state; green is never proof that a bank operation completed.
+
+### Website roles
+
+Cobalt is the web primary action and current-language state; its darker hover is a separate observed state. Forest anchors brand context and the credential/experimental-edition sections, with fresh lime actions and white text. Mint supports receipt, summary and secondary-hover surfaces. Canvas white, reading ink, supporting ink, muted text and quiet boundaries keep the page readable around media. The sweep green belongs to the signature device composition; it does not indicate banking success. Journey icon wells have distinct green, blue, purple and amber treatments in the implementation, but the text names carry their meaning.
+
+**The Surface Namespace Rule.** Use `web-` roles for website extensions and the native semantic pairs for Android; matching brand hues do not make their platform typography, spacing or controls interchangeable.
+
+## Typography
+
+**Display Font:** Android `FontFamily.SansSerif`.
+**Body Font:** Android `FontFamily.SansSerif`.
+**Label Font:** The same native family; no separate display or monospace asset is bundled.
+
+**Character:** A single native sans-serif hierarchy keeps forms, balances and documents familiar on Android. Every explicitly configured role enables tabular numerals (`tnum`). Font sizes and line heights are native `sp`; spacing and shapes are `dp`. These frontmatter units describe Compose rather than CSS. Native font choice is intentional for this Android surface.
+
+### Hierarchy
+
+- **Display:** `display-small` is the largest configured role; the frontmatter preserves its real size, weight and line height without requiring its use on every screen.
+- **Headline:** `headline-large` leads live account balances; `headline-medium` leads quoted amounts and signed-out welcome copy. The compact headline ramp is recorded in frontmatter; `headline-small` remains a configured smaller headline role without prescribing a new use.
+- **Title:** `title-large` labels review sections, login and the complete financial total; `title-medium` carries task-bar titles, the brand mark, accounts and reference values; `title-small` identifies compact movement rows.
+- **Body:** `body-large` carries detail values and readable bank messages; `body-medium` carries regular descriptions and form context; `body-small` carries supporting and privacy text.
+- **Label:** `label-large` carries action labels and summary captions; `label-medium` carries compact metadata; `label-small` carries navigation and status labels. These are functional labels, not decorative eyebrows.
+
+### Named Rules
+
+**The Complete Money Rule.** Keep a financial total's currency and complete value visible as text grows; `MoneySummary` uses a vertical label/value arrangement without a one-line ellipsis.
+
+### Website hierarchy
+
+The website uses the self-hosted Murecho variable family for Latin and extended Latin, followed by self-hosted Noto Sans for Cyrillic and a generic sans-serif fallback. Every web role inherits this stack; `font-synthesis: none` avoids fabricated styles. The web headline and title use their own 750 weights; the hero overrides the base heading weight to 700. Body copy is limited to 72 characters, with a shorter 29-character lead measure. Metadata uses tabular numerals.
+
+The frontmatter records the desktop web ramp. At widths up to 1280 px the hero heading is 4.9 vw, and up to 1100 px it is 5 vw; at 760 px and below it becomes `clamp(42px, 8.4vw, 60px)`. The phone lead is 19 px, reducing to 18 px at 360 px. Journey titles and supporting text also have explicit responsive sizes; these website adjustments do not alter Android font scaling.
+
+## Layout
+
+Phone layouts keep a single reading order with scrolling and keyboard insets. `Page` uses a full-width compact forest `TaskHeader` followed by centered content within a maximum width of 720 dp. Its content uses horizontal 16 dp / vertical 14 dp padding and 12 dp between sections. A separate `sectionTitle` keeps the task category in the bar and the specific review title in the content. The live banking list is also centered within 720 dp, with horizontal 16 dp / vertical 12 dp content padding and 12 dp between items. These are content bounds inside the native window, not a fixed-size phone canvas.
+
+The credential dialog is a full-height, square-edged forest surface centered within a maximum width of 560 dp. It keeps 24 dp content padding, vertical scrolling and keyboard insets; cancel, centered identity, login title, fields, remember-access explanation and bright CTA form one integrated composition. It remains a secure dialog over the existing banking composition. The task bar has a minimum height of 56 dp and horizontal 8 dp row padding; it spans the window independently of the narrower content.
+
+On authenticated live home, a 210 dp forest backdrop continues below the brand navigation. The account heading and compact theme-surface cards precede four equally weighted icon shortcuts: Transfer, Pay, Beneficiaries and More. Passive token status follows the shortcuts, then successful optional card data where available. Account-specific history remains an explicit action; no fictional greeting or unrequested ledger is added to fill space. A fixed-height backdrop is context, not a crop for the growing account content.
+
+At window widths of at least 600 dp, the demo's main navigation becomes a start-side rail; smaller windows use a bottom bar. Its visible tabs remain Home, Movements and More, with Transfer and Payments entered through the existing task actions. All five destination routes remain available. Live navigation retains its separate back/refresh/privacy/overflow bar and existing task entry points.
+
+`SignedOutHomeRegions` still measures natural region heights: welcome at the top, entry actions near the viewport center and supporting text at the bottom, separated by at least 24 dp. The regions now share the forest signed-out background. Overflow grows and scrolls without shrinking text. Horizontal filters scroll where already implemented, and payment categories and document actions use wrapping rows.
+
+The statement list retains its available-width layout with 16 dp content padding and a compact task bar; PDF-icon period rows lead the selection/save explanation and bulk-save action. Refresh and selection controls remain above the rows. The demo dashboard keeps its own full-width scrolling layout. The 720 dp bound describes shared task content and the live banking list, not every distinct screen.
+
+### Website layout
+
+The web container is centered within 1536 px with the frontmatter's desktop gutter. At 760 px and below the gutter becomes the phone role, then 16 px at 360 px. The desktop showcase combines a 29% copy column and 71% media area; its six real screen buttons form a layered fan. Intermediate layouts use 30/70 and 33/67 proportions. At 760 px the text precedes a horizontally scrollable, snapping screen gallery, with 180 px screens and a 200 px home screen. This signature composition belongs to the showcase, rather than every future web page.
+
+Five journey links use equal desktop columns and become full-width rows on phones. Desktop cards have 56 px icon wells, 22 px titles and full, unclamped 15 px supporting copy. The concise localized `loginCard`, `paymentsCard`, `transfersCard`, `receiptsCard` and `statementsCard` fields supply that navigation copy, separately from the longer preview summaries. Phone rows retain the title-only treatment. Current video previews use three columns, two at 1100 px and one at 760 px. Paired receipt, SMS, edition and installation regions also stack on phones. Desktop sections use the section spacing role; phone sections use the smaller counterpart. Long archive chapter navigation changes from a sticky side list to a horizontally scrollable two-row selector on phones. Reading order, seven language routes and explicit download edition choice survive those changes.
+
+## Elevation & Depth
+
+Tonal surfaces, spacing and quiet outlines carry most of the hierarchy. The demo bottom navigation explicitly uses zero tonal elevation. Buttons, chips, outlined fields and dialogs retain Material 3's native state and elevation behavior; no custom CSS shadow, hard offset shadow or decorative card relief is part of the Android system. The sidecar's browser samples only illustrate these native roles and are not runtime Android components.
+
+### Named Rules
+
+**The Tonal Grouping Rule.** Group account and review information with the existing surface/container roles and spacing before adding extra depth.
+
+### Website depth and motion
+
+The web expression uses soft, translucent offset shadows to lift device screenshots and the central play affordance, while journey and edition containers use quiet one-pixel borders. Device-frame shadow is `2px 10px 15px #061f2440`; the receipt image uses `3px 12px 28px #073c2d22`; the play affordance uses `2px 8px 24px #072d2433`. These soft web shadows are distinct from the flat native presentation.
+
+Buttons and journey links lift slightly on hover with 0.2 s transitions; device frames use a 0.3 s `cubic-bezier(.16,1,.3,1)` transition. Above 1100 px the fan arrives over 0.8 s using that curve. Reduced-motion preference disables animations, transitions and smooth scrolling while leaving the complete page visible. Keyboard focus is an explicit three-pixel cobalt outline, offset five pixels; media preview focus moves the outline inside the image.
+
+## Shapes
+
+The theme defines gently rounded `extra-small`, `small`, `medium`, `large` and `extra-large` corners. Live account/review cards, shared large task buttons, info banners, totals and reference panels now use the medium shape. Credential fields, the credential CTA and quick-action/party icon wells use the small shape. The full-height credential surface and full-width task bar are square-edged; the signed-out welcome and demo wallet retain the large shape.
+
+Screen-specific shapes remain explicit where still used: searchable account fields use `field`, optional-note and several secondary actions use `action`, and existing demo/detail cards can retain `card`. Default Material buttons and navigation indicators are capsule-shaped; `LargeButton` is a rounded rectangle. Circular privacy controls and the split transfer/scan control retain their existing silhouettes.
+
+### Website shapes
+
+Web controls use the control corner role; media shells, journey cards, edition choices and dialogs share the container role. Compact screenshot buttons and language pills use the compact role, while small tags use the tag role. Desktop screenshot frames use the phone role with inset image corners; responsive frames adapt to 23 px at intermediate widths and 25 px on phones. The cobalt sweep is a broad asymmetric ribbon: the frontmatter records its desktop height and elliptical corner geometry; it sits at bottom −4 px without rotation. At 760 px and below it retains its separate 90 px height, bottom 18 px, `rotate(-4deg)` transform and `40% 30%` corners. The green sweep retains its own curved silhouette. Both support the fan without clipping its accessible buttons. These are CSS pixel shapes, separate from Compose dp tokens.
+
+## Components
+
+### Buttons
+
+Clear native actions use Material enabled, disabled, pressed, focus and loading states. Default filled buttons use `primary` with `on-primary`; outlined and text variants use the primary foreground. The shared `LargeButton` uses the medium shape, at least 56 dp height and horizontal 20 dp / vertical 16 dp content padding. Loading replaces no consent step: it adds an 18 dp progress indicator and disables resubmission while busy.
+
+The credential CTA uses fresh green with forest text, the small shape, at least 48 dp height and 18 dp content padding. Its disabled state retains the explicit subdued accent fill and disabled action. Secondary controls keep their existing native outlines and shape variants. `TransferActionButton` is one grouped surface with separately accessible transfer and scan buttons: a minimum 54 dp main action and a 60 dp scan segment. Each action retains its own callback and accessible label. Android interaction feedback supplies states; browser hover treatments in the sidecar are illustrative analogues only.
+
+### Chips
+
+Currency and movement filters use Material `FilterChip`; selected chips use the theme's secondary container/foreground roles and native selection indication. The selected navigation indicator instead uses the primary container pair. Keep currency codes legible and separate DOP from USD; selection never converts money.
+
+### Cards / Containers
+
+Live account cards use theme surfaces, medium corners, 14 dp padding, a 32 dp account-icon well, masked account data and a leading reading-foreground balance. Their history action is a compact text button. The four shortcuts below use 44 dp mint icon wells, a minimum 64 dp action region and label-small text. Token status remains a passive notice after those shortcuts; it does not generate a token or start enrollment.
+
+Review cards use theme surfaces, medium corners and 12 dp padding. `ReviewParty` pairs a 32 dp mint icon well with a vertical label/value group; `ReviewLine` gives the label and complete value equal-width columns with wrapping. `MoneySummary` uses the primary-container pair, 12 dp padding and title-large text for its complete vertical label/value total. `WalletCard` retains forest DOP and tertiary USD demo treatments with explicit currency labels. Ordinary messages/errors keep semantic surfaces and explanatory text; info banners now use 12 dp padding.
+
+### Inputs / Fields
+
+Outlined Material controls keep persistent labels, native keyboard/cursor/focus behavior, validation text and enabled/disabled states. Credential fields are filled theme surfaces inside forest context, use the small shape, forest/reading text and white labels; their focused outline is fresh green. Native system-dark surfaces remain authoritative in dark mode. Searchable account fields retain the field shape; notes use the action shape and their multiline allowance. Other focus states use primary and errors use semantic error roles. Search edits still clear the selected identity until an actual result is chosen. Password visibility stays explicit and separately labeled.
+
+### Navigation
+
+The demo uses a theme-surface bottom bar or rail, native Material icons, label-small text, a mint selected indicator and muted unselected icons/text. Live top navigation uses fixed forest/white context with the bank-building identity. `TaskHeader` uses a compact title-medium task label and an existing back action with icon and label. Header titles may wrap with enlarged text; the bar has a minimum height rather than a clipped fixed height. `ForestStatusBar` scopes light status-bar icons to `TaskHeader`, the live banking top bar and the credential dialog in either system theme, then restores the previous status-icon mode when that scope exits. It does not change navigation-bar icons: `SantaCruzTheme` retains theme-dependent navigation icons and the default status-icon mode outside those scopes. Back actions, account/history entry points, hidden navigation during review/receipts and mode boundaries retain their existing handlers and transitions.
+
+### Financial Review and Documents
+
+Reviews keep destination/source icon rows, the bank quote, compact commission/tax rows, total debit, consent explanation and explicit send in reading order. Optional details retain disclosure state; essential debit and consent remain visible. A challenge continues the existing operation.
+
+A completed bank response with a valid reference uses one mint check/reference panel, followed by the explicit instruction to verify movements and the receipt PDF. The panel records the bank reference; it does not assert settlement. Missing/invalid references retain their error branch and unknown outcomes keep their distinct protections. Receipt PDFs keep the qualification before the factual fields, native sans-serif selectable text and wrapping/page breaks for long bank/user values. Save, share and print remain explicit, session-validated actions; preview page/zoom controls stay outside the bitmap. Their current receipt control group precedes the preview. Privacy masking does not rewrite an exported bank document.
+
+Statements use a compact forest task bar and a concise account/currency line. The lazy list presents bank-offered periods as PDF-icon rows with separate native checkboxes; privacy/help and the bulk-save action follow those rows. Refresh and select-all remain above. Opened PDFs keep page/zoom/save/share controls outside the scrollable bitmap. Android document pickers, Sharesheet, biometric prompts and token consent remain native platform/service boundaries.
+
+### Website controls and media
+
+Primary web actions pair cobalt and white; the outlined secondary action pairs white and forest. Download emphasis on forest uses lime and forest. Hover, visible focus and native link/button semantics remain part of the control rather than decorative-only affordances. Seven language links preserve the active route and chapter fragment; the current language has a cobalt fill and `aria-current`.
+
+Screenshot buttons open a native modal dialog, carry localized image labels and return focus to the opener when closed. Escape and the explicit close button retain native dialog behavior. Inline SVGs supply the current journey and primary-action icons. The archive's existing play/arrow glyphs are legacy implementation details, not an icon system to extend.
+
+Video posters are real captures. MP4 sources and all seven caption tracks remain in inert templates until activation; the page loads no background player. Activation focuses the native controlled video, applies the selected playback speed and pauses every other active video. Chapter changes pause hidden videos. Native controls retain loading, error and retry behavior; poster links retain a direct MP4 fallback. Summary captions on the six current silent previews are explicitly labeled as summaries, rather than word-for-word narration. Their durations round to 9–38 seconds. The earlier archive retains 14 paced videos, 98 localized narrated variants and 98 caption tracks, rather than being relabeled as the current development UI.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** use the configured Material semantic role pairs in both light and dark themes.
+- **Do** keep complete financial totals and explicit consent readable at enlarged text sizes.
+- **Do** retain 720 dp bounds for shared task pages and the live account list, and the 560 dp login bound.
+- **Do** use native fonts, one Material icon system and existing accessible action/state semantics.
+- **Do** preserve bank/user text, all seven offline languages and explicit financial outcome meaning.
+- **Do** retain Android prompts, document flows and all banking requirements below when extending this visual system.
+
+- **Do** use namespaced website tokens, self-hosted script coverage and real fictional native captures with durable provenance.
+- **Do** keep video activation, native captions, speed selection, one-player behavior, keyboard focus and modal focus return accessible.
+- **Do** preserve the website's independence, development-preview, archive, edition and privacy qualifications alongside the imagery.
+
+### Don't:
+
+- **Don't** infer successful money movement from green styling, a challenge response or a loading transition.
+- **Don't** replace currency labels, balances, commission, tax or consent with decorative account-card graphics.
+- **Don't** truncate a total or scale down text to force an enlarged-text viewport to fit.
+- **Don't** turn the classic reference's generated greeting, history, “M” mark or settlement wording into product facts; adapt its composition using actual data, the bank-building identity and truthful outcome qualifications.
+- **Don't** treat missing optional card reads as a reason to add a placeholder or retry notice contrary to the retained requirement.
+- **Don't** persist, log or export private banking data beyond the explicitly authorized boundaries below.
+
+- **Don't** present development APK captures as release 1.13.0 evidence or infer live-bank compatibility or settlement from a preview.
+
+## Retained Banking and Integration Requirements
+
+The following incumbent requirements are preserved from the previous DESIGN.md. Only the former visual direction sentence has been superseded by the native system above, and headings have been nested here. Versioned historical rules remain alongside their explicit supersessions; the publishing-preparation section continues to supersede SMS inbox reading/automatic submission and the expired certificate exception. The older five-destination statement refers to available routes; the current visible demo navigation is described above. No protocol, security, integration, consent, copy or financial behavior rule is relaxed by this visual merge.
+
+### Objective
 
 Build an independent native Android client with compatible bank API behavior, without using original-app code, libraries or images as application or test inputs. Extracted credentials are excluded except for the explicit, isolated experimental sideload exception described below. Historical protocol research remains archival; it is not a build dependency. Native Kotlin + Jetpack Compose, seven-language offline UI with Spanish fallback, Dominican context, DOP and USD handled separately. Debug and Play-release live access require credentials independently issued by the bank for this client. The explicitly authorized experimental `live` sideload distribution is a separate exception: it stages the retained original shared configuration privately, without original code/assets or any proof of bank authorization or compatibility. The `demo` distribution contains no integration configuration or Internet permission; see [DISTRIBUTION.md](DISTRIBUTION.md). This is not an official bank release.
 
-## Product direction
+### Product direction
 
-Calm premium banking: warm ivory background, deep forest/teal surfaces, lime accent, generous spacing, clear hierarchy, restrained motion. Readable account balances, masked numbers, visible loading/error states, accessible controls, phone-first layouts, keyboard-safe forms. Five navigation destinations: Inicio, Movimientos, Transferir, Pagos, Más. Typography uses native fonts; icons follow one Material system.
+The visual presentation is defined by the native system above. Readable account balances, masked numbers, visible loading/error states, accessible controls, phone-first layouts, keyboard-safe forms. Five navigation destinations: Inicio, Movimientos, Transferir, Pagos, Más. Typography uses native fonts; icons follow one Material system.
 
-## Trust and data modes
+### Trust and data modes
 
 User selected Android and requires live support for their own personal account. Initial screen explicitly separates real-bank access from a local demonstration with fictitious data. Never request real bank credentials in demonstration mode. Show a persistent concise “Modo de prueba” label there. Demo monetary actions affect only local sample state. Demo confirmation and receipt state that no real money moved. Test authorization code is explicitly shown as `123456` only in demo. Real integration remains a separate adapter and cannot silently fall back to demo state. The current owner requirement forbids original-app code, libraries and images as application or test inputs. Extracted credentials remain excluded except for the explicitly authorized experimental sideload build described in DISTRIBUTION.md. Keep wire-compatible native implementations and independently supplied bank-issued client credentials; historical research is archival only. The build ignores legacy asset directories, and credentials stay excluded from Git, reports and tool output. Debug and Play-release setup remains unavailable until bank-issued replacement credentials are supplied; the isolated live sideload configuration does not establish authorization or compatibility. Personal credentials and tokens are never logged. The owner requested remembered username/password and automatic biometric login by default. Remembering defaults on when no access is saved and strong biometrics are available; the owner can uncheck it. Approval of the system biometric prompt is still required before encrypted storage. With remembering disabled or biometrics unavailable, credentials remain memory-only. Only the username/password approved through that biometric prompt may persist as an AES-GCM encrypted blob, using an Android Keystore key with strong biometric authentication required for every cryptographic use and invalidation on biometric enrollment changes. Generated OTPs and bank session tokens never persist. The owner’s subsequent native Token BSC request separately authorizes encrypted persistence of the generation seed and enrollment state, subject to explicit activation/storage consent as described below. A successful biometric unlock submits a normal bank login; cancellation or unavailable biometrics leaves manual login, and the owner can delete the saved blob/key. Bank authentication remains separate from local biometric unlock. Preserve bank authentication/device/CAPTCHA/OTP checks; no bypass. No probes of private user data or financial writes to the bank during research/testing.
 
-## Core workflows
+### Core workflows
 
 - Welcome and entry into demo, logout/reset with confirmation.
 - Dashboard showing DOP and USD accounts, privacy toggle, quick actions, recent movements, credit card summary.
@@ -24,7 +566,7 @@ User selected Android and requires live support for their own personal account. 
 - Profile, security information, registered demo devices, help, official-bank contact/location links.
 - Persistence across process restarts; deterministic reset.
 
-## Domain contract
+### Domain contract
 
 Pure Kotlin package `com.santacruz.modern.data`, kotlinx.serialization; integer minor units only.
 
@@ -57,19 +599,19 @@ All mutations synchronized, validated before commit, persist atomically, and thr
 
 `Persistence { fun read(): String?; fun write(value: String) }`, `MemoryPersistence` for tests. UI worker owns Android SharedPreferences persistence, ViewModel, MainActivity and ui package. Root owns network client, API transport tests, instrumentation QA and final live integration. Domain worker owns repository/models/tests. Setup worker owns Gradle/manifests/resources/scripts. Research workers own research outputs.
 
-## Verification
+### Verification
 
 Live core extensions: real same-bank/other-bank recipient validation and reviewed add/delete, combined question/token authentication, balance privacy, account-number disclosure/copy, loaded-history search/direction filters and CSV attachments. Bank data stays in memory except explicit user exports; export provider exposes only its private cache directory. Beneficiary administrative writes use a separate opaque uncertainty marker so their reconciliation cannot clear money protections. Unsupported protocol branches remain visible and documented until proven.
 
 APK provenance/hash and static-analysis findings, source-linked workflow inventory, domain unit tests for money and persistence invariants, debug APK assembly, emulator installation/launch, representative flows and screenshots, state persistence, errors and accessibility/keyboard checks. Deliver source, installable APK, screenshots, and research. Report unverified live banking integration explicitly.
 
-## Searchable account and recipient choices
+### Searchable account and recipient choices
 
 Transfer/payment origins and destinations use editable dropdowns. Own choices show a short account type, the final four to six digits, currency and bank-reported available money; summary balances may supplement a choice only on a unique full-account-number and currency match. Balance privacy also hides picker balances. Recipient choices prefer the holder name and include bank when available, masked number and currency. Search includes aliases, full account digits and currency codes, ignores case/accents and requires every search term to match. Editing clears the selected identity until an actual result is chosen.
 
 Own, same-bank and other-bank eligible transfer contexts preload in memory after account loading. A session-scoped cache shares each pending read with its picker; no modal appears for preloading or merely entering a transfer form. Opening a pending picker shows the existing bank loading modal, then opens the results. Failures remain retryable through an explicit picker action. Account refreshes and beneficiary-management exits invalidate cached contexts, and session closure cancels and clears all reads. Raw bank payer/payee records remain the service's authoritative selection and preflight inputs. No preload performs validation, sends authorization codes or submits money/administrative writes.
 
-## Account-linked cards — 1.5.0
+### Account-linked cards — 1.5.0
 
 Live product/card metadata stays in memory beside the compatible persisted `Account` contract. Catalogues load once per session; failed card sources do not remove usable accounts. Home previews and `+N` have independent 48 dp tap targets, and details return to their actual entry screen. Unlinked cards remain in a compact separate group. Explicit bank identifiers establish relationships and deduplication; masked digits, names and currencies never do.
 
@@ -77,15 +619,15 @@ Credit products retain their identity and debt/credit labels. Card payments matc
 
 Verified scalar Visa usage controls show old/new settings and consequences before confirmation, preserve supported bank challenge data and require read-back before confirming completion. Card uncertainty has its own durable opaque `cards` guard and no automatic write retry. Logout invalidates card caches and pending memory state while keeping unresolved markers. Unproven issuance activation, classic blocking, loss/theft, travel, statements, debit management and nested controls use explicit official-channel handoffs. Full reveal/CVV/wallet enrollment remain outside this release. Exact source evidence and limitations are in `research/API-CARDS.md`.
 
-### Card read presentation — 1.5.1
+#### Card read presentation — 1.5.1
 
 The owner's follow-up overrides the earlier visible card-loading/retry feedback requirement: optional catalogue, detail and usage-settings reads run in independent background jobs. Their failures remain silent, and unsuccessful/missing card data produces no widget, panel, placeholder or retry notice. Only successful catalogue records with masked details are displayed; product-only summaries do not create extra card previews. Missing detail fields are omitted. Account reads complete independently. Explicit account refresh restarts the background catalogue read. Generation checks and cancellation prevent responses from updating a departed card screen or logged-out session. Bank session invalidation still clears private state; explicit card changes retain their existing confirmation and uncertainty protections.
 
-### QR entry and sharing — 1.5.2
+#### QR entry and sharing — 1.5.2
 
 Entering recipient scanning starts the existing native scanner exactly once without an intermediate camera-button tap. Cancellation and preparation failure retain manual input/retry, while leaving cancels pending scanner callbacks. Scanned values remain untrusted recipient drafts until explicit review/continuation and bank beneficiary validation. The receiving screen puts the QR first below compact navigation, then account/currency and the share action; holder editing is optional below the action. The original QR payload, private temporary PNG export and read-only FileProvider grant remain unchanged.
 
-### Automatic current-step SMS verification — 1.6.0
+#### Automatic current-step SMS verification — 1.6.0
 
 The owner requested a code-free path when SMS access is enabled. All live challenge surfaces use one always-mounted coordinator: login/device validation, transfer/payment, beneficiaries and card changes. Supported bank delivery choices are remembered as SMS/email only, without contacts or bank identifiers. Each current challenge has an opaque local episode key that survives delivery-ID changes but changes on an actual renewed challenge. Delivery happens at most once automatically per episode and uses fresh bank eligibility. With no delivery choice offered, the coordinator can passively await a recent SMS for a supported OTP challenge; it never invents a delivery request.
 
@@ -93,17 +635,17 @@ The reader accepts only recent unambiguous bank-marked messages for the current 
 
 Combined question/token flows keep the question manual and require explicit question completion before using a received SMS. Contracts, unsupported mechanisms/contact-selection protocols, original transaction review/confirmation and independent money/beneficiary/cards guards remain enforced. The actual bank response determines completion; automatic SMS verification never creates a fresh operation. Terms version 2026-10-14.3 and SMS settings describe this behavior. No message bodies, codes or challenge data persist or enter logs.
 
-### Requested certificate expiration exception — 1.6.2
+#### Requested certificate expiration exception — 1.6.2
 
 The owner explicitly requested ignoring the bank's certificate error after its certificate expired. Only the observed leaf certificate's full SHA-256 fingerprint may use a seven-day expiration grace period, ending October 21, 2026 at 23:59:59 UTC. Platform trust runs first, so a normally trusted renewal works without the exception. Fallback handles expiration or Android generic path/anchor failures only when that exact leaf is expired within the grace window. Explicit revocation and other specific validation failures are rejected. It verifies the complete certificate path against platform roots at the moment before leaf expiry, checks issuer/root validity at the current time and checks TLS server/key usage. Other trust failures and certificates are rejected. The existing fixed HTTPS bank origin and platform hostname verification remain enforced; no process-wide TLS defaults are changed. This validation happens within the original TLS handshake and does not resend HTTP requests, authentication or financial submissions.
 
-### Language and presentation
+#### Language and presentation
 
 AppCompat 1.7.1 owns persistent app locales, including Android 13+ synchronization. The manifest declares exactly es/en/de/fr/ru/uk and handles locale/layout-direction changes in place. An Activity-based context wrapper selects the first supported system preference (Spanish fallback), preserves regional formatting, and refreshes resources without replacing Compose state or effect keys. Configuration callbacks and picker changes invalidate presentation explicitly; the stable context preserves biometric hosts and coroutine/session lifetimes.
 
 App-authored UI uses string/plural resource keys with unformatted arguments; bank and user text remains verbatim. Resolve text only at display, biometric-prompt, clipboard and sharing boundaries. Never interpolate keyed messages into Kotlin Strings or use their diagnostic `toString()` as visible text. Monetary presentation formats BigDecimal/integer minor units without converting to floating point. Protocol identifiers, server language, QR data and CSV values never use display localization. Legacy fictional journal descriptions have an explicit demo-only presentation mapping; saved records and exported data keep their original values.
 
-### Native Token BSC — 1.8.0
+#### Native Token BSC — 1.8.0
 
 The owner explicitly requested the official client’s activation, generation and
 transaction-authorization behavior inside this app. Native token management is a
@@ -149,7 +691,7 @@ polling runs, at most twelve ten-second intervals, and failures or terminal stat
 stop it. No live account or enrollment is exercised in development tests. The known
 original QR-import alternative and enterprise token variants are not implemented.
 
-### Native statements and PDF downloads — 1.9.0
+#### Native statements and PDF downloads — 1.9.0
 
 Statement access is read-only and starts from a bank-confirmed product, including
 verified debit/credit card relationships. Only SAVINGS, CHECKING and CREDITCARD
@@ -191,7 +733,7 @@ PDF sharing supplies an Android FileProvider display name in the form
 of the bank-provided period determines year and month. Unique backing files
 remain isolated and retain the existing one-day cleanup.
 
-### Explicit statement saving and payment-request QR — 1.10.0
+#### Explicit statement saving and payment-request QR — 1.10.0
 
 Single PDF saving uses ACTION_CREATE_DOCUMENT; bulk saving uses one
 ACTION_OPEN_DOCUMENT_TREE result for the checked bank-offered periods. No broad
@@ -214,7 +756,7 @@ share text and encoded QR carry the same values. Mode switching excludes payment
 fields from account-details exports.
 
 
-## Publishing preparation (1.11.0)
+### Publishing preparation (1.11.0)
 
 This version supersedes historical SMS inbox reading, automatic SMS submission
 and the seven-day certificate exception. There are no SMS permissions or inbox

@@ -50,7 +50,7 @@ fun LiveCardsPanel(cards: List<LiveCard>, onCard: (LiveCard) -> Unit, title: Cha
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             cards.forEach { card ->
                 Card(onClick = { onCard(card) }, modifier = Modifier.width(240.dp).heightIn(min = 48.dp).testTag(cardWidgetTag(card.identity)),
-                    shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Forest)) {
+                    shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = BrandSurface)) {
                     CardArtwork(card)
                 }
             }
@@ -73,10 +73,10 @@ fun LiveOtherCards(cards: List<LiveCard>, onCard: (LiveCard) -> Unit) {
 @Composable
 private fun CardArtwork(card: LiveCard) {
     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LocalizedText(card.brand, color = Lime, style = MaterialTheme.typography.titleLarge)
+        LocalizedText(card.brand, color = BrandAccent, style = MaterialTheme.typography.titleLarge)
         LocalizedText(card.typeLabel, color = Color.White, style = MaterialTheme.typography.labelMedium)
         LocalizedText(card.maskedNumber, color = Color.White, style = MaterialTheme.typography.headlineSmall)
-        LocalizedText(card.status, color = Lime, style = MaterialTheme.typography.bodyMedium)
+        LocalizedText(card.status, color = BrandAccent, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -85,14 +85,14 @@ fun LiveCardDetails(card: LiveCard, products: List<LiveAccountProduct>, hidden: 
     onPay: () -> Unit, onHistory: () -> Unit, onManage: () -> Unit, onStatements: ((LiveAccountProduct) -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().testTag("live-card-details"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         LocalizedText(message(R.string.msg_your_card), style = MaterialTheme.typography.headlineMedium)
-        Surface(shape = RoundedCornerShape(24.dp), color = Forest) { CardArtwork(card) }
+        Surface(shape = RoundedCornerShape(24.dp), color = BrandSurface) { CardArtwork(card) }
         CardBankDetails(card)
         val linked = card.linkedProducts(products)
         LocalizedText(message(R.string.msg_linked_account), style = MaterialTheme.typography.labelLarge, color = Muted)
         if (linked.isEmpty()) LocalizedText(message(R.string.msg_the_bank_did_not_confirm_a_linked_account))
         linked.forEach { LocalizedText(joinedText(accountDisplayName(it.account), " · •••• ${it.account.number.takeLast(4)} · ${it.account.currency}")) }
         if (card.type == LiveCardType.CREDIT) card.balances.filter { it.debtMinor != null || it.availableMinor != null || it.minimumMinor != null || it.dueDate != null }.forEach { balance ->
-            Surface(shape = RoundedCornerShape(20.dp), color = Color.White) {
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth().padding(18.dp)) {
                     LocalizedText(balance.currency.name, style = MaterialTheme.typography.titleMedium)
                     fun money(value: Long?) = if (value == null) message(R.string.msg_not_reported) else if (hidden) "••••••" else Money.format(value, balance.currency)

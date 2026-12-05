@@ -1,0 +1,77 @@
+{"type":"configuration","chapter":"history","language":"es","preferredMedium":"SMS","smsAssistanceEnabled":true,"storyboardRevision":7,"scriptSha256":"abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708","recordingMode":"recording","epochMs":1796481164538}
+{"type":"scene-start","preferredMedium":"SMS","epochMs":1796481166470}
+{"type":"screenshot","file":"screen-000.png","epochMs":1796481166567}
+{"type":"hold","cue":"opening","durationMs":5000,"epochMs":1796481166567}
+{"type":"screenshot","file":"screen-001.png","epochMs":1796481171627}
+{"type":"semantic-scroll","action":"live-account-history-00123456","epochMs":1796481171631}
+{"type":"tap","action":"live-account-history-00123456","x":540,"y":785.5,"epochMs":1796481173139}
+{"type":"screenshot","file":"screen-002.png","epochMs":1796481173358}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481173359}
+{"type":"screenshot","file":"screen-003.png","epochMs":1796481176914}
+{"type":"semantic-scroll","action":"2 visibles · 2 cargados de 5","epochMs":1796481176918}
+{"type":"screenshot","file":"screen-004.png","epochMs":1796481176973}
+{"type":"hold","cue":"history-loaded-partial","durationMs":8000,"epochMs":1796481176974}
+{"type":"screenshot","file":"screen-005.png","epochMs":1796481185025}
+{"type":"semantic-scroll","action":"live-account-reveal","epochMs":1796481185028}
+{"type":"tap","action":"live-account-reveal","x":812,"y":850,"epochMs":1796481186534}
+{"type":"screenshot","file":"screen-006.png","epochMs":1796481186724}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481186724}
+{"type":"screenshot","file":"screen-007.png","epochMs":1796481190289}
+{"type":"screenshot","file":"screen-008.png","epochMs":1796481190344}
+{"type":"hold","cue":"history-account-identity","durationMs":4000,"epochMs":1796481190345}
+{"type":"screenshot","file":"screen-009.png","epochMs":1796481194398}
+{"type":"tap","action":"live-account-reveal","x":812,"y":850,"epochMs":1796481195902}
+{"type":"screenshot","file":"screen-010.png","epochMs":1796481196050}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481196051}
+{"type":"screenshot","file":"screen-011.png","epochMs":1796481199616}
+{"type":"semantic-scroll","action":"live-history-search","epochMs":1796481199619}
+{"type":"typing","characters":6,"action":"live-history-search","replacement":false,"epochMs":1796481201120}
+{"type":"screenshot","file":"screen-012.png","epochMs":1796481202517}
+{"type":"hold","cue":"read","durationMs":2000,"epochMs":1796481202517}
+{"type":"screenshot","file":"screen-013.png","epochMs":1796481204573}
+{"type":"semantic-scroll","action":"1 visible · 2 cargados de 5","epochMs":1796481204902}
+{"type":"screenshot","file":"screen-014.png","epochMs":1796481204956}
+{"type":"hold","cue":"history-search-results","durationMs":4000,"epochMs":1796481204957}
+{"type":"screenshot","file":"screen-015.png","epochMs":1796481209009}
+{"type":"semantic-scroll","action":"live-history-IN","epochMs":1796481209010}
+{"type":"tap","action":"live-history-IN","x":359,"y":1202,"epochMs":1796481210514}
+{"type":"screenshot","file":"screen-016.png","epochMs":1796481210672}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481210672}
+{"type":"screenshot","file":"screen-017.png","epochMs":1796481214232}
+{"type":"semantic-scroll","action":"0 visibles · 2 cargados de 5","epochMs":1796481214234}
+{"type":"semantic-scroll","action":"No hay movimientos que coincidan con estos filtros.","epochMs":1796481214236}
+{"type":"screenshot","file":"screen-018.png","epochMs":1796481214287}
+{"type":"hold","cue":"history-no-matches","durationMs":8000,"epochMs":1796481214287}
+{"type":"screenshot","file":"screen-019.png","epochMs":1796481222338}
+{"type":"semantic-scroll","action":"live-history-OUT","epochMs":1796481222339}
+{"type":"tap","action":"live-history-OUT","x":593.5,"y":1202,"epochMs":1796481223842}
+{"type":"screenshot","file":"screen-020.png","epochMs":1796481223989}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481223989}
+{"type":"screenshot","file":"screen-021.png","epochMs":1796481227546}
+{"type":"semantic-scroll","action":"1 visible · 2 cargados de 5","epochMs":1796481227549}
+{"type":"swipe","action":"swipe","x":540,"y":1720.16,"endX":540,"endY":1047.64,"epochMs":1796481229051}
+{"type":"screenshot","file":"screen-022.png","epochMs":1796481229144}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481229144}
+{"type":"screenshot","file":"screen-023.png","epochMs":1796481232708}
+{"type":"semantic-scroll","action":"Compra ficticia","epochMs":1796481232710}
+{"type":"screenshot","file":"screen-024.png","epochMs":1796481232764}
+{"type":"hold","cue":"history-outgoing-result","durationMs":8000,"epochMs":1796481232764}
+{"type":"screenshot","file":"screen-025.png","epochMs":1796481240825}
+{"type":"tap","action":"Volver","x":84.5,"y":212.5,"epochMs":1796481242329}
+{"type":"screenshot","file":"screen-026.png","epochMs":1796481242486}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481242486}
+{"type":"screenshot","file":"screen-027.png","epochMs":1796481246048}
+{"type":"semantic-scroll","action":"live-history-entry","epochMs":1796481246051}
+{"type":"tap","action":"live-history-entry","x":540,"y":1434.5,"epochMs":1796481247554}
+{"type":"screenshot","file":"screen-028.png","epochMs":1796481247690}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481247690}
+{"type":"screenshot","file":"screen-029.png","epochMs":1796481251247}
+{"type":"semantic-scroll","action":"1 visible · 2 cargados de 5","epochMs":1796481251250}
+{"type":"screenshot","file":"screen-030.png","epochMs":1796481251301}
+{"type":"hold","cue":"history-retained-filters","durationMs":8000,"epochMs":1796481251301}
+{"type":"screenshot","file":"screen-031.png","epochMs":1796481259367}
+{"type":"screenshot","file":"screen-032.png","epochMs":1796481259424}
+{"type":"hold","cue":"read","durationMs":6000,"epochMs":1796481259424}
+{"type":"screenshot","file":"screen-033.png","epochMs":1796481265489}
+{"type":"scene-end","preferredMedium":"SMS","smsAssistanceEnabled":true,"epochMs":1796481265489}
+{"type":"test-finished","passed":true,"test":"com.santacruz.modern.ShowcaseHistoryChapterTest#loadedHistorySearchDirectionAndRetainedFilters","epochMs":1796481265581}

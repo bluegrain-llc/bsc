@@ -1,0 +1,252 @@
+{
+  "chapter": "payments",
+  "scenario": 3,
+  "test": "ShowcaseTaxChapterTest#validateTaxReviewAndReceiveFictionalReference",
+  "language": "es",
+  "passed": true,
+  "emulator": "emulator-5554",
+  "fictional": true,
+  "nativeTapOverlay": true,
+  "inputMarkerVersion": 2,
+  "storyboardRevision": 7,
+  "scriptSha256": "abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708",
+  "runnerVersion": 3,
+  "recordingBudgetSeconds": 165,
+  "recordingMode": "recording",
+  "requiresSmsAutofill": false,
+  "manualBankSmsTyping": false,
+  "source": "scripted isolated debug instrumentation; fake bank transports only",
+  "captureBuildSha256": "ee12a6c35d639a7ec2e594a92d66f7d63e8fcd54810d50e89b1e030ae7d0d71b",
+  "captureTestBuildSha256": "3164f278218b163f7c9a7cc38e04af3b643cc6067c32bb28a67a662bdea58dcd",
+  "recordingStartEpochMs": 1796481962067,
+  "rawDurationSeconds": 95.874122,
+  "errors": [],
+  "smsPreference": "SMS",
+  "smsAssistanceEnabled": true,
+  "smsAutofillEvents": 0,
+  "scheduledHoldMs": 80000,
+  "loginInputEvents": 0,
+  "export": {
+    "type": "brisk silent preview",
+    "source": "media-work/android-classic/payments-03/raw.mp4",
+    "sourceSha256": "77b0075f0133f0d767bccd2ad7712f6589661d004cd531c93b5639a20eeaf4ba",
+    "sourceEventsSha256": "8b1d558fe1ea9eef0eb9fbdf044e34ec56178315ecefac91d485d676b5973c98",
+    "sourceDuration": 95.874122,
+    "duration": 29.867,
+    "sha256": "335a3c58dea037e4bc6900a4a7c94a4b15858c7110fa4ba0fef47e1022504520",
+    "fps": 15,
+    "actionsAtOriginalSpeed": true,
+    "eventAlignmentOffset": 0.0,
+    "timing": "Emulator recording-start epoch; input guards retained",
+    "cuts": [
+      {
+        "start": 0,
+        "end": 2.2,
+        "reason": "Before scene"
+      },
+      {
+        "start": 2.6666666666666665,
+        "end": 6.866666666666666,
+        "reason": "Shortened hold: opening"
+      },
+      {
+        "start": 10.0,
+        "end": 12.266666666666667,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 15.266666666666667,
+        "end": 17.733333333333334,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 20.8,
+        "end": 23.0,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 26.733333333333334,
+        "end": 27.933333333333334,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 29.133333333333333,
+        "end": 33.4,
+        "reason": "Shortened hold: tax-reference"
+      },
+      {
+        "start": 36.46666666666667,
+        "end": 38.733333333333334,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 40.2,
+        "end": 46.6,
+        "reason": "Shortened hold: tax-assessment"
+      },
+      {
+        "start": 49.86666666666667,
+        "end": 56.6,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 58.06666666666667,
+        "end": 66.2,
+        "reason": "Shortened hold: tax-review-consent"
+      },
+      {
+        "start": 67.46666666666667,
+        "end": 72.73333333333333,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 74.33333333333333,
+        "end": 81.06666666666666,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 82.6,
+        "end": 88.93333333333334,
+        "reason": "Shortened hold: tax-receipt"
+      },
+      {
+        "start": 90.0,
+        "end": 95.2,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 95.73333333333333,
+        "end": 95.874122,
+        "reason": "After scene"
+      }
+    ],
+    "inputs": [
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-category-TAX",
+        "epochMs": 1796481969459,
+        "sourceTimeSeconds": 7.392,
+        "timeSeconds": 0.992
+      },
+      {
+        "type": "tap",
+        "action": "live-payment-category-TAX",
+        "x": 719,
+        "y": 375,
+        "epochMs": 1796481970968,
+        "sourceTimeSeconds": 8.901,
+        "timeSeconds": 2.501
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-tax-company",
+        "epochMs": 1796481974740,
+        "sourceTimeSeconds": 12.673,
+        "timeSeconds": 4.006
+      },
+      {
+        "type": "tap",
+        "action": "live-tax-company",
+        "x": 540,
+        "y": 875.5,
+        "epochMs": 1796481976245,
+        "sourceTimeSeconds": 14.178,
+        "timeSeconds": 5.511
+      },
+      {
+        "type": "keyboard-hide",
+        "method": "InputMethodManager",
+        "epochMs": 1796481980162,
+        "sourceTimeSeconds": 18.095,
+        "timeSeconds": 6.962
+      },
+      {
+        "type": "tap",
+        "action": "Autoridad fiscal ficticia DOP",
+        "x": 498,
+        "y": 101.5,
+        "epochMs": 1796481981757,
+        "sourceTimeSeconds": 19.69,
+        "timeSeconds": 8.557
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-tax-reference",
+        "epochMs": 1796481985478,
+        "sourceTimeSeconds": 23.411,
+        "timeSeconds": 10.078
+      },
+      {
+        "type": "typing",
+        "characters": 8,
+        "action": "live-tax-reference",
+        "replacement": false,
+        "epochMs": 1796481986980,
+        "sourceTimeSeconds": 24.913,
+        "timeSeconds": 11.58
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-tax-validate",
+        "epochMs": 1796481995946,
+        "sourceTimeSeconds": 33.879,
+        "timeSeconds": 15.079
+      },
+      {
+        "type": "tap",
+        "action": "live-tax-validate",
+        "x": 540,
+        "y": 1353.5,
+        "epochMs": 1796481997449,
+        "sourceTimeSeconds": 35.382,
+        "timeSeconds": 16.582
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-tax-details",
+        "epochMs": 1796482001168,
+        "sourceTimeSeconds": 39.101,
+        "timeSeconds": 18.034
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-next",
+        "epochMs": 1796482009314,
+        "sourceTimeSeconds": 47.247,
+        "timeSeconds": 19.78
+      },
+      {
+        "type": "tap",
+        "action": "live-payment-next",
+        "x": 540,
+        "y": 2200.5,
+        "epochMs": 1796482010818,
+        "sourceTimeSeconds": 48.751,
+        "timeSeconds": 21.284
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-submit",
+        "epochMs": 1796482019055,
+        "sourceTimeSeconds": 56.988,
+        "timeSeconds": 22.788
+      },
+      {
+        "type": "tap",
+        "action": "live-payment-submit",
+        "x": 540,
+        "y": 2200.5,
+        "epochMs": 1796482035293,
+        "sourceTimeSeconds": 73.226,
+        "timeSeconds": 25.626
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "FICTION-TAX-001",
+        "epochMs": 1796482043557,
+        "sourceTimeSeconds": 81.49,
+        "timeSeconds": 27.157
+      }
+    ]
+  }
+}

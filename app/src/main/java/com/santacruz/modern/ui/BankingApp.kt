@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -90,26 +91,14 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
             }
         },
         bottomBar = {
-            if (state != null && extra == null && vm.pending == null && vm.receipt == null) {
-                NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
-                    val items = listOf(
-                        Triple(Destination.HOME, message(R.string.msg_home), Icons.Default.Home),
-                        Triple(Destination.HISTORY, message(R.string.msg_movements), Icons.Default.ReceiptLong),
-                        Triple(Destination.MORE, message(R.string.msg_more), Icons.Default.GridView),
-                    )
-                    val tags = listOf("nav-home", "nav-history", "nav-more")
-                    items.forEachIndexed { index, (destination, label, icon) ->
-                        NavigationBarItem(selected = vm.destination == destination,
-                            onClick = { vm.destination = destination; vm.clearError() },
-                            icon = { LocalizedIcon(icon, null, modifier = Modifier.size(23.dp)) }, label = { LocalizedText(label, style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.testTag(tags[index]),
-                            colors = NavigationBarItemDefaults.colors(indicatorColor = Lime, selectedIconColor = Forest, selectedTextColor = Forest, unselectedIconColor = Muted, unselectedTextColor = Muted))
-                    }
-                }
-            }
+            if (state != null && extra == null && vm.pending == null && vm.receipt == null &&
+                LocalConfiguration.current.screenWidthDp < 600) DemoNavigation(vm, rail = false)
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Row(Modifier.fillMaxSize().padding(padding)) {
+        if (state != null && extra == null && vm.pending == null && vm.receipt == null &&
+            LocalConfiguration.current.screenWidthDp >= 600) DemoNavigation(vm, rail = true)
+        Box(Modifier.weight(1f).fillMaxHeight()) {
             when {
                 state == null -> Page(message(R.string.msg_retrieve_demo)) {
                     ErrorBanner(vm.startupError ?: message(R.string.msg_test_data_could_not_be_loaded))
@@ -157,6 +146,7 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
                 }
             }
         }
+        }
     }
     if (confirm != null) {
         val reset = confirm == "reset"
@@ -173,20 +163,56 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
 }
 
 @Composable
-fun Page(title: CharSequence, subtitle: CharSequence? = null, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 22.dp, vertical = 15.dp), verticalArrangement = Arrangement.spacedBy(19.dp)) {
-        if (onBack != null) TextButton(onClick = onBack, contentPadding = PaddingValues(0.dp)) {
-            LocalizedIcon(Icons.Default.ArrowBack, null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            LocalizedText(message(R.string.msg_back))
+private fun DemoNavigation(vm: AppViewModel, rail: Boolean) {
+    val items = listOf(
+        Triple(Destination.HOME, message(R.string.msg_home), Icons.Default.Home),
+        Triple(Destination.HISTORY, message(R.string.msg_movements), Icons.Default.ReceiptLong),
+        Triple(Destination.MORE, message(R.string.msg_more), Icons.Default.GridView),
+    )
+    val tags = listOf("nav-home", "nav-history", "nav-more")
+    if (rail) NavigationRail(containerColor = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxHeight()) {
+        items.forEachIndexed { index, (destination, label, icon) ->
+            NavigationRailItem(selected = vm.destination == destination,
+                onClick = { vm.destination = destination; vm.clearError() },
+                icon = { LocalizedIcon(icon, null, Modifier.size(24.dp)) },
+                label = { LocalizedText(label, style = MaterialTheme.typography.labelSmall) },
+                modifier = Modifier.testTag(tags[index]),
+                colors = NavigationRailItemDefaults.colors(indicatorColor = Lime,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = Forest, unselectedIconColor = Muted, unselectedTextColor = Muted))
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            LocalizedText(title, style = MaterialTheme.typography.headlineLarge)
-            if (subtitle != null) LocalizedText(subtitle, style = MaterialTheme.typography.bodyMedium, color = Muted)
+    } else NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+        items.forEachIndexed { index, (destination, label, icon) ->
+            NavigationBarItem(selected = vm.destination == destination,
+                onClick = { vm.destination = destination; vm.clearError() },
+                icon = { LocalizedIcon(icon, null, Modifier.size(24.dp)) },
+                label = { LocalizedText(label, style = MaterialTheme.typography.labelSmall) },
+                modifier = Modifier.testTag(tags[index]),
+                colors = NavigationBarItemDefaults.colors(indicatorColor = Lime,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = Forest, unselectedIconColor = Muted, unselectedTextColor = Muted))
         }
-        content()
-        Spacer(Modifier.height(8.dp))
     }
+}
+
+@Composable
+fun Page(title: CharSequence, subtitle: CharSequence? = null, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier,
+    sectionTitle: CharSequence? = null, content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier = modifier.fillMaxSize(), color = Ivory, contentColor = MaterialTheme.colorScheme.onBackground) {
+    Column(Modifier.fillMaxSize()) {
+        TaskHeader(sectionTitle ?: title, onBack)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 720.dp).fillMaxSize().verticalScroll(rememberScrollState()).imePadding()
+                .padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (sectionTitle != null) LocalizedText(title, style = MaterialTheme.typography.titleLarge)
+                if (subtitle != null) LocalizedText(subtitle, style = MaterialTheme.typography.bodySmall, color = Muted)
+                content()
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+}
 }
 
 @Composable
@@ -197,7 +223,7 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 LocalizedText(message(R.string.msg_hello, state.profile.name.substringBefore(' ')), color = Muted, style = MaterialTheme.typography.bodyLarge)
             }
-            IconButton(onClick = vm::togglePrivacy, modifier = Modifier.clip(CircleShape).background(Color.White).testTag("balance-privacy")) {
+            IconButton(onClick = vm::togglePrivacy, modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surface).testTag("balance-privacy")) {
                 LocalizedIcon(if (vm.balanceHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility, if (vm.balanceHidden) message(R.string.msg_show_balances) else message(R.string.msg_hide_balances), tint = Forest)
             }
         }
@@ -212,9 +238,9 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
             }
         }
         state.cards.firstOrNull { it.currency.name == currency }?.let { card ->
-            Card(onClick = { vm.destination = Destination.PAYMENTS }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(onClick = { vm.destination = Destination.PAYMENTS }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(Modifier.size(58.dp, 43.dp).clip(RoundedCornerShape(10.dp)).background(Forest), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(58.dp, 43.dp).clip(RoundedCornerShape(10.dp)).background(BrandSurface), contentAlignment = Alignment.Center) {
                         LocalizedIcon(Icons.Default.CreditCard, null, tint = Lime, modifier = Modifier.size(28.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -226,7 +252,7 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
             }
         }
         SectionTitle(message(R.string.msg_last_moves), message(R.string.msg_see_all), { vm.destination = Destination.HISTORY })
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp)) {
             state.transactions.sortedByDescending { it.timestamp }.filter { tx -> state.accounts.find { it.id == tx.accountId }?.currency?.name == currency }.take(4).forEachIndexed { index, transaction ->
                 if (index > 0) HorizontalDivider(color = Border)
                 MovementRow(transaction, state.accounts.first { it.id == transaction.accountId }.currency, vm.balanceHidden) { onTransaction(transaction.id) }
@@ -269,7 +295,7 @@ fun HistoryScreen(state: BankState, hidden: Boolean, onTransaction: (String) -> 
         }
         LocalizedText(pluralMessage(R.plurals.movement_count, filtered.size, filtered.size), color = Muted, style = MaterialTheme.typography.bodySmall)
         if (filtered.isEmpty()) EmptyState(message(R.string.msg_no_moves), message(R.string.msg_try_another_text_or_filter))
-        else Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(horizontal = 16.dp)) {
+        else Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp)) {
             filtered.forEachIndexed { index, transaction ->
                 if (index > 0) HorizontalDivider(color = Border)
                 MovementRow(transaction, state.accounts.first { it.id == transaction.accountId }.currency, hidden) { onTransaction(transaction.id) }
@@ -286,7 +312,7 @@ fun AccountDetailScreen(state: BankState, accountId: String, hidden: Boolean, on
     if (account == null) { Page(message(R.string.msg_account_not_available), onBack = onBack) { EmptyState(message(R.string.msg_account_not_available), message(R.string.msg_return_to_your_accounts)) }; return }
     Page(accountDisplayName(account, demo = true), message(R.string.msg_test_account_data), onBack) {
         WalletCard(account, hidden, {}, Modifier.fillMaxWidth())
-        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(20.dp)) {
                 DetailLine(message(R.string.msg_currency), account.currency.name)
                 DetailLine(message(R.string.msg_fictitious_account_number), if (fullNumber) account.number else "•••• •••• ${account.number.takeLast(4)}")
@@ -326,7 +352,7 @@ fun AccountHistoryScreen(state: BankState, accountId: String, hidden: Boolean, o
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(17.dp)) { LocalizedIcon(Icons.Default.IosShare, null); Spacer(Modifier.width(8.dp)); LocalizedText(message(R.string.msg_share_csv_status)) }
         ErrorBanner(exportError)
         if (ledger.isEmpty()) EmptyState(message(R.string.msg_no_moves))
-        else Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 16.dp)) {
+        else Column(Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp)) {
             ledger.forEachIndexed { index, tx ->
                 if (index > 0) HorizontalDivider(color = Border)
                 MovementRow(tx, account.currency, hidden) { onTransaction(tx.id) }
@@ -351,7 +377,7 @@ fun TransactionScreen(state: BankState, id: String, onBack: () -> Unit, onReceip
     }
     Page(message(R.string.msg_motion_detail), message(R.string.msg_local_test_registration), onBack) {
         LocalizedText((if (tx.amountMinor > 0) "+" else "−") + Money.format(kotlin.math.abs(tx.amountMinor), account.currency), style = MaterialTheme.typography.headlineLarge)
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(20.dp)) {
                 DetailLine(message(R.string.msg_motion), demoText(tx.title))
                 DetailLine(message(R.string.msg_account), joinedText(accountDisplayName(account, demo = true), " · •••• ${account.number.takeLast(4)}"))
@@ -377,13 +403,13 @@ fun MoreScreen(state: BankState, onExtra: (String) -> Unit, onLogout: () -> Unit
     val versionName = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
     Page(message(R.string.msg_your_space)) {
         LanguageSetting()
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp)).background(Forest).padding(22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp)) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(23.dp)).background(BrandSurface).padding(22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(15.dp)) {
             Box(Modifier.size(52.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
                 LocalizedText(state.profile.name.split(" ").take(2).joinToString("") { it.take(1) }, style = MaterialTheme.typography.titleLarge)
             }
             Column { LocalizedText(state.profile.name, color = Color.White, style = MaterialTheme.typography.titleLarge); LocalizedText(message(R.string.msg_test_profile), color = Lime, style = MaterialTheme.typography.bodySmall) }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp)) {
             MenuRow(message(R.string.msg_my_profile), message(R.string.msg_test_name_and_contact), Icons.Default.PersonOutline) { onExtra("profile") }
             HorizontalDivider(color = Border)
             MenuRow(message(R.string.msg_beneficiaries), null, Icons.Default.PeopleOutline) { onExtra("beneficiaries") }
@@ -392,7 +418,7 @@ fun MoreScreen(state: BankState, onExtra: (String) -> Unit, onLogout: () -> Unit
             HorizontalDivider(color = Border)
             MenuRow(message(R.string.msg_devices), message(R.string.msg_test_session_of_this_equipment), Icons.Default.Smartphone) { onExtra("devices") }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp)) {
             MenuRow(message(R.string.msg_connection), message(R.string.msg_access_to_your_personal_account), Icons.Default.Cloud) { onExtra("connection") }
             HorizontalDivider(color = Border)
             MenuRow(message(R.string.msg_help), message(R.string.msg_official_channels_of_the_bank), Icons.Default.HelpOutline) { onExtra("help") }
@@ -418,7 +444,7 @@ fun InformationScreen(type: String, onBack: () -> Unit, onLive: (() -> Unit)? = 
             else InfoBanner(message(R.string.msg_native_banking_setup_is_pending_the_demo_does_not))
         }
         "devices" -> Page(message(R.string.msg_devices), message(R.string.msg_local_demo_information), onBack) {
-            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(20.dp)) {
                     LocalizedIcon(Icons.Default.Smartphone, null, tint = Forest, modifier = Modifier.size(35.dp))
                     DetailLine(message(R.string.msg_this_device), "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")

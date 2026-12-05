@@ -375,7 +375,7 @@ class LiveCardsScreenTest {
         compose.onNodeWithText("5555444433331122", substring = true).assertDoesNotExist()
         compose.onNodeWithText("331122", substring = true).assertDoesNotExist()
         compose.onAllNodesWithText("•••• 1122", substring = true).onFirst().assertExists()
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(fundingInput).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(fundingInput).assertTextContains("Ahorros · •••• 123456")
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("live-payment-next") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -389,7 +389,7 @@ class LiveCardsScreenTest {
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         compose.waitUntil(10_000) { compose.onAllNodes(fundingInput).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(fundingInput).assertTextContains("Ahorros · •••• 123456")
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         compose.onNodeWithTag("live-card-details").assertExists()
     }
     @Test fun partialCatalogueFailureIsSilentAndOnlySuccessfulCardsAppear() {

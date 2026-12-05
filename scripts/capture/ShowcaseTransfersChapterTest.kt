@@ -187,8 +187,11 @@ class ShowcaseTransfersChapterTest {
         val bank = TransfersChapterBank { PersistentSubmissionGuard(context).isOutstanding() }
         launchTransfer(bank)
         val fixedPayer = "Origen ficticio · •••• 0001 · DOP"
-        reveal(hasText(fixedPayer))
-        compose.onNodeWithText(fixedPayer).assertIsDisplayed()
+        // Draft summaries use the compact account type; review keeps the bank alias.
+        reveal(hasTestTag("live-transfer-fixed-source"))
+        compose.onNodeWithTag("live-transfer-fixed-source").assertIsDisplayed()
+        compose.onNode(hasText("0001", substring = true) and
+            hasAnyAncestor(hasTestTag("live-transfer-fixed-source"))).assertIsDisplayed()
         showcaseBeat("$beat-fixed-payer", 3500)
         reveal(hasTestTag("live-transfer-destination"))
         compose.onNodeWithTag("live-transfer-destination").showcaseClick()

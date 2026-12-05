@@ -53,7 +53,13 @@ class ShowcasePaymentsChapterTest {
         val host = LocalContext.current
         val locale = remember { Locale.forLanguageTag("es") }
         val configuration = remember(host) { Configuration(host.resources.configuration).apply { setLocale(locale) } }
-        val translated = remember(host) { host.createConfigurationContext(configuration) }
+        val translated = remember(host, configuration) {
+            val resources = host.createConfigurationContext(configuration).resources
+            object : android.content.ContextWrapper(host) {
+                override fun getResources() = resources
+                override fun getAssets() = resources.assets
+            }
+        }
         CompositionLocalProvider(
             LocalContext provides translated,
             LocalConfiguration provides configuration,
@@ -184,11 +190,12 @@ class ShowcasePaymentsChapterTest {
             }
         }
         waitFor("live-payment-destination")
-        compose.waitUntil(10_000) {
-            compose.onAllNodesWithText("Cuenta ficticia", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
+        waitFor("live-payment-fixed-source")
         compose.onNodeWithTag("live-payment-source").assertDoesNotExist()
-        compose.onNodeWithText("Cuenta ficticia", substring = true).assertExists()
+        // The fixed source uses the compact account type, not the bank alias.
+        compose.onNodeWithTag("live-payment-fixed-source").showcaseScrollTo().assertIsDisplayed()
+        compose.onNode(hasText("0001", substring = true) and
+            hasAnyAncestor(hasTestTag("live-payment-fixed-source"))).assertIsDisplayed()
         showcaseBeat("payments-form", 3500)
         if (servicePayment) compose.onNodeWithText(ShowcaseLocale.resources().getString(R.string.msg_services))
             .showcaseScrollTo().showcaseClick()
@@ -261,10 +268,13 @@ class ShowcasePaymentsChapterTest {
         }
         compose.onNodeWithTag("live-payment-code-submit").showcaseScrollTo().assertIsEnabled().showcaseClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText(bank.reference).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Comprobante bancario").showcaseScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Comprobante bancario").assertIsDisplayed()
         compose.onNodeWithText(bank.reference).assertIsDisplayed()
         showcaseBeat("receipt", 8000)
-        compose.onNodeWithText("Aceptado por el banco ficticio").showcaseScrollTo().assertIsDisplayed()
+        // Bank response fields live in the selectable PDF preview and its accessible description.
+        waitFor("receipt-preview")
+        compose.onNodeWithTag("receipt-preview").showcaseScrollTo().assertIsDisplayed()
+            .assertContentDescriptionContains(ShowcaseLocale.text("Aceptado por el banco ficticio"), substring = true)
         showcaseBeat("payment-bank-response", 8000)
         compose.runOnIdle {
             assertEquals(1, bank.quotes.size)

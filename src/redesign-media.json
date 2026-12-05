@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "captureVersion": "1.12.22 development debug builds",
+  "sourceRevision": "Uncommitted classic redesign development captures; APK hashes identify each build.",
+  "clips": {
+    "login": {
+      "file": "login.mp4",
+      "duration": 8.733,
+      "sha256": "8cc89a659f8d0b786f97914a268cc391cf83b5dfbdf77a990c887b723a9d390f",
+      "body": "loginBody",
+      "evidence": "src/redesign-evidence/login.json",
+      "poster": "login-phone.png"
+    },
+    "transfers": {
+      "file": "transfers.mp4",
+      "duration": 31.067,
+      "sha256": "6a136cbee181f049e86b97f5212ac238c4d404f1e55bf7b800337ec66c0beed2",
+      "body": "transferBody",
+      "evidence": "src/redesign-evidence/transfers.json",
+      "poster": "transfer-phone.png"
+    },
+    "payments": {
+      "file": "payments.mp4",
+      "duration": 37.2,
+      "sha256": "2854d7b3e43ac3d243fa067255ae58b62475540bb340d9a81ce539fe014e7cbf",
+      "body": "payBody",
+      "evidence": "src/redesign-evidence/payments.json",
+      "poster": "payment-phone.png"
+    },
+    "tax": {
+      "file": "tax.mp4",
+      "duration": 29.867,
+      "sha256": "335a3c58dea037e4bc6900a4a7c94a4b15858c7110fa4ba0fef47e1022504520",
+      "body": "taxBody",
+      "evidence": "src/redesign-evidence/tax.json",
+      "poster": "tax-phone.png"
+    },
+    "statements": {
+      "file": "statements.mp4",
+      "duration": 20.467,
+      "sha256": "68927612c13f5b288d4276af6c519ea5dfe4f4443eddfd689d7e2541a95f684f",
+      "body": "statementsBody",
+      "evidence": "src/redesign-evidence/statements.json",
+      "poster": "statement-phone.png"
+    },
+    "history": {
+      "file": "history.mp4",
+      "duration": 37.733,
+      "sha256": "c91d7b2bac0598f055913fb9c9deb35ffe5a343af008a67124480f8c0ecbe0fa",
+      "body": "historyBody",
+      "evidence": "src/redesign-evidence/history.json",
+      "poster": "home-phone.png"
+    }
+  },
+  "screenshots": [
+    {
+      "file": "assets/plates/login-phone.png",
+      "source": "/tmp/bsc-classic-contrast-no/es-login-submit-1.0.png",
+      "sourceSha256": "52b6fe1103929313467455bb8dc272b52b9161b2d098a1c14ef1fefe721c8642",
+      "sha256": "09bf8b9f84e59219811dd89cc66abec8804a517462714a3e6a3b65f77c679944",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "login-phone"
+    },
+    {
+      "file": "assets/plates/home-phone.png",
+      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/login-01/captures/screen-009.png",
+      "sourceSha256": "fe91e1b69113631c1a595975b57a8335507e827e26639a0d30d3ab5a219f9348",
+      "sha256": "adb1eae96be9d338b9d5f77c2e0260e0a83c7f0217b44e50f9de53d31b4162d9",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "home-phone"
+    },
+    {
+      "file": "assets/plates/payment-phone.png",
+      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/payments-01/captures/screen-021.png",
+      "sourceSha256": "f31d44e0c2d63428f3f14cbd9184a309f827de516da9c5d62b9d376f7a21754d",
+      "sha256": "05d8e3d9b210fa86044f0b1a2a8b298636919e66e87463bdb1b1a6cd92e47264",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "payment-phone"
+    },
+    {
+      "file": "assets/plates/transfer-phone.png",
+      "source": "/tmp/bsc-classic-contrast-no/es-simplified-review-1.0.png",
+      "sourceSha256": "affbdcb9abce314cb5ad6b7ce2f3340ca6e866606f91ac0f47936e39e4d7da0a",
+      "sha256": "ebecdb5d245b76fb19ccda29a2772af995a7baf127fb55db740a584548915a7e",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "transfer-phone"
+    },
+    {
+      "file": "assets/plates/receipt-phone.png",
+      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/payments-01/captures/screen-035.png",
+      "sourceSha256": "09e692f509858b006c7c80bab97fbef6008a46aed6314f96da5775e3ab5dd4ca",
+      "sha256": "783b9fc8315cfd39ae8f40ebe6ac5f55176e7bc077478b042bcf245cb95a577a",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "receipt-phone"
+    },
+    {
+      "file": "assets/plates/statement-phone.png",
+      "source": "/tmp/bsc-classic-contrast-no/es-statements-save-preview-1.0.png",
+      "sourceSha256": "2eb60d26b1085bc2d1cd6635f14b6474627d7ef9ec1233c01dad8fa8ae75f0d5",
+      "sha256": "8a92bb9ee1ab0ac961884450c39bb030f4c0b5b162b42f5c6a51c38f9298d651",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "statement-phone"
+    },
+    {
+      "file": "docs/media/redesign/tax-phone.png",
+      "source": "media-work/android-classic/payments-03/captures/screen-019.png",
+      "sourceSha256": "249719e6f96c33ff924ed899866cb4348784469db8a57645f36093ed4e87c8d2",
+      "sha256": "55877dd6770b2017c37c0bdd9cefdf623db797e99bea2cb17bf92429bab6a6f6",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "tax-phone"
+    }
+  ]
+}

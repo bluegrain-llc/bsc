@@ -42,3 +42,8 @@ node_modules/
 *.apk
 *.aab
 raw-media/
+
+# Local design measurements/captures are working evidence, not public assets.
+.impeccable/*
+!.impeccable/design.json
+!.impeccable/surfaces/

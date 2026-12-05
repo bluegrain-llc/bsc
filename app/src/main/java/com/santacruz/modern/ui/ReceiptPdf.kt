@@ -12,6 +12,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -193,6 +197,8 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
                     picker.launch("receipt.pdf")
                 } catch (_: Exception) { pending = null; error = true }
             }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-save")) {
+                LocalizedIcon(Icons.Default.Download, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
                 LocalizedText(message(R.string.receipt_pdf_save))
             }
             OutlinedButton(onClick = {
@@ -210,6 +216,8 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
                     finally { busy = false }
                 }
             }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-share")) {
+                LocalizedIcon(Icons.Default.Share, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
                 LocalizedText(message(R.string.receipt_pdf_share))
             }
             OutlinedButton(onClick = {
@@ -219,6 +227,8 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
                     printReceiptPdf(context, pdf.bytes, pdf.pages, content.title, currentValidation)
                 } catch (_: Exception) { printError = true }
             }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-print")) {
+                LocalizedIcon(Icons.Default.Print, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
                 LocalizedText(message(R.string.receipt_print))
             }
         }

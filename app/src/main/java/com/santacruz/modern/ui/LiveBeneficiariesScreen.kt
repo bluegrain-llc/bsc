@@ -273,7 +273,7 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                     if (review.beneficiary != null) BeneficiaryRow(review.beneficiary, null)
                     review.draft?.let { draft ->
                         if (draft.kind == LiveBeneficiaryKind.OTHER_BANK && review.validated == null) InfoBanner(message(R.string.msg_the_name_and_id_of_this_recipient_are_data))
-                        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                             Column(Modifier.fillMaxWidth().padding(20.dp)) {
                                 DetailLine(message(R.string.msg_destination_account), draft.contractNumber)
                                 if (draft.alias.isNotBlank()) DetailLine(message(R.string.msg_aliases), bankDisplayLabel(draft.alias, draft.contractNumber))
@@ -523,7 +523,7 @@ private fun BeneficiaryRow(beneficiary: LiveBankBeneficiary, onDelete: (() -> Un
         beneficiary.raw.beneficiaryText("contractNumber"), beneficiary.raw.beneficiaryText("accountNumber")).toTypedArray()
     val name = bankDisplayLabel(beneficiary.name, *identifiers)
     val title = bankDisplayLabel(beneficiary.alias, *identifiers).ifBlank { name }.ifBlank { beneficiary.maskedNumber }
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LocalizedText(title, style = MaterialTheme.typography.titleMedium)
@@ -547,7 +547,7 @@ private fun BeneficiaryContract(contract: LiveBeneficiaryResult.Contract, busy: 
         TextButton(onClick = onBack, enabled = !busy) { LocalizedText(message(R.string.msg_back)) }
         LocalizedText(message(R.string.msg_bank_contract), style = MaterialTheme.typography.headlineMedium)
         LocalizedText(plainBankText(contract.description), color = Muted, style = MaterialTheme.typography.bodyMedium)
-        Card(Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Card(Modifier.fillMaxWidth().weight(1f), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             SelectionContainer { LocalizedText(text ?: message(R.string.msg_consulting_bank_terms), Modifier.fillMaxSize().verticalScroll(scroll).padding(18.dp).onGloballyPositioned { laidOut = true }, style = MaterialTheme.typography.bodyMedium) }
         }
         ErrorBanner(error)

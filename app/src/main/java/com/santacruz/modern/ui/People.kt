@@ -65,7 +65,7 @@ fun BeneficiariesScreen(vm: AppViewModel, state: BankState, onBack: () -> Unit,
             ErrorBanner(vm.error, vm::clearError)
             if (state.beneficiaries.isEmpty()) EmptyState(message(R.string.msg_there_are_no_beneficiaries_yet), message(R.string.msg_save_a_dummy_destination_for_your_test_transfers))
             state.beneficiaries.forEach { beneficiary ->
-                Card(shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Card(shape = RoundedCornerShape(21.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.fillMaxWidth().padding(17.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(44.dp).clip(CircleShape).background(Lime.copy(alpha = .55f)), contentAlignment = Alignment.Center) {
                             LocalizedText(bankDisplayLabel(beneficiary.name, beneficiary.accountNumber).split(' ', '·').filter(String::isNotBlank).take(2).joinToString("") { it.take(1) }, style = MaterialTheme.typography.titleMedium)

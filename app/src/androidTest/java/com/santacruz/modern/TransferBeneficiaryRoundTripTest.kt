@@ -120,7 +120,8 @@ class TransferBeneficiaryRoundTripTest {
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional saved memo")
         hideFixtureKeyboard(compose)
         if (switchToOwnBeforeAdding) {
-            compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+            compose.onNodeWithTag("live-transfer-category-OWN").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+            compose.onNodeWithTag("live-transfer-category-OWN").assertIsSelected()
             input("live-transfer-destination").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
         }
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().performClick()

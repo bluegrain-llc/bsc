@@ -128,6 +128,7 @@ The native scanner smoke test separately requires the Play Services module.
 - Saving preserves the selected payment request; cancel/error allows retry, and print opens Android preview: app/src/androidTest/java/com/santacruz/modern/RecipientShareScreenTest.kt:savePreservesSelectedRequestAndCancelAllowsRetry,failedSaveReportsErrorAndAllowsRetry,printOpensAndroidPrintPreview
 - All seven languages retain accessible export actions at normal and 150% text size: app/src/androidTest/java/com/santacruz/modern/LanguageIntegrationTest.kt:qrPaymentRequestRetainsServiceAndAmountAcrossLanguages
 - QR/share actions remain prominent at normal and large text sizes: app/src/androidTest/java/com/santacruz/modern/RecipientShareScreenTest.kt:qrIsFirstContentAndShareActionIsVisible,qrStaysAboveAccountDetailsWithLargeText
+- Live account QR sharing keeps bank/currency and empty request labels readable inside the full-screen entry: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:liveQrShareKeepsAccountAndRequestLabelsReadable
 
 ## Test Generation Notes
 

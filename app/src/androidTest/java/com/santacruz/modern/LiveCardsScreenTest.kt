@@ -132,8 +132,8 @@ class LiveCardsScreenTest {
         compose.onNodeWithTag("live-username").performTextInput("fictional-user")
         compose.onNodeWithTag("live-password").performTextInput("fictional-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
-        try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() } }
-        catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake paths: ${bank.paths}\n${compose.onRoot().printToString()}", error) }
+        try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isEmpty() } }
+        catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake paths: ${bank.paths}\n${compose.onAllNodes(isRoot()).fetchSemanticsNodes().size} UI roots", error) }
     }
     private fun scroll(matcher: SemanticsMatcher) {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
@@ -239,7 +239,7 @@ class LiveCardsScreenTest {
             scroll(hasTestTag("live-card-statements-0"))
             compose.onNodeWithTag("live-card-statements-0").performClick()
             try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("statements-empty").fetchSemanticsNodes().isNotEmpty() } }
-            catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake statement paths: ${bank.paths}\n${compose.onRoot().printToString()}", error) }
+            catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake statement paths: ${bank.paths}\n${compose.onAllNodes(isRoot()).fetchSemanticsNodes().size} UI roots", error) }
             assertTrue(bank.paths.last().endsWith(route))
             compose.onNodeWithTag("statements-back").performClick()
             compose.onNodeWithTag("live-card-details").assertExists()
@@ -375,7 +375,7 @@ class LiveCardsScreenTest {
         compose.onNodeWithText("5555444433331122", substring = true).assertDoesNotExist()
         compose.onNodeWithText("331122", substring = true).assertDoesNotExist()
         compose.onAllNodesWithText("•••• 1122", substring = true).onFirst().assertExists()
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(fundingInput).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(fundingInput).assertTextContains("Ahorros · •••• 123456")
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("live-payment-next") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
@@ -389,7 +389,7 @@ class LiveCardsScreenTest {
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         compose.waitUntil(10_000) { compose.onAllNodes(fundingInput).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(fundingInput).assertTextContains("Ahorros · •••• 123456")
-        compose.onNodeWithText("Volver").performScrollTo().performClick()
+        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
         compose.onNodeWithTag("live-card-details").assertExists()
     }
     @Test fun partialCatalogueFailureIsSilentAndOnlySuccessfulCardsAppear() {

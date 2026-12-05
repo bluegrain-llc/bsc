@@ -52,7 +52,7 @@ fun filterLiveHistory(rows: List<Transaction>, query: String, direction: String)
 fun LiveAccountDetails(account: Account) {
     val context = LocalContext.current
     var numberVisible by remember(account.id) { mutableStateOf(false) }
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White)) {
+    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 LocalizedText(message(R.string.msg_account_number), style = MaterialTheme.typography.labelMedium, color = Muted)

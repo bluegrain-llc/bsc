@@ -140,7 +140,7 @@ fun PaymentsScreen(vm: AppViewModel, state: BankState, initialSourceId: String? 
                 amount = initial?.let { BigDecimal.valueOf(it, 2).toPlainString() } ?: ""
                 vm.clearError()
             }, Modifier.testTag("demo-payment-recipient"))
-            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.fillMaxWidth().padding(18.dp)) {
                     if (bill != null) {
                         DetailLine(message(R.string.msg_outstanding_balance_f27a9, demoText(bill.category)), Money.format(bill.amountMinor, bill.currency))
@@ -181,7 +181,7 @@ fun ReviewScreen(vm: AppViewModel, state: BankState) {
     val transfer = pending is PendingOperation.Transfer
     Page(if (transfer) message(R.string.msg_review_transfer) else message(R.string.msg_review_payment), onBack = vm::cancelPending) {
         LocalizedText(Money.format(pending.amountMinor, source.currency), style = MaterialTheme.typography.headlineLarge)
-        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(20.dp)) {
                 DetailLine(message(R.string.msg_from), joinedText(accountDisplayName(source, demo = true), " · •••• ${source.number.takeLast(4)}"))
                 DetailLine(message(R.string.msg_towards), bankDisplayLabel(pending.destination))

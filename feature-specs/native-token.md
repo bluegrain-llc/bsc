@@ -220,7 +220,7 @@ Verify secure vault behavior and consent/recovery/offline screens with fake bank
 
 - Settings revocation sign-in restores Settings and confirmation cancellation never revokes: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:signedOutSettingsRevocationReturnsToSettingsAfterLoginWithoutRevokingOnCancel
 
-- Normal login leaves uncertain-token guidance above accounts, without a signed-out shortcut or automatic management detour: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:normalLoginKeepsTokenRecoveryNoticeOnAccountsWithoutOpeningManagement
+- Normal login leaves uncertain-token guidance below the account catalogue and shortcuts, without a signed-out shortcut or automatic management detour: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:normalLoginKeepsTokenRecoveryNoticeOnAccountsWithoutOpeningManagement
 - Reopened proof checks the bank immediately without reenrollment; unknown outcomes retain their record without unlink/deletion controls: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:reopeningPendingProofChecksTheBankAndActivatesWithoutDeletingOrReenrolling,reopenedUnknownOutcomeKeepsRecordAndOffersNoUnlinkDeclarationOrDeletion
 
 - Bank-confirmed absence reopens setup without replacing its marker until agreement; an existing enrollment explains the next steps, and saved confirmation remains explicit after fresh login: app/src/androidTest/java/com/santacruz/modern/NativeTokenScreenTest.kt:bankAbsenceReopensContractButKeepsTheOldAttemptUntilRenewedConsent,existingBankEnrollmentExplainsTheRequiredNextStepsWithoutChangingIt,savedEnrollmentIsConfirmedOnlyAfterTheOwnerTapsFollowingFreshLogin,failedSeedlessSetupNeedsANewLoginBeforeItCanReopenTheContract

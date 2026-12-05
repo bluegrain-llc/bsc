@@ -4,7 +4,8 @@
 Spanish (`es`, authoritative meaning), English (`en`), German (`de`), French
 (`fr`), Russian (`ru`), Ukrainian (`uk`), and Brazilian Portuguese (`pt`). All
 catalogues have the same keys, chapter identifiers and section order. Language
-names are autonyms. Use Spanish as the default; use each catalogue on its own
+names in the catalogue are autonyms; the compact header displays language codes
+with those names as titles. Use Spanish as the default; use each catalogue on its own
 addressable page and matching privacy page.
 
 Each translated JSON field has an immediately preceding `_fieldContext` English
@@ -26,8 +27,10 @@ fields explicitly identify their current lack of rendering. Generated
 `transcripts.json` and WebVTT are derived from final timed narration actions;
 edit their source phrases and regenerate rather than translating outputs apart.
 
-The website's pinned recordings/distribution source is separate from the sibling
-Android development checkout. In particular, the recorded optional one-message
+The historical archive and advertised signed downloads retain their pinned
+source independently of the current Android development captures. New silent
+previews use `redesign-media.json` and `redesign-evidence/`; their capture APK
+hashes do not assert a merged source or signed release build. In particular, the recorded optional one-message
 SMS approval and SMS-only automatic-login behavior must be interpreted using
 the recording provenance and `CAPTIONS.md`, not inferred from an unrelated
 checkout's system-autofill-only implementation. A language review must preserve

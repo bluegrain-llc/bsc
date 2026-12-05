@@ -35,6 +35,18 @@ class BankingFlowTest {
     }
     private fun enter() { waitFor("welcome-enter"); tap("welcome-enter"); waitFor("nav-home") }
 
+    @Test fun demoTaskRetainsThemeStatusIconsAboveForestHeader() {
+        enter()
+        compose.onNodeWithText("Ahorro en pesos").performClick()
+        tap("account-transfer-entry")
+        waitFor("transfer-amount")
+        compose.waitForIdle()
+        scenario.onActivity { activity ->
+            val light = activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK != android.content.res.Configuration.UI_MODE_NIGHT_YES
+            assertEquals(light, androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars)
+        }
+    }
+
     @Test fun transferRequiresCorrectAuthorizationAndPersistsOnceAcrossActivityRestart() {
         enter()
         val before = snapshot()

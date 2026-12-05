@@ -1,5 +1,5 @@
 {
-  "revision": 6,
+  "revision": 7,
   "title": "Current native UI: reviewed user journeys",
   "language": "Native UI, fictional fixture copy, narration, captions and surrounding page copy match the explicitly selected language: es, en, de, fr, ru, uk or pt.",
   "smsPolicy": {
@@ -260,7 +260,7 @@
         "productionEntry": "app/src/main/java/com/santacruz/modern/ui/LiveBankScreen.kt",
         "smsBoundary": "SmsConsentSession.pendingTarget + receive reproduces the approved one-message result; neither keyboard suggestions nor a native consent dialog are filmed.",
         "biometricBoundary": "SavedLogin.unlock callback is simulated. Android BiometricPrompt and encrypted credential storage are outside this footage.",
-        "budget": "Estimated 30\u201345 seconds per scene at native speed, including opening/ending and 8-second result holds; parent must compile, rehearse and measure.",
+        "budget": "Estimated 30–45 seconds per scene at native speed, including opening/ending and 8-second result holds; parent must compile, rehearse and measure.",
         "setup": "quietSetup hides manual credential prelude in scene 1. Scene 2 explicitly starts before primary saved-access tap. Standalone fictional MobileBankClient, in-memory empty TokenStore and injected no-op SMS listener; unexpected method/path pairs fail and are asserted absent."
       }
     },
@@ -448,22 +448,22 @@
         {
           "id": "transfers-01",
           "title": "Own accounts, SMS assisted",
-          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the own fictional reserve account from the unified destination list and enter 10.00 DOP. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review\u2019s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
+          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the own fictional reserve account from the unified destination list and enter 10.00 DOP. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review’s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
         },
         {
           "id": "transfers-02",
           "title": "Same bank, SMS assisted",
-          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the saved fictional Santa Cruz recipient from the unified destination list and enter 10.00 DOP. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review\u2019s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
+          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the saved fictional Santa Cruz recipient from the unified destination list and enter 10.00 DOP. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review’s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
         },
         {
           "id": "transfers-03",
           "title": "Other bank, SMS assisted",
-          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the saved fictional other-bank recipient from the unified destination list and enter 10.00 DOP. Choose the fake bank-offered ACH network; Send stays disabled until selection. Read its supplied policy. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review\u2019s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
+          "direction": "Begin in the authenticated account-scoped native transfer form; fixture login stays outside footage. Read the fixed payer; its source picker is hidden. Choose the saved fictional other-bank recipient from the unified destination list and enter 10.00 DOP. Choose the fake bank-offered ACH network; Send stays disabled until selection. Read its supplied policy. Hold the review parties/amount, then swipe to read electronic tax, commission and total debit for about 8 seconds. Reveal the complete consequence naming total debit, payer and recipient; hold it fully readable for 10 seconds. The review’s single Send action is explicit money consent. Assert no submission before tapping Send to reach bank authorization. Show the empty masked SMS field and disabled Verify; inject the actual current Android OTP autofill callback, hold the filled field about 5.5 seconds, assert no answer was sent, then explicitly Verify. Return to the receipt heading/reference and hold about 8 seconds. This is a fictional transport response, not proof of settlement or a native one-message consent dialog."
         },
         {
           "id": "transfers-04",
           "title": "Search the exact recipient",
-          "direction": "Begin already authenticated in the general native transfer form with its source picker visible. Open the unified destination picker and type \u201cmaria 0003 RD\u201d. Hold the unique accented Mar\u00eda Ficticia result, supplied bank, masked account suffix and currency for about 8 seconds. Choose that exact result and hold the selected recipient for about 8 seconds. Assert no extra context read, quote, SMS delivery or transfer submission; this search-only scene leaves funding and amount unset."
+          "direction": "Begin already authenticated in the general native transfer form with its source picker visible. Open the unified destination picker and type “maria 0003 RD”. Hold the unique accented María Ficticia result, supplied bank, masked account suffix and currency for about 8 seconds. Choose that exact result and hold the selected recipient for about 8 seconds. Assert no extra context read, quote, SMS delivery or transfer submission; this search-only scene leaves funding and amount unset."
         }
       ],
       "entry": "Already in the feature; login excluded from exported footage",
@@ -491,6 +491,12 @@
           "class": "ShowcasePaymentsChapterTest",
           "method": "creditCardMinimumReviewSmsAndExplicitVerify",
           "requiresSmsAutofill": true
+        },
+        {
+          "class": "ShowcaseTaxChapterTest",
+          "method": "validateTaxReviewAndReceiveFictionalReference",
+          "direction": "Use a fictional tax authority and reference. Validate the reference and read its exact bank assessment, then review amount, commission, electronic tax and total debit before explicit Send. Hold the fictional bank reference. Validation and quoting must make no financial submission; the deterministic fake bank requests no further challenge and its reference does not prove settlement.",
+          "requiresSmsAutofill": false
         }
       ],
       "beats": [
@@ -503,6 +509,11 @@
           "id": "payments-02",
           "title": "Credit-card payment with autofill",
           "direction": "Begin in the authenticated account-scoped payment form; login stays outside footage and the source account is fixed. Choose Tarjeta ficticia with its four-digit mask. Scroll to the fake bank's DOP 150.00 total balance option and hold it for 8 seconds. Return to the DOP 15.00 minimum choice and hold it for 8 seconds, then tap it to fill the amount without quoting or sending. Tap Pay for the quote. Read recipient/source for 8 seconds and tax, commission and DOP 16.70 total debit for 8 seconds. Authorize with the single Send payment action on review. Show empty SMS, inject the actual current OTP autofill callback and hold the masked filled field; autofill leaves Verify explicit. Verify once, hold the fictional reference for 8 seconds and response for 8 seconds. No separate money dialog, manual bank code, claimed Android SMS consent UI or settlement claim."
+        },
+        {
+          "id": "payments-03",
+          "title": "Validate and review a tax payment",
+          "direction": "Use a fictional tax authority and reference. Validate the reference and read its exact bank assessment, then review amount, commission, electronic tax and total debit before explicit Send. Hold the fictional bank reference. Validation and quoting must make no financial submission; the deterministic fake bank requests no further challenge and its reference does not prove settlement."
         }
       ],
       "entry": "Authenticated payment form with a fixed fictional source account; direct fake-client login completes before scene-start.",
@@ -705,7 +716,7 @@
         {
           "id": "settings-01",
           "title": "SMS assistance and delivery",
-          "direction": "From authenticated accounts, open toolbar menu \u2192 Settings. Show language and Token BSC status as actual Settings content. Scroll to and read the app\u2019s one-message SMS guidance for 10 seconds; this is guidance, not Android approval. Turn assistance off and hold 6 seconds, then on and hold 8 seconds. Choose Ask and Email with 6-second holds, restore SMS and read delivery guidance for 8 seconds. Preferences apply only when eligible: login and token activation still default to bank-offered SMS; other verification uses eligible remembered choices. No code is requested or typed. Restore assistance enabled and SMS before cleanup."
+          "direction": "From authenticated accounts, open toolbar menu → Settings. Show language and Token BSC status as actual Settings content. Scroll to and read the app’s one-message SMS guidance for 10 seconds; this is guidance, not Android approval. Turn assistance off and hold 6 seconds, then on and hold 8 seconds. Choose Ask and Email with 6-second holds, restore SMS and read delivery guidance for 8 seconds. Preferences apply only when eligible: login and token activation still default to bank-offered SMS; other verification uses eligible remembered choices. No code is requested or typed. Restore assistance enabled and SMS before cleanup."
         },
         {
           "id": "settings-02",
@@ -715,13 +726,13 @@
         {
           "id": "settings-03",
           "title": "Review an uncertain operation",
-          "direction": "Begin after quiet fixture login with a synthetic pre-existing uncertain-operation marker. Hold actual warning 10 seconds; acknowledgement must be absent before history loads. Open the fictional source account\u2019s history, read its loaded movement for 10 seconds. Open reconciliation, read both warnings and unchecked acknowledgement for 10 seconds while Confirm is disabled. Check only after reviewing with the bank, then confirm explicitly. Hold actual review-recorded feedback 8 seconds. This records the owner\u2019s review and allows a new operation; it does not retry, cancel, reverse or prove settlement of the old operation. No financial submission occurs."
+          "direction": "Begin after quiet fixture login with a synthetic pre-existing uncertain-operation marker. Hold actual warning 10 seconds; acknowledgement must be absent before history loads. Open the fictional source account’s history, read its loaded movement for 10 seconds. Open reconciliation, read both warnings and unchecked acknowledgement for 10 seconds while Confirm is disabled. Check only after reviewing with the bank, then confirm explicitly. Hold actual review-recorded feedback 8 seconds. This records the owner’s review and allows a new operation; it does not retry, cancel, reverse or prove settlement of the old operation. No financial submission occurs."
         }
       ],
       "entry": "Authenticated fictional banking accounts; credential setup stays outside scene-start and exported footage.",
       "notes": [
         "Stable three-scene order and settings-01/settings-02/settings-03 beat IDs. All scenes now bind dedicated capture-only current-UI tests.",
-        "settings-02 substantive replacement: offline demo profile/security/help/logout tour \u2192 live Settings privacy, bank FAQ and canceled logout confirmation. Current live UI has no profile editor. Website captions must reflect this replacement; demo behavior remains separate.",
+        "settings-02 substantive replacement: offline demo profile/security/help/logout tour → live Settings privacy, bank FAQ and canceled logout confirmation. Current live UI has no profile editor. Website captions must reflect this replacement; demo behavior remains separate.",
         "No Android consent dialog or autofill is claimed in this chapter. Token activation/revocation journeys belong to token chapter; this chapter only observes actual inactive status.",
         "Native-speed budget must be verified during parent rehearsal. Tests use bounded real swipe wrappers and deliberate reading holds; no long bank operation journey is combined here."
       ]

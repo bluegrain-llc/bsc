@@ -3,6 +3,7 @@ package com.santacruz.modern
 import android.Manifest
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.santacruz.modern.network.*
@@ -22,6 +23,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.luminance
 import java.io.IOException
 import androidx.compose.runtime.State
 import androidx.compose.runtime.key
@@ -77,7 +80,8 @@ class LiveScreenTest {
                            private val connectionFailure: Exception? = null,
                            var historyRead: CompletableDeferred<Unit>? = null,
                            var failHistory: Boolean = false, var failFaq: Boolean = false, private val enrollmentCompletes: Boolean = false, private val onMediaLoaded: () -> Unit = {},
-                           val unknownPayer: UnknownPayer? = null) : BankTransport {
+                           val unknownPayer: UnknownPayer? = null, private val emptyAccounts: Boolean = false,
+                           private val accountsFailureText: String = "Servicio no disponible") : BankTransport {
         val paths = mutableListOf<String>()
         val businessPosts = mutableListOf<String>()
         val historyAccounts = mutableListOf<String>()
@@ -124,7 +128,8 @@ class LiveScreenTest {
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"QUESTIONS","__challengeId":"fake-question","__challengeIdExt":"fake-ext","__challengeContent":"<p>¿Cuál es tu color?</p>"}}""")
                 path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":${trusted || registered},"SessionTimeout":30,"customerId":${customerId?.let(::JsonPrimitive) ?: JsonNull}}}""")
                 path.endsWith("device/enrollment") && enrollmentCompletes -> { registered = true; ok("""{"availableOnline":true}""") }
-                path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, """{"Code":"W9914","Message":"Servicio no disponible"}""")
+                path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, buildJsonObject { put("Code", "W9914"); put("Message", accountsFailureText) }.toString())
+                path.endsWith("summary/summary/accounts") && emptyAccounts -> ok("[]")
                 path.endsWith("summary/summary/accounts") && unknownPayer != null -> {
                     val duplicate = if (unknownPayer == UnknownPayer.AMBIGUOUS)
                         """,{"accountNumber":"00876543","alias":"Cuenta duplicada","accountCurrency":"DOP","availableBalance":900.00}""" else ""
@@ -185,6 +190,7 @@ class LiveScreenTest {
             else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, revocationDispatcher = revocationDispatcher, elapsedRealtimeMillis = elapsedRealtimeMillis)
             }
         } } }
+        compose.waitForIdle()
         if (openLogin) {
             if (savedLogin?.hasSavedCredentials() == true) compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
             else openFixtureLogin(compose)
@@ -366,7 +372,7 @@ class LiveScreenTest {
         compose.waitUntil(5000) { compose.onAllNodesWithTag("native-token-disable-confirm").fetchSemanticsNodes().isNotEmpty() }
         assertFalse(bank.paths.any { it.endsWith("TOTPDisable") })
         compose.onNodeWithText("Cancelar").performClick()
-        compose.onNode(hasText("Volver") and hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        compose.onNode(hasText("Volver") and hasAnyAncestor(isDialog())).assertIsDisplayed().performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("token-settings-active").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(com.santacruz.modern.security.TokenPhase.ACTIVE, store.value!!.phase)
         assertFalse(bank.paths.any { it.endsWith("TOTPDisable") })
@@ -384,6 +390,62 @@ class LiveScreenTest {
         hideFixtureKeyboard(compose)
         scrollTo(hasTestTag("live-login"))
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
+    }
+
+    private fun assertReadableText(text: String) {
+        val pixels = compose.onNodeWithText(text, useUnmergedTree = true).captureToImage().toPixelMap()
+        var low = 1f; var high = 0f
+        for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
+            val luminance = pixels[x, y].luminance()
+            low = minOf(low, luminance); high = maxOf(high, luminance)
+        }
+        assertTrue("Text contrast for '$text': ${(high + .05f) / (low + .05f)}", (high + .05f) / (low + .05f) >= 4.5f)
+    }
+
+    @Test fun emptyManualLoginLabelsHaveReadableContrast() {
+        launch(FakeBank())
+        assertReadableText("Usuario")
+        assertReadableText("Contraseña")
+    }
+
+    @Test fun emptyCatalogueKeepsExplanationAndShortcutLabelsReadable() {
+        launch(FakeBank(emptyAccounts = true)); signIn()
+        val empty = "El banco no devolvió cuentas disponibles para esta sesión."
+        waitForText(empty)
+        assertReadableText(empty)
+        for (text in listOf("Transferir", "Pagar", "Beneficiarios", "Más opciones")) assertReadableText(text)
+    }
+
+    @Test fun longAccountReadFailureKeepsTheDisplacedHeadingReadable() {
+        launch(FakeBank(failAccounts = true, accountsFailureText = "Fallo ficticio del servicio de cuentas. ".repeat(40)))
+        signIn()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-read-error").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-accounts").performScrollToNode(hasText("Tus cuentas"))
+        compose.onNodeWithText("Tus cuentas").assertIsDisplayed()
+        assertReadableText("Tus cuentas")
+    }
+
+    @Test fun fullScreenBeneficiaryBackClearsStatusInsets() {
+        compose.activity.enableEdgeToEdge()
+        launch(FakeBank()); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-beneficiaries-entry").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Volver").fetchSemanticsNodes().isNotEmpty() }
+        val top = androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)!!
+            .getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
+        assertTrue(compose.onNodeWithText("Volver").fetchSemanticsNode().boundsInRoot.top >= top)
+    }
+
+    @Test fun liveQrShareKeepsAccountAndRequestLabelsReadable() {
+        compose.activity.enableEdgeToEdge()
+        launch(FakeBank()); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-account-share-qr").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("recipient-share-account").fetchSemanticsNodes().isNotEmpty() }
+        assertReadableText("Banco Santa Cruz · DOP")
+        compose.onNodeWithTag("recipient-share-payment-mode").performClick()
+        compose.onNodeWithTag("recipient-share-service").assertIsDisplayed()
+        assertReadableText("Servicio o concepto")
+        assertReadableText("Monto (DOP)")
     }
 
     @Test fun moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation() {
@@ -1400,6 +1462,19 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-accounts").assertExists()
     }
 
+    @Test fun homeMoreOpensExistingSettingsWithoutReadingActivity() {
+        val bank = FakeBank()
+        launch(bank); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-home-more").performScrollTo().performClick()
+        compose.onNodeWithTag("live-settings").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("sms-assistance-switch").assertExists()
+        compose.onNodeWithText("Volver").performClick()
+        compose.onNodeWithTag("live-accounts").assertExists()
+        assertFalse(bank.paths.any { it.endsWith("account/searchTransactions") })
+        assertTrue(bank.transferQuotes.isEmpty())
+        assertTrue(bank.transferSubmissions.isEmpty())
+    }
+
     @Test fun directAccountHistoryRetainsFiltersUntilRefresh() {
         val bank = FakeBank()
         launch(bank); signIn(); waitForText("Cuenta del simulador")
@@ -1493,7 +1568,7 @@ class LiveScreenTest {
             submitUnknownTransfer(bank, chooseSource = !scoped)
             assertTrue(guard.isOutstanding())
             if (restoreOnOtherAccount) {
-                compose.onNodeWithText("Volver", substring = false).performScrollTo().performClick()
+                compose.onNodeWithText("Volver", substring = false).assertIsDisplayed().performClick()
                 scrollTo(hasText("Cuenta del simulador"))
                 compose.onNodeWithText("Cuenta del simulador").performClick()
                 compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
@@ -1541,7 +1616,7 @@ class LiveScreenTest {
             compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
             submitUnknownTransfer(bank, chooseSource = false)
             assertTrue(guard.isOutstanding())
-            compose.onNodeWithText("Volver", substring = false).performScrollTo().performClick()
+            compose.onNodeWithText("Volver", substring = false).assertIsDisplayed().performClick()
             waitForText("Hay una operación cuyo resultado debes comprobar.")
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             assertEquals(listOf("00876543"), bank.historyAccounts)
@@ -1643,7 +1718,7 @@ class LiveScreenTest {
             compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("live-transfer-amount") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             assertFalse(guard.isOutstanding())
             assertEquals("", compose.onNodeWithTag("live-transfer-amount").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
-            compose.onNodeWithText("Volver", substring = false).performScrollTo().performClick()
+            compose.onNodeWithText("Volver", substring = false).assertIsDisplayed().performClick()
             compose.onNodeWithText("Hay una operación cuyo resultado debes comprobar.", substring = true).assertDoesNotExist()
             // A different account selection must not cache the old active snapshot again after acknowledgment.
             compose.onNodeWithContentDescription("Volver").performClick()

@@ -20,7 +20,24 @@ JSON provides the actionable Context/Display/Source/Args comment for each field,
 mirrored in every language and stripped before rendering. See `CONTENT.md` for
 the convention and the recorded/distribution source boundary.
 
-## String contexts
+## Current showcase copy
+
+The `showcase` object supplies the current two-line hero, five task links, six
+silent development-preview introductions, fictional/independence disclosures and
+archive qualification. `lead` plus `accent` is the current h1/title; `intro` is
+its paragraph/meta description; `explore` scrolls to the five journey links.
+`download` opens the edition-choice page. `loginTitle`, `paymentsTitle`,
+`transferTitle`, `receiptTitle` and `statementsTitle` name the linked tasks.
+`previewNote` explains the actual capture scope, language and idle-only cuts.
+The six `*Body` fields are rendered with their previews and reused as whole-clip
+summary captions, explicitly labeled by `silent`. `receiptBody` preserves the
+reference-versus-settlement qualification. `archiveNote` labels older narrated
+footage as a previous appearance. All fields have adjacent shared English
+context comments in all seven languages. Retained `eyebrow` and `headline` fields
+belong to the previous hero and are no longer rendered; the former `intro` is
+also retained as historical copy. Do not derive the current page title from them.
+
+## Historical and supporting string contexts
 
 | Field | Display and meaning |
 | --- | --- |

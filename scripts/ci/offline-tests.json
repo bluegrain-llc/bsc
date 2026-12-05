@@ -19,6 +19,7 @@
     "AccountPickerScreenTest#pendingInitialSelectionCannotOverrideAnActiveSearch",
     "AccountPickerScreenTest#pendingPickerOpensOnlyAfterOptionsAndBusyModalAreReady",
     "AccountSourceScreenTest#accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers",
+    "AccountSourceScreenTest#bankContractInstructionsRemainReadableBeforeExplicitAcceptance",
     "AccountSourceScreenTest#accountEntryKeepsSamePayerForCardAndServicePayments",
     "AccountSourceScreenTest#serviceAndPayerIdentitiesFitAllLanguagesAndLargeTextWithoutRepeatingReads",
     "AccountSourceScreenTest#paymentPayerShowsAvailableSummaryBalanceDespitePaddingAndCurrencyAlias",
@@ -187,6 +188,7 @@
     "LiveScreenTest#useAnotherAccountOpensEditableManualLoginWithoutBiometrics",
     "LiveScreenTest#faqReadFailureRetriesOnlyAfterExplicitTap",
     "LiveScreenTest#directAccountHistoryRetainsFiltersUntilRefresh",
+    "LiveScreenTest#homeMoreOpensExistingSettingsWithoutReadingActivity",
     "LiveScreenTest#unknownTransferOpensFreshHistoryForExactReviewedPayer",
     "LiveScreenTest#unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory",
     "LiveScreenTest#unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory",
@@ -338,7 +340,16 @@
     "ScanRegressionTest#cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile",
     "ScanRegressionTest#cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement",
     "ScanRegressionTest#expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt",
-    "StatementSavingScreenTest#individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave"
+    "StatementSavingScreenTest#individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave",
+    "LiveScreenTest#emptyManualLoginLabelsHaveReadableContrast",
+    "LiveScreenTest#emptyCatalogueKeepsExplanationAndShortcutLabelsReadable",
+    "LiveScreenTest#longAccountReadFailureKeepsTheDisplacedHeadingReadable",
+    "BankingFlowTest#demoTaskRetainsThemeStatusIconsAboveForestHeader",
+    "LiveScreenTest#fullScreenBeneficiaryBackClearsStatusInsets",
+    "LiveScreenTest#liveQrShareKeepsAccountAndRequestLabelsReadable",
+    "SystemBarPresentationTest#settingsRetainDarkStatusIconsAboveTheirPaleInset",
+    "SystemBarPresentationTest#firstUseRetainsDarkStatusIconsAboveItsPaleInset",
+    "SystemBarPresentationTest#darkDemoProfileQualifierHasReadableContrast"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

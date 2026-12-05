@@ -1,0 +1,97 @@
+{
+  "chapter": "login",
+  "scenario": 1,
+  "test": "ShowcaseLoginChapterTest#approvedOneMessageSmsContinuesCurrentLoginOnce",
+  "language": "es",
+  "passed": true,
+  "emulator": "emulator-5554",
+  "fictional": true,
+  "nativeTapOverlay": true,
+  "inputMarkerVersion": 2,
+  "storyboardRevision": 7,
+  "scriptSha256": "abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708",
+  "runnerVersion": 3,
+  "recordingBudgetSeconds": 165,
+  "recordingMode": "recording",
+  "requiresSmsAutofill": true,
+  "manualBankSmsTyping": false,
+  "source": "scripted isolated debug instrumentation; fake bank transports only",
+  "captureBuildSha256": "ee12a6c35d639a7ec2e594a92d66f7d63e8fcd54810d50e89b1e030ae7d0d71b",
+  "captureTestBuildSha256": "3164f278218b163f7c9a7cc38e04af3b643cc6067c32bb28a67a662bdea58dcd",
+  "recordingStartEpochMs": 1796481929073,
+  "rawDurationSeconds": 32.594144,
+  "errors": [],
+  "smsPreference": "SMS",
+  "smsAssistanceEnabled": true,
+  "smsAutofillEvents": 1,
+  "scheduledHoldMs": 26000,
+  "loginInputEvents": 0,
+  "export": {
+    "type": "brisk silent preview",
+    "source": "media-work/android-classic/login-01/raw.mp4",
+    "sourceSha256": "d114e71af24880988d92adda0634ceb7aab372029e41f3600f14ff718815bdef",
+    "sourceEventsSha256": "8cf60f7384c1e3e8166aad66fecc2bc863b3433e9034cb6eb0a99c52137c6423",
+    "sourceDuration": 32.594144,
+    "duration": 8.733,
+    "sha256": "8cc89a659f8d0b786f97914a268cc391cf83b5dfbdf77a990c887b723a9d390f",
+    "fps": 15,
+    "actionsAtOriginalSpeed": true,
+    "eventAlignmentOffset": 0.0,
+    "timing": "Emulator recording-start epoch; input guards retained",
+    "cuts": [
+      {
+        "start": 0,
+        "end": 4.066666666666666,
+        "reason": "Before scene"
+      },
+      {
+        "start": 4.6,
+        "end": 8.8,
+        "reason": "Shortened hold: opening"
+      },
+      {
+        "start": 10.4,
+        "end": 12.066666666666666,
+        "reason": "Shortened hold: sms-wait"
+      },
+      {
+        "start": 12.866666666666667,
+        "end": 15.0,
+        "reason": "Shortened hold: sms-consent-result-explanation"
+      },
+      {
+        "start": 18.466666666666665,
+        "end": 24.8,
+        "reason": "Shortened hold: accounts-after-approved-sms"
+      },
+      {
+        "start": 26.6,
+        "end": 31.8,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 32.333333333333336,
+        "end": 32.594144,
+        "reason": "After scene"
+      }
+    ],
+    "inputs": [
+      {
+        "type": "semantic-scroll",
+        "action": "live-challenge-submit",
+        "epochMs": 1796481938384,
+        "sourceTimeSeconds": 9.311,
+        "timeSeconds": 1.044
+      },
+      {
+        "type": "sms-autofill",
+        "method": "synthetic approved one-message result",
+        "manualTyping": false,
+        "systemDialogShown": false,
+        "epochMs": 1796481945657,
+        "sourceTimeSeconds": 16.584,
+        "timeSeconds": 4.517
+      }
+    ]
+  }
+}

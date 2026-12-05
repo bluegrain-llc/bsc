@@ -1,0 +1,228 @@
+{
+  "chapter": "transfers",
+  "scenario": 1,
+  "test": "ShowcaseTransfersChapterTest#ownAccountsSms",
+  "language": "es",
+  "passed": true,
+  "emulator": "emulator-5554",
+  "fictional": true,
+  "nativeTapOverlay": true,
+  "inputMarkerVersion": 2,
+  "storyboardRevision": 7,
+  "scriptSha256": "abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708",
+  "runnerVersion": 3,
+  "recordingBudgetSeconds": 165,
+  "recordingMode": "recording",
+  "requiresSmsAutofill": true,
+  "manualBankSmsTyping": false,
+  "source": "scripted isolated debug instrumentation; fake bank transports only",
+  "captureBuildSha256": "55a6f51b96f14f733859257c0198a8ba1fa1c16b4868ce64ecc0fbff28258537",
+  "captureTestBuildSha256": "eb6b62075b5e76f8a5c4a47d4725a35c6262e0f3905f1882b6cb63e313ff4104",
+  "recordingStartEpochMs": 1796481346744,
+  "rawDurationSeconds": 110.771056,
+  "errors": [],
+  "smsPreference": "SMS",
+  "smsAssistanceEnabled": true,
+  "smsAutofillEvents": 1,
+  "scheduledHoldMs": 96500,
+  "loginInputEvents": 0,
+  "export": {
+    "type": "brisk silent preview",
+    "source": "media-work/android-classic/transfers-01/raw.mp4",
+    "sourceSha256": "5d81ee5520db22651f028718a03713d83467e59b1a0e704281319df30dc2b686",
+    "sourceEventsSha256": "1ca588c78d963dd8311362b9796997db994097dc5270729c2525058e619319ff",
+    "sourceDuration": 110.771056,
+    "duration": 31.067,
+    "sha256": "6a136cbee181f049e86b97f5212ac238c4d404f1e55bf7b800337ec66c0beed2",
+    "fps": 15,
+    "actionsAtOriginalSpeed": true,
+    "eventAlignmentOffset": 0.0,
+    "timing": "Emulator recording-start epoch; input guards retained",
+    "cuts": [
+      {
+        "start": 0,
+        "end": 2.2,
+        "reason": "Before scene"
+      },
+      {
+        "start": 2.6666666666666665,
+        "end": 6.933333333333334,
+        "reason": "Shortened hold: opening"
+      },
+      {
+        "start": 7.8,
+        "end": 10.533333333333333,
+        "reason": "Shortened hold: transfers-01-fixed-payer"
+      },
+      {
+        "start": 13.6,
+        "end": 16.2,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 19.2,
+        "end": 21.6,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 24.8,
+        "end": 26.0,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 29.133333333333333,
+        "end": 31.4,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 34.333333333333336,
+        "end": 41.13333333333333,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 41.86666666666667,
+        "end": 48.266666666666666,
+        "reason": "Shortened hold: transfers-01-review-costs"
+      },
+      {
+        "start": 50.0,
+        "end": 58.13333333333333,
+        "reason": "Shortened hold: transfers-01-money-consent"
+      },
+      {
+        "start": 60.06666666666667,
+        "end": 65.33333333333333,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 66.93333333333334,
+        "end": 73.66666666666667,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 74.4,
+        "end": 76.53333333333333,
+        "reason": "Shortened hold: sms-wait"
+      },
+      {
+        "start": 78.26666666666667,
+        "end": 82.46666666666667,
+        "reason": "Shortened hold: sms-filled"
+      },
+      {
+        "start": 83.2,
+        "end": 87.46666666666667,
+        "reason": "Shortened hold: verify"
+      },
+      {
+        "start": 89.0,
+        "end": 95.33333333333333,
+        "reason": "Shortened hold: receipt"
+      },
+      {
+        "start": 96.66666666666667,
+        "end": 103.0,
+        "reason": "Shortened hold: transfers-01-receipt"
+      },
+      {
+        "start": 104.8,
+        "end": 110.0,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 110.53333333333333,
+        "end": 110.771056,
+        "reason": "After scene"
+      }
+    ],
+    "inputs": [
+      {
+        "type": "tap",
+        "action": "live-transfer-destination",
+        "x": 477,
+        "y": 875.5,
+        "epochMs": 1796481359286,
+        "sourceTimeSeconds": 12.542,
+        "timeSeconds": 3.342
+      },
+      {
+        "type": "keyboard-hide",
+        "method": "InputMethodManager",
+        "epochMs": 1796481363327,
+        "sourceTimeSeconds": 16.583,
+        "timeSeconds": 4.783
+      },
+      {
+        "type": "tap",
+        "action": "Reserva ficticia · •••• 0002 Entre mis cuentas · RD$",
+        "x": 435,
+        "y": 101.5,
+        "epochMs": 1796481364856,
+        "sourceTimeSeconds": 18.112,
+        "timeSeconds": 6.312
+      },
+      {
+        "type": "typing",
+        "characters": 5,
+        "action": "live-transfer-amount",
+        "replacement": false,
+        "epochMs": 1796481370169,
+        "sourceTimeSeconds": 23.425,
+        "timeSeconds": 9.225
+      },
+      {
+        "type": "keyboard-hide",
+        "method": "InputMethodManager",
+        "epochMs": 1796481373257,
+        "sourceTimeSeconds": 26.513,
+        "timeSeconds": 11.113
+      },
+      {
+        "type": "swipe",
+        "action": "swipe",
+        "x": 540,
+        "y": 1714.28,
+        "endX": 540,
+        "endY": 1034.62,
+        "epochMs": 1796481374783,
+        "sourceTimeSeconds": 28.039,
+        "timeSeconds": 12.639
+      },
+      {
+        "type": "tap",
+        "action": "live-transfer-next",
+        "x": 540,
+        "y": 1757.5,
+        "epochMs": 1796481379965,
+        "sourceTimeSeconds": 33.221,
+        "timeSeconds": 15.554
+      },
+      {
+        "type": "tap",
+        "action": "live-transfer-submit",
+        "x": 540,
+        "y": 1853.5,
+        "epochMs": 1796481412570,
+        "sourceTimeSeconds": 65.826,
+        "timeSeconds": 21.559
+      },
+      {
+        "type": "sms-autofill",
+        "method": "synthetic Android autofill callback",
+        "manualTyping": false,
+        "epochMs": 1796481423942,
+        "sourceTimeSeconds": 77.198,
+        "timeSeconds": 24.065
+      },
+      {
+        "type": "tap",
+        "action": "live-transaction-code-submit",
+        "x": 540,
+        "y": 1658.5,
+        "epochMs": 1796481434683,
+        "sourceTimeSeconds": 87.939,
+        "timeSeconds": 26.339
+      }
+    ]
+  }
+}

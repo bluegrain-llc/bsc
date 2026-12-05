@@ -102,7 +102,7 @@ class TaxPaymentScreenTest {
         waitFor("live-payment-submit")
         compose.onNodeWithTag("live-payment-submit").assertIsEnabled()
         assertEquals("PAYTAX", bank.quotes.single()["transactionType"]!!.jsonPrimitive.content)
-        compose.onNodeWithText("Back").performScrollTo().performClick()
+        compose.onNodeWithText("Back").assertIsDisplayed().performClick()
         waitFor("live-tax-reference")
         compose.onNodeWithTag("live-tax-reference").assertTextContains("00012345")
         compose.onNodeWithTag("live-payment-next").assertIsNotEnabled()

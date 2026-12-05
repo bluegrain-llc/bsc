@@ -1,0 +1,161 @@
+{
+  "chapter": "statements",
+  "scenario": 1,
+  "test": "ShowcaseStatementsChapterTest#cataloguePreviewPagesZoomAndExplicitShare",
+  "language": "es",
+  "passed": true,
+  "emulator": "emulator-5554",
+  "fictional": true,
+  "nativeTapOverlay": true,
+  "inputMarkerVersion": 2,
+  "storyboardRevision": 7,
+  "scriptSha256": "abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708",
+  "runnerVersion": 3,
+  "recordingBudgetSeconds": 165,
+  "recordingMode": "recording",
+  "requiresSmsAutofill": false,
+  "manualBankSmsTyping": false,
+  "source": "scripted isolated debug instrumentation; fake bank transports only",
+  "captureBuildSha256": "55a6f51b96f14f733859257c0198a8ba1fa1c16b4868ce64ecc0fbff28258537",
+  "captureTestBuildSha256": "eb6b62075b5e76f8a5c4a47d4725a35c6262e0f3905f1882b6cb63e313ff4104",
+  "recordingStartEpochMs": 1796481265884,
+  "rawDurationSeconds": 80.584889,
+  "errors": [],
+  "smsPreference": "SMS",
+  "smsAssistanceEnabled": true,
+  "smsAutofillEvents": 0,
+  "scheduledHoldMs": 70000,
+  "loginInputEvents": 0,
+  "export": {
+    "type": "brisk silent preview",
+    "source": "media-work/android-classic/statements-01/raw.mp4",
+    "sourceSha256": "6ed15d2d5fa937b3c78a537f76831d3f6510ef871d9bc868dc63148289eac806",
+    "sourceEventsSha256": "7e128dc340b36a63be31a426a43473d5e7953d0d7cfb42563cc46fe0f9de7e7f",
+    "sourceDuration": 80.584889,
+    "duration": 20.467,
+    "sha256": "68927612c13f5b288d4276af6c519ea5dfe4f4443eddfd689d7e2541a95f684f",
+    "fps": 15,
+    "actionsAtOriginalSpeed": true,
+    "eventAlignmentOffset": 0.0,
+    "timing": "Emulator recording-start epoch; input guards retained",
+    "cuts": [
+      {
+        "start": 0,
+        "end": 2.066666666666667,
+        "reason": "Before scene"
+      },
+      {
+        "start": 2.6,
+        "end": 6.866666666666666,
+        "reason": "Shortened hold: opening"
+      },
+      {
+        "start": 7.733333333333333,
+        "end": 13.866666666666667,
+        "reason": "Shortened hold: statements-01-catalogue-privacy"
+      },
+      {
+        "start": 15.866666666666667,
+        "end": 21.133333333333333,
+        "reason": "Shortened hold: statements-01-unavailable-period"
+      },
+      {
+        "start": 22.0,
+        "end": 25.266666666666666,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 26.8,
+        "end": 33.86666666666667,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 34.6,
+        "end": 41.86666666666667,
+        "reason": "Shortened hold: statements-02-pdf-first-page"
+      },
+      {
+        "start": 44.93333333333333,
+        "end": 48.733333333333334,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 51.666666666666664,
+        "end": 55.46666666666667,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 58.333333333333336,
+        "end": 60.666666666666664,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 61.4,
+        "end": 68.6,
+        "reason": "Shortened hold: statements-02-explicit-share-request"
+      },
+      {
+        "start": 71.66666666666667,
+        "end": 74.0,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 74.73333333333333,
+        "end": 79.93333333333334,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 80.46666666666667,
+        "end": 80.584889,
+        "reason": "After scene"
+      }
+    ],
+    "inputs": [
+      {
+        "type": "tap",
+        "action": "statement-period-0",
+        "x": 603,
+        "y": 610,
+        "epochMs": 1796481291608,
+        "sourceTimeSeconds": 25.724,
+        "timeSeconds": 4.724
+      },
+      {
+        "type": "tap",
+        "action": "statement-next",
+        "x": 639,
+        "y": 522.5,
+        "epochMs": 1796481309717,
+        "sourceTimeSeconds": 43.833,
+        "timeSeconds": 8.5
+      },
+      {
+        "type": "tap",
+        "action": "statement-zoom",
+        "x": 344.5,
+        "y": 670.5,
+        "epochMs": 1796481316452,
+        "sourceTimeSeconds": 50.568,
+        "timeSeconds": 11.435
+      },
+      {
+        "type": "tap",
+        "action": "statement-share",
+        "x": 192.5,
+        "y": 796.5,
+        "epochMs": 1796481323158,
+        "sourceTimeSeconds": 57.274,
+        "timeSeconds": 14.341
+      },
+      {
+        "type": "tap",
+        "action": "statements-back",
+        "x": 119,
+        "y": 202.5,
+        "epochMs": 1796481336494,
+        "sourceTimeSeconds": 70.61,
+        "timeSeconds": 18.143
+      }
+    ]
+  }
+}

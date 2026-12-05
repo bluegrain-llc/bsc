@@ -1,0 +1,339 @@
+{
+  "chapter": "payments",
+  "scenario": 1,
+  "test": "ShowcasePaymentsChapterTest#servicePaymentBalanceReviewSmsAndExplicitVerify",
+  "language": "es",
+  "passed": true,
+  "emulator": "emulator-5554",
+  "fictional": true,
+  "nativeTapOverlay": true,
+  "inputMarkerVersion": 2,
+  "storyboardRevision": 7,
+  "scriptSha256": "abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708",
+  "runnerVersion": 3,
+  "recordingBudgetSeconds": 165,
+  "recordingMode": "recording",
+  "requiresSmsAutofill": true,
+  "manualBankSmsTyping": false,
+  "source": "scripted isolated debug instrumentation; fake bank transports only",
+  "captureBuildSha256": "ee12a6c35d639a7ec2e594a92d66f7d63e8fcd54810d50e89b1e030ae7d0d71b",
+  "captureTestBuildSha256": "3164f278218b163f7c9a7cc38e04af3b643cc6067c32bb28a67a662bdea58dcd",
+  "recordingStartEpochMs": 1796481705103,
+  "rawDurationSeconds": 129.955422,
+  "errors": [],
+  "smsPreference": "SMS",
+  "smsAssistanceEnabled": true,
+  "smsAutofillEvents": 1,
+  "scheduledHoldMs": 115500,
+  "loginInputEvents": 0,
+  "export": {
+    "type": "brisk silent preview",
+    "source": "media-work/android-classic/payments-01/raw.mp4",
+    "sourceSha256": "959a7e0d12acec74a8f59a00a753b5e4c7ef00e06b6c3c5ab3e36d03e58af18a",
+    "sourceEventsSha256": "db6205df9116ee9293846f1303ab3faf3c3b6b1c14871772112062bcb87e45e5",
+    "sourceDuration": 129.955422,
+    "duration": 37.2,
+    "sha256": "2854d7b3e43ac3d243fa067255ae58b62475540bb340d9a81ce539fe014e7cbf",
+    "fps": 15,
+    "actionsAtOriginalSpeed": true,
+    "eventAlignmentOffset": 0.0,
+    "timing": "Emulator recording-start epoch; input guards retained",
+    "cuts": [
+      {
+        "start": 0,
+        "end": 2.533333333333333,
+        "reason": "Before scene"
+      },
+      {
+        "start": 3.0,
+        "end": 7.266666666666667,
+        "reason": "Shortened hold: opening"
+      },
+      {
+        "start": 8.866666666666667,
+        "end": 11.066666666666666,
+        "reason": "Shortened hold: payments-form"
+      },
+      {
+        "start": 14.0,
+        "end": 16.4,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 19.333333333333332,
+        "end": 21.866666666666667,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 24.933333333333334,
+        "end": 27.2,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 28.666666666666668,
+        "end": 35.4,
+        "reason": "Shortened hold: payment-balance"
+      },
+      {
+        "start": 38.333333333333336,
+        "end": 40.6,
+        "reason": "Shortened hold: navigation"
+      },
+      {
+        "start": 42.06666666666667,
+        "end": 44.2,
+        "reason": "Shortened hold: payment-amount-selected"
+      },
+      {
+        "start": 47.2,
+        "end": 54.0,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 55.46666666666667,
+        "end": 62.13333333333333,
+        "reason": "Shortened hold: review-parties"
+      },
+      {
+        "start": 63.6,
+        "end": 70.0,
+        "reason": "Shortened hold: review-costs"
+      },
+      {
+        "start": 71.66666666666667,
+        "end": 76.33333333333333,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 77.8,
+        "end": 84.6,
+        "reason": "Shortened hold: review"
+      },
+      {
+        "start": 86.06666666666666,
+        "end": 87.73333333333333,
+        "reason": "Shortened hold: sms-wait"
+      },
+      {
+        "start": 89.2,
+        "end": 93.4,
+        "reason": "Shortened hold: sms-filled"
+      },
+      {
+        "start": 94.86666666666666,
+        "end": 98.53333333333333,
+        "reason": "Shortened hold: verify"
+      },
+      {
+        "start": 100.0,
+        "end": 106.33333333333333,
+        "reason": "Shortened hold: receipt"
+      },
+      {
+        "start": 107.6,
+        "end": 113.93333333333334,
+        "reason": "Shortened hold: receipt"
+      },
+      {
+        "start": 116.4,
+        "end": 122.73333333333333,
+        "reason": "Shortened hold: payment-bank-response"
+      },
+      {
+        "start": 123.86666666666666,
+        "end": 129.06666666666666,
+        "reason": "Shortened hold: read"
+      },
+      {
+        "start": 129.6,
+        "end": 129.955422,
+        "reason": "After scene"
+      }
+    ],
+    "inputs": [
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-fixed-source",
+        "epochMs": 1796481712888,
+        "sourceTimeSeconds": 7.785,
+        "timeSeconds": 0.985
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-category-SERVICE",
+        "epochMs": 1796481716541,
+        "sourceTimeSeconds": 11.438,
+        "timeSeconds": 2.438
+      },
+      {
+        "type": "tap",
+        "action": "live-payment-category-SERVICE",
+        "x": 454.5,
+        "y": 375,
+        "epochMs": 1796481718051,
+        "sourceTimeSeconds": 12.948,
+        "timeSeconds": 3.948
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "Servicio registrado Toca para elegir o escribir",
+        "epochMs": 1796481721882,
+        "sourceTimeSeconds": 16.779,
+        "timeSeconds": 5.379
+      },
+      {
+        "type": "tap",
+        "action": "Servicio registrado Toca para elegir o escribir",
+        "x": 540,
+        "y": 875.5,
+        "epochMs": 1796481723386,
+        "sourceTimeSeconds": 18.283,
+        "timeSeconds": 6.883
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "Agua ficticia Número de contrato: •••• 654321 · RD$",
+        "epochMs": 1796481727360,
+        "sourceTimeSeconds": 22.257,
+        "timeSeconds": 8.324
+      },
+      {
+        "type": "keyboard-hide",
+        "method": "InputMethodManager",
+        "epochMs": 1796481727366,
+        "sourceTimeSeconds": 22.263,
+        "timeSeconds": 8.33
+      },
+      {
+        "type": "tap",
+        "action": "Agua ficticia Número de contrato: •••• 654321 · RD$",
+        "x": 498,
+        "y": 101.5,
+        "epochMs": 1796481728958,
+        "sourceTimeSeconds": 23.855,
+        "timeSeconds": 9.922
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-balance-duePayment",
+        "epochMs": 1796481732705,
+        "sourceTimeSeconds": 27.602,
+        "timeSeconds": 11.402
+      },
+      {
+        "type": "tap",
+        "action": "live-balance-duePayment",
+        "x": 540,
+        "y": 1233,
+        "epochMs": 1796481742329,
+        "sourceTimeSeconds": 37.226,
+        "timeSeconds": 14.293
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-amount",
+        "epochMs": 1796481746063,
+        "sourceTimeSeconds": 40.96,
+        "timeSeconds": 15.76
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-next",
+        "epochMs": 1796481749713,
+        "sourceTimeSeconds": 44.61,
+        "timeSeconds": 17.277
+      },
+      {
+        "type": "tap",
+        "action": "live-payment-next",
+        "x": 540,
+        "y": 2200.5,
+        "epochMs": 1796481751218,
+        "sourceTimeSeconds": 46.115,
+        "timeSeconds": 18.782
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "Revisar pago",
+        "epochMs": 1796481759457,
+        "sourceTimeSeconds": 54.354,
+        "timeSeconds": 20.221
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "Cuenta ficticia · •••• 0001 · DOP",
+        "epochMs": 1796481759459,
+        "sourceTimeSeconds": 54.356,
+        "timeSeconds": 20.223
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "Agua ficticia · •••• 654321 · DOP",
+        "epochMs": 1796481759461,
+        "sourceTimeSeconds": 54.358,
+        "timeSeconds": 20.225
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "DOP 101.70",
+        "epochMs": 1796481767593,
+        "sourceTimeSeconds": 62.49,
+        "timeSeconds": 21.69
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-submit",
+        "epochMs": 1796481775719,
+        "sourceTimeSeconds": 70.616,
+        "timeSeconds": 23.416
+      },
+      {
+        "type": "tap",
+        "action": "live-payment-submit",
+        "x": 540,
+        "y": 1853.5,
+        "epochMs": 1796481781848,
+        "sourceTimeSeconds": 76.745,
+        "timeSeconds": 24.878
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-code",
+        "epochMs": 1796481790084,
+        "sourceTimeSeconds": 84.981,
+        "timeSeconds": 26.314
+      },
+      {
+        "type": "sms-autofill",
+        "method": "synthetic Android autofill callback",
+        "manualTyping": false,
+        "epochMs": 1796481793239,
+        "sourceTimeSeconds": 88.136,
+        "timeSeconds": 27.803
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "live-payment-code-submit",
+        "epochMs": 1796481798861,
+        "sourceTimeSeconds": 93.758,
+        "timeSeconds": 29.225
+      },
+      {
+        "type": "tap",
+        "action": "live-payment-code-submit",
+        "x": 540,
+        "y": 1658.5,
+        "epochMs": 1796481803990,
+        "sourceTimeSeconds": 98.887,
+        "timeSeconds": 30.687
+      },
+      {
+        "type": "semantic-scroll",
+        "action": "receipt-preview",
+        "epochMs": 1796481820423,
+        "sourceTimeSeconds": 115.32,
+        "timeSeconds": 34.453
+      }
+    ]
+  }
+}

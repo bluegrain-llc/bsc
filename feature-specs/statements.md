@@ -7,6 +7,12 @@ them privately and share or save selected documents through Android.
 
 ## Behavior
 
+A compact forest task bar identifies the statement screen. Account metadata and
+refresh/selection controls lead the catalogue; each offered period has a PDF icon,
+date range, availability and independent selection. Privacy information and the
+existing bulk-save controls follow the periods. This explanation is informational,
+not a consent gate; all session validation and explicit download/save actions remain.
+
 The selected-account header uses readable separated name parts and a separate masked number/currency. Original account identifiers, statement selection, downloaded PDF contents, explicit copies and exports are unchanged.
 
 Only owned bank-confirmed SAVINGS, CHECKING and CREDITCARD products have supported

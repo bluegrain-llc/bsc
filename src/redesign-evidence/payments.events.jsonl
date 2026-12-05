@@ -1,0 +1,88 @@
+{"type":"configuration","chapter":"payments","language":"es","preferredMedium":"SMS","smsAssistanceEnabled":true,"storyboardRevision":7,"scriptSha256":"abd78ea1d6686066e0993b37c163f1bdb29fedb32096b22c76d0fe67893b5708","recordingMode":"recording","epochMs":1796481707146}
+{"type":"scene-start","preferredMedium":"SMS","epochMs":1796481707687}
+{"type":"screenshot","file":"screen-000.png","epochMs":1796481707801}
+{"type":"hold","cue":"opening","durationMs":5000,"epochMs":1796481707801}
+{"type":"screenshot","file":"screen-001.png","epochMs":1796481712882}
+{"type":"semantic-scroll","action":"live-payment-fixed-source","epochMs":1796481712888}
+{"type":"screenshot","file":"screen-002.png","epochMs":1796481712965}
+{"type":"hold","cue":"payments-form","durationMs":3500,"epochMs":1796481712966}
+{"type":"screenshot","file":"screen-003.png","epochMs":1796481716538}
+{"type":"semantic-scroll","action":"live-payment-category-SERVICE","epochMs":1796481716541}
+{"type":"tap","action":"live-payment-category-SERVICE","x":454.5,"y":375,"epochMs":1796481718051}
+{"type":"screenshot","file":"screen-004.png","epochMs":1796481718320}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481718320}
+{"type":"screenshot","file":"screen-005.png","epochMs":1796481721878}
+{"type":"semantic-scroll","action":"Servicio registrado Toca para elegir o escribir","epochMs":1796481721882}
+{"type":"tap","action":"Servicio registrado Toca para elegir o escribir","x":540,"y":875.5,"epochMs":1796481723386}
+{"type":"screenshot","file":"screen-006.png","epochMs":1796481723794}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481723795}
+{"type":"screenshot","file":"screen-007.png","epochMs":1796481727356}
+{"type":"semantic-scroll","action":"Agua ficticia Número de contrato: •••• 654321 · RD$","epochMs":1796481727360}
+{"type":"keyboard-hide","method":"InputMethodManager","epochMs":1796481727366}
+{"type":"tap","action":"Agua ficticia Número de contrato: •••• 654321 · RD$","x":498,"y":101.5,"epochMs":1796481728958}
+{"type":"screenshot","file":"screen-008.png","epochMs":1796481729146}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481729146}
+{"type":"screenshot","file":"screen-009.png","epochMs":1796481732703}
+{"type":"semantic-scroll","action":"live-balance-duePayment","epochMs":1796481732705}
+{"type":"screenshot","file":"screen-010.png","epochMs":1796481732766}
+{"type":"hold","cue":"payment-balance","durationMs":8000,"epochMs":1796481732766}
+{"type":"screenshot","file":"screen-011.png","epochMs":1796481740824}
+{"type":"tap","action":"live-balance-duePayment","x":540,"y":1233,"epochMs":1796481742329}
+{"type":"screenshot","file":"screen-012.png","epochMs":1796481742500}
+{"type":"hold","cue":"navigation","durationMs":3500,"epochMs":1796481742501}
+{"type":"screenshot","file":"screen-013.png","epochMs":1796481746060}
+{"type":"semantic-scroll","action":"live-payment-amount","epochMs":1796481746063}
+{"type":"screenshot","file":"screen-014.png","epochMs":1796481746120}
+{"type":"hold","cue":"payment-amount-selected","durationMs":3500,"epochMs":1796481746121}
+{"type":"screenshot","file":"screen-015.png","epochMs":1796481749683}
+{"type":"semantic-scroll","action":"live-payment-next","epochMs":1796481749713}
+{"type":"tap","action":"live-payment-next","x":540,"y":2200.5,"epochMs":1796481751218}
+{"type":"screenshot","file":"screen-016.png","epochMs":1796481751389}
+{"type":"hold","cue":"review","durationMs":8000,"epochMs":1796481751389}
+{"type":"screenshot","file":"screen-017.png","epochMs":1796481759455}
+{"type":"semantic-scroll","action":"Revisar pago","epochMs":1796481759457}
+{"type":"semantic-scroll","action":"Cuenta ficticia · •••• 0001 · DOP","epochMs":1796481759459}
+{"type":"semantic-scroll","action":"Agua ficticia · •••• 654321 · DOP","epochMs":1796481759461}
+{"type":"screenshot","file":"screen-018.png","epochMs":1796481759528}
+{"type":"hold","cue":"review-parties","durationMs":8000,"epochMs":1796481759528}
+{"type":"screenshot","file":"screen-019.png","epochMs":1796481767591}
+{"type":"semantic-scroll","action":"DOP 101.70","epochMs":1796481767593}
+{"type":"screenshot","file":"screen-020.png","epochMs":1796481767655}
+{"type":"hold","cue":"review-costs","durationMs":8000,"epochMs":1796481767655}
+{"type":"screenshot","file":"screen-021.png","epochMs":1796481775717}
+{"type":"semantic-scroll","action":"live-payment-submit","epochMs":1796481775719}
+{"type":"screenshot","file":"screen-022.png","epochMs":1796481775786}
+{"type":"hold","cue":"review","durationMs":6000,"epochMs":1796481775786}
+{"type":"screenshot","file":"screen-023.png","epochMs":1796481781846}
+{"type":"tap","action":"live-payment-submit","x":540,"y":1853.5,"epochMs":1796481781848}
+{"type":"screenshot","file":"screen-024.png","epochMs":1796481782011}
+{"type":"hold","cue":"review","durationMs":8000,"epochMs":1796481782012}
+{"type":"screenshot","file":"screen-025.png","epochMs":1796481790079}
+{"type":"semantic-scroll","action":"live-payment-code","epochMs":1796481790084}
+{"type":"screenshot","file":"screen-026.png","epochMs":1796481790144}
+{"type":"hold","cue":"sms-wait","durationMs":3000,"epochMs":1796481790144}
+{"type":"screenshot","file":"screen-027.png","epochMs":1796481793201}
+{"type":"sms-autofill","method":"synthetic Android autofill callback","manualTyping":false,"epochMs":1796481793239}
+{"type":"screenshot","file":"screen-028.png","epochMs":1796481793299}
+{"type":"hold","cue":"sms-filled","durationMs":5500,"epochMs":1796481793300}
+{"type":"screenshot","file":"screen-029.png","epochMs":1796481798858}
+{"type":"semantic-scroll","action":"live-payment-code-submit","epochMs":1796481798861}
+{"type":"screenshot","file":"screen-030.png","epochMs":1796481798927}
+{"type":"hold","cue":"verify","durationMs":5000,"epochMs":1796481798928}
+{"type":"screenshot","file":"screen-031.png","epochMs":1796481803989}
+{"type":"tap","action":"live-payment-code-submit","x":540,"y":1658.5,"epochMs":1796481803990}
+{"type":"screenshot","file":"screen-032.png","epochMs":1796481804149}
+{"type":"hold","cue":"receipt","durationMs":8000,"epochMs":1796481804150}
+{"type":"screenshot","file":"screen-033.png","epochMs":1796481812300}
+{"type":"screenshot","file":"screen-034.png","epochMs":1796481812362}
+{"type":"hold","cue":"receipt","durationMs":8000,"epochMs":1796481812362}
+{"type":"screenshot","file":"screen-035.png","epochMs":1796481820422}
+{"type":"semantic-scroll","action":"receipt-preview","epochMs":1796481820423}
+{"type":"screenshot","file":"screen-036.png","epochMs":1796481820486}
+{"type":"hold","cue":"payment-bank-response","durationMs":8000,"epochMs":1796481820487}
+{"type":"screenshot","file":"screen-037.png","epochMs":1796481828552}
+{"type":"screenshot","file":"screen-038.png","epochMs":1796481828616}
+{"type":"hold","cue":"read","durationMs":6000,"epochMs":1796481828617}
+{"type":"screenshot","file":"screen-039.png","epochMs":1796481834679}
+{"type":"scene-end","preferredMedium":"SMS","smsAssistanceEnabled":true,"epochMs":1796481834680}
+{"type":"test-finished","passed":true,"test":"com.santacruz.modern.ShowcasePaymentsChapterTest#servicePaymentBalanceReviewSmsAndExplicitVerify","epochMs":1796481834891}

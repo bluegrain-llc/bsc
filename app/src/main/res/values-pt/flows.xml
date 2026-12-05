@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Context: Live bank toolbar overflow menu; signed-in and signed-out states. Display: Accessibility label for the button that opens Settings, Help and eligible Log out actions. Source: ui/LiveBankScreen.kt:1027. Args: none. -->
+    <!-- Context: Live bank toolbar overflow and authenticated home icon shortcut; signed-in and signed-out states as offered. Display: Accessibility label or visible shortcut label opening the same Settings, Help and eligible Log out menu. Source: ui/LiveBankScreen.kt:1149, ui/LiveBankScreen.kt:1381. Args: none. -->
     <string name="ux_more_actions">Mais opções</string>
     <!-- Context: Signed-out live home with saved access; manual-login fallback. Display: Button opens editable username/password form without biometric approval or a bank request. Source: ui/LiveBankScreen.kt:1454. Args: none. -->
     <string name="ux_use_another_account">Usar outra conta</string>

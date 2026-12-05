@@ -5,6 +5,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 p=argparse.ArgumentParser();p.add_argument('--url',default='http://127.0.0.1:8765/');p.add_argument('--browser');p.add_argument('--output',type=Path,default=Path('/tmp/bsc-browser-check'));a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
+from translation_catalog import load_catalog
+ROOT=Path(__file__).resolve().parents[1]
+redesign=json.loads((ROOT/'src/redesign-media.json').read_text())['clips']
+showcase_copy=load_catalog(ROOT/'src/ux-copy.json')['languages']
 transcripts=json.loads((Path(__file__).resolve().parents[1]/'src/transcripts.json').read_text())['languages']
 release=json.loads((Path(__file__).resolve().parents[1]/'src/release.json').read_text())
 results=[];errors=[];caption_results=[]
@@ -37,8 +41,8 @@ with sync_playwright() as p:
    assert not page.evaluate('document.documentElement.scrollWidth > innerWidth'),(lang,width,'overflow')
    assert page.locator('video[autoplay]').count()==0
    assert page.locator('video').count()==0
-   assert page.locator('[data-play-video]').count()==14
-   assert page.locator('[data-play-video]').first.get_attribute('data-play-video')=='video-overview'
+   assert page.locator('[data-play-video]').count()==20
+   assert page.locator('[data-play-video]').first.get_attribute('data-play-video')=='video-quick-login'
    page.locator('[data-play-video="video-overview"] img').wait_for(state='visible')
    page.wait_for_function('()=>{const i=document.querySelector("[data-play-video=video-overview] img");return i?.complete && i.naturalWidth>0}')
    assert page.locator('[data-play-video="video-overview"] img').evaluate('(i)=>i.complete && i.naturalWidth>0')
@@ -50,7 +54,9 @@ with sync_playwright() as p:
    assert page.locator('.chapter-list a').first.get_attribute('href')=='#login'
    assert page.locator('main').inner_text().find(page.locator('h1').inner_text())>=0
    if width==1440:
-    bounds=page.locator('[data-play-video="video-overview"]').bounding_box();assert bounds['y']<height and bounds['x']>width/2
+    bounds=page.locator('.phone-home').bounding_box();assert bounds['y']<height and bounds['x']>width/3
+    assert page.locator('.journey-card').count()==5
+    assert all(link.bounding_box()['y']<height for link in page.locator('.journey-card').all())
 
    page.locator('.phone').focus();page.keyboard.press('Enter');assert page.locator('dialog').evaluate('(d)=>d.open')
    page.keyboard.press('Escape');assert not page.locator('dialog').evaluate('(d)=>d.open')
@@ -94,6 +100,25 @@ with sync_playwright() as p:
      page.evaluate('(id)=>location.hash=id',chapter);page.locator('#'+chapter).wait_for(state='visible')
      if not page.locator('#video-'+chapter).count():page.locator('[data-play-video="video-'+chapter+'"]').click()
      check_captions(page,chapter,lang)
+   if width==820:
+    previous_player=None
+    for clip,info in redesign.items():
+     id='quick-'+clip
+     page.evaluate('(id)=>location.hash="journey-"+id',clip)
+     preview=page.locator('[data-play-video="video-'+id+'"]')
+     preview.focus();page.keyboard.press('Enter')
+     page.wait_for_function('(id)=>{const v=document.getElementById("video-"+id);return v?.currentTime>0 && [...v.textTracks].some(t=>t.mode==="showing" && t.cues?.length)}',arg=id)
+     player=page.locator('#video-'+id)
+     assert player.evaluate('(v)=>v===document.activeElement')
+     assert abs(player.evaluate('(v)=>v.duration')-info['duration'])<.1
+     tracks=player.evaluate('(v)=>[...v.textTracks].filter(t=>t.mode==="showing").map(t=>({language:t.language,text:[...t.cues].map(c=>c.text)}))')
+     assert tracks==[{'language':lang,'text':[showcase_copy[lang]['showcase'][info['body']]]}]
+     page.locator('#speed-'+id).select_option('1.5')
+     assert player.evaluate('(v)=>v.playbackRate')==1.5
+     if previous_player:assert previous_player.evaluate('(v)=>v.paused')
+     previous_player=player
+     caption_results.append({'language':lang,'chapter':id,'cues':1,'passed':True})
+    previous_player.evaluate('(v)=>v.pause()')
    media_requests.clear()
    page.goto(a.url+lang+'/')
    page.locator('.hero a[href$="/download/"]').click()
@@ -136,7 +161,7 @@ with sync_playwright() as p:
  # JPG previews and direct MP4 links remain useful without JavaScript.
  page=browser.new_page(java_script_enabled=False,viewport={'width':390,'height':844})
  page.goto(a.url+'en/')
- assert page.locator('[data-play-video]').count()==14
+ assert page.locator('[data-play-video]').count()==20
  assert page.locator('video').count()==0
  assert page.locator('[data-play-video="video-overview"]').get_attribute('href').split('?')[0].endswith('overview.mp4')
  assert page.locator('#history [data-play-video]').is_visible()

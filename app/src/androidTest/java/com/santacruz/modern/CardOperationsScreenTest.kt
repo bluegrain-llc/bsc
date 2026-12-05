@@ -66,6 +66,7 @@ class CardOperationsScreenTest {
         compose.onNodeWithTag("card-operation-review").performScrollTo().performClick()
         assertTrue(writes.isEmpty())
         compose.onNodeWithTag("card-operation-confirm").performScrollTo().performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("card-operation-completed").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("card-operation-completed").assertIsDisplayed()
         val destination = writes.single()["CreditCards"]!!.jsonArray.single().jsonObject["countries"]!!.jsonArray.single().jsonObject
         assertEquals(12, destination["CountryId"]!!.jsonPrimitive.int)

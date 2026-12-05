@@ -83,8 +83,7 @@ remove Android's installation-source permission or establish Google registration
 
 ## Build and run
 
-The prepared candidate is **1.13.0 (52)** in `release/version.json`; the current
-published release remains **1.12.22 (51)** until signed promotion.
+The published release is **1.13.0 (52)** in `release/version.json`.
 Its exact signed APK is registered as the previous shipped upgrade baseline.
 [Signed release and update workflow](publishing/UPDATES.md) documents CI, exact
 signed-APK upgrade tests, baseline imports, repository secrets and explicit draft

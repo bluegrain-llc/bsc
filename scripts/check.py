@@ -17,16 +17,16 @@ downloads=json.loads((ROOT/'src/downloads.json').read_text())
 assert set(download_copy['languages'])==set(content)
 for lang,copy in download_copy['languages'].items():
  assert set(copy)==set(download_copy['context'])==set(download_copy['languages']['es'])
- assert all(isinstance(v,str) and v.strip() for key,v in copy.items() if key!='steps')
- assert len(copy['steps'])==6 and all(set(step)=={'title','body'} and all(step.values()) for step in copy['steps'])
+ assert all(isinstance(v,str) and v.strip() for v in copy.values())
  if lang!='en':
-  assert all(copy[key]!=download_copy['languages']['en'][key] for key in copy if key!='steps'),(lang,'English fallback')
+  assert all(copy[key]!=download_copy['languages']['en'][key] for key in copy),(lang,'English fallback')
 install_provenance=json.loads((DOCS/'media/install/provenance.json').read_text())
 for filename,info in install_provenance['screenshots'].items():
  assert hashlib.sha256((DOCS/'media/install'/filename).read_bytes()).hexdigest()==info['sha256']
 release=json.loads((ROOT/'src/release.json').read_text())
 assert re.fullmatch(r'[0-9a-f]{40}', release['appSourceCommit'] or ''), 'Pin merged app source before publication'
 downloads=metadata(downloads,release)
+assert set(downloads)=={'live'}, 'Only the signed live APK is advertised'
 assert release['version']==downloads['live']['version'] and release['versionCode']==downloads['live']['versionCode']
 assert release['tag']==downloads['live']['tag']
 assert release['appSourceRepository']=='https://github.com/'+REPO
@@ -111,6 +111,7 @@ for lang,c in content.items():
   description=c['privacyIntro'] if path.parent.name=='privacy' else download_copy['languages'][lang]['intro'] if path.parent.name=='download' else ux[lang]['showcase']['intro']
   assert f'<meta name="description" content="{E(description)}">' in s, (lang, path, 'Route-specific localized description')
   assert len(p.ids)==len(set(p.ids))
+  assert not any(ref.endswith('-demo.apk') or '/media/install/' in ref or ref.endswith('/download/#demo') for ref in p.refs)
   if path.parent.name not in ('privacy','download'):
    assert p.video==p.templates==p.previews==20 and p.tracks==140
    assert all(f'/narrated/{lang}/' in src for src in p.sources if '/redesign/' not in src),'Historical players must use their own narrated language'
@@ -118,17 +119,16 @@ for lang,c in content.items():
    assert {'journeys','journey-login','journey-payments','journey-transfers','journey-receipts','journey-statements','journey-tax','journey-history'}<=set(p.ids)
    for id,frame in posters['frames'].items():
     assert f'media/{id}.jpg?v={frame["sha256"][:12]}' in s,(lang,id,'Preview URL must track image bytes')
-   assert not any(urlsplit(ref).path.endswith('.apk') for ref in p.refs),'Landing pages must show the edition choice before APK downloads'
+   assert not any(urlsplit(ref).path.endswith('.apk') for ref in p.refs),'Landing pages must show release details before APK downloads'
    assert f'href="{"./" if path==DOCS/"index.html" else "../"}{lang}/download/"' in s
   if path.parent.name=='download':
-   assert f'https://support.google.com/android/answer/9457058?hl={lang}">{E(download_copy["languages"][lang]["androidHelpLabel"])} ↗</a>' in s, (lang, 'Android help link label')
    assert p.video==p.templates==p.previews==0
-   assert {'demo','live-guide','installation','live-download'}<=set(p.ids)
-   assert sum(ref.endswith('-demo.apk') for ref in p.refs)==1
+   assert {'live-guide','live-download'}<=set(p.ids)
+   assert not {'demo','installation','banking-choice'} & set(p.ids)
+   assert not any(ref.endswith('-demo.apk') or '/media/install/' in ref or 'support.google.com/' in ref for ref in p.refs)
    assert sum(ref.endswith('-live.apk') for ref in p.refs)==1
-   assert s.index('id="live-guide"')<s.index('class="download-section risk-notice"')<s.index('id="installation"')<s.index('id="live-download"')
+   assert s.index('id="live-guide"')<s.index('class="download-section risk-notice"')<s.index('id="live-download"')
    assert all(data['sha256'] in s and data['filename'] in s for data in downloads.values())
-   assert sum('/media/install/' in ref for ref in p.refs)==10
    assert 'download-gallery' not in s and 'class="app-shot"' not in s
    assert f'href="../../{lang}/download/"' in s
   for ref in p.refs:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import only verified public bytes; preserve the historical demo and media pins."""
+"""Import only verified public bytes; preserve the advertised edition set and historical media pins."""
 import argparse
 import json
 from pathlib import Path
@@ -53,7 +53,7 @@ def main():
     parser.add_argument('--privacy-directory', type=Path)
     args = parser.parse_args()
     import_release(args.directory, args.manifest_sha256, args.privacy_directory)
-    print('Imported the signature-verified live release; demo and capture provenance remain pinned.')
+    print('Imported the signature-verified live release; advertised editions and capture provenance remain pinned.')
 
 
 if __name__ == '__main__':

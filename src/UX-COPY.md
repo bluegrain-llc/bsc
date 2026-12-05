@@ -26,7 +26,7 @@ The `showcase` object supplies the current two-line hero, five task links, six
 silent development-preview introductions, fictional/independence disclosures and
 archive qualification. `lead` plus `accent` is the current h1/title; `intro` is
 its paragraph/meta description; `explore` scrolls to the five journey links.
-`download` opens the edition-choice page. `loginTitle`, `paymentsTitle`,
+`download` opens the signed-release details page. `loginTitle`, `paymentsTitle`,
 `transferTitle`, `receiptTitle` and `statementsTitle` name the linked tasks.
 `previewNote` explains the actual capture scope, language and idle-only cuts.
 The six `*Body` fields are rendered with their previews and reused as whole-clip
@@ -52,7 +52,7 @@ also retained as historical copy. Do not derive the current page title from them
 | `flowIntro` | Explains that non-authentication chapters start at the task rather than replaying login. The media edit must actually follow that presentation requirement. |
 | `smsSpotlightTitle` | Attention heading about code arrival and the user's next choice. It must sit beside the explanation of Android message approval. |
 | `smsSpotlightBody` | Optional SMS assistance, Android approval to share one message, code filling, SMS-only login continuation and explicit Verify for operations. Do not separate this qualification from the spotlight heading. |
-| `mediaNote` | One clear, visible scope note near the tour and chapter browser: fictional data, advanced fake-bank flows, labeled synthetic SMS approvals/results, and a simpler downloadable basic demo. This avoids repeating the same disclaimer in every benefit. It is not a substitute for edition/download warnings. |
+| `mediaNote` | One clear, visible scope note near the tour and chapter browser: fictional data, advanced fake-bank flows, labeled synthetic SMS approvals/results, without advertising the retired basic demo. This avoids repeating the same disclaimer in every benefit. It is not a substitute for download disclosures. |
 | `benefits[*].id` | Stable non-visible identifier, never translated. |
 | `benefits[*].title` | Concrete benefit-card heading, without a comparative claim. |
 | `benefits[*].body` | Two short descriptions of the useful feature and any material choice/limit. These are introductions, not exact video transcripts. |
@@ -95,7 +95,7 @@ presentation order. No chapter ID or translation depends on display position.
 | `settings` | Language, actual SMS-assistance switch, separate delivery preferences, profile/help/logout; history before uncertain-result reconciliation, which neither repeats nor cancels an operation. |
 
 The central media note establishes fictional native recordings, labeled
-synthetic SMS approval/results and the simpler basic demo. The individual
+synthetic SMS approval/results with the historical basic-demo scope. The individual
 chapter texts keep consequential conditions without describing transports,
 keys, callbacks, test method names or other implementation details.
 

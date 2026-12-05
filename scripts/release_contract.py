@@ -45,7 +45,10 @@ def require_public_tag(tag):
 
 
 def metadata(downloads, release):
-    if release.get('signingCertificateSHA256') != CERTIFICATE or set(downloads) != set(PACKAGES):
+    # Historical website tags may include the retired demo; current sites need
+    # only the live APK. Never accept an unknown edition or omit live banking.
+    if (release.get('signingCertificateSHA256') != CERTIFICATE
+            or 'live' not in downloads or not set(downloads) <= set(PACKAGES)):
         raise ValueError('Website package/certificate policy differs from the retained identity.')
     result = {}
     for edition, supplied in downloads.items():

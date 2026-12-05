@@ -32,8 +32,9 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
 
 Routes are `/<language>/`, `/<language>/download/` and `/<language>/privacy/`;
 `/` renders Spanish. All landing-page download actions lead to the separate
-edition-choice page. The unofficial APK link follows the bank-independence,
-security and liability disclosures and the illustrated Android installation guide.
+signed-release details page. The unofficial APK link follows the bank-independence,
+security, privacy and liability disclosures. The owner retired the demo download
+and Android third-party installation tutorial; neither is rendered.
 Chapter anchors stay shareable and persist when changing languages. The language selector uses short language codes with native-name titles.
 Real PNG previews lead the current clips; archived JPG chapter previews load lazily. Video players and caption tracks stay in inert templates
 until a visitor clicks Play, so browsing chapters requests no video data. Native
@@ -50,11 +51,10 @@ The site has no banking login, credential collection, analytics or backend.
 
 - `src/ux-copy.json` and `src/UX-COPY.md`: localized hero, six concrete benefits,
   SMS spotlight, task-focused chapter intros and ordered main-video cues.
-- `src/download-copy.json` and `src/DOWNLOAD-COPY.md`: seven-language edition
-  choices, developer-attributed publication rationale, security/risk notices and
-  six installation steps with Android download, installer and source-permission
-  screenshots.
-- `src/content.json` and `src/CONTENT.md`: edition/download, support, installation
+- `src/download-copy.json` and `src/DOWNLOAD-COPY.md`: seven-language signed
+  download details, developer-attributed publication rationale and security/risk
+  notices. Historical installation captures are retained as provenance only.
+- `src/content.json` and `src/CONTENT.md`: showcase, support
   and privacy copy. Original-app feature absences are not inferred or invented.
 - `src/narration-actions.json`: canonical seven-language spoken actions, with
   per-phrase context and explicit event anchors for every final video.
@@ -70,7 +70,7 @@ The site has no banking login, credential collection, analytics or backend.
 Videos show fictional identities, synthetic documents and fake bank transports.
 Android approval results and biometrics are clearly identified synthetic callbacks,
 not personal-session recordings or proof of live access. Advanced walkthroughs do
-not imply every feature is in the simpler downloadable demo. Translation checks
+not imply every feature is in the historical basic demo. Translation checks
 and visual review do not certify native-speaker or independent legal review.
 
 ## Current short previews
@@ -208,7 +208,7 @@ This repository owns building, signing, upgrade verification and the website.
 Its publication workflow imports an approved draft archive’s exact signed APK
 and sanitized public manifest into the website metadata. There is no Google Play upload.
 The live package and retained distribution certificate stay unchanged. Every
-advertised APK, including the historical demo, must pass `apksigner verify` and
+advertised APK must pass `apksigner verify` and
 actual Android manifest identity checks before any release or deployment write.
 A matching file hash alone does not satisfy the signing gate.
 Public verification requires Android SDK build-tools 36.0.0, matching the release
@@ -231,8 +231,9 @@ python3 scripts/check.py
 python3 -m unittest discover -s scripts/tests
 ```
 
-The importer retains the demo's own version/tag/hash and preserves the genuine
-historical screenshot and walkthrough provenance. Commit verified metadata,
+The importer preserves the live-only advertised download set and the genuine
+historical screenshot and walkthrough provenance. Historical tags may retain
+their original demo metadata; current imports do not restore that download. Commit verified metadata,
 release notes, privacy exports and generated `docs/` before publication:
 
 ```sh
@@ -277,6 +278,6 @@ HTTPS enforcement after its certificate becomes available. The publisher verifie
 all deployed documents and signed APK downloads anonymously over HTTPS.
 
 `src/release.json` pins the current live release and certificate.
-`src/downloads.json` pins each edition's package, version, tag, filename, size and
+`src/downloads.json` pins the advertised signed APK's package, version, tag, filename, size and
 SHA-256. Installation illustrations and walkthrough metadata retain their original
 capture version and source; a new APK does not relabel historical media.

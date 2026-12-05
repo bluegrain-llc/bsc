@@ -115,7 +115,6 @@ def main_page(lang,prefix):
     sms=MEDIA['transfers']; frames=sms.get('featuredFrames',{})
     empty=frames.get('sms-wait',sms['screenshots'][0]);filled=frames.get('sms-filled',sms['screenshots'][min(1,len(sms['screenshots'])-1)])
     sms_images=image_button(empty,u['smsSpotlightTitle'],prefix,sms['assetRevision'],'phone sms-frame')+image_button(filled,u['smsSpotlightTitle'],prefix,sms['assetRevision'],'sms-frame')
-    steps=''.join(f'<li>{E(step)}</li>' for step in c['installSteps'])
     return f'''<main id="main">
 {showcase(lang,prefix)}
 <section class="wrap archived-overview"><div id="overview" class="hero-film"><div class="film-label">{E(c['overviewTitle'])}<span class="meta">{MEDIA['overview']['durationLabel']}</span></div>{video('overview',lang,prefix,c)}</div></section>
@@ -123,36 +122,23 @@ def main_page(lang,prefix):
 <section class="wrap section benefits-section"><div class="section-heading"><div><h2>{E(u['benefitsTitle'])}</h2></div><p>{E(u['benefitsIntro'])}</p></div><div class="benefit-grid">{benefit_rows}</div></section>
 <section class="sms-section"><div class="wrap sms-layout"><div><h2>{E(u['smsSpotlightTitle'])}</h2><p>{E(u['smsSpotlightBody'])}</p><a class="button mint" href="#login">{E(u['proofLabel'])} ↗</a></div><div class="sms-frames">{sms_images}</div></div></section>
 <section id="chapters" class="wrap section"><div class="section-heading"><div><h2>{E(u['flowTitle'])}</h2></div><p>{E(u['flowIntro'])}</p></div><div class="chapter-layout"><nav class="chapter-list" aria-label="{E(c['chaptersTitle'])}">{chapter_nav}</nav><div>{''.join(chapters)}</div></div></section>
-<section id="editions" class="wrap section"><div class="section-heading"><div><h2>{E(c['compareTitle'])}</h2></div></div><div class="edition-grid"><article class="edition"><span class="meta">.demo · {E(c['demoLabel'])}</span><h3>{E(c['demoTitle'])}</h3><p>{E(c['demoBody'])}</p><a class="button" href="{prefix}{lang}/download/#demo">{E(d['action'])} ↗</a></article><article class="edition"><span class="meta">APK · {E(c['liveTitle'])}</span><h3>{E(c['liveTitle'])}</h3><p>{E(c['liveBody'])}</p><a class="button secondary" href="{prefix}{lang}/download/#live-guide">{E(d['guideAction'])} ↗</a></article></div><p class="subtle">{E(c['versionLabel'])} {VERSION} ({CODE}) · <a href="{RELEASE}/SHA256SUMS">SHA-256</a> · <a href="https://github.com/{REPO}/releases/tag/{TAG}">GitHub Release</a></p><p class="warning">{E(c['warning'])}</p></section>
-<section class="wrap section installation"><div><h2>{E(c['requirementsTitle'])}</h2><p>{E(c['requirementsBody'])}</p><p><a href="{prefix}{lang}/privacy/">{E(c['privacyLabel'])}</a> · <a href="{prefix}privacy/app/{lang}.html">Android APK</a></p></div><div><h3>{E(c['installTitle'])}</h3><ol>{steps}</ol></div></section><section class="wrap section support"><h2>{E(c['supportLabel'])}</h2><p>{E(c['supportBody'])}</p><a class="text-link" href="https://github.com/{REPO}/issues">GitHub ↗</a></section></main><dialog aria-label="{E(c['screenshotsLabel'])}"><img src="{prefix}assets/mark.svg" alt=""><button type="button">{E(c['closeLabel'])}</button></dialog>'''
+<section id="app-download" class="wrap section"><h2>{E(d['liveTitle'])}</h2><p>{E(d['liveBody'])}</p><a class="button" href="{prefix}{lang}/download/">{E(d['detailsAction'])} ↗</a><p class="subtle">{E(c['versionLabel'])} {VERSION} ({CODE}) · <a href="{RELEASE}/SHA256SUMS">SHA-256</a> · <a href="https://github.com/{REPO}/releases/tag/{TAG}">GitHub Release</a></p><p class="warning">{E(c['warning'])}</p></section>
+<section class="wrap section"><h2>{E(c['requirementsTitle'])}</h2><p>{E(c['requirementsBody'])}</p><p><a href="{prefix}{lang}/privacy/">{E(c['privacyLabel'])}</a> · <a href="{prefix}privacy/app/{lang}.html">Android APK</a></p></section><section class="wrap section support"><h2>{E(c['supportLabel'])}</h2><p>{E(c['supportBody'])}</p><a class="text-link" href="https://github.com/{REPO}/issues">GitHub ↗</a></section></main><dialog aria-label="{E(c['screenshotsLabel'])}"><img src="{prefix}assets/mark.svg" alt=""><button type="button">{E(c['closeLabel'])}</button></dialog>'''
 
 def download_page(lang,prefix):
     c=LANGS[lang];d=DOWNLOAD[lang]
-    # APK links live here so that every landing-page path presents the edition choice.
-    demo=release_url(DOWNLOADS['demo'])+'/'+DOWNLOADS['demo']['filename']
+    # The only advertised APK is the signed live release. Keep its disclosures,
+    # privacy notice and exact checksum together without an installation tutorial.
     live=release_url(DOWNLOADS['live'])+'/'+DOWNLOADS['live']['filename']
-    images={0:'download.png',1:'open-apk.png',2:'allow-source.png',3:'install.png',4:'disable-source.png'}
-    steps=[]
-    for index,step in enumerate(d['steps']):
-        shot=''
-        if index in images:
-            file=images[index]
-            revision=hashlib.sha256((DOCS/'media/install'/file).read_bytes()).hexdigest()[:12]
-            shot=image_button('install/'+file,step['title'],prefix,revision,'install-shot')
-        steps.append(f'<li><div><h3>{E(step["title"])}</h3><p>{E(step["body"])}</p></div>{shot}</li>')
-    checksums=''.join(f'<div><strong>{E(d[edition+"Title"])}</strong><span class="meta">{data["version"]} ({data["versionCode"]})</span><code>{E(data["filename"])}</code><code>{data["sha256"]}</code><a href="{release_url(data)}/SHA256SUMS">SHA256SUMS ↗</a></div>' for edition,data in DOWNLOADS.items())
+    data=DOWNLOADS['live']
     return f'''<main id="main" class="wrap downloads">
 <a class="text-link" href="{prefix}{lang}/">← {E(d['backLabel'])}</a>
-<div class="download-intro"><p class="platform-note">Android 8.0+ · {VERSION}</p><h1>{E(d['title'])}</h1><p class="lead">{E(d['intro'])}</p></div>
-<nav class="download-jump" aria-label="{E(d['action'])}"><a href="#demo">01 · {E(d['demoTitle'])} ↓</a><a href="#banking-choice">02 · {E(d['liveTitle'])} ↓</a></nav>
-<div class="edition-grid download-choices"><article id="demo" class="edition demo-choice"><span class="edition-badge">{E(d['demoBadge'])}</span><h2>{E(d['demoTitle'])}</h2><p class="meta">{DOWNLOADS['demo']['version']} ({DOWNLOADS['demo']['versionCode']})</p><p>{E(d['demoBody'])}</p><a class="button" href="{demo}">{E(c['demoAction'])} ↗</a><a class="text-link" href="#installation">{E(d['guideTitle'])} ↓</a></article>
-<article id="banking-choice" class="edition live-choice"><span class="edition-badge">{E(d['liveBadge'])}</span><h2>{E(d['liveTitle'])}</h2><p>{E(d['liveBody'])}</p><a class="button secondary" href="#live-guide">{E(d['guideAction'])} ↓</a></article></div>
-<section id="live-guide" class="download-section"><h2>{E(d['whyTitle'])}</h2><p>{E(d['whyBody'])}</p><p>{E(d['permissionBody'])}</p></section>
-<section class="download-section"><h2>{E(d['securityTitle'])}</h2><p>{E(d['securityBody'])}</p><p>{E(d['verificationBody'])}</p><div class="checksums"><h3>{E(d['checksumLabel'])} · {VERSION} ({CODE})</h3>{checksums}<p><a href="{RELEASE}/SHA256SUMS">SHA256SUMS ↗</a> · <a href="https://github.com/{REPO}/releases/tag/{TAG}">GitHub Release ↗</a></p></div><p><a href="{prefix}privacy/app/{lang}.html">Android APK · {E(c['privacyLabel'])}</a></p></section>
+<div class="download-intro"><p class="platform-note">Android 8.0+ · {VERSION} ({CODE})</p><h1>{E(d['title'])}</h1><p class="lead">{E(d['intro'])}</p><p>{E(d['liveBody'])}</p></div>
+<section id="live-guide" class="download-section"><h2>{E(d['whyTitle'])}</h2><p>{E(d['whyBody'])}</p></section>
+<section class="download-section"><h2>{E(d['securityTitle'])}</h2><p>{E(d['securityBody'])}</p><p>{E(d['verificationBody'])}</p><div class="checksums"><h3>{E(d['checksumLabel'])} · {VERSION} ({CODE})</h3><div><code>{E(data['filename'])}</code><code>{data['sha256']}</code></div><p><a href="{RELEASE}/SHA256SUMS">SHA256SUMS ↗</a> · <a href="https://github.com/{REPO}/releases/tag/{TAG}">GitHub Release ↗</a></p></div><p><a href="{prefix}privacy/app/{lang}.html">Android APK · {E(c['privacyLabel'])}</a></p></section>
 <section class="download-section risk-notice"><h2>{E(d['riskTitle'])}</h2><p>{E(d['riskBody'])}</p><p>{E(d['liabilityBody'])}</p></section>
-<section id="installation" class="download-section"><h2>{E(d['guideTitle'])}</h2><p>{E(d['guideIntro'])}</p><p class="subtle">{E(d['screensNote'])}</p><ol class="install-guide">{''.join(steps)}</ol><p class="warning">{E(d['protectBody'])}</p><p>{E(d['sourcesLabel'])}: <a href="https://support.google.com/android/answer/9457058?hl={lang}">{E(d['androidHelpLabel'])} ↗</a> · <a href="https://support.google.com/googleplay/answer/2812853?hl={lang}">Google Play Protect ↗</a></p></section>
-<section id="live-download" class="download-section final-download"><span class="edition-badge">{E(d['liveBadge'])}</span><h2>{E(d['downloadTitle'])}</h2><p>{E(d['downloadBody'])}</p><a class="button" href="{live}">{E(d['downloadAction'])} ↗</a><p><a href="{prefix}privacy/app/{lang}.html">Android APK · {E(c['privacyLabel'])}</a></p><p class="subtle">{E(c['versionLabel'])} {VERSION} ({CODE}) · <a href="{RELEASE}/SHA256SUMS">SHA-256</a></p></section>
-<section class="download-section support"><h2>{E(c['supportLabel'])}</h2><p>{E(c['supportBody'])}</p><a href="https://github.com/{REPO}/issues">GitHub ↗</a></section></main><dialog aria-label="{E(c['screenshotsLabel'])}"><img src="{prefix}assets/mark.svg" alt=""><button type="button">{E(c['closeLabel'])}</button></dialog>'''
+<section id="live-download" class="download-section final-download"><h2>{E(d['downloadTitle'])}</h2><p>{E(d['downloadBody'])}</p><a class="button" href="{live}">{E(d['downloadAction'])} ↗</a><p><a href="{prefix}privacy/app/{lang}.html">Android APK · {E(c['privacyLabel'])}</a></p><p class="subtle">{E(c['versionLabel'])} {VERSION} ({CODE}) · <a href="{RELEASE}/SHA256SUMS">SHA-256</a></p></section>
+<section class="download-section support"><h2>{E(c['supportLabel'])}</h2><p>{E(c['supportBody'])}</p><a href="https://github.com/{REPO}/issues">GitHub ↗</a></section></main>'''
 
 def page(lang,prefix,section=''):
     c=LANGS[lang];u=UX[lang]
@@ -175,4 +161,4 @@ for lang in LANGS:
 (DOCS/'index.html').write_text(page('es','./'))
 (DOCS/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+BASE+'/sitemap.xml\n')
 (DOCS/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}/{lang}/{suffix}</loc></url>' for lang in LANGS for suffix in ('','privacy/','download/'))+'</urlset>')
-print('Built showcase, download guides and privacy pages in seven languages.')
+print('Built showcase, signed download details and privacy pages in seven languages.')

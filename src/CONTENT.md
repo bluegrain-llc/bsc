@@ -45,28 +45,18 @@ that boundary and does not establish APK/account compatibility.
 | `title` | Document title and app introduction | Independent BSC app showcase; no bank endorsement claim. |
 | `tagline` | Short hero heading | App positioning, not a promise of compatibility or financial performance. |
 | `intro` | Hero paragraph | Introduces both offline demo and experimental banking edition. |
-| `demoTitle` | Demo download-card heading | The basic downloadable offline demo. |
-| `demoBody` | Demo download-card description and edition comparison | Lists basic local features, fictional data and lack of bank connection; explicitly excludes a promise of every advanced flow. |
-| `demoAction` | Demo APK download link on the dedicated download page | Downloads the demo, not installation or account opening. |
 | `liveTitle` | Banking download-card heading | Always visibly experimental. |
 | `liveBody` | Banking download-card description and edition comparison | Configuration restored, bank authorization and owner-account validation unresolved, current compatibility unestablished. |
 | `liveAction` | Banking APK download link | Always visibly experimental; not an official-bank download. |
 | `warning` | Prominent warning beside banking download | Unresolved bank authorization and owner-account validation; restoring configuration proves no compatibility; independent app, no official-app or Google Play claim. Must not be hidden in a tooltip or only in privacy prose. |
 | `overviewTitle` | Overview video heading | A short native-app tour. |
-| `overviewBody` | Visible overview-video introduction | Fictional data and fake bank transports; advanced filmed UI is distinct from downloadable basic demo capabilities. |
+| `overviewBody` | Visible overview-video introduction | Fictional data and fake bank transports; advanced filmed UI is distinct from historical basic-demo capabilities. |
 | `chaptersTitle` | Chapter-browser heading | Introduction to focused flow chapters. |
 | `simulatedLabel` | Chapter/media status badge | Fake bank transport exercises the native banking UI, never a recorded real banking session. |
-| `demoLabel` | Basic-demo feature badge | Use only for features actually included in the downloadable offline demo. Not interchangeable with `simulatedLabel`. |
+| `demoLabel` | Basic-demo feature badge | Use only for features actually shown in the historical offline demo. Not interchangeable with `simulatedLabel`. |
 | `handoffLabel` | External-step badge | Continues in an official channel or the bank-supplied HTTPS page; returning is not proof of completion. |
-| `compareTitle` | Editions-comparison heading | Helps choose a download. |
 | `requirementsTitle` | Requirements heading | Android installation section. |
 | `requirementsBody` | Requirements paragraph | Android 8.0+, API 26, signed sideload APK, banking connectivity and bank checks, no website credential entry. |
-| `installTitle` | Installation heading | Direct APK installation, not Google Play. |
-| `installSteps[0]` | First ordered installation step | Choose the edition and read experimental limitations first. |
-| `installSteps[1]` | Second ordered installation step | Same-version APK and SHA-256 check; compare before installing. |
-| `installSteps[2]` | Third ordered installation step | Android installation permission applies to the downloading app; disable it afterwards. No promise of identical Android UI wording. |
-| `installSteps[3]` | Fourth ordered installation step | Read app notices and terms; demo fictional, bank controls remain. |
-| `installSteps[4]` | Fifth ordered installation step | Banking APK retains `com.santacruz.modern` but uses the dedicated distribution signing key. It cannot update an existing Santa Cruz Modern installation with a different signature. If Android blocks the update, preserve the existing app and its data and use the separate demo or contact support. Never recommend uninstalling to resolve this mismatch: token state and uncertain-operation markers could be lost. This refers to Santa Cruz Modern, not an official bank app. |
 | `versionLabel` | Label beside release version | Version comes from build metadata. This string is only the label; never embed a hardcoded release number. |
 | `privacyLabel` | Matching-language privacy-page link | Link to that locale's privacy page, not to a generic untranslated page. |
 | `supportLabel` | Support heading/link | App help and feedback, not bank support. |
@@ -161,6 +151,6 @@ No performance numbers or new live-compatibility claims are introduced.
 
 Landing-page edition actions now open `/<language>/download/` instead of APKs.
 Hero navigation uses `download-copy.json`; see `DOWNLOAD-COPY.md` for its full
-per-key context. Actual demo and unofficial banking APK links appear only there.
+per-key context. Only the signed unofficial banking APK is offered there; the demo download and third-party installation tutorial were retired at the owner’s request.
 The live link follows the disclosures and illustrated guide. Existing versioned
 release assets, Android terms and privacy notices stay authoritative.

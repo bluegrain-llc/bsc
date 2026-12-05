@@ -79,7 +79,6 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
         WelcomeScreen(vm::enterDemo, { openOfficial(context, BANK_PORTAL) }, onLive)
         return
     }
-    CompositionLocalProvider(LocalTaskHeaderOwnsStatusBar provides false) {
     Scaffold(
         containerColor = Ivory,
         topBar = {
@@ -148,7 +147,6 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
             }
         }
         }
-    }
     }
     if (confirm != null) {
         val reset = confirm == "reset"
@@ -243,7 +241,7 @@ fun HomeScreen(vm: AppViewModel, state: BankState, onAccount: (String) -> Unit, 
             Card(onClick = { vm.destination = Destination.PAYMENTS }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Box(Modifier.size(58.dp, 43.dp).clip(RoundedCornerShape(10.dp)).background(BrandSurface), contentAlignment = Alignment.Center) {
-                        LocalizedIcon(Icons.Default.CreditCard, null, tint = Lime, modifier = Modifier.size(28.dp))
+                        LocalizedIcon(Icons.Default.CreditCard, null, tint = BrandAccent, modifier = Modifier.size(28.dp))
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         LocalizedText(card.name, style = MaterialTheme.typography.titleMedium)
@@ -409,7 +407,7 @@ fun MoreScreen(state: BankState, onExtra: (String) -> Unit, onLogout: () -> Unit
             Box(Modifier.size(52.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
                 LocalizedText(state.profile.name.split(" ").take(2).joinToString("") { it.take(1) }, style = MaterialTheme.typography.titleLarge)
             }
-            Column { LocalizedText(state.profile.name, color = Color.White, style = MaterialTheme.typography.titleLarge); LocalizedText(message(R.string.msg_test_profile), color = Lime, style = MaterialTheme.typography.bodySmall) }
+            Column { LocalizedText(state.profile.name, color = Color.White, style = MaterialTheme.typography.titleLarge); LocalizedText(message(R.string.msg_test_profile), color = BrandOnSurface, style = MaterialTheme.typography.bodySmall) }
         }
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 16.dp)) {
             MenuRow(message(R.string.msg_my_profile), message(R.string.msg_test_name_and_contact), Icons.Default.PersonOutline) { onExtra("profile") }

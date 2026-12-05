@@ -343,7 +343,11 @@
     "LiveScreenTest#emptyManualLoginLabelsHaveReadableContrast",
     "LiveScreenTest#emptyCatalogueKeepsExplanationAndShortcutLabelsReadable",
     "LiveScreenTest#longAccountReadFailureKeepsTheDisplacedHeadingReadable",
-    "BankingFlowTest#demoTaskRetainsThemeStatusIconsAboveForestHeader"
+    "BankingFlowTest#demoTaskRetainsThemeStatusIconsAboveForestHeader",
+    "LiveScreenTest#fullScreenBeneficiaryBackClearsStatusInsets",
+    "SystemBarPresentationTest#settingsRetainDarkStatusIconsAboveTheirPaleInset",
+    "SystemBarPresentationTest#firstUseRetainsDarkStatusIconsAboveItsPaleInset",
+    "SystemBarPresentationTest#darkDemoProfileQualifierHasReadableContrast"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

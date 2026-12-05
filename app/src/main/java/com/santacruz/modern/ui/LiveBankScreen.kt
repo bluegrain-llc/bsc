@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1043,7 +1044,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         return
     }
     if (scanningRecipient && authenticated && !terminating) {
-        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+        ForestStatusBar(forestNavigationBar = true)
+        Box(Modifier.fillMaxSize().background(BrandSurface).safeDrawingPadding().then(interactionModifier)) {
             RecipientScanScreen(demoMode = false, scannerFactory = scannerFactory, onBack = { scanningRecipient = false }, onRecipient = {
                 scannedRecipient = it; scanningRecipient = false; beneficiariesOpen = true
             })
@@ -1051,13 +1053,15 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         return
     }
     if (sharingQr && selectedAccount != null && authenticated && !terminating) {
-        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+        ForestStatusBar(forestNavigationBar = true)
+        Box(Modifier.fillMaxSize().background(BrandSurface).safeDrawingPadding().then(interactionModifier)) {
             RecipientShareScreen(selectedAccount!!, demoMode = false, onBack = { sharingQr = false })
         }
         return
     }
     if (beneficiariesOpen && authenticated && client != null && !terminating) {
-        Box(Modifier.fillMaxSize().then(interactionModifier)) {
+        ForestStatusBar(forestNavigationBar = true)
+        Box(Modifier.fillMaxSize().background(BrandSurface).safeDrawingPadding().then(interactionModifier)) {
             LiveBeneficiariesScreen(client = client,
                 initialRecipient = scannedRecipient,
                 onScan = { scanningRecipient = true },
@@ -1121,7 +1125,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         modifier = interactionModifier,
         containerColor = if (signedOutHome) BrandSurface else Ivory,
         topBar = {
-            ForestStatusBar()
+            ForestStatusBar(forestNavigationBar = signedOutHome)
             Surface(color = BrandSurface, contentColor = BrandOnSurface,
                 modifier = Modifier.background(BrandSurface).statusBarsPadding()) {
                 Row(
@@ -1618,7 +1622,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     loginView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
                     onDispose { loginView.importantForAutofill = formerAutofill }
                 }
-                ForestStatusBar()
+                ForestStatusBar(forestNavigationBar = true)
                 Surface(Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight().imePadding().testTag("live-login-dialog"),
                     shape = androidx.compose.ui.graphics.RectangleShape, color = BrandSurface, contentColor = BrandOnSurface) {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {

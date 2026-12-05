@@ -74,20 +74,29 @@ private fun appText(size: Int, line: Int, weight: FontWeight = FontWeight.Normal
 
 /** Forest task chrome needs light status icons in either theme, including dialog windows. */
 @Composable
-fun ForestStatusBar() {
+fun ForestStatusBar(forestNavigationBar: Boolean = false) {
     val view = LocalView.current
     val dark = isSystemInDarkTheme()
     val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         ?: generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
             .filterIsInstance<android.app.Activity>().firstOrNull()?.window
     if (!view.isInEditMode && window != null) {
-        DisposableEffect(view, window, dark) {
+        DisposableEffect(view, window, dark, forestNavigationBar) {
             val controller = WindowCompat.getInsetsController(window, view)
             val previous = controller.isAppearanceLightStatusBars
+            val previousNavigation = controller.isAppearanceLightNavigationBars
             controller.isAppearanceLightStatusBars = false
-            onDispose { controller.isAppearanceLightStatusBars = previous }
+            if (forestNavigationBar) controller.isAppearanceLightNavigationBars = false
+            onDispose {
+                controller.isAppearanceLightStatusBars = previous
+                if (forestNavigationBar) controller.isAppearanceLightNavigationBars = previousNavigation
+            }
         }
-        SideEffect { WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false }
+        SideEffect {
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = false
+            if (forestNavigationBar) controller.isAppearanceLightNavigationBars = false
+        }
     }
 }
 

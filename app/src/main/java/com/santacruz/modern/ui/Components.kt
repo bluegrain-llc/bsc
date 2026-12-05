@@ -90,12 +90,9 @@ fun DemoLabel() {
     }
 }
 
-val LocalTaskHeaderOwnsStatusBar = androidx.compose.runtime.staticCompositionLocalOf { true }
-
 /** Compact, shared forest chrome; navigation keeps the caller's Back handler. */
 @Composable
 fun TaskHeader(title: CharSequence, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, backModifier: Modifier = Modifier) {
-    if (LocalTaskHeaderOwnsStatusBar.current) ForestStatusBar()
     Surface(color = BrandSurface, contentColor = BrandOnSurface, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) TextButton(onClick = onBack, modifier = backModifier,

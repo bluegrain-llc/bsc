@@ -183,6 +183,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
     BackHandler { if (document != null) { closeDocument(); busy = false } else onBack() }
     BankFeedbackHost(busy && !saving, label, error, revision) {
         Surface(color = Ivory, modifier = Modifier.fillMaxSize()) {
+            ForestStatusBar(forestNavigationBar = true)
             Column(Modifier.fillMaxSize().background(BrandSurface).statusBarsPadding().navigationBarsPadding()) {
                 TaskHeader(message(R.string.st_title),
                     { if (document != null) { closeDocument(); busy = false } else onBack() },

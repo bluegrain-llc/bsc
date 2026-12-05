@@ -332,6 +332,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     val uncertain = result as? LivePaymentResult.Unknown
     BankFeedbackHost(busy, busyLabel, uncertain?.message ?: securityError ?: tokenMediaError, generation,
         errorTitle = if (uncertain != null) message(R.string.msg_result_to_be_confirmed) else message(R.string.msg_the_request_could_not_be_completed)) {
+    ForestStatusBar(forestNavigationBar = true)
     Column(Modifier.fillMaxSize().background(BrandSurface).safeDrawingPadding()) {
         when (val current = result) {
             is LivePaymentResult.Review -> {

@@ -3,6 +3,7 @@ package com.santacruz.modern
 import android.Manifest
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.santacruz.modern.network.*
@@ -422,6 +423,16 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-accounts").performScrollToNode(hasText("Tus cuentas"))
         compose.onNodeWithText("Tus cuentas").assertIsDisplayed()
         assertReadableText("Tus cuentas")
+    }
+
+    @Test fun fullScreenBeneficiaryBackClearsStatusInsets() {
+        compose.activity.enableEdgeToEdge()
+        launch(FakeBank()); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithTag("live-beneficiaries-entry").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Volver").fetchSemanticsNodes().isNotEmpty() }
+        val top = androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)!!
+            .getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
+        assertTrue(compose.onNodeWithText("Volver").fetchSemanticsNode().boundsInRoot.top >= top)
     }
 
     @Test fun moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation() {

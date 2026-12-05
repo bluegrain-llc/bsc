@@ -708,6 +708,8 @@ Exercise automatic/manual transitions, current-episode isolation and reviewed op
 - Reviewed transfers/payments require Verify after autofill and retain uncertain outcomes: app/src/androidTest/java/com/santacruz/modern/AutomaticOperationCodeTest.kt:transferRetainsExplicitReviewThenFillsSmsAndWaitsForVerify,paymentRetainsExplicitReviewThenFillsSmsAndWaitsForVerify,uncertainExplicitAnswerKeepsMoneyGuardWithoutRetry
 - Startup and Settings never request SMS permissions: app/src/androidTest/java/com/santacruz/modern/SmsPermissionFlowTest.kt:launchAndSettingsNeverRequestBroadSmsPermission
 
+- Operation contract instructions and consent labels remain readable before explicit acceptance: app/src/androidTest/java/com/santacruz/modern/AccountSourceScreenTest.kt:bankContractInstructionsRemainReadableBeforeExplicitAcceptance
+
 ## Test Generation Notes
 
 Use fictitious bank transports and injected system autofill callbacks. Do not read

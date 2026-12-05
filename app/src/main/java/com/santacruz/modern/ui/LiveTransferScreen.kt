@@ -729,7 +729,7 @@ private fun LiveContractScreen(contract: LivePaymentResult.Contract, busy: Boole
     var laidOut by remember(contract.termsHtml) { mutableStateOf(false) }
     val plainTerms = remember(contract.termsHtml) { contract.termsHtml?.let(::plainBankText)?.takeIf { it.isNotBlank() } }
     val reachedEnd = laidOut && !scroll.canScrollForward
-    Column(Modifier.fillMaxSize().imePadding().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().background(Ivory).imePadding().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         TextButton(onClick = onBack, enabled = !busy) { LocalizedText(message(R.string.msg_back)) }
         LocalizedText(message(R.string.msg_bank_contract), style = MaterialTheme.typography.headlineMedium)
         LocalizedText(plainBankText(contract.description), style = MaterialTheme.typography.bodyMedium, color = Muted)

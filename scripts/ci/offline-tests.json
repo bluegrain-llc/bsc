@@ -19,6 +19,7 @@
     "AccountPickerScreenTest#pendingInitialSelectionCannotOverrideAnActiveSearch",
     "AccountPickerScreenTest#pendingPickerOpensOnlyAfterOptionsAndBusyModalAreReady",
     "AccountSourceScreenTest#accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers",
+    "AccountSourceScreenTest#bankContractInstructionsRemainReadableBeforeExplicitAcceptance",
     "AccountSourceScreenTest#accountEntryKeepsSamePayerForCardAndServicePayments",
     "AccountSourceScreenTest#serviceAndPayerIdentitiesFitAllLanguagesAndLargeTextWithoutRepeatingReads",
     "AccountSourceScreenTest#paymentPayerShowsAvailableSummaryBalanceDespitePaddingAndCurrencyAlias",

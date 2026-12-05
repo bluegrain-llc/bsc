@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.santacruz.modern.data.Account
@@ -41,7 +43,8 @@ class AccountSourceScreenTest {
     private class Bank(val eligible: Boolean = true, val paymentBalances: JsonObject? = null, val failingContext: String? = null, val singlePayer: Boolean = false, val enrichSameBankPayer: Boolean = false, val ambiguousEnrichedPayer: Boolean = false, val conflictOtherBankPayer: Boolean = false, val unsafePartyMasks: Boolean = false, val quoteCosts: QuoteCosts = QuoteCosts.ZERO,
         val codedPayerType: Boolean = false, val secondService: Boolean = false, val servicePayerNumber: String? = null,
         val packedServiceLabel: Boolean = false, val packedSourceLabel: Boolean = false, val delayedRoute: String? = null,
-        val readGate: CompletableDeferred<Unit>? = null, val completeAfterCancellation: Boolean = false) : BankTransport {
+        val readGate: CompletableDeferred<Unit>? = null, val completeAfterCancellation: Boolean = false,
+        val requireContract: Boolean = false) : BankTransport {
         val quotes = mutableListOf<JsonObject>()
         val routes = mutableListOf<String>()
         var remainingFailures = if (failingContext != null) 1 else 0
@@ -57,6 +60,8 @@ class AccountSourceScreenTest {
                     withContext(NonCancellable) { withTimeout(5_000) { readGate?.await() } }
                 }
             if (route == failingContext && remainingFailures-- > 0) return BankHttpResponse(503, "{\"Code\":\"UNAVAILABLE\",\"Message\":\"<p>Destinos ficticios temporalmente no disponibles.</p>\"}")
+            if (route == "checkTransaction" && requireContract) return BankHttpResponse(200,
+                """{"Code":"SEC-0003","Message":"Lee el contrato ficticio antes de continuar.","Data":{"contractId":"fictional-contract"}}""")
             val body = when {
                 request.url.contains("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-anonymous"}}"""
                 request.url.contains("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true}}"""
@@ -87,6 +92,11 @@ class AccountSourceScreenTest {
                 route in setOf("getBankPayeesList", "list", "getBankList", "getAccountTypeListTransfers") -> "[]"
                 route == "getCompanyServices" -> """{"CompaniesServices":[]}"""
                 route == "getCurrencyList" -> """[{"shortName":"DOP","value":"DOP"}]"""
+                route == "GetContract" -> buildJsonObject {
+                    put("Code", "0000"); put("Data", buildJsonObject {
+                        put("Contract", "<p>" + "Términos ficticios para revisar. ".repeat(200) + "</p>")
+                    })
+                }.toString()
                 route == "checkTransaction" -> {
                     val input = BankProtocol.json.parseToJsonElement(request.body!!).jsonObject
                     quotes += input
@@ -166,6 +176,39 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("$prefix-next").performScrollTo().performClick()
         waitFor("$prefix-submit")
         compose.onNodeWithText("Chosen bank account · •••• 3456 · RD$").assertExists()
+    }
+    @Test fun bankContractInstructionsRemainReadableBeforeExplicitAcceptance() {
+        val bank = Bank(requireContract = true); launch(bank)
+        waitFor("live-transfer-amount")
+        compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
+        compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.00")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        waitFor("live-contract-accept")
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Lee hasta el final para habilitar la aceptación.").fetchSemanticsNodes().isNotEmpty() }
+        for (text in listOf("Contrato del banco", "Lee el contrato ficticio antes de continuar.",
+            "He leído y acepto los términos enviados por el banco", "Lee hasta el final para habilitar la aceptación.")) {
+            val pixels = compose.onNodeWithText(text, useUnmergedTree = true).captureToImage().toPixelMap()
+            var low = 1f; var high = 0f
+            for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
+                val luminance = pixels[x, y].luminance()
+                low = minOf(low, luminance); high = maxOf(high, luminance)
+            }
+            assertTrue("Text contrast for '$text'", (high + .05f) / (low + .05f) >= 4.5f)
+        }
+        compose.onNodeWithTag("live-contract-accept").assertIsNotEnabled()
+        compose.onNodeWithTag("live-contract-submit").assertIsNotEnabled()
+        assertTrue(bank.routes.contains("GetContract"))
+        assertFalse(bank.routes.contains("RecordSignedContract"))
+        assertFalse(bank.routes.contains("submitTransaction"))
+        if (androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("captureEvidence", "true").toBooleanStrict()) {
+            val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+            java.io.File(compose.activity.getExternalFilesDir(null), "fictional-contract.png").outputStream().use {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
     }
     @Test fun accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers() {
         val bank = Bank(); launch(bank)

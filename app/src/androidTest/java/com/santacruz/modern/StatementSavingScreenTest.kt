@@ -34,11 +34,11 @@ class StatementSavingScreenTest {
         fun result(uri: Uri?) { dispatchResult(code, if (uri == null) Activity.RESULT_CANCELED else Activity.RESULT_OK, uri?.let { Intent().setData(it) }) }
     }
     private class Files : StatementDestination {
-        val names = mutableListOf<String>()
-        val completed = mutableMapOf<Uri, ByteArray>()
-        val deleted = mutableListOf<Uri>()
+        val names = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val completed = java.util.concurrent.ConcurrentHashMap<Uri, ByteArray>()
+        val deleted = java.util.concurrent.CopyOnWriteArrayList<Uri>()
         var failWrite = 0
-        var writes = 0
+        @Volatile var writes = 0
         var writeGate: java.util.concurrent.CountDownLatch? = null
         override fun createPdf(folder: Uri, name: String): Uri {
             names += name

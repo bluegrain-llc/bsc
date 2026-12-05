@@ -148,7 +148,10 @@ class StatementSavingScreenTest {
         compose.onNodeWithTag("statements-back").performClick()
         scroll("statement-check-0"); compose.onNodeWithTag("statement-check-0").assertIsOff()
         scroll("statement-check-1"); compose.onNodeWithTag("statement-check-1").assertIsOn()
-        scroll("statements-save-selected"); compose.onNodeWithTag("statements-save-selected").performClick()
+        compose.runOnIdle { picker.intent = null }
+        scroll("statements-save-selected")
+        compose.onNodeWithTag("statements-save-selected").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, picker.intent?.action)
         compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/tree/folder")) }
         compose.waitUntil(5000) { files.completed.size == 2 && compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isEmpty() }
         assertEquals(listOf("statement-1234-2026-Aug.pdf"), files.names)

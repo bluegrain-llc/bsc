@@ -153,7 +153,12 @@ class StatementSavingScreenTest {
         compose.onNodeWithTag("statements-save-selected").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, picker.intent?.action)
         compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/tree/folder")) }
-        compose.waitUntil(5000) { files.completed.size == 2 && compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isEmpty() }
+        try {
+            compose.waitUntil(5000) { files.completed.size == 2 && compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isEmpty() }
+        } catch (failure: Exception) {
+            throw AssertionError("Fictional save observation: completed=${files.completed.keys}, names=${files.names}, writes=${files.writes}, deleted=${files.deleted}; " +
+                compose.onAllNodes(isRoot()).printToString(), failure)
+        }
         assertEquals(listOf("statement-1234-2026-Aug.pdf"), files.names)
         assertEquals(2, bank.calls.count { it.responseType == BankResponseType.PDF })
         compose.onNodeWithTag("statements-save-selected").assertIsNotEnabled()

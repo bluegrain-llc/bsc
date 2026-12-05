@@ -9,13 +9,14 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.matcher.RootMatchers
 import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.platform.app.InstrumentationRegistry
 
 /** Captures only fictional login fixtures on an explicitly selected emulator. */
-internal fun captureFictionalLoginDialog(compose: ComposeTestRule): Bitmap {
+internal fun captureFictionalLoginDialog(compose: ComposeTestRule, target: SemanticsNodeInteraction? = null): Bitmap {
     val shell = InstrumentationRegistry.getInstrumentation().uiAutomation
         .executeShellCommand("getprop ro.kernel.qemu")
     val emulator = ParcelFileDescriptor.AutoCloseInputStream(shell).bufferedReader().use { it.readText().trim() }
@@ -45,5 +46,12 @@ internal fun captureFictionalLoginDialog(compose: ComposeTestRule): Bitmap {
         for (x in 0 until readable.width step maxOf(1, readable.width / 64)) colors += readable.getPixel(x, y)
     }
     check(colors.size > 2) { "The fictional dialog capture is blank or uniformly obscured." }
-    return readable
+    if (target == null) return readable
+    val bounds = target.fetchSemanticsNode().boundsInWindow
+    val left = kotlin.math.floor(bounds.left).toInt().coerceAtLeast(0)
+    val top = kotlin.math.floor(bounds.top).toInt().coerceAtLeast(0)
+    val right = kotlin.math.ceil(bounds.right).toInt().coerceAtMost(readable.width)
+    val bottom = kotlin.math.ceil(bounds.bottom).toInt().coerceAtMost(readable.height)
+    check(right > left && bottom > top) { "The fictional dialog target has no visible drawable bounds." }
+    return Bitmap.createBitmap(readable, left, top, right - left, bottom - top)
 }

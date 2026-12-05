@@ -24,14 +24,14 @@ class SystemBarPresentationTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun settingsRetainDarkStatusIconsAboveTheirPaleInset() {
-        compose.activity.enableEdgeToEdge()
+        compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
         compose.setContent { SpanishTestTheme { SmsSettingsScreen {} } }
         compose.waitForIdle()
         assertTrue(WindowCompat.getInsetsController(compose.activity.window, compose.activity.window.decorView).isAppearanceLightStatusBars)
     }
 
     @Test fun firstUseRetainsDarkStatusIconsAboveItsPaleInset() {
-        compose.activity.enableEdgeToEdge()
+        compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
         compose.setContent { SpanishTestTheme { FirstUseNotice { true } } }
         compose.waitForIdle()
         assertTrue(WindowCompat.getInsetsController(compose.activity.window, compose.activity.window.decorView).isAppearanceLightStatusBars)

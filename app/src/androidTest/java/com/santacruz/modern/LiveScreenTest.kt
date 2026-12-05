@@ -23,6 +23,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.luminance
 import java.io.IOException
@@ -393,7 +394,10 @@ class LiveScreenTest {
     }
 
     private fun assertReadableText(text: String) {
-        val pixels = compose.onNodeWithText(text, useUnmergedTree = true).captureToImage().toPixelMap()
+        val target = compose.onNodeWithText(text, useUnmergedTree = true)
+        val pixels = if (Build.VERSION.SDK_INT < 28 && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isNotEmpty())
+            captureFictionalLoginDialog(compose, target).asImageBitmap().toPixelMap()
+        else target.captureToImage().toPixelMap()
         var low = 1f; var high = 0f
         for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
             val luminance = pixels[x, y].luminance()
@@ -426,7 +430,7 @@ class LiveScreenTest {
     }
 
     @Test fun fullScreenBeneficiaryBackClearsStatusInsets() {
-        compose.activity.enableEdgeToEdge()
+        compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
         launch(FakeBank()); signIn(); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("live-beneficiaries-entry").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Volver").fetchSemanticsNodes().isNotEmpty() }
@@ -436,7 +440,7 @@ class LiveScreenTest {
     }
 
     @Test fun liveQrShareKeepsAccountAndRequestLabelsReadable() {
-        compose.activity.enableEdgeToEdge()
+        compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
         launch(FakeBank()); signIn(); waitForText("Cuenta del simulador")
         compose.onNodeWithText("Cuenta del simulador").performClick()
         compose.onNodeWithTag("live-account-share-qr").performScrollTo().performClick()

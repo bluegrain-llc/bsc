@@ -149,6 +149,15 @@ class SignedReleaseTest(unittest.TestCase):
             with self.subTest(edition=edition), self.assertRaises(ValueError):
                 contract.metadata(changed, release)
 
+    def test_live_only_downloads_retain_identity_checks_and_reject_unknown_editions(self):
+        _, release, downloads = self.make_site()
+        live_only = {'live': downloads['live']}
+        self.assertEqual(live_only, contract.metadata(live_only, release))
+        for invalid in ({}, {'demo': downloads['demo']}, live_only | {'other': downloads['live']},
+                        {'live': downloads['live'] | {'package': contract.PACKAGES['demo']}}):
+            with self.subTest(downloads=invalid), self.assertRaises(ValueError):
+                contract.metadata(invalid, release)
+
     def test_extra_private_assets_or_checksum_edits_cannot_be_published(self):
         for name in ['upgrade-test.apk', 'integration.json', 'private-key.p12']:
             path = self.directory / name
@@ -213,6 +222,13 @@ class SignedReleaseTest(unittest.TestCase):
         self.assertEqual(self.pin, updated['publicManifestSHA256'])
         self.assertEqual(self.manifest['sourceSha'], updated['appSourceCommit'])
         build.assert_called_once_with(['python3', 'scripts/build.py'], cwd=site, check=True)
+
+    def test_import_does_not_restore_a_withdrawn_demo_download(self):
+        site, _, downloads = self.make_site()
+        (site / 'src/downloads.json').write_text(json.dumps({'live': downloads['live']}))
+        with patch.object(importer, 'public_bundle', return_value=(self.manifest, self.item)), patch.object(importer.subprocess, 'run'):
+            importer.import_release(self.directory, self.pin, root=site)
+        self.assertEqual({'live': self.item}, contract.read(site / 'src/downloads.json'))
 
     def test_import_rejects_downgrade_and_version_code_reuse_without_mutation(self):
         site, release, downloads = self.make_site()

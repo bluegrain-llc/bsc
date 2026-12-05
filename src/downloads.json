@@ -1,13 +1,4 @@
 {
-  "demo": {
-    "version": "1.12.2",
-    "versionCode": 29,
-    "tag": "website-v1.12.2-preview.1",
-    "package": "com.santacruz.modern.demo",
-    "filename": "santa-cruz-modern-1.12.2-demo.apk",
-    "sha256": "b78ce76e9da80186ece8b491fa30bef9cc53ba99184a84339660a123dddac46a",
-    "bytes": 76689191
-  },
   "live": {
     "filename": "santa-cruz-modern-1.13.0-52-live.apk",
     "sha256": "5e96d9687590a724622a9dba637dcd58c7ca52d59b2d7920c365b8bea70b0083",

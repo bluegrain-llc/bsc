@@ -16,7 +16,7 @@ Demonstrate login, service and tax payments, transfers, transaction receipts and
 
 ## Capabilities and Constraints
 
-Static Python-generated HTML, CSS and JavaScript, published from docs/. The website collects no banking credentials and has no banking backend or analytics. Preserve all seven language routes, download edition choices, independent-app and experimental-access disclosures, signed-release metadata and privacy pages. The Android app is a separate native product; this request redesigns its showcase website.
+Static Python-generated HTML, CSS and JavaScript, published from docs/. The website collects no banking credentials and has no banking backend or analytics. Preserve all seven language routes, a single signed live APK download, independent-app and experimental-access disclosures, signed-release metadata and privacy pages. The demo download and third-party installation tutorial were removed at the owner’s request. The Android app is a separate native product; this request redesigns its showcase website.
 
 ## Evidence on Hand
 

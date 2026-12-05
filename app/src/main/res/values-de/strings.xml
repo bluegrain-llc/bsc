@@ -435,7 +435,7 @@
     <string name="msg_code_per_record">Code pro Datensatz</string>
     <!-- Context: Bank response details after beneficiary save/delete; Live transfer and payment flow. PDF usage: Receipt preview text alternative and selectable-text exported PDF; keep bank/user values and demo/unresolved/settlement meaning intact. Display: Detail label for statusDescription from the beneficiary response. Means processing status, not an account statement. Source: ui/ReceiptPdf.kt:146, ui/LiveBeneficiariesScreen.kt:570, ui/LiveTransferScreen.kt:724. -->
     <string name="msg_bank_statement">Status laut Bank</string>
-    <!-- Context: Bank response details after beneficiary save/delete and live transfer/payment completion. On-screen reference panel plus receipt preview text alternative and selectable-text exported PDF. A reference is not proof of settlement. Display: Concise bank-reference label next to or above the unchanged bank value. Source: ui/ReceiptPdf.kt:146, ui/LiveBeneficiariesScreen.kt:570, ui/LiveTransferScreen.kt:438. Args: none. -->
+    <!-- Context: Bank response details after beneficiary save/delete and live transfer/payment completion. On-screen reference panel plus receipt preview text alternative and selectable-text exported PDF. A reference is not proof of settlement. Display: Concise bank-reference label next to or above the unchanged bank value. Source: ui/LiveBeneficiariesScreen.kt:576, ui/LiveTransferScreen.kt:439, ui/LiveTransferScreen.kt:449. Args: none. -->
     <string name="msg_bank_reference">Bankreferenz</string>
     <!-- Context: Bank response details after beneficiary save/delete. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveBeneficiariesScreen.kt:570. -->
     <string name="msg_bank_description">Beschreibung der Bank</string>
@@ -465,7 +465,7 @@
     <string name="msg_consulting_bank_terms">Bankbedingungen werden geladen…</string>
     <!-- Context: Live beneficiary, transfer/payment or native card-operation contract viewer, also Token BSC fallback contract-challenge prompt when the bank omits its own message. Display: Document heading or pending-contract prompt; does not claim signature or approval. Source: network/LiveToken.kt:266, ui/LiveBeneficiariesScreen.kt:545, ui/LiveCardOperationsScreen.kt:146, ui/LiveTransferScreen.kt:638. Args: none. -->
     <string name="msg_bank_contract">Bankvertrag</string>
-    <!-- Context: Shared compact forest task headers, demo/live navigation, bank-contract and PDF viewers, Token BSC help/enrollment, QR screens and required-login security-question review. Display: Back button or spoken back-arrow label; returns to the previous screen or editable question draft without authorizing it. Source: ui/Components.kt:71, ui/BankingApp.kt:181, ui/LiveBankScreen.kt:1007, ui/LiveBeneficiariesScreen.kt:544, ui/LiveStatementsScreen.kt:172, ui/LiveTransferScreen.kt:637, ui/LoginSetupFields.kt:40, ui/NativeTokenScreen.kt:140, ui/RecipientCodes.kt:242, ui/TokenBscHelp.kt:104. Args: none. -->
+    <!-- Context: Shared compact forest task headers, demo/live navigation, bank-contract and PDF viewers, Token BSC help/enrollment, QR screens and required-login security-question review. Display: Back button or spoken back-arrow label; returns to the previous screen or editable question draft without authorizing it. Source: ui/Components.kt:103, ui/LiveBankScreen.kt:1136, ui/LiveBeneficiariesScreen.kt:547, ui/LiveTransferScreen.kt:733, ui/LoginSetupFields.kt:40, ui/RecipientCodes.kt:212, ui/TokenBscHelp.kt:153. Args: none. -->
     <string name="msg_back">Zurück</string>
     <!-- Context: Live destination filters/categories and beneficiary/QR bank-kind choices. Display: Other-bank category label, preserving the distinction from Banco Santa Cruz destinations. Source: ui/LiveBeneficiariesScreen.kt:393, ui/LiveBeneficiariesScreen.kt:505, ui/LiveTransferScreen.kt:454, ui/LiveTransferScreen.kt:468, ui/LiveTransferScreen.kt:513. Args: none. -->
     <string name="msg_other_banks">Andere Banken</string>
@@ -509,7 +509,7 @@
     <string name="msg_search_beneficiary">Begünstigten suchen</string>
     <!-- Context: Live beneficiary management. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveBeneficiariesScreen.kt:454. -->
     <string name="msg_banked_destinations">Bei der Bank gespeicherte Empfänger</string>
-    <!-- Context: Demo/live recipient management and the live home icon shortcut. Display: Saved-recipient navigation title or shortcut, not account-holder identity. Source: ui/BankingApp.kt:244, ui/LiveBankScreen.kt:1379, ui/LiveBeneficiariesScreen.kt:454, ui/People.kt:60. Args: none. -->
+    <!-- Context: Demo/live recipient management and the live home icon shortcut. Display: Saved-recipient navigation title or shortcut, not account-holder identity. Source: ui/BankingApp.kt:269, ui/BankingApp.kt:415, ui/LiveBankScreen.kt:1370, ui/LiveBeneficiariesScreen.kt:453, ui/People.kt:61. Args: none. -->
     <string name="msg_beneficiaries">Begünstigte</string>
     <!-- Context: Live beneficiary management. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveBeneficiariesScreen.kt:449. -->
     <string name="msg_validating_recipient_with_the_bank">Bestätigung des Empfängers bei der Bank…</string>
@@ -771,7 +771,7 @@
     <string name="msg_share_my_qr">Meinen QR-Code teilen</string>
     <!-- Context: Live account card direct history action, live account details, and demo account details. Display: Button opens the selected account history only after an explicit tap; does not start a transfer or reveal masked account numbers. Source: ui/BankingApp.kt:305, ui/LiveBankScreen.kt:1239, ui/LiveBankScreen.kt:1276. Args: none. -->
     <string name="msg_see_movements">Buchungen anzeigen</string>
-    <!-- Context: Demo/live home and account payment entries, including the live home icon shortcut, plus the live payment draft. Display: Pay entry opens choices; draft requests a quote and review without submission. Demo uses fictional data only. Source: ui/BankingApp.kt:239, ui/LiveBankScreen.kt:1377, ui/LiveTransferScreen.kt:537. Args: none. -->
+    <!-- Context: Demo/live home and account payment entries, including the live home icon shortcut, plus the live payment draft. Display: Pay entry opens choices; draft requests a quote and review without submission. Demo uses fictional data only. Source: ui/BankingApp.kt:264, ui/BankingApp.kt:328, ui/LiveBankScreen.kt:1367, ui/LiveBankScreen.kt:1409, ui/LiveTransferScreen.kt:632. Args: none. -->
     <string name="msg_pay">Bezahlen</string>
     <!-- Context: Demo account details and action shortcuts. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/BankingApp.kt:287. -->
     <string name="msg_test_holder">Demo-Kontoinhaber</string>
@@ -889,7 +889,7 @@
     <string name="msg_explore_with_test_data">Erkunden Sie mit Testdaten</string>
     <!-- Context: Shared navigation, account cards and demo welcome. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/Components.kt:232. -->
     <string name="msg_transfer_with_qr_or_code">Mit QR oder Code überweisen</string>
-    <!-- Context: Shared demo/live navigation and account actions, including the live home icon shortcut. Display: Transfer entry label; opens preparation, never authorizes money. The separate QR icon has its own spoken label. Source: ui/BankingApp.kt:238, ui/Components.kt:280, ui/LiveBankScreen.kt:1374, ui/Operations.kt:62. Args: none. -->
+    <!-- Context: Shared demo/live navigation and account actions, including the live home icon shortcut. Display: Transfer entry label; opens preparation, never authorizes money. The separate QR icon has its own spoken label. Source: ui/BankingApp.kt:263, ui/Components.kt:281, ui/LiveBankScreen.kt:1364, ui/Operations.kt:61, ui/Operations.kt:70. Args: none. -->
     <string name="msg_transfer">Überweisen</string>
     <!-- Context: Shared navigation, account cards and demo welcome. Display: Icon accessibility label spoken by TalkBack. Describe the action/state without relying on the picture. Source: ui/Components.kt:115. -->
     <string name="msg_close_notice">Hinweis schließen</string>
@@ -1785,7 +1785,7 @@
     <string name="st_zoom_in">Vergrößern</string>
     <!-- Context: Native PDF preview. Display: zoom-out action; disabled at the initial zoom. Source: ui/LiveStatementsScreen.kt:222. Args: none. -->
     <string name="st_zoom_out">Verkleinern</string>
-    <!-- Context: Live statement catalogue, following the period rows and before bulk-save controls. Display: privacy explanation; full bank PDFs do not inherit balance masking, previews are temporary and user-saved copies persist until deletion. This is information, not an acceptance gate. Source: ui/LiveStatementsScreen.kt:230. Args: none. -->
+    <!-- Context: Live statement catalogue, following the period rows and before bulk-save controls. Display: privacy explanation; full bank PDFs do not inherit balance masking, previews are temporary and user-saved copies persist until deletion. This is information, not an acceptance gate. Source: ui/LiveStatementsScreen.kt:229. Args: none. -->
     <string name="st_privacy">PDFs enthalten alle Bankdaten einschließlich sichtbarer Salden. Vorschauen sind vorübergehend. Kopien am von Ihnen gewählten Speicherort bleiben erhalten, bis Sie sie löschen.</string>
     <!-- Context: Live card details with a confirmed supported bank-product relationship, including debit-card funding accounts and credit-card products. Display: statement entry for the identified product and currency. Source: ui/LiveCardsUi.kt:113. Args: %1$s = bank-provided product name; %2$s = ISO currency code from the bank product. -->
     <string name="st_for_account">Auszüge: %1$s · %2$s</string>
@@ -1817,7 +1817,7 @@
     <string name="st_clear_selection">Auswahl aufheben</string>
     <!-- Context: Live statement catalogue. Display: accessibility label for a period checkbox; unavailable bank exports cannot be selected. Source: ui/LiveStatementsScreen.kt:201. Args: %1$s = already locale-formatted bank start date; %2$s = already locale-formatted bank end date. -->
     <string name="st_select_period">Zeitraum auswählen: %1$s – %2$s</string>
-    <!-- Context: Live statement catalogue below the period rows and bulk-save action. Display: explains the folder choice and persistence of saved copies outside private preview cleanup. Source: ui/LiveStatementsScreen.kt:239. Args: none. -->
+    <!-- Context: Live statement catalogue below the period rows and bulk-save action. Display: explains the folder choice and persistence of saved copies outside private preview cleanup. Source: ui/LiveStatementsScreen.kt:236. Args: none. -->
     <string name="st_save_help">Wählen Sie Zeiträume und anschließend einen Ordner, um alle zusammen zu speichern. Gespeicherte Kopien bleiben dort, bis Sie sie löschen.</string>
     <!-- Context: Live individual or bulk statement saving, including picker or storage failures. Display: error; partial files may remain if the chosen provider prevents cleanup, so completed copies must not be reported as removed. Source: ui/LiveStatementsScreen.kt:192, ui/LiveStatementsScreen.kt:227, ui/LiveStatementsScreen.kt:83. Args: none. -->
     <string name="st_save_failed">Das Speichern konnte nicht abgeschlossen werden. Prüfen Sie den Ordner: Behalten Sie vollständige PDFs und löschen Sie unvollständige Dateien vor einem neuen Versuch.</string>

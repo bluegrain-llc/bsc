@@ -345,6 +345,7 @@
     "LiveScreenTest#longAccountReadFailureKeepsTheDisplacedHeadingReadable",
     "BankingFlowTest#demoTaskRetainsThemeStatusIconsAboveForestHeader",
     "LiveScreenTest#fullScreenBeneficiaryBackClearsStatusInsets",
+    "LiveScreenTest#liveQrShareKeepsAccountAndRequestLabelsReadable",
     "SystemBarPresentationTest#settingsRetainDarkStatusIconsAboveTheirPaleInset",
     "SystemBarPresentationTest#firstUseRetainsDarkStatusIconsAboveItsPaleInset",
     "SystemBarPresentationTest#darkDemoProfileQualifierHasReadableContrast"

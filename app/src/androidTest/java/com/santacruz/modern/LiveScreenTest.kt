@@ -435,6 +435,19 @@ class LiveScreenTest {
         assertTrue(compose.onNodeWithText("Volver").fetchSemanticsNode().boundsInRoot.top >= top)
     }
 
+    @Test fun liveQrShareKeepsAccountAndRequestLabelsReadable() {
+        compose.activity.enableEdgeToEdge()
+        launch(FakeBank()); signIn(); waitForText("Cuenta del simulador")
+        compose.onNodeWithText("Cuenta del simulador").performClick()
+        compose.onNodeWithTag("live-account-share-qr").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("recipient-share-account").fetchSemanticsNodes().isNotEmpty() }
+        assertReadableText("Banco Santa Cruz · DOP")
+        compose.onNodeWithTag("recipient-share-payment-mode").performClick()
+        compose.onNodeWithTag("recipient-share-service").assertIsDisplayed()
+        assertReadableText("Servicio o concepto")
+        assertReadableText("Monto (DOP)")
+    }
+
     @Test fun moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val guard = PersistentSubmissionGuard(context)

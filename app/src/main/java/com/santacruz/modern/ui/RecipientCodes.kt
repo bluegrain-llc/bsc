@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -206,7 +207,7 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
     }
     var editHolder by remember { mutableStateOf(initialHolder.isNotBlank()) }
     BackHandler(onBack = onBack)
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Ivory).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, message(R.string.msg_back)) }
             LocalizedText(message(R.string.msg_my_qr), style = MaterialTheme.typography.titleLarge)

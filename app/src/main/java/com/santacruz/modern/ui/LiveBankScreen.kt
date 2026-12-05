@@ -1176,9 +1176,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         BoxWithConstraints(Modifier.fillMaxSize().padding(scaffoldPadding).imePadding(),
             contentAlignment = Alignment.TopCenter) {
         val homeMinHeight = (maxHeight - 32.dp).coerceAtLeast(0.dp)
-        if (authenticated && selectedAccount == null && selectedCard == null && !faqOpen) {
-            Box(Modifier.fillMaxWidth().height(210.dp).background(BrandSurface))
-        }
         LazyColumn(
             state = listState,
             modifier = Modifier.widthIn(max = 720.dp).fillMaxSize()
@@ -1291,7 +1288,9 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 val account = selectedAccount
                 item {
                     if (account == null) {
-                        LocalizedText(message(R.string.msg_your_accounts), style = MaterialTheme.typography.titleLarge, color = BrandOnSurface)
+                        Surface(color = BrandSurface, contentColor = BrandOnSurface, modifier = Modifier.fillMaxWidth()) {
+                            LocalizedText(message(R.string.msg_your_accounts), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.titleLarge)
+                        }
                     } else {
                         LocalizedText(accountDisplayName(account), style = MaterialTheme.typography.headlineLarge, color = Forest)
                         if (historyOpen) LocalizedText(message(R.string.msg_movements_of_this_account),
@@ -1639,7 +1638,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                             disabledContainerColor = MaterialTheme.colorScheme.surface,
                             focusedTextColor = Forest, unfocusedTextColor = Forest,
-                            focusedLabelColor = BrandOnSurface, unfocusedLabelColor = BrandOnSurface,
+                            focusedLabelColor = BrandOnSurface, unfocusedLabelColor = if (username.isEmpty()) Forest else BrandOnSurface,
                             focusedBorderColor = BrandAccent, unfocusedBorderColor = BrandOnSurface,
                             cursorColor = Teal)
                         OutlinedTextField(
@@ -1657,7 +1656,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                             value = password,
                             onValueChange = { password = it; error = null },
                             label = { LocalizedText(message(R.string.msg_password)) }, modifier = Modifier.fillMaxWidth().testTag("live-password"),
-                            enabled = !busy && !biometricBusy, singleLine = true, shape = MaterialTheme.shapes.small, colors = credentialColors,
+                            enabled = !busy && !biometricBusy, singleLine = true, shape = MaterialTheme.shapes.small, colors = credentialColors.copy(unfocusedLabelColor = if (password.isEmpty()) Forest else BrandOnSurface),
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy && !biometricBusy) {

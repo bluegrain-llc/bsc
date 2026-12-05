@@ -203,7 +203,7 @@ class LanguageIntegrationTest {
                     compose.onNodeWithTag(action).performScrollTo().assertIsDisplayed().assertIsEnabled()
                 }
                 compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains(displayContext.getString(R.string.history_receipt_title), substring = true)
-                compose.onNodeWithText(displayContext.getString(R.string.history_receipt_title)).performScrollTo().assertIsDisplayed()
+                compose.onNodeWithText(displayContext.getString(R.string.history_receipt_title)).assertIsDisplayed()
                 saveEvidence(java.io.File(folder, "$tag-history-receipt-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }

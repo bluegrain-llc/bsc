@@ -79,6 +79,7 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
         WelcomeScreen(vm::enterDemo, { openOfficial(context, BANK_PORTAL) }, onLive)
         return
     }
+    CompositionLocalProvider(LocalTaskHeaderOwnsStatusBar provides false) {
     Scaffold(
         containerColor = Ivory,
         topBar = {
@@ -147,6 +148,7 @@ fun BankingApp(vm: AppViewModel, onLive: (() -> Unit)? = null) {
             }
         }
         }
+    }
     }
     if (confirm != null) {
         val reset = confirm == "reset"

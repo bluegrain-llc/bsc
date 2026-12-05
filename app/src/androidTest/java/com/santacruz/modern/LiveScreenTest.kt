@@ -22,6 +22,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.luminance
 import java.io.IOException
 import androidx.compose.runtime.State
 import androidx.compose.runtime.key
@@ -77,7 +79,8 @@ class LiveScreenTest {
                            private val connectionFailure: Exception? = null,
                            var historyRead: CompletableDeferred<Unit>? = null,
                            var failHistory: Boolean = false, var failFaq: Boolean = false, private val enrollmentCompletes: Boolean = false, private val onMediaLoaded: () -> Unit = {},
-                           val unknownPayer: UnknownPayer? = null) : BankTransport {
+                           val unknownPayer: UnknownPayer? = null, private val emptyAccounts: Boolean = false,
+                           private val accountsFailureText: String = "Servicio no disponible") : BankTransport {
         val paths = mutableListOf<String>()
         val businessPosts = mutableListOf<String>()
         val historyAccounts = mutableListOf<String>()
@@ -124,7 +127,8 @@ class LiveScreenTest {
                     ok("""{"Code":"SEC-0001","Message":"Seguridad","Data":{"__type":"QUESTIONS","__challengeId":"fake-question","__challengeIdExt":"fake-ext","__challengeContent":"<p>¿Cuál es tu color?</p>"}}""")
                 path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Success":false,"Data":{"Token":"fake-private","isDeviceSecure":${trusted || registered},"SessionTimeout":30,"customerId":${customerId?.let(::JsonPrimitive) ?: JsonNull}}}""")
                 path.endsWith("device/enrollment") && enrollmentCompletes -> { registered = true; ok("""{"availableOnline":true}""") }
-                path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, """{"Code":"W9914","Message":"Servicio no disponible"}""")
+                path.endsWith("summary/summary/accounts") && failAccounts -> BankHttpResponse(500, buildJsonObject { put("Code", "W9914"); put("Message", accountsFailureText) }.toString())
+                path.endsWith("summary/summary/accounts") && emptyAccounts -> ok("[]")
                 path.endsWith("summary/summary/accounts") && unknownPayer != null -> {
                     val duplicate = if (unknownPayer == UnknownPayer.AMBIGUOUS)
                         """,{"accountNumber":"00876543","alias":"Cuenta duplicada","accountCurrency":"DOP","availableBalance":900.00}""" else ""
@@ -185,6 +189,7 @@ class LiveScreenTest {
             else LiveBankScreen(onExit = onExit, clientFactory = { client }, savedLoginFactory = { savedLogin }, scannerFactory = { RecipientScanner { _, cancel, _ -> cancel() } }, tokenStoreFactory = { tokenStore }, revocationDispatcher = revocationDispatcher, elapsedRealtimeMillis = elapsedRealtimeMillis)
             }
         } } }
+        compose.waitForIdle()
         if (openLogin) {
             if (savedLogin?.hasSavedCredentials() == true) compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
             else openFixtureLogin(compose)
@@ -384,6 +389,39 @@ class LiveScreenTest {
         hideFixtureKeyboard(compose)
         scrollTo(hasTestTag("live-login"))
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
+    }
+
+    private fun assertReadableText(text: String) {
+        val pixels = compose.onNodeWithText(text, useUnmergedTree = true).captureToImage().toPixelMap()
+        var low = 1f; var high = 0f
+        for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
+            val luminance = pixels[x, y].luminance()
+            low = minOf(low, luminance); high = maxOf(high, luminance)
+        }
+        assertTrue("Text contrast for '$text': ${(high + .05f) / (low + .05f)}", (high + .05f) / (low + .05f) >= 4.5f)
+    }
+
+    @Test fun emptyManualLoginLabelsHaveReadableContrast() {
+        launch(FakeBank())
+        assertReadableText("Usuario")
+        assertReadableText("Contraseña")
+    }
+
+    @Test fun emptyCatalogueKeepsExplanationAndShortcutLabelsReadable() {
+        launch(FakeBank(emptyAccounts = true)); signIn()
+        val empty = "El banco no devolvió cuentas disponibles para esta sesión."
+        waitForText(empty)
+        assertReadableText(empty)
+        for (text in listOf("Transferir", "Pagar", "Beneficiarios", "Más opciones")) assertReadableText(text)
+    }
+
+    @Test fun longAccountReadFailureKeepsTheDisplacedHeadingReadable() {
+        launch(FakeBank(failAccounts = true, accountsFailureText = "Fallo ficticio del servicio de cuentas. ".repeat(40)))
+        signIn()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-read-error").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-accounts").performScrollToNode(hasText("Tus cuentas"))
+        compose.onNodeWithText("Tus cuentas").assertIsDisplayed()
+        assertReadableText("Tus cuentas")
     }
 
     @Test fun moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation() {

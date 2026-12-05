@@ -132,8 +132,8 @@ class LiveCardsScreenTest {
         compose.onNodeWithTag("live-username").performTextInput("fictional-user")
         compose.onNodeWithTag("live-password").performTextInput("fictional-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
-        try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() } }
-        catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake paths: ${bank.paths}\n${compose.onRoot().printToString()}", error) }
+        try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isEmpty() } }
+        catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake paths: ${bank.paths}\n${compose.onAllNodes(isRoot()).fetchSemanticsNodes().size} UI roots", error) }
     }
     private fun scroll(matcher: SemanticsMatcher) {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
@@ -239,7 +239,7 @@ class LiveCardsScreenTest {
             scroll(hasTestTag("live-card-statements-0"))
             compose.onNodeWithTag("live-card-statements-0").performClick()
             try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("statements-empty").fetchSemanticsNodes().isNotEmpty() } }
-            catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake statement paths: ${bank.paths}\n${compose.onRoot().printToString()}", error) }
+            catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake statement paths: ${bank.paths}\n${compose.onAllNodes(isRoot()).fetchSemanticsNodes().size} UI roots", error) }
             assertTrue(bank.paths.last().endsWith(route))
             compose.onNodeWithTag("statements-back").performClick()
             compose.onNodeWithTag("live-card-details").assertExists()

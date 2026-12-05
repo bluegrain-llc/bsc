@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T16:38:59.029824+00:00",
+  "generatedAt": "2026-12-05T17:04:19.927304+00:00",
   "title": "Design System: Santa Cruz Modern",
   "extensions": {
     "colorMeta": {
@@ -1220,7 +1220,7 @@
       "name": "Account Card",
       "kind": "card",
       "refersTo": "account-card",
-      "description": "Compact fictional account card: theme surface above forest home context, with a reading-foreground balance.",
+      "description": "Compact fictional account card: theme surface on the pale page canvas, following a self-contained forest accounts heading, with a reading-foreground balance.",
       "html": "<article class=\"ds-account\" tabindex=\"0\"><h3>Cuenta de ejemplo</h3><p class=\"ds-account-number\">•••• 3456</p><p class=\"ds-account-money\">RD$ 1.000,01</p><p>Disponible · DOP</p></article>",
       "css": ".ds-account{background:#fff;color:#102e24;border-radius:14px;padding:14px;font:400 14px/21px sans-serif;font-variant-numeric:tabular-nums}.ds-account h3{margin:0;font:600 16px/23px sans-serif}.ds-account p{margin:8px 0 0;color:#50645b}.ds-account .ds-account-number{font:400 12px/18px sans-serif}.ds-account .ds-account-money{margin-top:8px;font:700 26px/32px sans-serif;color:#102e24}.ds-account:hover{background:#f9fbfa}.ds-account:focus-visible{outline:2px solid #087443;outline-offset:3px}"
     },
@@ -1236,7 +1236,7 @@
       "name": "Compact Task Header",
       "kind": "custom",
       "refersTo": "context-header",
-      "description": "Full-width forest TaskHeader analogue; minimum height allows native enlarged-text growth. Native ForestStatusBar keeps light status icons on TaskHeader and the live banking top bar in both themes and restores the previous mode on exit; system navigation icons stay theme-dependent. Browser preview omits OS chrome.",
+      "description": "Full-width forest TaskHeader analogue; minimum height allows native enlarged-text growth. LocalTaskHeaderOwnsStatusBar defaults true and conditionally scopes light status icons; the demo Scaffold supplies false because its actual status-bar backdrop is Ivory and retains theme icons. Live forest bars keep their own scope; exiting restores the previous icon mode. Navigation icons remain theme-dependent. Browser preview omits OS chrome.",
       "html": "<header class=\"ds-context\"><button aria-label=\"Volver\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20z\"/></svg>Volver</button><h2>TRANSFERENCIA</h2></header>",
       "css": ".ds-context{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 8px;background:#063c2d;color:#fff}.ds-context h2{margin:0;padding:0 8px;font:600 16px/23px sans-serif}.ds-context button{display:flex;align-items:center;gap:4px;background:transparent;border:0;color:#fff;padding:10px 8px;font:600 12px/18px sans-serif;cursor:pointer}.ds-context button:hover{background:#ffffff14}.ds-context button:focus-visible{outline:2px solid #70f58b;outline-offset:2px}.ds-context button:active{background:#ffffff1f}"
     },
@@ -1252,7 +1252,7 @@
       "name": "Credential Action",
       "kind": "button",
       "refersTo": "button-credential",
-      "description": "Bright credential CTA on forest; browser pixels illustrate native dp rather than define Android sizing. Its native dialog scopes ForestStatusBar to light status icons in both themes, restoring the previous mode on exit without changing navigation icons; the browser preview omits OS chrome.",
+      "description": "Bright credential CTA on forest; browser pixels illustrate native dp rather than define Android sizing. Its native dialog scopes ForestStatusBar to light status icons in both themes, restoring the previous mode on exit without changing navigation icons; the browser preview omits OS chrome. Empty unfocused labels use forest inside each field; focused or populated labels float white over forest. Username and password calculate that label state independently; this sample illustrates a populated field.",
       "html": "<section class=\"ds-login\"><label class=\"ds-login-field\"><span>Usuario</span><input value=\"fictional-user\" autocomplete=\"off\" /></label><button class=\"ds-login-button\">Acceder al banco</button></section>",
       "css": ".ds-login{background:#063c2d;padding:24px;color:#fff}.ds-login-field{display:block;position:relative;background:#fff;border:1px solid #fff;border-radius:10px;padding:16px;margin:10px 0 20px}.ds-login-field span{position:absolute;top:-10px;left:12px;padding:0 4px;background:#063c2d;color:#fff;font:400 12px/18px sans-serif}.ds-login-field input{border:0;background:transparent;color:#102e24;font:400 16px/24px sans-serif;width:100%}.ds-login-field:focus-within{outline:2px solid #70f58b}.ds-login-field input:focus-visible{outline:0}.ds-login-button{display:block;min-height:48px;width:100%;padding:18px;border:0;border-radius:10px;background:#70f58b;color:#063c2d;font:600 14px/20px sans-serif;cursor:pointer}.ds-login-button:hover{background:#7bf695}.ds-login-button:focus-visible{outline:2px solid #fff;outline-offset:3px}.ds-login-button:active{background:#87f69f}.ds-login-button:disabled{background:#70f58b73;cursor:default}"
     },
@@ -1302,7 +1302,7 @@
     "overview": "Integrated forest entry, compact task bars and white account summaries bring the selected classic app-preview composition into the native Android interface. Icon shortcut groups, compact party/cost rows and visible document content reduce the space between account context and the next explicit action. White and cool pale surfaces define the light theme; dark mode retains its own complete green-neutral roles.\n\nThis system records the Kotlin/Jetpack Compose implementation in `Theme.kt`, `Components.kt`, `BankingApp.kt`, `LiveBankScreen.kt`, `LiveTransferScreen.kt`, `LiveStatementsScreen.kt`, `ReceiptPdf.kt` and `SignedOutWelcome.kt`. The owner requested layouts as close as possible to the selected concept 3 `classic.png` app previews. Composition is adapted to actual native flows, enlarged text and known bank data: there is no invented live greeting or preloaded history, and a receipt reference is not proof of settlement. The generated “M” mark is not an authentic identity asset; the app keeps its Material bank-building mark and “Santa Cruz Modern” identity. Native fonts, Android prompts, keyboard behavior and file flows remain integral. The website has a separate product boundary in `website/PRODUCT.md`.\n\nThe public showcase uses the same forest identity in a brighter web expression: white canvas, cobalt actions, green sweeps and real native screen imagery. Its durable direction is `.impeccable/surfaces/src-style-css.md`, its product boundary is `website/PRODUCT.md`, and its implementation is `src/style.css`, `scripts/build.py` and `src/site.js`, exported to `docs/es/index.html` and the other six language routes. Website primitives use the `web-` namespace; they do not redefine Android roles or units.\n\nSelf-hosted Murecho Latin and extended Latin, with Noto Sans Cyrillic coverage, give the web typography its own character. Inline bank-building SVG identity and fictional native captures retain the actual app identity. The showcase collects no banking credentials and preserves independence, experimental-access, edition and privacy disclosures. The user explicitly bypassed the unavailable browser asset checkpoint; that authorization is not a component-gate pass or evidence that the user reviewed the assembled page. The numeric finish score remains pending.\n",
     "keyCharacteristics": [
       "Full-height forest credential entry and compact forest task bars.",
-      "Compact account cards over forest context, four icon shortcuts and quiet token status.",
+      "Compact account cards below a self-contained forest heading, four icon shortcuts and quiet token status.",
       "Green actions, mint totals and factual bank-reference panels.",
       "Native sans-serif typography with tabular money and room for enlarged text.",
       "Bounded task and live account content, with platform-native navigation and disclosure.",

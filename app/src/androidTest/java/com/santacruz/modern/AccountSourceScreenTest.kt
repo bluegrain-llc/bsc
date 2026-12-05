@@ -568,6 +568,7 @@ class AccountSourceScreenTest {
         compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
         compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional memo")
+        hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().assertIsDisplayed()
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val scale = compose.activity.resources.configuration.fontScale
@@ -575,6 +576,7 @@ class AccountSourceScreenTest {
             image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("25.00")
+        hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().performClick()
         waitFor("live-beneficiaries-number")
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().assertIsDisplayed()
@@ -880,7 +882,8 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional other-bank memo")
         hideFixtureKeyboard(compose)
-        compose.onNodeWithText("Otros bancos").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-category-OTHER_BANK").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        compose.onNodeWithTag("live-transfer-category-OTHER_BANK").assertIsSelected()
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().performClick()
         waitFor("live-beneficiaries-number")
         compose.onNodeWithText("Otros bancos").assertIsSelected()

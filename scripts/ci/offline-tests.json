@@ -339,7 +339,11 @@
     "ScanRegressionTest#cancellationAfterStatementWriteStillRecordsCompletionAndKeepsTheFile",
     "ScanRegressionTest#cancellationDuringSuccessfulProviderCloseKeepsAndCountsTheStatement",
     "ScanRegressionTest#expiredSessionAfterProviderCloseDeletesTheStatementWithoutCountingIt",
-    "StatementSavingScreenTest#individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave"
+    "StatementSavingScreenTest#individualSaveRemovesOnlyItsPreviouslyCheckedPeriodBeforeABulkSave",
+    "LiveScreenTest#emptyManualLoginLabelsHaveReadableContrast",
+    "LiveScreenTest#emptyCatalogueKeepsExplanationAndShortcutLabelsReadable",
+    "LiveScreenTest#longAccountReadFailureKeepsTheDisplacedHeadingReadable",
+    "BankingFlowTest#demoTaskRetainsThemeStatusIconsAboveForestHeader"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

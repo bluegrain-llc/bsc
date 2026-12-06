@@ -1,6 +1,6 @@
 # Linked UI contracts pilot
 
-The pilot models live login → accounts → account details → own-account transfer →
+The pilot models live login → unified Home with expandable account details → own-account transfer →
 review with explicit Send → bank authorization → result. App consent, errors,
 cancellation, session closure and money reconciliation are included. Enrollment,
 required security setup, official recovery, native token enrollment, payments,

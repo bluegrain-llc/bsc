@@ -32,8 +32,8 @@ class CandidateVisualTest(unittest.TestCase):
             with self.subTest(v4=v4, v6=v6), self.assertRaisesRegex(ValueError, 'isolation'):
                 visual.guest_guard('emulator-5582', '1', v4, v6)
 
-    def test_capture_manifest_requires_all31_states(self):
-        self.assertEqual(31, len(visual.expected_images(visual.read(visual.CASES))))
+    def test_capture_manifest_requires_all43_states(self):
+        self.assertEqual(43, len(visual.expected_images(visual.read(visual.CASES))))
         with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, 'Incomplete'):
             visual.collect(Path(directory), visual.read(visual.CASES))
 

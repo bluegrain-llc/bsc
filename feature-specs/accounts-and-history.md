@@ -10,8 +10,8 @@ and USD separate and providing deliberate disclosure, search and CSV export.
 History receipts present the recorded movement, account, description, bank date and supplied reference as readable native facts. One shared icon-only row provides Share, Print, Download and Open in that order, with matching icons, localized accessible names and tooltips across document screens. Open delegates the generated, unchanged receipt PDF to an external reader; demo and operation PDF previews retain their existing page/zoom controls. The history qualification remains visible and is retained in the PDF.
 
 After trusted authentication, Home selects the first eligible deposit account in
-bank order and loads recent activity automatically. Home, Products, Services and
-More use bottom navigation on phones and a rail from 600 dp; child forms, account
+bank order and loads recent activity automatically. Home, Services and
+More use bottom navigation on phones and a rail from 600 dp; child forms, nondeposit product
 and card details, verification, statements and receipts hide it. Android Back from
 another root returns Home, then requests logout confirmation. Home account changes
 retarget Transfer, Pay, receipt-history selection and Statements; no funding
@@ -20,7 +20,7 @@ read cache, joins pending history reads, cancels obsolete selections and ignores
 late responses. Inline loading, empty, retry and errors leave destination tabs
 usable. Refresh, completed/uncertain operations and logout invalidate cached data.
 Home shows the latest three actual records with View all, respecting balance
-privacy. Products retains account/card details. Services opens existing registered
+privacy. Automatic activity reads pause while a transfer is open or a money result remains unresolved. With an outstanding marker, Home clears stale rows and leaves fresh full-history review explicit; it does not claim that the account has no transactions. Home expands deposit details in place; its modal catalogue retains all products/cards. Services opens existing registered
 service, tax and card-payment forms; More owns recipients, settings, pending token guidance, help
 and logout. These entries preserve their linked behavior boundaries.
 
@@ -38,13 +38,13 @@ balance and related product/card associations update together; if that account
 is absent, clear its selection rather than substitute another account. Refresh invalidates dependent
 transfer contexts and statement selections; logout clears private memory.
 
-Home presents one selected eligible deposit account, account-scoped shortcuts and the latest three actual transactions. Products presents the complete account/card catalogue with explicit details/history actions. Refresh remains in the root toolbar; Home balance privacy is on the selected account card and Products retains its toolbar control. More exposes beneficiaries, Settings, pending token guidance, Help and Logout. Active-token status and revocation remain in Settings. Nonurgent token guidance belongs in More. Read errors, session closure and money uncertainty retain prominent positions. No greeting or ledger values are invented.
+Home presents one selected eligible deposit account, account-scoped shortcuts and the latest three actual transactions. The Home selector presents the complete account/card catalogue, with deposit selection returning to Home and credit/other products retaining their detail/history screens. Refresh remains in the root toolbar; Home balance privacy is on the selected account card and the catalogue respects that same balance privacy. More exposes beneficiaries, Settings, pending token guidance, Help and Logout. Active-token status and revocation remain in Settings. Nonurgent token guidance belongs in More. Read errors, session closure and money uncertainty retain prominent positions. No greeting or ledger values are invented.
 
-Tapping an account opens details/actions. Details and history show the account
-name without a repeated masked-number/currency subtitle. The balance card shows
-the amount and currency without a deposit-balance caption; credit products retain
+Tapping a deposit in the Home catalogue changes Home selection; account details expand under its balance. Credit/other products keep their child details/actions. Details and history show the account
+name without a repeated masked-number/currency subtitle. Home retains its available-balance caption; nondeposit product details show
+the amount and currency without a deposit-balance caption, and credit products retain
 the available-credit label. The separate account-number row keeps its existing
-reveal/hide and copy controls. Full history opens explicitly from Home Receipts/View all or from Products account actions. Its first page reuses Home’s actual activity read for the same account/currency; other pages require explicit loading. Back from a Home entry returns Home; Back from a Products entry returns details. Per-account loaded rows, pagination, query and
+reveal/hide and copy controls. Full history opens explicitly from Home History/View all or from nondeposit product actions. Its first page reuses Home’s actual activity read for the same account/currency; other pages require explicit loading. Back from a Home entry returns Home; Back from a nondeposit entry returns its details. Per-account loaded rows, pagination, query and
 direction survive Back and reopening without another bank read. Explicit history
 refresh replaces that history; account refresh, committed money operations and
 logout/expiry invalidate cached histories. Entering a transfer's Unknown result
@@ -109,9 +109,7 @@ session before layout and during writes, with cancellation/local errors in Andro
 | <a id="accounts-home"></a>accounts-home | [Home ready](ui/glossary.md#s-home) | [home](ui/layouts.md#home) |
 | <a id="accounts-services"></a>accounts-services | [Services ready](ui/glossary.md#s-services) | [services](ui/layouts.md#services) |
 | <a id="accounts-more"></a>accounts-more | [More ready](ui/glossary.md#s-more) | [more](ui/layouts.md#more) |
-| <a id="accounts-home-transfer"></a>accounts-home-transfer | [Other transfers and payments](ui/glossary.md#s-other-transfer); Home-scoped transfer entry retains invoking context at the [transfer behavior boundary](transfers-and-payments.md#behavior). | — |
 | <a id="accounts-list"></a>accounts-list | [Accounts ready](ui/glossary.md#s-accounts) | [accounts](ui/layouts.md#accounts) |
-| <a id="accounts-detail"></a>accounts-detail | [Account selected](ui/glossary.md#s-details) | [details](ui/layouts.md#details) |
 | <a id="accounts-history"></a>accounts-history | [History loaded](ui/glossary.md#s-history) | [history](ui/layouts.md#history) |
 | <a id="accounts-receipt"></a>accounts-receipt | [History receipt open](ui/glossary.md#s-history-receipt) | [history-receipt](ui/layouts.md#history-receipt) |
 | <a id="accounts-reconcile"></a>accounts-reconcile | [Owner check pending](ui/glossary.md#s-reconcile) | [reconcile](ui/layouts.md#reconcile) |
@@ -127,13 +125,6 @@ session before layout and during writes, with cancellation/local errors in Andro
 
 | From | Trigger | Element | Outcome | To |
 | --- | --- | --- | --- | --- |
-| accounts-list | [Choose account](ui/glossary.md#a-select) | [accounts-row](ui/layouts.md#accounts-row) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
-| accounts-list | [Read activity](ui/glossary.md#a-history) | [accounts-history-entry](ui/layouts.md#accounts-history-entry) | [Account activity](ui/glossary.md#c-history); no retained loaded history: select account and request activity explicitly. | [accounts-history-pending](#accounts-history-pending) |
-| accounts-list | [Read activity](ui/glossary.md#a-history) | [accounts-history-entry](ui/layouts.md#accounts-history-entry) | [Account activity](ui/glossary.md#c-history); retained loaded history: restore rows and filters without a bank request. | [accounts-history](#accounts-history) |
-| accounts-detail | [Start transfer](ui/glossary.md#a-transfer) | [details-transfer](ui/layouts.md#details-transfer) | [Funding account](ui/glossary.md#c-source) | [own-transfer](transfers-and-payments.md#own-transfer) |
-| accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); Only without retained loaded history: history view opens immediately; loading feedback precedes data; read failure leaves history unloaded and cannot enable reconciliation. | [accounts-history-pending](#accounts-history-pending) |
-| accounts-detail | [Read activity](ui/glossary.md#a-history) | [details-history](ui/layouts.md#details-history) | [Account activity](ui/glossary.md#c-history); retained loaded history: restore rows and filters without a bank request. | [accounts-history](#accounts-history) |
-| accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
 | accounts-history | [View transaction receipt](ui/glossary.md#a-open-receipt) | [history-view-receipt](ui/layouts.md#history-view-receipt) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); selected loaded row; snapshot actual data and original bank session without a bank request. | [accounts-receipt](#accounts-receipt) |
 | accounts-receipt | [Back](ui/glossary.md#a-back) | [hr-back](ui/layouts.md#hr-back) | [Account activity](ui/glossary.md#c-history); when opened from history, restore retained rows and filters without another read. | [accounts-history](#accounts-history) |
 | accounts-receipt | [Save receipt PDF](ui/glossary.md#a-save-receipt) | [hr-save](ui/layouts.md#hr-save) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
@@ -141,10 +132,7 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-receipt | [Print receipt](ui/glossary.md#a-print-receipt) | [hr-print](ui/layouts.md#hr-print) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
 | accounts-receipt | [Open document](ui/glossary.md#a-open-document) | [hr-open](ui/layouts.md#hr-open) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); explicit export with read-only URI grant; original [bank session](ui/glossary.md#c-session) is validated before dispatch. External cancellation preserves the history and monetary outcome. | [accounts-receipt](#accounts-receipt) |
 | accounts-receipt | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard receipt and private history, reject pending exports; retain any money uncertainty marker. | [login-home](session-and-login.md#login-home) |
-| accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from account details. | [accounts-detail](#accounts-detail) |
 | accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from Home; retain selected account and return without another read. | [accounts-home](#accounts-home) |
-| accounts-detail | [Back](ui/glossary.md#a-back) | [details-back](ui/layouts.md#details-back) | [Bank account](ui/glossary.md#c-account) | [accounts-list](#accounts-list) |
-| accounts-list | [Back](ui/glossary.md#a-back) | [accounts-back](ui/layouts.md#accounts-back) | [Banking destinations](ui/glossary.md#c-navigation); retain selected Home account, no bank write. | [accounts-home](#accounts-home) |
 | accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history | [Read activity](ui/glossary.md#a-history) | [history-more](ui/layouts.md#history-more) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
@@ -157,8 +145,7 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-reconcile | [Back](ui/glossary.md#a-back) | [reconcile-cancel](ui/layouts.md#reconcile-cancel) | [Money uncertainty marker](ui/glossary.md#c-marker); only while the originating [bank session](ui/glossary.md#c-session) remains current; cancellation retains the marker and underlying context. | [accounts-history](#accounts-history) |
 | accounts-reconcile | [Request failure](ui/glossary.md#e-error) | — | [Money uncertainty marker](ui/glossary.md#c-marker) · [Request feedback](ui/glossary.md#c-feedback) | [accounts-history](#accounts-history) |
 | accounts-logout | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-list](#accounts-list); dismiss dialog without changing session or selected account. | [accounts-list](#accounts-list) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-detail](#accounts-detail); dismiss dialog without changing session or selected account. | [accounts-detail](#accounts-detail) |
+| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-home](#accounts-home); dismiss dialog without changing session or selected account. | [accounts-home](#accounts-home) |
 | accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-history](#accounts-history); dismiss dialog without changing session or selected account. | [accounts-history](#accounts-history) |
 | accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [accounts-history-pending](#accounts-history-pending); dismiss dialog without changing session or selected account. | [accounts-history-pending](#accounts-history-pending) |
 | accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [auth-login-challenge](bank-authorization.md#auth-login-challenge); preserve provisional login and its pending authorization, without private account access. | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
@@ -168,31 +155,9 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); Only while the originating [bank session](ui/glossary.md#c-session) remains current and logout was opened from [auth-login-unsupported](bank-authorization.md#auth-login-unsupported); preserve provisional login and its pending authorization, without private account access. | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
 | accounts-logout | [Confirm logout](ui/glossary.md#a-close-session) | [logout-confirm](ui/layouts.md#logout-confirm) | [Bank session](ui/glossary.md#c-session) | [login-home](session-and-login.md#login-home) |
 | accounts-logout | [Request failure](ui/glossary.md#e-error) | — | [Bank session](ui/glossary.md#c-session) · [Request feedback](ui/glossary.md#c-feedback) | [login-home](session-and-login.md#login-home) |
-| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-linked-cards](ui/layouts.md#accounts-linked-cards) | [Account-linked cards](ui/glossary.md#c-linked-cards) · [Invoking context](ui/glossary.md#c-return-context); preview opens card details over the retained account list; card internals and their return handling remain the linked boundary. | [accounts-cards](#accounts-cards) |
-| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-statements](ui/layouts.md#details-statements) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-other](#accounts-other) |
 | accounts-other | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Request feedback](ui/glossary.md#c-feedback); Recognized session failure at the [statements boundary](statements.md#behavior) closes the parent, removes private previews and cached account/history data, and preserves durable uncertainty without retry. | [login-home](session-and-login.md#login-home) |
-| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-share-qr](ui/layouts.md#details-share-qr) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-qr](#accounts-qr) |
-| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-cards](ui/layouts.md#details-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
-| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-payment](ui/layouts.md#details-payment) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-payments](#accounts-payments) |
-| accounts-list | [Refresh](ui/glossary.md#a-refresh) | [accounts-refresh](ui/layouts.md#accounts-refresh) | [Bank account](ui/glossary.md#c-account); reload catalogue and invalidate dependent transfer contexts; keep the account-list surface for both empty and nonempty results. | [accounts-list](#accounts-list) |
-| accounts-list | [Retry read](ui/glossary.md#a-retry-read) | [accounts-retry-read](ui/layouts.md#accounts-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-list](#accounts-list) |
-| accounts-detail | [Retry read](ui/glossary.md#a-retry-read) | [details-retry-read](ui/layouts.md#details-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Bank account](ui/glossary.md#c-account); successful catalogue retry still offers the same account ID/currency: replace its selected row with current bank balance/product/card associations and retain details. No money instruction or reconciliation acknowledgment. | [accounts-detail](#accounts-detail) |
-| accounts-detail | [Retry read](ui/glossary.md#a-retry-read) | [details-retry-read](ui/layouts.md#details-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Bank account](ui/glossary.md#c-account); successful catalogue retry has no matching account ID/currency: clear selection without substitution, retain existing list empty/nonempty presentation. | [accounts-list](#accounts-list) |
 | accounts-history | [Retry read](ui/glossary.md#a-retry-read) | [history-retry-read](ui/layouts.md#history-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-history](#accounts-history) |
 | accounts-history-pending | [Retry read](ui/glossary.md#a-retry-read) | [history-retry-read](ui/layouts.md#history-retry-read) | [Request feedback](ui/glossary.md#c-feedback) · [Account activity](ui/glossary.md#c-history); explicit retry of the affected read only; retain loaded content and filters on failure, no money instruction or reconciliation acknowledgment. | [accounts-history-pending](#accounts-history-pending) |
-| accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-privacy](ui/layouts.md#accounts-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-list](#accounts-list) |
-| accounts-list | [Open settings](ui/glossary.md#a-settings) | [accounts-settings](ui/layouts.md#accounts-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-list | [Open FAQ](ui/glossary.md#a-faq) | [accounts-faq](ui/layouts.md#accounts-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-list | [Request logout](ui/glossary.md#a-logout) | [accounts-logout](ui/layouts.md#accounts-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
-| accounts-list | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-list](#accounts-list) |
-| accounts-list | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure, including recognized expiry observed by the deferred home token-status check, clears private memory and shows the actual session feedback. Durable money uncertainty remains protected. | [login-home](session-and-login.md#login-home) |
-| accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account); reload catalogue and invalidate dependent transfer contexts; matching account ID/currency remains, so replace its selected row with current bank balance/product/card associations and retain details. | [accounts-detail](#accounts-detail) |
-| accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-privacy](ui/layouts.md#details-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-detail](#accounts-detail) |
-| accounts-detail | [Open settings](ui/glossary.md#a-settings) | [details-settings](ui/layouts.md#details-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-detail | [Open FAQ](ui/glossary.md#a-faq) | [details-faq](ui/layouts.md#details-faq) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
-| accounts-detail | [Request logout](ui/glossary.md#a-logout) | [details-logout](ui/layouts.md#details-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
-| accounts-detail | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-detail](#accounts-detail) |
-| accounts-detail | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | accounts-history | [Refresh](ui/glossary.md#a-refresh) | [history-refresh](ui/layouts.md#history-refresh) | [Account activity](ui/glossary.md#c-history); clear loaded rows/counts and reset paging, then reload the selected account activity; retain local search/direction. This does not reload the account catalogue or invalidate transfer contexts. | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-privacy](ui/layouts.md#history-privacy) | [Balance privacy](ui/glossary.md#c-balance) | [accounts-history](#accounts-history) |
 | accounts-history | [Open settings](ui/glossary.md#a-settings) | [history-settings](ui/layouts.md#history-settings) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-settings](#accounts-settings) |
@@ -200,11 +165,8 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-history | [Request logout](ui/glossary.md#a-logout) | [history-logout](ui/layouts.md#history-logout) | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); Retain this exact invoking state while confirmation is open. | [accounts-logout](#accounts-logout) |
 | accounts-history | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-history](#accounts-history) |
 | accounts-history | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
-| accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-reveal](ui/layouts.md#details-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-detail](#accounts-detail) |
-| accounts-detail | [Copy sensitive value](ui/glossary.md#a-copy) | [details-copy](ui/layouts.md#details-copy) | [Account number](ui/glossary.md#c-number) | [accounts-detail](#accounts-detail) |
 | accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-reveal](ui/layouts.md#history-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-history](#accounts-history) |
 | accounts-history | [Copy sensitive value](ui/glossary.md#a-copy) | [history-copy](ui/layouts.md#history-copy) | [Account number](ui/glossary.md#c-number) | [accounts-history](#accounts-history) |
-| accounts-history-pending | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from account details. | [accounts-detail](#accounts-detail) |
 | accounts-history-pending | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from Home; retain selected account and return without another read. | [accounts-home](#accounts-home) |
 | accounts-history-pending | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history-pending](#accounts-history-pending) |
@@ -218,44 +180,27 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-history-pending | [Bank response](ui/glossary.md#e-ok) | — | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
 | accounts-history-pending | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) | [login-home](session-and-login.md#login-home) |
-| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-other-cards](ui/layouts.md#accounts-other-cards) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-cards](#accounts-cards) |
-| accounts-detail | [Open another journey](ui/glossary.md#a-other) | [details-scan](ui/layouts.md#details-scan) | [Journey boundary](ui/glossary.md#c-boundary) | [accounts-qr](#accounts-qr) |
-| accounts-list | [Dismiss feedback](ui/glossary.md#a-ack-error) | [accounts-feedback](ui/layouts.md#accounts-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-list](#accounts-list) |
-| accounts-detail | [Dismiss feedback](ui/glossary.md#a-ack-error) | [details-feedback](ui/layouts.md#details-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-detail](#accounts-detail) |
 | accounts-history | [Dismiss feedback](ui/glossary.md#a-ack-error) | [history-feedback](ui/layouts.md#history-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-history](#accounts-history) |
 | accounts-reconcile | [Dismiss feedback](ui/glossary.md#a-ack-error) | [reconcile-feedback](ui/layouts.md#reconcile-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-reconcile](#accounts-reconcile) |
 | accounts-history-pending | [Dismiss feedback](ui/glossary.md#a-ack-error) | [history-feedback](ui/layouts.md#history-feedback) | [Request feedback](ui/glossary.md#c-feedback); only an error modal can be dismissed; never retries or bypasses a busy modal. | [accounts-history-pending](#accounts-history-pending) |
-| accounts-list | [Resume token management](ui/glossary.md#e-token-resume) | — | [Native token help](ui/glossary.md#c-token-help) · [Bank session](ui/glossary.md#c-session); Only after trusted authentication for an explicit native-token sign-in handoff; retain accounts beneath management. No new enrollment occurs without its separate contract and consent gates; saved confirmation recovery remains explicit at the [native-token boundary](native-token.md#behavior). | [accounts-token](#accounts-token) |
-| accounts-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only while the original trusted [bank session](ui/glossary.md#c-session) remains current: home entry restores its account list; native-token internals remain outside this pilot. | [accounts-list](#accounts-list) |
+| accounts-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Invoking context](ui/glossary.md#c-return-context); Only while the original trusted [bank session](ui/glossary.md#c-session) remains current: home entry restores its account list; native-token internals remain outside this pilot. | [accounts-home](#accounts-home) |
 | accounts-token | [Native token closed](ui/glossary.md#e-token-closed) | — | [Bank session](ui/glossary.md#c-session) · [Invoking context](ui/glossary.md#c-return-context); If the parent session expired/closed while native management was open, preserve local closure and show signed-out home; never restore private accounts. | [login-home](session-and-login.md#login-home) |
-| accounts-list | [Show account cards](ui/glossary.md#a-account-cards) | [accounts-cards-more](ui/layouts.md#accounts-cards-more) | [Account-linked cards](ui/glossary.md#c-linked-cards) · [Bank account](ui/glossary.md#c-account); only with more than two linked cards; select the enclosing account, keep history closed and focus its cards panel. | [accounts-detail](#accounts-detail) |
-| accounts-detail | [Refresh](ui/glossary.md#a-refresh) | [details-refresh](ui/layouts.md#details-refresh) | [Bank account](ui/glossary.md#c-account); successful catalogue reload has no matching account ID/currency; clear selected account and invalidate dependent transfer contexts. Remaining accounts may be empty or nonempty, using the list's existing empty-result presentation. | [accounts-list](#accounts-list) |
-| accounts-list | [Toggle choice](ui/glossary.md#a-toggle) | [accounts-overflow](ui/layouts.md#accounts-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-list](#accounts-list) |
-| accounts-detail | [Toggle choice](ui/glossary.md#a-toggle) | [details-overflow](ui/layouts.md#details-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-detail](#accounts-detail) |
 | accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-overflow](ui/layouts.md#history-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-history](#accounts-history) |
 | accounts-history-pending | [Toggle choice](ui/glossary.md#a-toggle) | [history-overflow](ui/layouts.md#history-overflow) | [Toolbar menu](ui/glossary.md#c-overflow); expand or close secondary actions without a bank request. | [accounts-history-pending](#accounts-history-pending) |
 | accounts-home | [Open home](ui/glossary.md#a-home) | [home-nav-home](ui/layouts.md#home-nav-home) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-home](#accounts-home) |
-| accounts-home | [Open products](ui/glossary.md#a-products) | [home-nav-products](ui/layouts.md#home-nav-products) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-list](#accounts-list) |
 | accounts-home | [Open services](ui/glossary.md#a-services) | [home-nav-services](ui/layouts.md#home-nav-services) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-services](#accounts-services) |
 | accounts-home | [Open more](ui/glossary.md#a-more) | [home-nav-more](ui/layouts.md#home-nav-more) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-more](#accounts-more) |
-| accounts-list | [Open home](ui/glossary.md#a-home) | [accounts-nav-home](ui/layouts.md#accounts-nav-home) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-home](#accounts-home) |
-| accounts-list | [Open products](ui/glossary.md#a-products) | [accounts-nav-products](ui/layouts.md#accounts-nav-products) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-list](#accounts-list) |
-| accounts-list | [Open services](ui/glossary.md#a-services) | [accounts-nav-services](ui/layouts.md#accounts-nav-services) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-services](#accounts-services) |
-| accounts-list | [Open more](ui/glossary.md#a-more) | [accounts-nav-more](ui/layouts.md#accounts-nav-more) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-more](#accounts-more) |
 | accounts-services | [Open home](ui/glossary.md#a-home) | [services-nav-home](ui/layouts.md#services-nav-home) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-home](#accounts-home) |
-| accounts-services | [Open products](ui/glossary.md#a-products) | [services-nav-products](ui/layouts.md#services-nav-products) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-list](#accounts-list) |
 | accounts-services | [Open services](ui/glossary.md#a-services) | [services-nav-services](ui/layouts.md#services-nav-services) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-services](#accounts-services) |
 | accounts-services | [Open more](ui/glossary.md#a-more) | [services-nav-more](ui/layouts.md#services-nav-more) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-more](#accounts-more) |
 | accounts-more | [Open home](ui/glossary.md#a-home) | [more-nav-home](ui/layouts.md#more-nav-home) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-home](#accounts-home) |
-| accounts-more | [Open products](ui/glossary.md#a-products) | [more-nav-products](ui/layouts.md#more-nav-products) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-list](#accounts-list) |
 | accounts-more | [Open services](ui/glossary.md#a-services) | [more-nav-services](ui/layouts.md#more-nav-services) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-services](#accounts-services) |
 | accounts-more | [Open more](ui/glossary.md#a-more) | [more-nav-more](ui/layouts.md#more-nav-more) | [Banking destinations](ui/glossary.md#c-navigation); no money submission. | [accounts-more](#accounts-more) |
-| accounts-home | [Choose account](ui/glossary.md#a-select) | [home-account](ui/layouts.md#home-account) | [Home account selection](ui/glossary.md#c-home-selection); cancel stale reads and load/reuse actual activity. | [accounts-home](#accounts-home) |
 | accounts-home | [Toggle choice](ui/glossary.md#a-toggle) | [home-privacy](ui/layouts.md#home-privacy) | [Balance privacy](ui/glossary.md#c-balance). | [accounts-home](#accounts-home) |
 | accounts-home | [Refresh](ui/glossary.md#a-refresh) | [home-refresh](ui/layouts.md#home-refresh) | [Recent activity](ui/glossary.md#c-recent-activity); invalidate cached/pending data, rematch selected account and read once. | [accounts-home](#accounts-home) |
 | accounts-home | [Retry read](ui/glossary.md#a-retry-read) | [home-retry](ui/layouts.md#home-retry) | [Recent activity](ui/glossary.md#c-recent-activity); explicit retry after inline failure. | [accounts-home](#accounts-home) |
 | accounts-home | [View transaction receipt](ui/glossary.md#a-open-receipt) | [home-recent-receipt](ui/layouts.md#home-recent-receipt) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); snapshot actual row/account/session without submission. | [accounts-receipt](#accounts-receipt) |
-| accounts-home | [Start transfer](ui/glossary.md#a-transfer) | [home-transfer](ui/layouts.md#home-transfer) | [Funding account](ui/glossary.md#c-source); selected deposit fixed, no quote/submission yet. | [accounts-home-transfer](#accounts-home-transfer) |
+| accounts-home | [Start transfer](ui/glossary.md#a-transfer) | [home-transfer](ui/layouts.md#home-transfer) | [Funding account](ui/glossary.md#c-source); selected deposit fixed, no quote/submission yet. | [transfer-fixed](transfers-and-payments.md#transfer-fixed) |
 | accounts-home | [Open another journey](ui/glossary.md#a-other) | [home-payment](ui/layouts.md#home-payment) | [Funding account](ui/glossary.md#c-source); account-scoped payment. | [accounts-payments](#accounts-payments) |
 | accounts-home | [Open another journey](ui/glossary.md#a-other) | [home-statements](ui/layouts.md#home-statements) | [Journey boundary](ui/glossary.md#c-boundary); explicit statement catalogue. | [accounts-other](#accounts-other) |
 | accounts-more | [Open settings](ui/glossary.md#a-settings) | [more-settings](ui/layouts.md#more-settings) | [Journey boundary](ui/glossary.md#c-boundary). | [accounts-settings](#accounts-settings) |
@@ -271,11 +216,9 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-services | [Open another journey](ui/glossary.md#a-other) | [services-service](ui/layouts.md#services-service) | [Journey boundary](ui/glossary.md#c-boundary); retain explicit review and authorization. | [accounts-payments](#accounts-payments) |
 | accounts-services | [Open another journey](ui/glossary.md#a-other) | [services-tax](ui/layouts.md#services-tax) | [Journey boundary](ui/glossary.md#c-boundary); retain explicit review and authorization. | [accounts-payments](#accounts-payments) |
 | accounts-services | [Open another journey](ui/glossary.md#a-other) | [services-card](ui/layouts.md#services-card) | [Journey boundary](ui/glossary.md#c-boundary); retain explicit review and authorization. | [accounts-payments](#accounts-payments) |
-| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-general-transfer](ui/layouts.md#accounts-general-transfer) | [Funding account](ui/glossary.md#c-source); general source selection at the transfer behavior boundary. | [accounts-payments](#accounts-payments) |
 | accounts-receipt | [Back](ui/glossary.md#a-back) | [hr-back](ui/layouts.md#hr-back) | [Invoking context](ui/glossary.md#c-return-context); opened directly from a Home recent row, without full history. | [accounts-home](#accounts-home) |
 | accounts-services | [Back](ui/glossary.md#a-back) | [services-back](ui/layouts.md#services-back) | [Banking destinations](ui/glossary.md#c-navigation); return Home without submitting. | [accounts-home](#accounts-home) |
 | accounts-more | [Back](ui/glossary.md#a-back) | [more-back](ui/layouts.md#more-back) | [Banking destinations](ui/glossary.md#c-navigation); return Home without submitting. | [accounts-home](#accounts-home) |
-| accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); originating accounts-home, current session only; dismiss without changing destination. | [accounts-home](#accounts-home) |
 | accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); originating accounts-more, current session only; dismiss without changing destination. | [accounts-more](#accounts-more) |
 | accounts-home | [Retry read](ui/glossary.md#a-retry-read) | [home-catalogue-retry](ui/layouts.md#home-catalogue-retry) | [Catalogue failure](ui/glossary.md#c-feedback); retry only the failed read; no money submission. | [accounts-home](#accounts-home) |
 | accounts-home | [Request failure](ui/glossary.md#e-error) | — | [Catalogue feedback](ui/glossary.md#c-feedback); preserve destination and show inline error/retry. | [accounts-home](#accounts-home) |
@@ -289,6 +232,18 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-more | [Request failure](ui/glossary.md#e-error) | — | [Catalogue feedback](ui/glossary.md#c-feedback); preserve destination and show inline error/retry. | [accounts-more](#accounts-more) |
 | accounts-more | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard private data and preserve independent [money uncertainty](ui/glossary.md#c-marker). | [login-home](session-and-login.md#login-home) |
 | accounts-more | [Toggle choice](ui/glossary.md#a-toggle) | [more-token-expand](ui/layouts.md#more-token-expand) | [Token guidance](ui/glossary.md#c-token-help); expand/collapse locally without bank request or enrollment. | [accounts-more](#accounts-more) |
+| accounts-home | [Open account catalogue](ui/glossary.md#a-open-catalogue) | [home-account](ui/layouts.md#home-account) | [Home account selection](ui/glossary.md#c-home-selection); open catalogue without changing funding. | [accounts-list](#accounts-list) |
+| accounts-list | [Back](ui/glossary.md#a-back) | [accounts-back](ui/layouts.md#accounts-back) | [Invoking context](ui/glossary.md#c-return-context); close modal without changing Home selection or expansion. | [accounts-home](#accounts-home) |
+| accounts-list | [Choose account](ui/glossary.md#a-select) | [accounts-row](ui/layouts.md#accounts-row) | [Home account selection](ui/glossary.md#c-home-selection); deposit account: update exact account/currency and load/reuse its actual activity, then close catalogue. | [accounts-home](#accounts-home) |
+| accounts-list | [Choose account](ui/glossary.md#a-select) | [accounts-row](ui/layouts.md#accounts-row) | [Journey boundary](ui/glossary.md#c-boundary); nondeposit product: open existing product details/history; never substitute it for deposit funding. | [accounts-cards](#accounts-cards) |
+| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-other-cards](ui/layouts.md#accounts-other-cards) | [Account-linked cards](ui/glossary.md#c-linked-cards); open actual card detail without changing deposit funding. | [accounts-cards](#accounts-cards) |
+| accounts-list | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard catalogue/private state and preserve durable uncertainty. | [login-home](session-and-login.md#login-home) |
+| accounts-home | [Toggle choice](ui/glossary.md#a-toggle) | [home-details-toggle](ui/layouts.md#home-details-toggle) | [Expanded Home account details](ui/glossary.md#c-home-details); local disclosure, no request. | [accounts-home](#accounts-home) |
+| accounts-home | [Toggle choice](ui/glossary.md#a-toggle) | [home-reveal](ui/layouts.md#home-reveal) | [Account number](ui/glossary.md#c-number); expanded selected-account details only. | [accounts-home](#accounts-home) |
+| accounts-home | [Copy sensitive value](ui/glossary.md#a-copy) | [home-copy](ui/layouts.md#home-copy) | [Account number](ui/glossary.md#c-number); explicit sensitive copy, expanded details only. | [accounts-home](#accounts-home) |
+| accounts-home | [Open another journey](ui/glossary.md#a-other) | [home-share-qr](ui/layouts.md#home-share-qr) | [Account QR sharing](ui/glossary.md#c-account-qr); snapshot the selected account; close returns to retained expanded Home. | [accounts-qr](#accounts-qr) |
+| accounts-home | [Open another journey](ui/glossary.md#a-other) | [home-linked-cards](ui/layouts.md#home-linked-cards) | [Account-linked cards](ui/glossary.md#c-linked-cards); child return retains Home selection, scroll and expansion. | [accounts-cards](#accounts-cards) |
+| accounts-home | [Dismiss feedback](ui/glossary.md#a-ack-error) | [home-feedback](ui/layouts.md#home-feedback) | [Request feedback](ui/glossary.md#c-feedback); dismiss error only, no automatic retry. | [accounts-home](#accounts-home) |
 
 <!-- ui-diagram:accounts:start -->
 ```mermaid
@@ -296,190 +251,145 @@ flowchart TD
     n0["Home ready"]
     n1["Services ready"]
     n2["More ready"]
-    n3["Other transfers and payments"]
-    n4["Accounts ready"]
-    n5["Account selected"]
-    n6["History loaded"]
-    n7["History receipt open"]
-    n8["Owner check pending"]
-    n9["Session closure pending"]
-    n10["Statements"]
-    n11["Recipient QR"]
-    n12["Cards"]
-    n13["Other transfers and payments"]
-    n14["Beneficiary management"]
-    n15["Native token help"]
-    n16["Settings and public FAQ"]
-    n17["History not loaded"]
-    x0["Account-scoped draft"]
-    x1["Signed out"]
-    x2["Manual challenge"]
-    x3["Security question"]
-    x4["Combined login challenge"]
-    x5["Bank terms pending"]
-    x6["Unsupported authorization"]
-    n4 -->|"Choose account"| n5
-    n4 -->|"Read activity"| n17
-    n4 -->|"Read activity"| n6
-    n5 -->|"Start transfer"| x0
-    n5 -->|"Read activity"| n17
-    n5 -->|"Read activity"| n6
-    n5 -->|"Request failure"| n5
-    n6 -->|"View transaction receipt"| n7
-    n7 -->|"Back"| n6
-    n7 -->|"Save receipt PDF"| n7
-    n7 -->|"Share bank evidence"| n7
-    n7 -->|"Print receipt"| n7
-    n7 -->|"Open document"| n7
-    n7 -->|"Session ended"| x1
-    n6 -->|"Back"| n5
-    n6 -->|"Back"| n0
+    n3["Accounts ready"]
+    n4["History loaded"]
+    n5["History receipt open"]
+    n6["Owner check pending"]
+    n7["Session closure pending"]
+    n8["Statements"]
+    n9["Recipient QR"]
+    n10["Cards"]
+    n11["Other transfers and payments"]
+    n12["Beneficiary management"]
+    n13["Native token help"]
+    n14["Settings and public FAQ"]
+    n15["History not loaded"]
+    x0["Signed out"]
+    x1["Manual challenge"]
+    x2["Security question"]
+    x3["Combined login challenge"]
+    x4["Bank terms pending"]
+    x5["Unsupported authorization"]
+    x6["Account-scoped draft"]
+    n4 -->|"View transaction receipt"| n5
     n5 -->|"Back"| n4
+    n5 -->|"Save receipt PDF"| n5
+    n5 -->|"Share bank evidence"| n5
+    n5 -->|"Print receipt"| n5
+    n5 -->|"Open document"| n5
+    n5 -->|"Session ended"| x0
     n4 -->|"Back"| n0
-    n6 -->|"Edit value"| n6
-    n6 -->|"Edit value"| n6
-    n6 -->|"Read activity"| n6
-    n6 -->|"Share bank evidence"| n6
-    n6 -->|"Share bank evidence"| n6
-    n6 -->|"Open reconciliation"| n8
-    n8 -->|"Session ended"| x1
-    n8 -->|"Toggle choice"| n8
-    n8 -->|"Acknowledge checked status"| n6
-    n8 -->|"Back"| n6
-    n8 -->|"Request failure"| n6
-    n9 -->|"Session ended"| x1
-    n9 -->|"Back"| n4
-    n9 -->|"Back"| n5
-    n9 -->|"Back"| n6
-    n9 -->|"Back"| n17
-    n9 -->|"Back"| x2
-    n9 -->|"Back"| x3
-    n9 -->|"Back"| x4
-    n9 -->|"Back"| x5
-    n9 -->|"Back"| x6
-    n9 -->|"Confirm logout"| x1
-    n9 -->|"Request failure"| x1
-    n4 -->|"Open another journey"| n12
-    n5 -->|"Open another journey"| n10
-    n10 -->|"Session ended"| x1
-    n5 -->|"Open another journey"| n11
-    n5 -->|"Open another journey"| n12
-    n5 -->|"Open another journey"| n13
-    n4 -->|"Refresh"| n4
+    n4 -->|"Edit value"| n4
+    n4 -->|"Edit value"| n4
+    n4 -->|"Read activity"| n4
+    n4 -->|"Share bank evidence"| n4
+    n4 -->|"Share bank evidence"| n4
+    n4 -->|"Open reconciliation"| n6
+    n6 -->|"Session ended"| x0
+    n6 -->|"Toggle choice"| n6
+    n6 -->|"Acknowledge checked status"| n4
+    n6 -->|"Back"| n4
+    n6 -->|"Request failure"| n4
+    n7 -->|"Session ended"| x0
+    n7 -->|"Back"| n0
+    n7 -->|"Back"| n4
+    n7 -->|"Back"| n15
+    n7 -->|"Back"| x1
+    n7 -->|"Back"| x2
+    n7 -->|"Back"| x3
+    n7 -->|"Back"| x4
+    n7 -->|"Back"| x5
+    n7 -->|"Confirm logout"| x0
+    n7 -->|"Request failure"| x0
+    n8 -->|"Session ended"| x0
     n4 -->|"Retry read"| n4
-    n5 -->|"Retry read"| n5
-    n5 -->|"Retry read"| n4
-    n6 -->|"Retry read"| n6
-    n17 -->|"Retry read"| n17
+    n15 -->|"Retry read"| n15
+    n4 -->|"Refresh"| n15
     n4 -->|"Toggle choice"| n4
-    n4 -->|"Open settings"| n16
-    n4 -->|"Open FAQ"| n16
-    n4 -->|"Request logout"| n9
+    n4 -->|"Open settings"| n14
+    n4 -->|"Open FAQ"| n14
+    n4 -->|"Request logout"| n7
     n4 -->|"Request failure"| n4
-    n4 -->|"Session ended"| x1
-    n5 -->|"Refresh"| n5
-    n5 -->|"Toggle choice"| n5
-    n5 -->|"Open settings"| n16
-    n5 -->|"Open FAQ"| n16
-    n5 -->|"Request logout"| n9
-    n5 -->|"Request failure"| n5
-    n5 -->|"Session ended"| x1
-    n6 -->|"Refresh"| n17
-    n6 -->|"Toggle choice"| n6
-    n6 -->|"Open settings"| n16
-    n6 -->|"Open FAQ"| n16
-    n6 -->|"Request logout"| n9
-    n6 -->|"Request failure"| n6
-    n6 -->|"Session ended"| x1
-    n5 -->|"Toggle choice"| n5
-    n5 -->|"Copy sensitive value"| n5
-    n6 -->|"Toggle choice"| n6
-    n6 -->|"Copy sensitive value"| n6
-    n17 -->|"Back"| n5
-    n17 -->|"Back"| n0
-    n17 -->|"Edit value"| n17
-    n17 -->|"Edit value"| n17
-    n17 -->|"Refresh"| n17
-    n17 -->|"Toggle choice"| n17
-    n17 -->|"Open settings"| n16
-    n17 -->|"Open FAQ"| n16
-    n17 -->|"Request logout"| n9
-    n17 -->|"Toggle choice"| n17
-    n17 -->|"Copy sensitive value"| n17
-    n17 -->|"Bank response"| n6
-    n17 -->|"Request failure"| n17
-    n17 -->|"Session ended"| x1
-    n4 -->|"Open another journey"| n12
-    n5 -->|"Open another journey"| n11
-    n4 -->|"Dismiss feedback"| n4
-    n5 -->|"Dismiss feedback"| n5
-    n6 -->|"Dismiss feedback"| n6
-    n8 -->|"Dismiss feedback"| n8
-    n17 -->|"Dismiss feedback"| n17
-    n4 -->|"Resume token management"| n15
-    n15 -->|"Native token closed"| n4
-    n15 -->|"Native token closed"| x1
-    n4 -->|"Show account cards"| n5
-    n5 -->|"Refresh"| n4
+    n4 -->|"Session ended"| x0
     n4 -->|"Toggle choice"| n4
-    n5 -->|"Toggle choice"| n5
-    n6 -->|"Toggle choice"| n6
-    n17 -->|"Toggle choice"| n17
+    n4 -->|"Copy sensitive value"| n4
+    n15 -->|"Back"| n0
+    n15 -->|"Edit value"| n15
+    n15 -->|"Edit value"| n15
+    n15 -->|"Refresh"| n15
+    n15 -->|"Toggle choice"| n15
+    n15 -->|"Open settings"| n14
+    n15 -->|"Open FAQ"| n14
+    n15 -->|"Request logout"| n7
+    n15 -->|"Toggle choice"| n15
+    n15 -->|"Copy sensitive value"| n15
+    n15 -->|"Bank response"| n4
+    n15 -->|"Request failure"| n15
+    n15 -->|"Session ended"| x0
+    n4 -->|"Dismiss feedback"| n4
+    n6 -->|"Dismiss feedback"| n6
+    n15 -->|"Dismiss feedback"| n15
+    n13 -->|"Native token closed"| n0
+    n13 -->|"Native token closed"| x0
+    n4 -->|"Toggle choice"| n4
+    n15 -->|"Toggle choice"| n15
     n0 -->|"Open Home"| n0
-    n0 -->|"Open Products"| n4
     n0 -->|"Open Services"| n1
     n0 -->|"Open More"| n2
-    n4 -->|"Open Home"| n0
-    n4 -->|"Open Products"| n4
-    n4 -->|"Open Services"| n1
-    n4 -->|"Open More"| n2
     n1 -->|"Open Home"| n0
-    n1 -->|"Open Products"| n4
     n1 -->|"Open Services"| n1
     n1 -->|"Open More"| n2
     n2 -->|"Open Home"| n0
-    n2 -->|"Open Products"| n4
     n2 -->|"Open Services"| n1
     n2 -->|"Open More"| n2
-    n0 -->|"Choose account"| n0
     n0 -->|"Toggle choice"| n0
     n0 -->|"Refresh"| n0
     n0 -->|"Retry read"| n0
-    n0 -->|"View transaction receipt"| n7
-    n0 -->|"Start transfer"| n3
-    n0 -->|"Open another journey"| n13
-    n0 -->|"Open another journey"| n10
-    n2 -->|"Open settings"| n16
-    n2 -->|"Open FAQ"| n16
-    n2 -->|"Request logout"| n9
-    n2 -->|"Open another journey"| n14
-    n2 -->|"Open another journey"| n15
-    n0 -->|"Back"| n9
-    n0 -->|"Read activity"| n17
-    n0 -->|"Read activity"| n6
-    n0 -->|"Read activity"| n17
-    n0 -->|"Read activity"| n6
-    n1 -->|"Open another journey"| n13
-    n1 -->|"Open another journey"| n13
-    n1 -->|"Open another journey"| n13
-    n4 -->|"Open another journey"| n13
-    n7 -->|"Back"| n0
+    n0 -->|"View transaction receipt"| n5
+    n0 -->|"Start transfer"| x6
+    n0 -->|"Open another journey"| n11
+    n0 -->|"Open another journey"| n8
+    n2 -->|"Open settings"| n14
+    n2 -->|"Open FAQ"| n14
+    n2 -->|"Request logout"| n7
+    n2 -->|"Open another journey"| n12
+    n2 -->|"Open another journey"| n13
+    n0 -->|"Back"| n7
+    n0 -->|"Read activity"| n15
+    n0 -->|"Read activity"| n4
+    n0 -->|"Read activity"| n15
+    n0 -->|"Read activity"| n4
+    n1 -->|"Open another journey"| n11
+    n1 -->|"Open another journey"| n11
+    n1 -->|"Open another journey"| n11
+    n5 -->|"Back"| n0
     n1 -->|"Back"| n0
     n2 -->|"Back"| n0
-    n9 -->|"Back"| n0
-    n9 -->|"Back"| n2
+    n7 -->|"Back"| n2
     n0 -->|"Retry read"| n0
     n0 -->|"Request failure"| n0
-    n0 -->|"Session ended"| x1
+    n0 -->|"Session ended"| x0
     n1 -->|"Refresh"| n1
     n1 -->|"Retry read"| n1
     n1 -->|"Request failure"| n1
-    n1 -->|"Session ended"| x1
+    n1 -->|"Session ended"| x0
     n2 -->|"Refresh"| n2
     n2 -->|"Retry read"| n2
     n2 -->|"Request failure"| n2
-    n2 -->|"Session ended"| x1
+    n2 -->|"Session ended"| x0
     n2 -->|"Toggle choice"| n2
+    n0 -->|"Open account catalogue"| n3
+    n3 -->|"Back"| n0
+    n3 -->|"Choose account"| n0
+    n3 -->|"Choose account"| n10
+    n3 -->|"Open another journey"| n10
+    n3 -->|"Session ended"| x0
+    n0 -->|"Toggle choice"| n0
+    n0 -->|"Toggle choice"| n0
+    n0 -->|"Copy sensitive value"| n0
+    n0 -->|"Open another journey"| n9
+    n0 -->|"Open another journey"| n10
+    n0 -->|"Dismiss feedback"| n0
 ```
 
 | Node | Reference |
@@ -487,28 +397,26 @@ flowchart TD
 | n0 | [accounts-home](#accounts-home) · [Home ready](ui/glossary.md#s-home) |
 | n1 | [accounts-services](#accounts-services) · [Services ready](ui/glossary.md#s-services) |
 | n2 | [accounts-more](#accounts-more) · [More ready](ui/glossary.md#s-more) |
-| n3 | [accounts-home-transfer](#accounts-home-transfer) · [Other transfers and payments](ui/glossary.md#s-other-transfer); Home-scoped transfer entry retains invoking context at the [transfer behavior boundary](transfers-and-payments.md#behavior). |
-| n4 | [accounts-list](#accounts-list) · [Accounts ready](ui/glossary.md#s-accounts) |
-| n5 | [accounts-detail](#accounts-detail) · [Account selected](ui/glossary.md#s-details) |
-| n6 | [accounts-history](#accounts-history) · [History loaded](ui/glossary.md#s-history) |
-| n7 | [accounts-receipt](#accounts-receipt) · [History receipt open](ui/glossary.md#s-history-receipt) |
-| n8 | [accounts-reconcile](#accounts-reconcile) · [Owner check pending](ui/glossary.md#s-reconcile) |
-| n9 | [accounts-logout](#accounts-logout) · [Session closure pending](ui/glossary.md#s-logout) |
-| n10 | [accounts-other](#accounts-other) · [Statements](ui/glossary.md#s-statements); [Statements](statements.md#behavior) |
-| n11 | [accounts-qr](#accounts-qr) · [Recipient QR](ui/glossary.md#s-qr); [Recipient QR](recipient-qr.md#behavior) |
-| n12 | [accounts-cards](#accounts-cards) · [Cards](ui/glossary.md#s-cards); [Cards](cards.md#behavior) |
-| n13 | [accounts-payments](#accounts-payments) · [Other transfers and payments](ui/glossary.md#s-other-transfer); [Payments and other transfers](transfers-and-payments.md#behavior) |
-| n14 | [accounts-beneficiaries](#accounts-beneficiaries) · [Beneficiary management](ui/glossary.md#s-beneficiaries); [Beneficiaries](beneficiaries.md#behavior) |
-| n15 | [accounts-token](#accounts-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
-| n16 | [accounts-settings](#accounts-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and FAQ](language-and-accessibility.md#behavior) |
-| n17 | [accounts-history-pending](#accounts-history-pending) · [History not loaded](ui/glossary.md#s-history-pending) |
-| x0 | [own-transfer](transfers-and-payments.md#own-transfer) |
-| x1 | [login-home](session-and-login.md#login-home) |
-| x2 | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
-| x3 | [auth-login-question](bank-authorization.md#auth-login-question) |
-| x4 | [auth-login-combined](bank-authorization.md#auth-login-combined) |
-| x5 | [auth-login-contract](bank-authorization.md#auth-login-contract) |
-| x6 | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
+| n3 | [accounts-list](#accounts-list) · [Accounts ready](ui/glossary.md#s-accounts) |
+| n4 | [accounts-history](#accounts-history) · [History loaded](ui/glossary.md#s-history) |
+| n5 | [accounts-receipt](#accounts-receipt) · [History receipt open](ui/glossary.md#s-history-receipt) |
+| n6 | [accounts-reconcile](#accounts-reconcile) · [Owner check pending](ui/glossary.md#s-reconcile) |
+| n7 | [accounts-logout](#accounts-logout) · [Session closure pending](ui/glossary.md#s-logout) |
+| n8 | [accounts-other](#accounts-other) · [Statements](ui/glossary.md#s-statements); [Statements](statements.md#behavior) |
+| n9 | [accounts-qr](#accounts-qr) · [Recipient QR](ui/glossary.md#s-qr); [Recipient QR](recipient-qr.md#behavior) |
+| n10 | [accounts-cards](#accounts-cards) · [Cards](ui/glossary.md#s-cards); [Cards](cards.md#behavior) |
+| n11 | [accounts-payments](#accounts-payments) · [Other transfers and payments](ui/glossary.md#s-other-transfer); [Payments and other transfers](transfers-and-payments.md#behavior) |
+| n12 | [accounts-beneficiaries](#accounts-beneficiaries) · [Beneficiary management](ui/glossary.md#s-beneficiaries); [Beneficiaries](beneficiaries.md#behavior) |
+| n13 | [accounts-token](#accounts-token) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
+| n14 | [accounts-settings](#accounts-settings) · [Settings and public FAQ](ui/glossary.md#s-settings); [Language/settings and FAQ](language-and-accessibility.md#behavior) |
+| n15 | [accounts-history-pending](#accounts-history-pending) · [History not loaded](ui/glossary.md#s-history-pending) |
+| x0 | [login-home](session-and-login.md#login-home) |
+| x1 | [auth-login-challenge](bank-authorization.md#auth-login-challenge) |
+| x2 | [auth-login-question](bank-authorization.md#auth-login-question) |
+| x3 | [auth-login-combined](bank-authorization.md#auth-login-combined) |
+| x4 | [auth-login-contract](bank-authorization.md#auth-login-contract) |
+| x5 | [auth-login-unsupported](bank-authorization.md#auth-login-unsupported) |
+| x6 | [transfer-fixed](transfers-and-payments.md#transfer-fixed) |
 <!-- ui-diagram:accounts:end -->
 
 
@@ -519,6 +427,7 @@ flowchart TD
 
 - [MobileBankClient.kt](../app/src/main/java/com/santacruz/modern/network/MobileBankClient.kt)
 - [BankHome.kt](../app/src/main/java/com/santacruz/modern/ui/BankHome.kt)
+- [BankHomeCatalogue.kt](../app/src/main/java/com/santacruz/modern/ui/BankHomeCatalogue.kt)
 - [BankHomeState.kt](../app/src/main/java/com/santacruz/modern/ui/BankHomeState.kt)
 - [BankDestinations.kt](../app/src/main/java/com/santacruz/modern/ui/BankDestinations.kt)
 - [LiveActivityCache.kt](../app/src/main/java/com/santacruz/modern/network/LiveActivityCache.kt)
@@ -609,7 +518,7 @@ Exercise Home automatic recent reads, account actions, explicit full-history ope
 
 - Direct account history retains loaded rows and filters until refresh, and FAQ read failures require explicit retry: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:directAccountHistoryRetainsFiltersUntilRefresh,faqReadFailureRetriesOnlyAfterExplicitTap
 
-- Unknown-transfer navigation uses a fresh history read only for the exact reviewed payer; missing or ambiguous identity returns to accounts without substitution, money replay or guard acknowledgment: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferOpensFreshHistoryForExactReviewedPayer,unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory,unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory
+- Unknown-transfer navigation uses a fresh history read only for the exact reviewed payer; missing or ambiguous identity returns to accounts without substitution, money replay or guard acknowledgment: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferOpensFreshHistoryForExactReviewedPayer,unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory
 
 - Returning from unknown money invalidates both active and cached history across a different-account round trip, updates the pending notice and gates reconciliation on a fresh read: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownBackInvalidatesDirectHistoryAfterAnotherAccountRoundTrip,unknownBackInvalidatesDetailsHistoryAfterAnotherAccountRoundTrip
 - Restored uncertainty and ambiguous account-scoped payer matching cannot substitute the configured initial account for reviewed-source evidence: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:unknownTransferWithAmbiguousScopedPayerReturnsAccountsWithoutSubstituteHistory,restoredUnknownTransferFromAnotherAccountNeverSubstitutesHistory
@@ -631,6 +540,12 @@ Exercise Home automatic recent reads, account actions, explicit full-history ope
 
 - BankHomeScreenTest verifies actual Home state and shared document controls: app/src/androidTest/java/com/santacruz/modern/BankHomeScreenTest.kt:largeNavigationKeepsFullAccessibleNamesOnOneLine,classicHomeAndReceiptKeepAllFourDocumentActions,homeLoadsThreeRealRowsAndFullHistoryReusesItsRead,destinationsAndSystemBackReturnToHomeWithTheSelectedAccount,changingAccountLoadsItsCurrencyAndPrivacyMasksActivity,failedAutomaticReadStaysInlineAndExplicitRetryLoadsActualRows
 - DocumentActionsTest verifies shared document-control geometry, accessible labels and disabled dispatch: app/src/androidTest/java/com/santacruz/modern/DocumentActionsTest.kt:bothDocumentSurfacesUseTheSameAccessibleSingleRowAtLargeText,disabledDocumentsCannotDispatchAnyAction
+
+- Unified Home account details/QR return: app/src/androidTest/java/com/santacruz/modern/BankHomeScreenTest.kt:expandedAccountDetailsExposeQrAndReturnToTheSameHome
+
+- Home login branding, absent deposits and removal without funding substitution: app/src/androidTest/java/com/santacruz/modern/BankHomeScreenTest.kt:signedOutLandingHasOneBrandAndNoToolbarBack,refreshRemovingSelectedDepositClearsFundingWithoutSelectingAnotherAccount,creditOnlyCatalogueRemainsReachableWithoutDepositFunding
+
+- A selected Home payer missing from current bank choices blocks quoting and cannot substitute funding: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:homeTransferWithUnavailablePayerCannotQuoteOrSubstituteFunding
 
 ## Test Generation Notes
 

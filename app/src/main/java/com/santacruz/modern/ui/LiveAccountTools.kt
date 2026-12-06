@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -49,11 +50,11 @@ fun filterLiveHistory(rows: List<Transaction>, query: String, direction: String)
 }
 
 @Composable
-fun LiveAccountDetails(account: Account) {
+fun LiveAccountDetails(account: Account, onQr: (() -> Unit)? = null, embedded: Boolean = false) {
     val context = LocalContext.current
-    var numberVisible by remember(account.id) { mutableStateOf(false) }
-    Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    var numberVisible by remember(account.id, account.currency) { mutableStateOf(false) }
+    val content: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().padding(horizontal = if (embedded) 0.dp else 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 LocalizedText(message(R.string.msg_account_number), style = MaterialTheme.typography.labelMedium, color = Muted)
                 LocalizedText(if (numberVisible) account.number else "•••• ${account.number.takeLast(4)}", style = MaterialTheme.typography.titleMedium,
@@ -73,8 +74,13 @@ fun LiveAccountDetails(account: Account) {
             }, modifier = Modifier.size(48.dp).testTag("live-account-copy")) {
                 LocalizedIcon(Icons.Default.ContentCopy, message(R.string.msg_copy), Modifier.size(20.dp))
             }
+            if (onQr != null) IconButton(onClick = onQr, modifier = Modifier.size(48.dp).testTag("live-account-share-qr")) {
+                LocalizedIcon(Icons.Default.QrCode, message(R.string.home_show_qr), Modifier.size(20.dp))
+            }
         }
     }
+    if (embedded) content() else Card(shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) { content() }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

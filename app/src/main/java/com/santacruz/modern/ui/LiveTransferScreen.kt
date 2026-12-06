@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ReceiptLong
@@ -56,6 +57,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     optionsCache: LiveTransferOptionsCache? = null, accountProducts: List<LiveAccountProduct> = emptyList(),
     balancesHidden: Boolean = false, onSessionExpired: (() -> Unit)? = null,
     initialBeneficiary: BeneficiaryTransferTarget? = null,
+    scannerFactory: ((android.content.Context) -> RecipientScanner)? = null,
     onReviewHistory: ((com.santacruz.modern.data.Account?) -> Unit)? = null,
     onUncertainResult: (() -> Unit)? = null) {
     val context = LocalContext.current
@@ -109,6 +111,8 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     var tokenMediaLoaded by remember { mutableStateOf(false) }
     var tokenMediaError by remember { mutableStateOf<CharSequence?>(null) }
     var tokenInfo by remember { mutableStateOf<String?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    var scannedForRegistration by remember { mutableStateOf<com.santacruz.modern.data.ScannedRecipient?>(null) }
     var addingBeneficiary by remember { mutableStateOf<LiveBeneficiaryKind?>(null) }
     var beneficiaryRevision by remember { mutableStateOf(0) }
     val operation = if (paymentMode) message(R.string.msg_payment) else message(R.string.msg_transfer_78bfa)
@@ -313,9 +317,33 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         }
     }
 
+    if (scanning) {
+        RecipientScanScreen(false, onBack = { scanning = false }, scannerFactory = scannerFactory,
+            forTransfer = true, onRecipient = { recipient ->
+                scanning = false
+                val bankContext = contexts[LiveTransferKind.SAME_BANK]
+                val match = if (recipient.kind == com.santacruz.modern.data.BeneficiaryKind.SAME_BANK &&
+                    recipient.currency != null && bankContext != null)
+                    beneficiaryTransferKey(BeneficiaryTransferTarget(LiveBeneficiaryKind.SAME_BANK,
+                        recipient.accountNumber, setOf(recipient.currency.name)), bankContext) else null
+                if (match != null && bankContext != null) {
+                    applyContext(bankContext)
+                    kind = LiveTransferKind.SAME_BANK; payeeKey = match
+                    pendingBeneficiary = null; destinationUnavailable = false; selectionError = null; error = null
+                    if (destinationFilter != null) destinationFilter = kind
+                } else {
+                    scannedForRegistration = recipient
+                    addingBeneficiary = if (recipient.kind == com.santacruz.modern.data.BeneficiaryKind.OTHER_BANK)
+                        LiveBeneficiaryKind.OTHER_BANK else LiveBeneficiaryKind.SAME_BANK
+                }
+            })
+        return
+    }
+
     addingBeneficiary?.let { beneficiaryKind ->
         fun returnToTransfer() {
             addingBeneficiary = null
+            scannedForRegistration = null
             service.cancel(); result = service.snapshot()
             optionsCache?.clear(); optionsCache?.preload()
             contexts = emptyMap(); options = null; selectedBalance = null; balanceError = null
@@ -323,6 +351,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
         }
         LiveBeneficiariesScreen(client, onBack = ::returnToTransfer, onChanged = ::returnToTransfer,
             onSessionExpired = onSessionExpired, startAdding = true, initialKind = beneficiaryKind,
+            initialRecipient = scannedForRegistration, scannerFactory = scannerFactory,
             onAdded = { target ->
                 payeeKey = ""; pendingBeneficiary = target
                 if (destinationFilter != null) destinationFilter = when (target.kind) {
@@ -617,6 +646,10 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                         error = null; selectionError = null; selectedBalance = null; balanceError = null
                                     } },
                                     Modifier.weight(1f).testTag("$tagPrefix-destination"), ready = if (paymentMode) options != null else destinationContexts.isNotEmpty(), onLoad = ::openPicker, enabled = !busy)
+                                if (!paymentMode) IconButton(onClick = { focus.clearFocus(); scanning = true },
+                                    enabled = !busy, modifier = Modifier.size(48.dp).testTag("live-transfer-scan")) {
+                                    LocalizedIcon(Icons.Default.QrCodeScanner, message(R.string.msg_scan_qr), Modifier.size(20.dp))
+                                }
                                 if (!paymentMode) IconButton(onClick = {
                                     focus.clearFocus()
                                     optionsLoadJob?.cancel()

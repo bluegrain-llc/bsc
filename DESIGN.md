@@ -401,7 +401,7 @@ Forest entry and task chrome frame soft off-white account summaries, compact fin
 
 - Calmer forest context, pale green-gray light canvas, soft off-white surfaces and explicit dark roles.
 - Bundled offline Murecho and Noto Sans with tabular financial text.
-- Four live destinations and shared icon-only document actions.
+- Three live destinations and shared icon-only document actions.
 - Separate website expression and retained banking/integration requirements in the full record.
 
 ## Colors
@@ -422,7 +422,7 @@ Native roles use bundled Murecho for Latin locales and Noto Sans for Russian/Ukr
 
 ## Layout
 
-Shared tasks and live lists retain the 720 dp content bound; login fills the viewport with forest around a top-centered form bounded to 560 dp, retaining keyboard insets and scrolling, with compact forest identity above its theme-aware credential sheet. Authenticated live navigation has Home, Products, Services and More, using a rail from 600 dp and a bottom bar below. Home shortcuts reflow to two columns below 360 dp or above 1.2 font scale. Interactions retain minimum 48 dp targets.
+Shared tasks and live lists retain the 720 dp content bound; login fills the viewport with forest around a top-centered form bounded to 560 dp, retaining keyboard insets and scrolling, with compact forest identity above its theme-aware credential sheet. Authenticated live navigation has Home, Services and More, using a rail from 600 dp and a bottom bar below. Home shortcuts reflow to two columns below 360 dp or above 1.2 font scale. Interactions retain minimum 48 dp targets.
 
 ## Elevation & Depth
 
@@ -436,7 +436,7 @@ Use the configured native shape ramp. Shared task surfaces use medium corners; r
 
 ## Components
 
-Login uses a compact horizontal bank-building mark, top Cancel, tinted fields with small persistent labels, a bright capsule action, primary recovery link and expandable security disclosure below a divider. Existing saved-access and biometric actions retain their handlers. Home presents a selected account, four shortcuts and actual recent activity. Reviews retain source/destination, amounts, commission, tax, total debit, consent and explicit send in reading order. Quoted amounts and receipt amounts use bold headline-large; totals use bold headline-medium; ordinary facts use normal body-large. `ReviewLine` stacks below 320 dp, above 1.2 font scale or when a measured complete value exceeds its column. The review footer is centered within the same 720 dp bound as its content. Navigation labels ellipsize on one line while retaining full semantic text and user font scaling. Receipts and opened statements share Share, Print, Download, Open: one equally weighted icon-only row, 64 dp minimum height, 28 dp icons and 8 dp gaps, with localized accessible names and tooltips. Full component detail, website guidance and binding banking requirements remain in `.impeccable/design-full.md`.
+Login uses a compact horizontal bank-building mark, top Cancel, tinted fields with small persistent labels, a bright capsule action, primary recovery link and expandable security disclosure below a divider. Existing saved-access and biometric actions retain their handlers. Home presents a selected account, expandable number/QR/linked-card details, four shortcuts and actual recent activity. Its modal account/card catalogue replaces Products. The QR-code entry opens account sharing with Share, Print, Download and Open; scanning belongs inside Transfer or Add beneficiary, preserving the invoking draft. Signed-out root shows one bank identity without a toolbar Back arrow; manual credential entry retains Cancel. Reviews retain source/destination, amounts, commission, tax, total debit, consent and explicit send in reading order. Quoted amounts and receipt amounts use bold headline-large; totals use bold headline-medium; ordinary facts use normal body-large. `ReviewLine` stacks below 320 dp, above 1.2 font scale or when a measured complete value exceeds its column. The review footer is centered within the same 720 dp bound as its content. Navigation labels ellipsize on one line while retaining full semantic text and user font scaling. Receipts and opened statements share Share, Print, Download, Open: one equally weighted icon-only row, 64 dp minimum height, 28 dp icons and 8 dp gaps, with localized accessible names and tooltips. Full component detail, website guidance and binding banking requirements remain in `.impeccable/design-full.md`.
 
 ## Do's and Don'ts
 

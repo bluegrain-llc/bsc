@@ -58,13 +58,23 @@ internal fun captureFictionalLoginDialog(compose: ComposeTestRule, target: Seman
 }
 
 /** Engineering captures of production composables with fictional transports only. */
-internal fun captureClassicFixture(compose: ComposeTestRule, name: String, dialog: Boolean = false) {
+internal fun captureClassicFixture(compose: ComposeTestRule, name: String, dialog: Boolean = false, modalWindow: Boolean = false) {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
     if (InstrumentationRegistry.getArguments().getString("captureClassic") != "true") return
     val shell = instrumentation.uiAutomation.executeShellCommand("getprop ro.kernel.qemu")
     check(ParcelFileDescriptor.AutoCloseInputStream(shell).bufferedReader().use { it.readText().trim() } == "1")
     compose.waitForIdle()
-    val bitmap = if (dialog) captureFictionalLoginDialog(compose) else compose.onRoot().captureToImage().asAndroidBitmap()
+    val bitmap = if (modalWindow) {
+        // Include the actual sheet window and scrim at the full candidate viewport.
+        // Draw in-process without disabling screenshot protection or using OS capture.
+        var captured: Bitmap? = null
+        Espresso.onView(ViewMatchers.isRoot()).inRoot(RootMatchers.isDialog()).check { root, failure ->
+            if (failure != null) throw failure
+            check((root.layoutParams as WindowManager.LayoutParams).flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            captured = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+        }
+        checkNotNull(captured)
+    } else if (dialog) captureFictionalLoginDialog(compose) else compose.onRoot().captureToImage().asAndroidBitmap()
     val readable = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false)!! else bitmap
     val colors = mutableSetOf<Int>()
     for (y in 0 until readable.height step maxOf(1, readable.height / 64))

@@ -311,8 +311,8 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | auth-quote-challenge | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-challenge | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
-| auth-quote-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-quote-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-quote-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-quote-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-quote-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank challenge](ui/glossary.md#c-challenge); Only errors that leave this pending challenge current, such as read/delivery or local answer-validation failure. No cleared session, discarded pending request or possibly sent money outcome. | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-challenge | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
@@ -325,8 +325,8 @@ flowchart TD
 | auth-quote-challenge | [System prompt canceled](ui/glossary.md#e-cancel-system) | — | [SMS assistance](ui/glossary.md#c-sms) · [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-question | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-quote-question](#auth-quote-question) |
 | auth-quote-question | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
-| auth-quote-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-quote-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-quote-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-quote-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-quote-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank challenge](ui/glossary.md#c-challenge); Only errors that leave this pending challenge current, such as read/delivery or local answer-validation failure. No cleared session, discarded pending request or possibly sent money outcome. | [auth-quote-question](#auth-quote-question) |
 | auth-quote-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-question](#auth-quote-question) |
 | auth-quote-question | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
@@ -336,16 +336,16 @@ flowchart TD
 | auth-quote-contract | [Load bank terms](ui/glossary.md#a-load-terms) | [bank-contract-load](ui/layouts.md#bank-contract-load) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
 | auth-quote-contract | [Toggle choice](ui/glossary.md#a-toggle) | [bank-contract-agree](ui/layouts.md#bank-contract-agree) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-quote-contract](#auth-quote-contract) |
 | auth-quote-contract | [Accept and continue](ui/glossary.md#a-accept) | [bank-contract-accept](ui/layouts.md#bank-contract-accept) | [Bank contract](ui/glossary.md#c-bank-terms) · [Bank challenge](ui/glossary.md#c-challenge); Reading gate and checkbox required; successful signature resumes the exact interrupted endpoint. Only a successful replay reaches this destination; renewed authorization, definitive rejection and uncertain money use separate rows. | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
-| auth-quote-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-quote-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-quote-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-quote-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-quote-contract | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank contract](ui/glossary.md#c-bank-terms); Terms-load or signature-record failure before replay keeps the pending contract; no preflight/submission replay occurs. | [auth-quote-contract](#auth-quote-contract) |
 | auth-quote-contract | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-quote-challenge](#auth-quote-challenge) |
 | auth-quote-contract | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | auth-quote-unsupported | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
-| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-list) |
-| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-home) |
+| auth-quote-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-quote-unsupported | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank challenge](ui/glossary.md#c-challenge); Only an error that retains this same unsupported authorization and current [bank session](ui/glossary.md#c-session). | [auth-quote-unsupported](#auth-quote-unsupported) |
 | auth-quote-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Question-only metadata with readable prompt. | [auth-quote-question](#auth-quote-question) |
 | auth-quote-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Unsupported mechanism or absent required question content. | [auth-quote-unsupported](#auth-quote-unsupported) |
@@ -374,20 +374,19 @@ flowchart TD
     n3["Unsupported authorization"]
     n4["Native token help"]
     x0["Quote under review"]
-    x1["Account selected"]
-    x2["Accounts ready"]
-    x3["Signed out"]
-    x4["Account-scoped draft"]
-    x5["General transfer draft"]
+    x1["Home ready"]
+    x2["Signed out"]
+    x3["Account-scoped draft"]
+    x4["General transfer draft"]
     n0 -->|"Edit value"| n0
     n0 -->|"Verify with bank"| x0
     n0 -->|"Back"| x1
-    n0 -->|"Back"| x2
+    n0 -->|"Back"| x1
     n0 -->|"Request failure"| n0
     n0 -->|"Challenge required"| n0
     n0 -->|"Contract required"| n2
     n0 -->|"Unsupported step"| n3
-    n0 -->|"Session ended"| x3
+    n0 -->|"Session ended"| x2
     n0 -->|"Choose delivery"| n0
     n0 -->|"Enable SMS assistance"| n0
     n0 -->|"Resend code"| n0
@@ -396,26 +395,26 @@ flowchart TD
     n1 -->|"Edit value"| n1
     n1 -->|"Verify with bank"| x0
     n1 -->|"Back"| x1
-    n1 -->|"Back"| x2
+    n1 -->|"Back"| x1
     n1 -->|"Request failure"| n1
     n1 -->|"Challenge required"| n1
     n1 -->|"Contract required"| n2
     n1 -->|"Unsupported step"| n3
-    n1 -->|"Session ended"| x3
+    n1 -->|"Session ended"| x2
     n0 -->|"Matching native token"| x0
     n2 -->|"Load bank terms"| n2
     n2 -->|"Toggle choice"| n2
     n2 -->|"Accept and continue"| x0
     n2 -->|"Back"| x1
-    n2 -->|"Back"| x2
+    n2 -->|"Back"| x1
     n2 -->|"Request failure"| n2
     n2 -->|"Challenge required"| n0
-    n2 -->|"Session ended"| x3
-    n3 -->|"Session ended"| x3
+    n2 -->|"Session ended"| x2
+    n3 -->|"Session ended"| x2
     n3 -->|"Back"| x1
     n3 -->|"Back"| x1
-    n3 -->|"Back"| x2
-    n3 -->|"Back"| x2
+    n3 -->|"Back"| x1
+    n3 -->|"Back"| x1
     n3 -->|"Request failure"| n3
     n0 -->|"Challenge required"| n1
     n0 -->|"Challenge required"| n3
@@ -428,12 +427,12 @@ flowchart TD
     n2 -->|"Contract required"| n2
     n2 -->|"Unsupported step"| n3
     n1 -->|"Challenge required"| n0
+    n0 -->|"Request failure"| x3
     n0 -->|"Request failure"| x4
-    n0 -->|"Request failure"| x5
+    n1 -->|"Request failure"| x3
     n1 -->|"Request failure"| x4
-    n1 -->|"Request failure"| x5
+    n2 -->|"Request failure"| x3
     n2 -->|"Request failure"| x4
-    n2 -->|"Request failure"| x5
 ```
 
 | Node | Reference |
@@ -444,11 +443,10 @@ flowchart TD
 | n3 | [auth-quote-unsupported](#auth-quote-unsupported) · [Unsupported authorization](ui/glossary.md#s-unsupported) |
 | n4 | [auth-quote-token-help](#auth-quote-token-help) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
 | x0 | [own-transfer-review](transfers-and-payments.md#own-transfer-review) |
-| x1 | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| x2 | [accounts-list](accounts-and-history.md#accounts-list) |
-| x3 | [login-home](session-and-login.md#login-home) |
-| x4 | [own-transfer](transfers-and-payments.md#own-transfer) |
-| x5 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+| x1 | [accounts-home](accounts-and-history.md#accounts-home) |
+| x2 | [login-home](session-and-login.md#login-home) |
+| x3 | [own-transfer](transfers-and-payments.md#own-transfer) |
+| x4 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
 <!-- ui-diagram:authorize-quote:end -->
 
 
@@ -467,8 +465,8 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | auth-submit-challenge | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-challenge](#auth-submit-challenge) |
 | auth-submit-challenge | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
-| auth-submit-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-submit-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-submit-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-submit-challenge | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-submit-challenge | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank challenge](ui/glossary.md#c-challenge); Only errors that leave this pending challenge current, such as read/delivery or local answer-validation failure. No cleared session, discarded pending request or possibly sent money outcome. | [auth-submit-challenge](#auth-submit-challenge) |
 | auth-submit-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-challenge](#auth-submit-challenge) |
 | auth-submit-challenge | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
@@ -482,8 +480,8 @@ flowchart TD
 | auth-submit-challenge | [Outcome unknown](ui/glossary.md#e-unknown) | — | [Money uncertainty marker](ui/glossary.md#c-marker); No automatic retry; received evidence remains visible if available. | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
 | auth-submit-question | [Edit value](ui/glossary.md#a-edit) | [operation-challenge-answer](ui/layouts.md#operation-challenge-answer) | [Challenge answer](ui/glossary.md#c-answer) | [auth-submit-question](#auth-submit-question) |
 | auth-submit-question | [Verify with bank](ui/glossary.md#a-verify) | [operation-challenge-verify](ui/layouts.md#operation-challenge-verify) | [Bank challenge](ui/glossary.md#c-challenge) · [Bank quote](ui/glossary.md#c-quote); Exact current challenge accepted; renewed challenges, rejection, unsupported steps or unknown send outcomes use separate rows. Combined login requires both answers. | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
-| auth-submit-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-submit-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-submit-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-submit-question | [Back](ui/glossary.md#a-back) | [operation-challenge-back](ui/layouts.md#operation-challenge-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-submit-question | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank challenge](ui/glossary.md#c-challenge); Only errors that leave this pending challenge current, such as read/delivery or local answer-validation failure. No cleared session, discarded pending request or possibly sent money outcome. | [auth-submit-question](#auth-submit-question) |
 | auth-submit-question | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-question](#auth-submit-question) |
 | auth-submit-question | [Contract required](ui/glossary.md#e-contract) | — | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
@@ -494,16 +492,16 @@ flowchart TD
 | auth-submit-contract | [Load bank terms](ui/glossary.md#a-load-terms) | [bank-contract-load](ui/layouts.md#bank-contract-load) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
 | auth-submit-contract | [Toggle choice](ui/glossary.md#a-toggle) | [bank-contract-agree](ui/layouts.md#bank-contract-agree) | [Bank contract](ui/glossary.md#c-bank-terms) | [auth-submit-contract](#auth-submit-contract) |
 | auth-submit-contract | [Accept and continue](ui/glossary.md#a-accept) | [bank-contract-accept](ui/layouts.md#bank-contract-accept) | [Bank contract](ui/glossary.md#c-bank-terms) · [Bank challenge](ui/glossary.md#c-challenge); Reading gate and checkbox required; successful signature resumes the exact interrupted endpoint. Only a successful replay reaches this destination; renewed authorization, definitive rejection and uncertain money use separate rows. | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
-| auth-submit-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-submit-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-submit-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-submit-contract | [Back](ui/glossary.md#a-back) | [bank-contract-back](ui/layouts.md#bank-contract-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-submit-contract | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank contract](ui/glossary.md#c-bank-terms); Terms-load or signature-record failure before replay keeps the pending contract; no preflight/submission replay occurs. | [auth-submit-contract](#auth-submit-contract) |
 | auth-submit-contract | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge) | [auth-submit-challenge](#auth-submit-challenge) |
 | auth-submit-contract | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker); Parent idle/session closure clears private memory. In-flight or possibly sent money retains durable uncertainty; transfer request exceptions may remain visible until parent closure. | [login-home](session-and-login.md#login-home) |
 | auth-submit-unsupported | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); parent idle/session closure discards the pending surface and private context, returns to signed-out home with any session notice, and retains any durable money uncertainty without acknowledgment or replay. | [login-home](session-and-login.md#login-home) |
-| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-list) |
-| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-list) |
+| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); Account-scoped entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-home](accounts-and-history.md#accounts-home) |
+| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-back](ui/layouts.md#operation-unsupported-back) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-home) |
+| auth-submit-unsupported | [Back](ui/glossary.md#a-back) | [operation-unsupported-return](ui/layouts.md#operation-unsupported-return) | [Bank session](ui/glossary.md#c-session) · [Money uncertainty marker](ui/glossary.md#c-marker) · [Invoking context](ui/glossary.md#c-return-context); General entry: leave authorization without a completed result; restore retained account surface. Keep any unresolved money marker and never replay on exit; body return enabled only when no [bank request is pending](ui/glossary.md#s-busy), and only while the originating [bank session](ui/glossary.md#c-session) remains current. | [accounts-list](accounts-and-history.md#accounts-home) |
 | auth-submit-unsupported | [Request failure](ui/glossary.md#e-error) | — | [Request feedback](ui/glossary.md#c-feedback) · [Bank challenge](ui/glossary.md#c-challenge); Only an error that retains this same unsupported authorization and current [bank session](ui/glossary.md#c-session). | [auth-submit-unsupported](#auth-submit-unsupported) |
 | auth-submit-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Question-only metadata with readable prompt. | [auth-submit-question](#auth-submit-question) |
 | auth-submit-challenge | [Challenge required](ui/glossary.md#e-challenge) | — | [Bank challenge](ui/glossary.md#c-challenge); Unsupported mechanism or absent required question content. | [auth-submit-unsupported](#auth-submit-unsupported) |
@@ -533,51 +531,50 @@ flowchart TD
     n3["Unsupported authorization"]
     n4["Native token help"]
     x0["Bank result received"]
-    x1["Account selected"]
-    x2["Accounts ready"]
-    x3["Signed out"]
-    x4["Result unresolved"]
-    x5["Account-scoped draft"]
-    x6["General transfer draft"]
+    x1["Home ready"]
+    x2["Signed out"]
+    x3["Result unresolved"]
+    x4["Account-scoped draft"]
+    x5["General transfer draft"]
     n0 -->|"Edit value"| n0
     n0 -->|"Verify with bank"| x0
     n0 -->|"Back"| x1
-    n0 -->|"Back"| x2
+    n0 -->|"Back"| x1
     n0 -->|"Request failure"| n0
     n0 -->|"Challenge required"| n0
     n0 -->|"Contract required"| n2
     n0 -->|"Unsupported step"| n3
-    n0 -->|"Session ended"| x3
+    n0 -->|"Session ended"| x2
     n0 -->|"Choose delivery"| n0
     n0 -->|"Enable SMS assistance"| n0
     n0 -->|"Resend code"| n0
     n0 -->|"Code filled"| n0
     n0 -->|"System prompt canceled"| n0
-    n0 -->|"Outcome unknown"| x4
+    n0 -->|"Outcome unknown"| x3
     n1 -->|"Edit value"| n1
     n1 -->|"Verify with bank"| x0
     n1 -->|"Back"| x1
-    n1 -->|"Back"| x2
+    n1 -->|"Back"| x1
     n1 -->|"Request failure"| n1
     n1 -->|"Challenge required"| n1
     n1 -->|"Contract required"| n2
     n1 -->|"Unsupported step"| n3
-    n1 -->|"Session ended"| x3
-    n1 -->|"Outcome unknown"| x4
+    n1 -->|"Session ended"| x2
+    n1 -->|"Outcome unknown"| x3
     n0 -->|"Matching native token"| x0
     n2 -->|"Load bank terms"| n2
     n2 -->|"Toggle choice"| n2
     n2 -->|"Accept and continue"| x0
     n2 -->|"Back"| x1
-    n2 -->|"Back"| x2
+    n2 -->|"Back"| x1
     n2 -->|"Request failure"| n2
     n2 -->|"Challenge required"| n0
-    n2 -->|"Session ended"| x3
-    n3 -->|"Session ended"| x3
+    n2 -->|"Session ended"| x2
+    n3 -->|"Session ended"| x2
     n3 -->|"Back"| x1
     n3 -->|"Back"| x1
-    n3 -->|"Back"| x2
-    n3 -->|"Back"| x2
+    n3 -->|"Back"| x1
+    n3 -->|"Back"| x1
     n3 -->|"Request failure"| n3
     n0 -->|"Challenge required"| n1
     n0 -->|"Challenge required"| n3
@@ -589,14 +586,14 @@ flowchart TD
     n3 -->|"Dismiss feedback"| n3
     n2 -->|"Contract required"| n2
     n2 -->|"Unsupported step"| n3
-    n2 -->|"Outcome unknown"| x4
+    n2 -->|"Outcome unknown"| x3
     n1 -->|"Challenge required"| n0
+    n0 -->|"Request failure"| x4
     n0 -->|"Request failure"| x5
-    n0 -->|"Request failure"| x6
+    n1 -->|"Request failure"| x4
     n1 -->|"Request failure"| x5
-    n1 -->|"Request failure"| x6
+    n2 -->|"Request failure"| x4
     n2 -->|"Request failure"| x5
-    n2 -->|"Request failure"| x6
 ```
 
 | Node | Reference |
@@ -607,12 +604,11 @@ flowchart TD
 | n3 | [auth-submit-unsupported](#auth-submit-unsupported) · [Unsupported authorization](ui/glossary.md#s-unsupported) |
 | n4 | [auth-submit-token-help](#auth-submit-token-help) · [Native token help](ui/glossary.md#s-token-help); [Native token](native-token.md#behavior) |
 | x0 | [own-transfer-result](transfers-and-payments.md#own-transfer-result) |
-| x1 | [accounts-detail](accounts-and-history.md#accounts-detail) |
-| x2 | [accounts-list](accounts-and-history.md#accounts-list) |
-| x3 | [login-home](session-and-login.md#login-home) |
-| x4 | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
-| x5 | [own-transfer](transfers-and-payments.md#own-transfer) |
-| x6 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
+| x1 | [accounts-home](accounts-and-history.md#accounts-home) |
+| x2 | [login-home](session-and-login.md#login-home) |
+| x3 | [transfer-unknown](transfers-and-payments.md#transfer-unknown) |
+| x4 | [own-transfer](transfers-and-payments.md#own-transfer) |
+| x5 | [own-transfer-general](transfers-and-payments.md#own-transfer-general) |
 <!-- ui-diagram:authorize-submit:end -->
 
 

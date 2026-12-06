@@ -15,7 +15,6 @@ import com.santacruz.modern.i18n.*
 
 internal enum class BankDestination(val label: Int, val icon: ImageVector) {
     HOME(R.string.nav_home, Icons.Default.Home),
-    PRODUCTS(R.string.nav_products, Icons.Default.AccountBalanceWallet),
     SERVICES(R.string.nav_services, Icons.Default.ReceiptLong),
     MORE(R.string.nav_more, Icons.Default.MoreHoriz),
 }

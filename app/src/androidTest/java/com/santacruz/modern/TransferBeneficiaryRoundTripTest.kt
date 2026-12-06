@@ -102,6 +102,78 @@ class TransferBeneficiaryRoundTripTest {
     }
     private fun input(tag: String) = compose.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag(tag)))
 
+    private fun scanClient(bank: Bank): MobileBankClient {
+        cleanup()
+        val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),
+            DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
+        runBlocking { client.login("fake-user", "fake-password") }
+        return client
+    }
+    private val scanSource = com.santacruz.modern.data.Account("100002", "Selected fictional payer", "100002", com.santacruz.modern.data.Currency.DOP, 100000)
+    private fun recipientCode(number: String) = com.santacruz.modern.data.PaymentRecipientCode.encode(
+        com.santacruz.modern.data.ScannedRecipient(number, com.santacruz.modern.data.BeneficiaryKind.SAME_BANK,
+            "Banco Santa Cruz", com.santacruz.modern.data.Currency.DOP, "Scanned fictional holder", false))
+
+    @Test fun transferScanSelectsOnlyExistingBankRecipientAndRetainsDraftWithoutQuoting() {
+        val bank = Bank(); val client = scanClient(bank)
+        compose.setContent { SpanishTestTheme {
+            LiveTransferScreen(client, {}, {}, initialSourceAccount = scanSource,
+                scannerFactory = { com.santacruz.modern.ui.RecipientScanner { read, _, _ -> read(recipientCode("99887766")) } })
+        } }
+        waitFor("live-transfer-amount")
+        compose.waitUntil(10_000) { bank.routes.count { it == "getAccountsThirdPartyPayees" } == 1 }
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("25.50")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-transfer-scan").performScrollTo().performClick()
+        waitFor("recipient-scan-continue")
+        compose.onNodeWithTag("recipient-scan-continue").performScrollTo().performClick()
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-amount").assertTextContains("25.50")
+        input("live-transfer-destination").performScrollTo().assertTextContains("Existing fictional recipient")
+        compose.onNodeWithTag("live-transfer-source").assertDoesNotExist()
+        assertTrue(bank.writes.isEmpty()); assertTrue(bank.quotes.isEmpty())
+        assertEquals(0, bank.routes.count { it == "validatePayee" || it == "submitTransaction" })
+    }
+
+    @Test fun cancellingTransferScannerRestoresSourceAmountAndMemo() {
+        val bank = Bank(); val client = scanClient(bank)
+        compose.setContent { SpanishTestTheme {
+            LiveTransferScreen(client, {}, {}, initialSourceAccount = scanSource,
+                scannerFactory = { com.santacruz.modern.ui.RecipientScanner { _, cancel, _ -> cancel() } })
+        } }
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("17.25")
+        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Keep this memo")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-transfer-scan").performScrollTo().performClick()
+        waitFor("recipient-scan-camera")
+        compose.onNodeWithContentDescription("Volver").performClick()
+        waitFor("live-transfer-amount")
+        compose.onNodeWithTag("live-transfer-amount").assertTextContains("17.25")
+        compose.onNodeWithTag("live-transfer-note").performScrollTo().assertTextContains("Keep this memo")
+        assertTrue(bank.writes.isEmpty()); assertTrue(bank.quotes.isEmpty())
+    }
+
+    @Test fun addBeneficiaryScanPrefillsTheSameFormWithoutValidationOrSaving() {
+        val bank = Bank(); val client = scanClient(bank)
+        compose.setContent { SpanishTestTheme {
+            com.santacruz.modern.ui.LiveBeneficiariesScreen(client, {}, {}, startAdding = true,
+                scannerFactory = { com.santacruz.modern.ui.RecipientScanner { read, _, _ -> read(recipientCode("123456")) } })
+        } }
+        waitFor("live-beneficiaries-number")
+        compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().performTextInput("99887766")
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-beneficiaries-scan").performScrollTo().performClick()
+        waitFor("recipient-scan-continue")
+        compose.onNodeWithTag("recipient-scan-continue").performScrollTo().performClick()
+        waitFor("live-beneficiaries-number")
+        compose.onNodeWithTag("live-beneficiaries-number").assertTextContains("123456")
+        compose.onNodeWithTag("live-transfer-amount").assertDoesNotExist()
+        assertTrue(bank.writes.isEmpty()); assertTrue(bank.quotes.isEmpty())
+        assertEquals(0, bank.routes.count { it == "validatePayee" || it == "submitTransaction" })
+    }
+
     private fun saveAndReturn(bank: Bank, switchToOwnBeforeAdding: Boolean = false) {
         cleanup()
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"),

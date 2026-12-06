@@ -10,6 +10,8 @@ class VisualCandidateRunner : AndroidJUnitRunner() {
         val selected = InstrumentationRegistry.getArguments().getString("class")
         check(selected in setOf(
             "com.santacruz.modern.BankHomeScreenTest#classicHomeAndReceiptKeepAllFourDocumentActions",
+            "com.santacruz.modern.BankHomeScreenTest#signedOutLandingHasOneBrandAndNoToolbarBack",
+            "com.santacruz.modern.BankHomeScreenTest#expandedAccountDetailsExposeQrAndReturnToTheSameHome",
             "com.santacruz.modern.AccountSourceScreenTest#accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers",
             "com.santacruz.modern.AccountSourceScreenTest#accountEntryKeepsSamePayerForCardAndServicePayments",
             "com.santacruz.modern.StatementsScreenTest#listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf",

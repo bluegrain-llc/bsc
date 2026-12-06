@@ -285,13 +285,28 @@
       "sha256": "5e96d9687590a724622a9dba637dcd58c7ca52d59b2d7920c365b8bea70b0083",
       "releaseTag": "v1.13.0",
       "asset": "santa-cruz-modern-1.13.0-52-live.apk",
-      "role": "previous-shipped-release",
+      "role": "retained-shipped-release",
       "source": {
         "kind": "commit",
         "sha": "b2d9cee7c607469e589935269e1262eefbd0fe8b",
         "description": "Promoted stable release; exact signed APK retained in its approved private archive and published unchanged as website-v1.13.0."
       },
       "fixtureSource": "b2d9cee7c607469e589935269e1262eefbd0fe8b"
+    },
+    {
+      "id": "shipped-1.13.1",
+      "versionName": "1.13.1",
+      "versionCode": 53,
+      "sha256": "d53f572f87af4e7c492de17100d78e333da00d096c33cb3b2e2ccf465860bd46",
+      "releaseTag": "v1.13.1",
+      "asset": "santa-cruz-modern-1.13.1-53-live.apk",
+      "role": "previous-shipped-release",
+      "source": {
+        "kind": "commit",
+        "sha": "8c36945394c2db1cb312ec89d635fa7002d7bd28",
+        "description": "Promoted stable release; exact signed APK retained in its approved private archive and published unchanged as website-v1.13.1."
+      },
+      "fixtureSource": "8c36945394c2db1cb312ec89d635fa7002d7bd28"
     }
   ],
   "persistenceBoundaries": [

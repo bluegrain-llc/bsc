@@ -48,6 +48,28 @@ class CandidateVisualTest(unittest.TestCase):
             (folder / 'unexpected.png').write_bytes(image.read_bytes())
             with self.assertRaisesRegex(ValueError, 'unexpected'): visual.collect(folder, cases)
 
+    def test_login_window_geometry_retains_device_viewport_and_rejects_wrong_height(self):
+        cases = visual.read(visual.CASES)
+        images = visual.expected_images(cases)
+        self.assertEqual([780, 1640], images['phone-light/login.png']['pixels'])
+        self.assertEqual([390, 820], images['phone-light/login.png']['dp'])
+        self.assertEqual([780, 1688], images['phone-light/login.png']['viewportPixels'])
+        self.assertEqual([640, 1232], images['narrow-large/login-actions.png']['pixels'])
+        self.assertEqual([1600, 2512], images['tablet/login.png']['pixels'])
+        self.assertEqual([780, 1688], images['phone-light/home.png']['pixels'])
+        # The declared window geometry is exact, not a relaxed height tolerance.
+        cases = dict(cases, variants={'phone-light': cases['variants']['phone-light']},
+            cases=['login'], enlargedCases=[])
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory); (folder / 'phone-light').mkdir()
+            image = folder / 'phone-light/login.png'
+            for height in [1640, 1688, 1639]:
+                image.write_bytes(b'\x89PNG\r\n\x1a\n' + b'\0' * 8 + struct.pack('>II', 780, height))
+                if height == 1640:
+                    self.assertEqual([780, 1640], visual.collect(folder, cases)[0]['pixels'])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'viewport'): visual.collect(folder, cases)
+
     def test_stale_source_stops_before_any_guest_or_signing_call(self):
         with patch.object(visual.archive, 'verify_bundle', return_value={'sourceSha': 'old'}), \
                 patch.object(visual, 'run', return_value='new\n') as command, \

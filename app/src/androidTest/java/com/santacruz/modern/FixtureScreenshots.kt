@@ -77,16 +77,19 @@ internal fun captureClassicFixture(compose: ComposeTestRule, name: String, dialo
     val shell = instrumentation.uiAutomation.executeShellCommand("getprop ro.kernel.qemu")
     check(ParcelFileDescriptor.AutoCloseInputStream(shell).bufferedReader().use { it.readText().trim() } == "1")
     compose.waitForIdle()
-    val bitmap = if (modalWindow) {
-        // Include the actual sheet window and scrim at the full candidate viewport.
+    val bitmap = if (modalWindow || dialog) {
+        // Include the complete drawable modal window; the
+        // login content node excludes the system navigation area on API 35.
         // Draw in-process without disabling screenshot protection or using OS capture.
         captureFictionalModalWindow(compose)
-    } else if (dialog) captureFictionalLoginDialog(compose) else compose.onRoot().captureToImage().asAndroidBitmap()
+    } else compose.onRoot().captureToImage().asAndroidBitmap()
     val readable = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false)!! else bitmap
     val colors = mutableSetOf<Int>()
-    for (y in 0 until readable.height step maxOf(1, readable.height / 64))
-        for (x in 0 until readable.width step maxOf(1, readable.width / 64)) colors += readable.getPixel(x, y)
-    check(colors.size > 8) { "Blank or obscured fictional capture" }
+    // Sparse tablet landing screens need enough samples to include text edges;
+    // keep the same color-variety requirement for blank/obscured image rejection.
+    for (y in 0 until readable.height step maxOf(1, readable.height / 256))
+        for (x in 0 until readable.width step maxOf(1, readable.width / 256)) colors += readable.getPixel(x, y)
+    check(colors.size > 8) { "Blank or obscured fictional capture (${colors.size} sampled colors)" }
     val variant = InstrumentationRegistry.getArguments().getString("captureVariant", "phone-light")
     check(variant.matches(Regex("[a-z0-9-]+")))
     val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "classic-qa/$variant").apply { mkdirs() }

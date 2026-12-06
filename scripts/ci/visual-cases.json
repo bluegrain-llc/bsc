@@ -1,6 +1,10 @@
 {
   "schema": 1,
   "language": "es-DO",
+  "windowInsetsDp": {
+    "login": [0, 0, 0, 24],
+    "login-actions": [0, 0, 0, 24]
+  },
   "methods": [
     "BankHomeScreenTest#classicHomeAndReceiptKeepAllFourDocumentActions",
     "BankHomeScreenTest#signedOutLandingHasOneBrandAndNoToolbarBack",

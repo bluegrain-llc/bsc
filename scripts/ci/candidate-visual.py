@@ -12,8 +12,19 @@ CASES = ROOT / 'scripts/ci/visual-cases.json'
 
 
 def expected_images(cases):
-    return {f'{variant}/{name}.png': details for variant, details in cases['variants'].items()
-            for name in cases['cases'] + (cases['enlargedCases'] if details['fontScale'] > 1.2 else [])}
+    expected = {}
+    for variant, details in cases['variants'].items():
+        for name in cases['cases'] + (cases['enlargedCases'] if details['fontScale'] > 1.2 else []):
+            image = dict(details)
+            if insets := cases.get('windowInsetsDp', {}).get(name):
+                left, top, right, bottom = insets
+                width, height = details['dp']
+                image.update(viewportPixels=details['pixels'], viewportDp=details['dp'], windowInsetsDp=insets,
+                    dp=[width - left - right, height - top - bottom],
+                    pixels=[round(details['pixels'][0] * (width - left - right) / width),
+                            round(details['pixels'][1] * (height - top - bottom) / height)])
+            expected[f'{variant}/{name}.png'] = image
+    return expected
 
 
 def collect(folder, cases):

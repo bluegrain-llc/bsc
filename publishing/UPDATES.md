@@ -453,6 +453,10 @@ made in-process, including the complete tablet viewport.
 
 `scripts/ci/visual-cases.json` defines the 43 required Spanish states, including unified Home, expanded account details, the account QR sheet and the signed-out landing, across
 390×844 dp light/dark, 320×640 dp at 150% text, and 800×1280 dp tablet views.
+The secure login window excludes the 24 dp system navigation area in this
+three-button Android 35 guest. Its declared window insets produce exact smaller
+image dimensions, recorded alongside the full device viewport; images are never
+padded or resized to pass validation.
 Evidence binds the candidate, harness, case manifest, source, version, certificate,
 API, geometry, theme, language and media hashes. Missing states, wrong viewports,
 stale source or a failed fixture reject the run. Download the capture artifact and

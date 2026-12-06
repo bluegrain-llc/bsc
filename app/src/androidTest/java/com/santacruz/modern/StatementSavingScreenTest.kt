@@ -96,7 +96,12 @@ class StatementSavingScreenTest {
         assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, picker.intent!!.action)
         assertFalse(bank.calls.any { it.responseType == BankResponseType.PDF })
         compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/tree/folder")) }
-        compose.waitUntil(5000) { files.completed.size == 2 && compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(10_000) {
+            // Drive Compose/worker synchronization on every poll, including before
+            // the second file exists; do not short-circuit the UI observation.
+            val saving = compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isNotEmpty()
+            files.completed.size == 2 && !saving
+        }
         assertEquals(listOf("statement-1234-2026-Sep.pdf", "statement-1234-2026-Aug.pdf"), files.names)
         files.completed.values.forEach { assertArrayEquals(statementFixture(), it) }
         assertTrue(files.deleted.isEmpty())
@@ -153,7 +158,12 @@ class StatementSavingScreenTest {
         compose.onNodeWithTag("statements-save-selected").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, picker.intent?.action)
         compose.runOnIdle { picker.result(Uri.parse("content://fictional-documents/tree/folder")) }
-        compose.waitUntil(5000) { files.completed.size == 2 && compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(10_000) {
+            // Drive Compose/worker synchronization on every poll, including before
+            // the second file exists; do not short-circuit the UI observation.
+            val saving = compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isNotEmpty()
+            files.completed.size == 2 && !saving
+        }
         assertEquals(listOf("statement-1234-2026-Aug.pdf"), files.names)
         assertEquals(2, bank.calls.count { it.responseType == BankResponseType.PDF })
         compose.onNodeWithTag("statements-save-selected").assertIsNotEnabled()

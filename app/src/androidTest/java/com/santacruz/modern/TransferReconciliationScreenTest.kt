@@ -132,10 +132,12 @@ class TransferReconciliationScreenTest {
             compose.onNode(hasText("Fictional recipient", substring = true) and hasClickAction()).performClick()
         }
         compose.onNodeWithTag("$prefix-amount").performScrollTo().performTextInput("10.00")
-        compose.onNodeWithTag("$prefix-additional-details").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("$prefix-additional-details").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         compose.onNodeWithTag("$prefix-note").performScrollTo().performTextInput("Fictional reconciliation memo")
         hideFixtureKeyboard(compose)
-        compose.onNodeWithTag("$prefix-next").performScrollTo().performClick()
+        compose.onNodeWithTag("$prefix-next").performScrollTo().assertIsDisplayed().assertIsEnabled()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         waitFor("$prefix-submit")
         assertEquals("100002", bank.quotes.single()["accountFrom"]!!.jsonPrimitive.content)
         compose.onNodeWithTag("$prefix-submit").performScrollTo().performClick()

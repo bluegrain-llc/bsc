@@ -9,19 +9,19 @@ in `release/baselines.json` before preparing another release. The pipeline also
 checks all existing app archive drafts; unknown/incomplete version
 records fail closed. A reserved code is never reused for different source/bytes.
 
-The current registry requires the promoted **1.13.1 (53)** APK as the
+The current registry requires the promoted **1.14.0 (54)** APK as the
 previous shipped release. Retain owner build 32 and all older shipped and owner
 compatibility/persistence boundaries when preparing the next forward update.
-The **1.13.1 (53)** classic native design release is published without a
-persisted-state migration. Its sealed evidence covers all 114 signed upgrade
-scenarios from the nineteen baselines registered at its source. Independent
-visual review approved all 31 captures from the exact signed candidate across
-light, dark, enlarged narrow and tablet states. The anonymous public APK matches
-SHA-256 `d53f572f87af4e7c492de17100d78e333da00d096c33cb3b2e2ccf465860bd46`.
+The **1.14.0 (54)** unified Home release is published without a persisted-state
+migration. Its sealed evidence covers all 120 signed upgrade scenarios from the
+twenty baselines registered at its source. Independent visual review approved
+all 43 captures from the exact signed candidate across light, dark, enlarged
+narrow and tablet states. The anonymous public APK matches
+SHA-256 `e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6`.
 The updated registry adds that original APK for future upgrade matrices, retaining
-1.13.0, 1.12.22, 1.12.21, 1.12.19, 1.12.18 and all earlier originals. It now requires
-120 signed scenarios across twenty baselines; the published release's original
-114-scenario evidence remains unchanged.
+1.13.1, 1.13.0 and every earlier original. It now requires 126 signed scenarios
+across twenty-one baselines; the published release's original 120-scenario
+evidence remains unchanged.
 
 Version **1.12.20 (49)** was reserved at
 `dbb5b6d6b9ae56ec38c454e3822223fa19fca13a`, but its trusted configured
@@ -151,7 +151,7 @@ Ordinary CI may match the registered shipped code; preparation of a new private
 candidate always requires a strictly greater committed code.
 
 Historical fixture sources compile across five independent build jobs using one
-ephemeral fictional key for the workflow. The current eighteen sources are
+ephemeral fictional key for the workflow. The current twenty sources are
 partitioned across those producers; each uploads its original APKs and a small
 source index. Each disposable
 producer reuses its Gradle daemon for the unconfigured and fictional builds, with
@@ -182,7 +182,7 @@ the trusted job's private temporary directory; they are never public downloads.
 Ordinary fixture CI tests each distinct `fixtureSource` once per token state,
 using a fresh emulator for each source/state. Fixtures build once per workflow;
 ten upgrade shards per API partition all source/state pairs. With the current
-eighteen distinct sources, workers run three or four source/state scenarios. Phase-major
+twenty distinct sources, each worker runs four source/state scenarios. Phase-major
 ordering keeps every source/state pair exactly once as the baseline registry grows.
 Each worker downloads its original historical producer artifact plus the candidate,
 guarded test APK and fictional key. A growing registry can assign multiple
@@ -389,14 +389,14 @@ their original signed-APK scenarios. Workers download from private drafts, keep
 keys/configured APKs in temporary private directories, and prepare rejection APKs
 once per worker. They receive the existing signing key for these rejection APKs,
 without the integration-configuration secret or a configured build. A final job
-requires exactly all 120 current-run reports, matching the immutable positive APK,
+requires exactly all 126 current-run reports, matching the immutable positive APK,
 instrumentation APK and baseline hashes, before sealing the draft. Missing,
 duplicate, failed or stale evidence blocks sealing. The lock/archive schema and
 serial local command remain compatible; sealed retries reuse the original bytes.
 Worker report artifacts have stable names within the workflow run. The download
 action selects the latest artifact for each worker, so rerunning failed jobs
 retains successful workers without repeating the complete matrix. Collection still
-requires all 120 reports for the same run and exact archived APK hashes; evidence
+requires all 126 reports for the same run and exact archived APK hashes; evidence
 from a different run or changed APK cannot complete a retry.
 
 Guest boot probes may time out individually within one five-minute startup

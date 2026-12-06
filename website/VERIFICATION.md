@@ -337,8 +337,14 @@ independent native finish review approved the complete signed set. The embedded
 capture inventory and review in `src/home-release-evidence.json` bind source,
 APK and media hashes. All eight site images preserve the original capture pixels.
 The six 1.12.22 short recordings retain their original thumbnails and explicit
-earlier-interface labels. Current release links remain 1.13.1 until the separate
-signed publisher imports the promoted APK.
+earlier-interface labels. The stable signed publisher imported 1.14.0 and its exact APK at website commit
+`0d83ded0d26f9d1e363bf0c4b48b4c6156970c20`. Anonymous verification matched
+all 460 deployed files and checked pages, media, privacy and signed downloads.
+The public release has exactly the APK, notes, sanitized manifest and checksums.
+Hosted publication twice stopped at private archive download before public writes;
+the documented local publisher completed using all 127 retained original assets,
+checked against sealed hashes and the remote size/digest inventory. All original
+release validators remained enabled; no signed bytes or evidence were rebuilt.
 
 The sealed candidate passed all 120 signed upgrade scenarios from 20 original
 baselines across API 26, 35 and 36, with pending and active token states. Every

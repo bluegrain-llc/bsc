@@ -1,11 +1,11 @@
 {
   "live": {
-    "filename": "santa-cruz-modern-1.13.0-52-live.apk",
-    "sha256": "5e96d9687590a724622a9dba637dcd58c7ca52d59b2d7920c365b8bea70b0083",
-    "bytes": 76907017,
-    "version": "1.13.0",
-    "versionCode": 52,
+    "filename": "santa-cruz-modern-1.13.1-53-live.apk",
+    "sha256": "d53f572f87af4e7c492de17100d78e333da00d096c33cb3b2e2ccf465860bd46",
+    "bytes": 77413370,
+    "version": "1.13.1",
+    "versionCode": 53,
     "package": "com.santacruz.modern",
-    "tag": "website-v1.13.0"
+    "tag": "website-v1.13.1"
   }
 }

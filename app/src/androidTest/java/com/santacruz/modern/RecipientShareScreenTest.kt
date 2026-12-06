@@ -64,6 +64,7 @@ class RecipientShareScreenTest {
             SantaCruzTheme { RecipientShareScreen(account, false, {}, accountOnly = true) }
         } }
         compose.onNodeWithTag("recipient-share-payment-mode").assertDoesNotExist()
+        compose.onNodeWithTag("recipient-share-account-label").assertTextEquals(account.name)
         val actions = listOf("share", "print", "save", "open").map {
             compose.onNodeWithTag("recipient-share-$it").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         }
@@ -80,6 +81,12 @@ class RecipientShareScreenTest {
         assertEquals(account.number, decoded.accountNumber)
         assertEquals(account.currency, decoded.currency)
         assertNull(decoded.payment)
+        compose.onNodeWithTag("recipient-share-share").performScrollTo().performClick()
+        @Suppress("DEPRECATION") val shared = launched!!.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)!!
+        assertTrue(shared.getStringExtra(android.content.Intent.EXTRA_TEXT)!!.lines().contains(account.name))
+        val sharedImage = android.graphics.BitmapFactory.decodeStream(context.contentResolver.openInputStream(shared.clipData!!.getItemAt(0).uri)!!)
+        assertTrue("Open and Share retain the same readable account card", image.sameAs(sharedImage))
+        sharedImage.recycle()
         image.recycle()
     }
 

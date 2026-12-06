@@ -450,6 +450,9 @@ the shipping MainActivity as its host, replaces the fresh consent composition
 with fictional production-composable fixtures and enables screenshot protection.
 It does not accept terms or initiate a bank request. Captures are guarded and
 made in-process, including the complete tablet viewport.
+Translucent modal captures draw the actual retained secure Activity followed by
+the secure modal in the same bounds. Incomplete transparent backing is rejected;
+an isolated dialog image cannot stand in for the composited app view.
 
 `scripts/ci/visual-cases.json` defines the 43 required Spanish states, including unified Home, expanded account details, the account QR sheet and the signed-out landing, across
 390×844 dp light/dark, 320×640 dp at 150% text, and 800×1280 dp tablet views.

@@ -202,6 +202,7 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
     fun cardLines() = buildList {
         add(message(if (paymentMode) R.string.qr_request_payment else R.string.qr_account_details).resolve(context))
         add("Banco Santa Cruz · ${account.currency.name}")
+        if (account.name.isNotBlank()) add(account.name)
         add(account.number)
         if (holder.isNotBlank()) add(holder.trim())
         request.getOrNull()?.let { add(it.service); add(Money.format(it.amountMinor, account.currency)) }
@@ -238,6 +239,9 @@ fun RecipientShareScreen(account: Account, demoMode: Boolean, onBack: () -> Unit
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LocalizedText(message(R.string.msg_banco_santa_cruz, account.currency.name),
                         style = MaterialTheme.typography.titleMedium, color = Color.Black)
+                    if (account.name.isNotBlank()) LocalizedText(account.name,
+                        style = MaterialTheme.typography.bodyMedium, color = Color.Black,
+                        modifier = Modifier.testTag("recipient-share-account-label"))
                     Image(bitmap.asImageBitmap(), localized(message(R.string.msg_qr_with_account_details_to_receive_money)),
                         Modifier.widthIn(max = 224.dp).fillMaxWidth().aspectRatio(1f).testTag("recipient-share-qr"))
                     LocalizedText(account.number, style = MaterialTheme.typography.titleMedium, color = Color.Black,

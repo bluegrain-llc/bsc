@@ -11,8 +11,10 @@ Read-only scanned holder and service/purpose previews use readable separated lab
 
 Home account details have a QR-code icon alongside number reveal/copy. It opens
 an account-only sharing sheet for the exact selected account and currency. The
-readable QR card includes the bank and full account number, with holder only
-when explicitly supplied; balances and activity are excluded. Account-only Home
+readable QR card and every export include the bank, unchanged bank-authored account
+label when present, currency and full account number, with holder only when
+explicitly supplied. Missing holder/type are not inferred; balances and activity
+are excluded. Account-only Home
 sharing has no payment-request mode or scanner. Closing retains Home selection,
 expansion and scroll. The demo's separate My QR/request-payment screen retains
 its explicit version-2 request mode and optional holder editing.

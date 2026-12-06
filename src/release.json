@@ -1,9 +1,9 @@
 {
-  "version": "1.13.1",
-  "versionCode": 53,
-  "tag": "website-v1.13.1",
+  "version": "1.14.0",
+  "versionCode": 54,
+  "tag": "website-v1.14.0",
   "appSourceRepository": "https://github.com/bluegrain-llc/bsc",
-  "appSourceCommit": "8c36945394c2db1cb312ec89d635fa7002d7bd28",
+  "appSourceCommit": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
   "signingCertificateSHA256": "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd",
   "installationIllustrations": {
     "releaseTag": "v1.12.1-preview.1",
@@ -16,6 +16,6 @@
     "appVersion": "1.12.1 (28)",
     "distributionSourceCommit": "b9064724b95753a6adf404d3da3c54bbf9e6f50d"
   },
-  "appSourceTag": "v1.13.1",
-  "publicManifestSHA256": "c80c47ce1277767ee09aee4fea8064ecb125a0742874e00afe095c8827abda26"
+  "appSourceTag": "v1.14.0",
+  "publicManifestSHA256": "76dee2f194c714541173f45544fdbbd8d10cdf66f87e8b05d87281ba2a484a08"
 }

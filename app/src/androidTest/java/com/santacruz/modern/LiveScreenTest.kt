@@ -405,6 +405,8 @@ class LiveScreenTest {
             else compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag(parentTag)), useUnmergedTree = true)
         val pixels = if (Build.VERSION.SDK_INT < 28 && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isNotEmpty())
             captureFictionalLoginDialog(compose, target).asImageBitmap().toPixelMap()
+        else if (Build.VERSION.SDK_INT < 28 && compose.onAllNodesWithTag("recipient-share-account").fetchSemanticsNodes().isNotEmpty())
+            captureFictionalModalWindow(compose, target).asImageBitmap().toPixelMap()
         else target.captureToImage().toPixelMap()
         var low = 1f; var high = 0f
         for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
@@ -454,7 +456,10 @@ class LiveScreenTest {
     }
 
     @Test fun liveQrShareKeepsAccountAndRequestLabelsReadable() {
-        compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
+        compose.runOnUiThread {
+            compose.activity.enableEdgeToEdge()
+            compose.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
         launch(FakeBank()); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         selectFixtureHomeAccount(compose, "Cuenta del simulador")
         compose.onNodeWithTag("live-account-share-qr").performScrollTo().performClick()
@@ -541,10 +546,13 @@ class LiveScreenTest {
                     return null
                 }
                 if (Build.VERSION.SDK_INT >= 33) automation.clearCache()
-                target = find(automation.rootInActiveWindow)
+                // Older Android versions can retain a removed modal as the active
+                // root. Resolve the current focused window through the window list too.
+                target = find(automation.rootInActiveWindow) ?: automation.windows
+                    .filter { it.isActive || it.isFocused }.firstNotNullOfOrNull { find(it.root) }
                 target != null
             } } catch (failure: androidx.compose.ui.test.ComposeTimeoutException) {
-                throw AssertionError("Missing accessible action '$label'; labels=${automation.rootInActiveWindow?.let { labels(it) }}", failure)
+                throw AssertionError("Missing accessible action '$label'; labels=${automation.rootInActiveWindow?.let { labels(it) }}; windows=${automation.windows}", failure)
             }
             val node = target!!
             node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
@@ -560,7 +568,8 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed()
         val originalFlags = automation.serviceInfo.flags
         automation.serviceInfo = automation.serviceInfo.apply {
-            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE or
+                android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         }
         try {
             compose.waitUntil(5000) { compose.activity.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled }
@@ -570,7 +579,9 @@ class LiveScreenTest {
             accessibleAction("Entrar", click = true)
             openFixtureHome(compose); waitForText("Cuenta del simulador")
             accessibleAction("Cuenta del simulador", click = true)
-            compose.onNodeWithTag("home-account-00123456-DOP").performScrollTo().performClick()
+            compose.onNodeWithTag("home-account-00123456-DOP").performScrollTo().assertIsDisplayed()
+            accessibleAction("Cuenta del simulador", click = true)
+            compose.waitUntil(5000) { compose.onAllNodesWithTag("home-catalogue").fetchSemanticsNodes().isEmpty() }
             compose.onNodeWithTag("home-receipts").performScrollTo()
             accessibleAction("Movimientos", click = true)
             waitForText("1 visible · 1 cargado")
@@ -764,8 +775,10 @@ class LiveScreenTest {
             }
         val security = compose.onNodeWithTag("login-security-details")
         val strings = compose.activity.createConfigurationContext(android.content.res.Configuration(compose.activity.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("es")) })
-        security.performScrollTo().assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, strings.getString(R.string.ux_collapsed))).performClick()
-        security.assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, strings.getString(R.string.ux_expanded))).performClick()
+        security.performScrollTo().assertIsDisplayed().assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, strings.getString(R.string.ux_collapsed)))
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        security.performScrollTo().assertIsDisplayed().assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, strings.getString(R.string.ux_expanded)))
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         security.assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, strings.getString(R.string.ux_collapsed)))
         compose.onNodeWithTag("live-remember-access").assertIsOn()
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("discarded-fictional-user")

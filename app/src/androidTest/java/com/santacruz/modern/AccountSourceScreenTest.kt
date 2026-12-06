@@ -941,7 +941,9 @@ class AccountSourceScreenTest {
         val bank = Bank(); launch(bank)
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("25.00")
-        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().assertIsDisplayed()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional other-bank memo")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-transfer-category-OTHER_BANK").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }

@@ -998,7 +998,9 @@ class LanguageIntegrationTest {
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
         compose.onAllNodesWithText("Fake recipient", substring = true).onFirst().performClick()
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("10.01")
-        compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-transfer-next").performScrollTo().assertIsDisplayed().assertIsEnabled()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transfer-submit").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transfer-submit").performScrollTo().performClick()
         compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-transaction-code").fetchSemanticsNodes().isNotEmpty() }

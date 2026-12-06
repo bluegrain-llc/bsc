@@ -29,17 +29,7 @@ internal fun captureFictionalLoginDialog(compose: ComposeTestRule, target: Seman
         // Compose captureToImage cannot capture dialog windows below API 28.
         // Draw this test-owned view in-process; never clear FLAG_SECURE or use
         // an OS screenshot of another window (which would hide secure content).
-        var captured: Bitmap? = null
-        Espresso.onView(ViewMatchers.isRoot()).inRoot(RootMatchers.isDialog()).check { root, failure ->
-            if (failure != null) throw failure
-            val flags = (root.layoutParams as WindowManager.LayoutParams).flags
-            check(flags and WindowManager.LayoutParams.FLAG_SECURE != 0) { "The credential fixture must remain secure." }
-            check(root.width > 0 && root.height > 0) { "The fixture window has no drawable bounds." }
-            captured = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also {
-                root.draw(Canvas(it))
-            }
-        }
-        checkNotNull(captured)
+        captureFictionalModalWindow(compose)
     }
     val readable = if (image.config == Bitmap.Config.HARDWARE) checkNotNull(image.copy(Bitmap.Config.ARGB_8888, false)) else image
     val colors = mutableSetOf<Int>()
@@ -57,6 +47,29 @@ internal fun captureFictionalLoginDialog(compose: ComposeTestRule, target: Seman
     return Bitmap.createBitmap(readable, left, top, right - left, bottom - top)
 }
 
+/** API-independent in-process capture of a secure test-owned modal and optional text crop. */
+internal fun captureFictionalModalWindow(compose: ComposeTestRule, target: SemanticsNodeInteraction? = null): Bitmap {
+    val shell = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("getprop ro.kernel.qemu")
+    check(ParcelFileDescriptor.AutoCloseInputStream(shell).bufferedReader().use { it.readText().trim() } == "1")
+    compose.waitForIdle()
+    var captured: Bitmap? = null
+    Espresso.onView(ViewMatchers.isRoot()).inRoot(RootMatchers.isDialog()).check { root, failure ->
+        if (failure != null) throw failure
+        check((root.layoutParams as WindowManager.LayoutParams).flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+        check(root.width > 0 && root.height > 0)
+        captured = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+    }
+    val image = checkNotNull(captured)
+    if (target == null) return image
+    val bounds = target.fetchSemanticsNode().boundsInWindow
+    val left = kotlin.math.floor(bounds.left).toInt().coerceAtLeast(0)
+    val top = kotlin.math.floor(bounds.top).toInt().coerceAtLeast(0)
+    val right = kotlin.math.ceil(bounds.right).toInt().coerceAtMost(image.width)
+    val bottom = kotlin.math.ceil(bounds.bottom).toInt().coerceAtMost(image.height)
+    check(right > left && bottom > top)
+    return Bitmap.createBitmap(image, left, top, right - left, bottom - top)
+}
+
 /** Engineering captures of production composables with fictional transports only. */
 internal fun captureClassicFixture(compose: ComposeTestRule, name: String, dialog: Boolean = false, modalWindow: Boolean = false) {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -67,13 +80,7 @@ internal fun captureClassicFixture(compose: ComposeTestRule, name: String, dialo
     val bitmap = if (modalWindow) {
         // Include the actual sheet window and scrim at the full candidate viewport.
         // Draw in-process without disabling screenshot protection or using OS capture.
-        var captured: Bitmap? = null
-        Espresso.onView(ViewMatchers.isRoot()).inRoot(RootMatchers.isDialog()).check { root, failure ->
-            if (failure != null) throw failure
-            check((root.layoutParams as WindowManager.LayoutParams).flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
-            captured = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
-        }
-        checkNotNull(captured)
+        captureFictionalModalWindow(compose)
     } else if (dialog) captureFictionalLoginDialog(compose) else compose.onRoot().captureToImage().asAndroidBitmap()
     val readable = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false)!! else bitmap
     val colors = mutableSetOf<Int>()

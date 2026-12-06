@@ -1,0 +1,28 @@
+{
+  "name": "login",
+  "file": "01-login.png",
+  "prompt": "Use case: ui-mockup. Create ONE high-fidelity native Android LOGIN screen for Santa Cruz Modern, edge to edge, portrait phone content viewport with exact 390:844 proportions (prefer 780×1688 pixels). No phone bezel, perspective, surrounding webpage, collage or overlapping screens.\nReference image: classic.png supplies the approved classic design, specifically its leftmost login phone. Recreate that phone's restrained composition and rounded humanist lettering as a complete unobstructed screen. Deep forest background, a small stacked bank-building icon and Santa Cruz Modern wordmark centered above the form, compact white credential fields, fresh-green primary action. Preserve the app's bank-building identity; do not use the reference's generated M logo.\nReading order: discreet Cancelar at upper right; centered identity; Iniciar sesión heading; Usuario field showing usuario.ejemplo; Contraseña field with password dots and eye icon; checked Recordar acceso; wide Entrar button; ¿Olvidaste tu contraseña?; quiet Seguridad del acceso disclosure link. The form is compact, with normal readable 14–16sp body and 22–24sp heading, not huge accessibility-size text. Keep vertical spacing controlled so every listed control is visible at this viewport, matching the classic reference's first-screen density. Flat production UI, crisp Spanish text, one consistent outline icon family, no dramatic shadows or decorative background. This is a visual design with fictional credentials.",
+  "editPrompt": "Use case: ui-mockup edit. Edit target: first image, the forest Santa Cruz Modern login. Supporting image: second image, the payment screen; it provides ONLY the tall portrait canvas aspect ratio, not its white layout. Recompose the login into the same tall 390:844 phone-screen proportions as the second image, edge to edge, no bezel or surrounding page. Preserve the first image's full forest composition, white outline bank-building icon, stacked Santa Cruz Modern wordmark, rounded humanist lettering, white fields and fresh green Entrar button. All existing exact Spanish text and values must remain, in the same reading order: Cancelar; identity; Iniciar sesión; Usuario / usuario.ejemplo; Contraseña / password dots and eye; checked Recordar acceso; Entrar; ¿Olvidaste tu contraseña?; Seguridad del acceso. Reduce excess scale and redistribute the spacing to fit a realistic normal-text phone UI with every control visible. Keep the form compact and centered, no new content, no huge display type, no generated M mark. Output exactly one complete tall native login screen.",
+  "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-b9105f6b-7a7f-4be9-9da8-2f7b8badd9da.png",
+  "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-5bd45af0-b4dc-40d4-9f9a-a52773e17d59.png",
+  "approved": true,
+  "pixels": [
+    853,
+    1844
+  ],
+  "sha256": "63ad5b88391480b0e15a3ffb2cc85c64591ae54cbe656da0111486c1c70bd185",
+  "mode": "built-in image_gen",
+  "useCase": "ui-mockup",
+  "fictionalData": true,
+  "reference": {
+    "path": "reference/classic.png",
+    "source": ".impeccable/mocks/decision/classic.png",
+    "originalSha256": "dc5c9a5fbce2018c0c7fe457f6a1ce602d4320f1a2e099a0b61b0db302f6a480"
+  },
+  "approval": {
+    "by": "user",
+    "quote": "i love this design fix issues that impecable found",
+    "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+    "scope": "Visual composition of the six classic page designs."
+  }
+}

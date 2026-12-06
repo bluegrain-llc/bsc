@@ -99,7 +99,8 @@ android {
         targetSdk = 36
         versionCode = committedCode
         versionName = committedName
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = if (providers.environmentVariable("BSC_VISUAL_INSTRUMENTATION").orNull == "1")
+            "com.santacruz.modern.VisualCandidateRunner" else "androidx.test.runner.AndroidJUnitRunner"
     }
 
     providers.environmentVariable("BSC_TEST_KEYSTORE").orNull?.let { testStore ->

@@ -168,7 +168,7 @@ class BeneficiaryContinuationTest {
         compose.onNodeWithTag("live-beneficiaries-alias").performScrollTo().performTextInput("Mi destinatario ficticio")
         compose.onNodeWithTag("live-beneficiaries-validate").performScrollTo().performClick()
         waitForTag("live-beneficiaries-save")
-        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
+        compose.onNode(hasText("Volver") or hasContentDescription("Volver")).assertIsDisplayed().performClick()
         waitForTag("live-beneficiaries-number")
         compose.onNodeWithTag("live-beneficiaries-number").assertTextContains("0000123456")
         compose.onNodeWithTag("live-beneficiaries-alias").assertTextContains("Mi destinatario ficticio")

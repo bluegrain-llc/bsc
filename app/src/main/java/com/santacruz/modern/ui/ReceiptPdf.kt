@@ -9,9 +9,11 @@ import android.text.TextPaint
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Share
@@ -130,7 +132,8 @@ private data class PendingReceiptSave(val pdf: PreparedReceipt, val validate: ()
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<CharSequence, CharSequence>>,
-    notice: CharSequence, validate: () -> Unit = {}, destination: StatementDestination? = null) {
+    notice: CharSequence, validate: () -> Unit = {}, destination: StatementDestination? = null, status: CharSequence? = null,
+    displayFields: List<Pair<CharSequence, CharSequence>> = fields, emphasizedField: Int? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val output = remember(context, destination) { destination ?: AndroidStatementDestination(context) }
@@ -189,55 +192,69 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
         }
     }
     Column(Modifier.fillMaxWidth().testTag("receipt-pdf"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                val pdf = prepared ?: return@Button
-                try {
-                    currentValidation(); pending = PendingReceiptSave(pdf, currentValidation)
-                    picker.launch("receipt.pdf")
-                } catch (_: Exception) { pending = null; error = true }
-            }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-save")) {
-                LocalizedIcon(Icons.Default.Download, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                LocalizedText(message(R.string.receipt_pdf_save))
-            }
-            OutlinedButton(onClick = {
-                val pdf = prepared ?: return@OutlinedButton
-                busy = true; error = false
-                scope.launch {
-                    var file: File? = null
-                    try {
-                        currentValidation()
-                        withContext(Dispatchers.IO) { file = exportReceiptPdf(context, pdf.bytes) }
-                        currentCoroutineContext().ensureActive(); currentValidation()
-                        shareStatementPdf(context, file!!, "receipt.pdf")
-                    } catch (cancelled: CancellationException) { file?.delete(); throw cancelled }
-                    catch (_: Exception) { file?.delete(); error = true }
-                    finally { busy = false }
-                }
-            }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-share")) {
-                LocalizedIcon(Icons.Default.Share, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                LocalizedText(message(R.string.receipt_pdf_share))
-            }
-            OutlinedButton(onClick = {
-                val pdf = prepared ?: return@OutlinedButton
-                try {
-                    printError = false
-                    printReceiptPdf(context, pdf.bytes, pdf.pages, content.title, currentValidation)
-                } catch (_: Exception) { printError = true }
-            }, enabled = prepared != null && !busy && pending == null, modifier = Modifier.testTag("receipt-print")) {
-                LocalizedIcon(Icons.Default.Print, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                LocalizedText(message(R.string.receipt_print))
+        if (status != null) Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.small) {
+            Column(Modifier.fillMaxWidth().heightIn(min = 128.dp).padding(20.dp),
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center) {
+                LocalizedIcon(Icons.Default.ReceiptLong, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                Spacer(Modifier.height(12.dp))
+                LocalizedText(status, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
+        if (status == null) LocalizedText(subtitle, style = MaterialTheme.typography.titleMedium)
+        Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.medium, border = androidx.compose.foundation.BorderStroke(1.dp, Border)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)) {
+                displayFields.forEachIndexed { index, (label, value) ->
+                    if (index > 0) HorizontalDivider(color = Border)
+                    ReviewLine(label, value, if (status == null) 7.dp else 14.dp,
+                        emphasized = index == emphasizedField,
+                        valueStyle = if (index == emphasizedField) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+        LocalizedText(notice, style = MaterialTheme.typography.bodySmall, color = Muted)
+        if (status != null) Spacer(Modifier.height(32.dp))
+        fun exportDocument(open: Boolean) {
+            val pdf = prepared ?: return
+            busy = true; error = false
+            scope.launch {
+                var file: File? = null
+                try {
+                    currentValidation()
+                    withContext(Dispatchers.IO) { file = exportReceiptPdf(context, pdf.bytes) }
+                    currentCoroutineContext().ensureActive(); currentValidation()
+                    if (open) openStatementPdf(context, file!!, "receipt.pdf")
+                    else shareStatementPdf(context, file!!, "receipt.pdf")
+                    file = null
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { error = true }
+                finally { file?.delete(); busy = false }
+            }
+        }
+        DocumentActions("receipt", prepared != null && !busy && pending == null,
+            onShare = { exportDocument(false) },
+            onPrint = {
+                prepared?.let { pdf ->
+                    try {
+                        printError = false
+                        printReceiptPdf(context, pdf.bytes, pdf.pages, content.title, currentValidation)
+                    } catch (_: Exception) { printError = true }
+                }
+            },
+            onDownload = {
+                prepared?.let { pdf ->
+                    try {
+                        currentValidation(); pending = PendingReceiptSave(pdf, currentValidation)
+                        picker.launch("receipt.pdf")
+                    } catch (_: Exception) { pending = null; error = true }
+                }
+            }, onOpen = { exportDocument(true) })
         if (printError) ErrorBanner(message(R.string.receipt_print_failed))
         if (error) ErrorBanner(message(R.string.receipt_pdf_failed))
         if (saved) InfoBanner(message(R.string.receipt_pdf_saved))
         if (prepared == null && !error) CircularProgressIndicator(Modifier.size(28.dp))
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-        prepared?.let { pdf ->
+        if (status == null) prepared?.let { pdf ->
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (pdf.pages > 1) {
                     TextButton(onClick = { page-- }, enabled = page > 0, modifier = Modifier.testTag("receipt-previous")) { LocalizedText(message(R.string.receipt_pdf_previous)) }
@@ -247,8 +264,8 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
                 TextButton(onClick = { zoom = !zoom }) { LocalizedText(message(R.string.receipt_pdf_zoom, if (zoom) 100 else 200)) }
             }
         }
-        bitmap?.let { image ->
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (status == null) bitmap?.let { image ->
+            BoxWithConstraints(Modifier.fillMaxWidth().heightIn(max = 144.dp).verticalScroll(rememberScrollState())) {
                 val width = maxWidth * if (zoom) 2 else 1
                 Box(Modifier.horizontalScroll(rememberScrollState())) {
                     Image(image.asImageBitmap(), contentDescription = buildString {

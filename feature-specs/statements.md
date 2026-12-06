@@ -7,6 +7,8 @@ them privately and share or save selected documents through Android.
 
 ## Behavior
 
+The document viewer uses the shared icon-only row in this order: Share, Print, Download, Open. All four controls use the same icons, localized accessible names and tooltips as receipts, with at least 48 dp targets on one line. Share and Open export the original bank bytes with temporary read-only grants; Print passes those original bytes to Android printing; Download retains explicit document saving. None performs a fresh bank read or changes the PDF. Session/selection validation applies before dispatch and during print writes; cancellation or viewer/print failure does not submit or change a bank operation.
+
 A compact forest task bar identifies the statement screen. Account metadata and
 refresh/selection controls lead the catalogue; each offered period has a PDF icon,
 date range, availability and independent selection. Privacy information and the
@@ -68,6 +70,8 @@ balance masking.
 - [BankStatements.kt](../app/src/main/java/com/santacruz/modern/network/BankStatements.kt)
 - [MobileBankClient.kt](../app/src/main/java/com/santacruz/modern/network/MobileBankClient.kt)
 - [LiveStatementsScreen.kt](../app/src/main/java/com/santacruz/modern/ui/LiveStatementsScreen.kt)
+- [DocumentActions.kt](../app/src/main/java/com/santacruz/modern/ui/DocumentActions.kt)
+- [ReceiptPrinting.kt](../app/src/main/java/com/santacruz/modern/ui/ReceiptPrinting.kt)
 - [StatementPdf.kt](../app/src/main/java/com/santacruz/modern/ui/StatementPdf.kt)
 - [StatementSaving.kt](../app/src/main/java/com/santacruz/modern/ui/StatementSaving.kt)
 - [Statement protocol evidence](../research/API.md)
@@ -142,8 +146,8 @@ the other save tests inject picker results and destinations.
 
 - Cancellation before IO dispatch cleans the provider-created destination: app/src/androidTest/java/com/santacruz/modern/ScanRegressionTest.kt:cancellationBeforeIoDispatchDeletesTheNewStatementDestination
 - Catalogue HTTP 401, PDF HTTP 403 and preview session validation close the parent, clean previews and preserve money uncertainty: app/src/androidTest/java/com/santacruz/modern/StatementsScreenTest.kt:unauthorizedStatementCatalogueClosesParentAndKeepsMoneyUncertainty,forbiddenStatementDownloadClosesParentWithoutReturningToCachedAccounts,previewSessionValidationClosesParentAndDeletesPrivateFiles
-- Listing defers downloads and viewing/sharing preserves original content: app/src/androidTest/java/com/santacruz/modern/StatementsScreenTest.kt:listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf,accountEntryLoadsStatementsOnlyWhenOpened,logoutClosesPreviewWithoutReissuingTheDownload
-- Private/protected/damaged preview behavior remains explicit: app/src/androidTest/java/com/santacruz/modern/StatementPdfTest.kt:previewIsPrivateAndOnlyExplicitExportPreservesOriginalBankBytes,damagedPdfDoesNotLeaveAPreviewFile,passwordProtectedPdfIsRetainedForExplicitExport
+- Listing defers downloads; viewing, sharing and external Open preserve original bytes and read-only grants: app/src/androidTest/java/com/santacruz/modern/StatementsScreenTest.kt:listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf,accountEntryLoadsStatementsOnlyWhenOpened,logoutClosesPreviewWithoutReissuingTheDownload
+- Private/protected/damaged preview behavior remains explicit; print bytes equal the original and are unavailable after close: app/src/androidTest/java/com/santacruz/modern/StatementPdfTest.kt:previewIsPrivateAndOnlyExplicitExportPreservesOriginalBankBytes,damagedPdfDoesNotLeaveAPreviewFile,passwordProtectedPdfIsRetainedForExplicitExport
 - Batch saving waits for folder choice, preserves bytes/names and retains partial results: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:bulkSelectionDoesNotDownloadUntilFolderChosenAndKeepsExactBytesAndNames,canceledFolderPickerDoesNotDownloadAndRefreshClearsChecks,partialFailureRetainsCompletedFilesAndRemainingSelection
 - Cancel removes only incomplete output and expired single-picker results cannot write: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:cancelStopsTheBatchAndRemovesItsIncompleteFile,individualSaveUsesPreviewWithoutRedownloadingAndExpiredPickerCannotWrite
 - Android provider receives exact bytes through the actual folder-picker integration: app/src/androidTest/java/com/santacruz/modern/StatementSavingScreenTest.kt:realFolderPickerSavesExactPdfBytesThroughAndroidProvider

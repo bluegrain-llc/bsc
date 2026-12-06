@@ -13,6 +13,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.santacruz.modern.data.Money
 import com.santacruz.modern.network.*
 import java.math.BigDecimal
@@ -59,7 +62,7 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     val service = remember(client, paymentMode, optionsCache) { LivePaymentService(client, PersistentSubmissionGuard(context.applicationContext), optionsCache) }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    var kind by remember(paymentMode, initialKind) { mutableStateOf(if (paymentMode) LiveTransferKind.CREDIT_CARD else initialKind) }
+    var kind by remember(paymentMode, initialKind) { mutableStateOf(if (paymentMode && initialKind !in listOf(LiveTransferKind.CREDIT_CARD, LiveTransferKind.SERVICE, LiveTransferKind.TAX)) LiveTransferKind.CREDIT_CARD else initialKind) }
     var options by remember { mutableStateOf<LiveTransferOptions?>(null) }
     var contexts by remember { mutableStateOf<Map<LiveTransferKind, LiveTransferOptions>>(emptyMap()) }
     var contextFailures by remember { mutableStateOf<Map<LiveTransferKind, CharSequence>>(emptyMap()) }
@@ -338,13 +341,35 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
             is LivePaymentResult.Review -> {
                 val quote = current.quote
                 val details = remember(quote) { runCatching { LiveQuoteDisplay.from(quote) } }
-                Page(if (paymentMode) message(R.string.msg_review_payment) else message(R.string.msg_review_transfer), message(R.string.msg_quote_sent_by_the_bank), onBack = ::leave, sectionTitle = if (paymentMode) message(R.string.msg_payment_273f9) else message(R.string.msg_transfer_27713)) {
+                Page(if (paymentMode) message(R.string.msg_review_payment) else message(R.string.msg_review_transfer), onBack = ::leave, sectionTitle = if (paymentMode) message(R.string.review_payment_title) else message(R.string.review_transfer_title), footer = {
+                        details.getOrNull()?.let { display ->
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LocalizedText(message(R.string.review_debit_consequence,
+                            display.totalDebit?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_the_quoted_amount)),
+                            Modifier.testTag("$tagPrefix-review-consequence"), style = MaterialTheme.typography.bodyMedium, color = Muted)
+                        LargeButton(if (paymentMode) message(R.string.msg_send_payment) else message(R.string.msg_send_transfer), {
+                            request(if (paymentMode) message(R.string.msg_sending_payment_to_bank) else message(R.string.msg_sending_transfer_to_bank)) { reviewedSource = quote.draft.source; service.submit(quote.id) }
+                        }, Modifier.testTag("$tagPrefix-submit"),
+                            enabled = !busy && display.totalDebit != null && (quote.networks.isEmpty() || quote.selectedNetwork != null), loading = busy,
+                            labelStyle = MaterialTheme.typography.headlineLarge.copy(fontSize = 24.sp), shape = RoundedCornerShape(50))
+                        }
+                        }
+                    }, titleStyle = MaterialTheme.typography.displayMedium, roundedSheet = true) {
                     Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                        Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(8.dp)) {
                             quote.draft.taxAssessment?.let { TaxAssessmentDetails(it) }
-                            ReviewParty(message(R.string.msg_towards), quotedDestination(quote), Icons.Default.Person)
-                            ReviewParty(message(R.string.msg_from), partyDescription(quote.draft.source), Icons.Default.AccountBalance)
-                            if (quote.draft.note.isNotBlank()) ReviewParty(message(R.string.msg_concept), quote.draft.note, Icons.Default.Description)
+                            if (quote.draft.kind == LiveTransferKind.SERVICE) {
+                                val serviceName = quote.draft.payee.raw.liveString("companyName")?.takeIf { it.isNotBlank() }
+                                ReviewParty(message(R.string.ux_review_service), serviceName?.let(::plainBankText) ?: quotedDestination(quote), Icons.Default.ReceiptLong)
+                                quote.payeeInfo.liveString("payeeNumber")?.takeIf { it.isNotBlank() }?.let {
+                                    ReviewParty(message(R.string.ux_review_contract), plainBankText(it), Icons.Default.Description)
+                                }
+                                if (serviceName != null) ReviewLine(message(R.string.msg_towards), quotedDestination(quote))
+                                ReviewLine(message(R.string.msg_from), partyDescription(quote.draft.source))
+                            } else {
+                                ReviewParty(message(R.string.msg_from), partyDescription(quote.draft.source), Icons.Default.AccountBalance, MaterialTheme.typography.bodyLarge)
+                                ReviewParty(message(R.string.msg_towards), quotedDestination(quote), Icons.Default.Person, MaterialTheme.typography.bodyLarge)
+                            }
                         }
                     }
                     if (quote.networks.isNotEmpty()) {
@@ -363,13 +388,16 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                     }
                     details.fold(onSuccess = { display ->
                         Card(shape = MaterialTheme.shapes.medium, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                LocalizedText(if (quote.raw.containsKey("amountTo")) message(R.string.msg_quoted_destination_amount) else message(R.string.msg_target_amount_requested), color = Muted, style = MaterialTheme.typography.bodySmall)
-                                LocalizedText(display.money(display.amountTo, display.currencyTo), style = MaterialTheme.typography.headlineMedium)
+                            Column(Modifier.fillMaxWidth().padding(8.dp)) {
+                                ReviewParty(if (quote.raw.containsKey("amountTo")) message(R.string.msg_quoted_destination_amount) else message(R.string.msg_target_amount_requested),
+                                    display.money(display.amountTo, display.currencyTo), Icons.Default.Payments,
+                                    valueStyle = MaterialTheme.typography.headlineLarge)
+                                if (quote.draft.note.isNotBlank()) ReviewParty(message(R.string.msg_concept), quote.draft.note, Icons.Default.Description)
                                 val differentSource = transferCurrency(display.currencyFrom) != transferCurrency(display.currencyTo) || display.amountFrom.compareTo(display.amountTo) != 0
                                 if (differentSource) ReviewLine(if (quote.raw.containsKey("amountFrom")) message(R.string.msg_source_amount_quoted) else message(R.string.msg_origin_amount_requested), display.money(display.amountFrom, display.currencyFrom))
                                 DetailsToggle(message(R.string.ux_quote_details), quoteDetails, { quoteDetails = !quoteDetails }, Modifier.testTag("$tagPrefix-quote-details"), enabled = !busy)
                                 if (quoteDetails) {
+                                LocalizedText(message(R.string.msg_quote_sent_by_the_bank), style = MaterialTheme.typography.bodySmall, color = Muted)
                                 if (!differentSource) ReviewLine(if (quote.raw.containsKey("amountFrom")) message(R.string.msg_source_amount_quoted) else message(R.string.msg_origin_amount_requested), display.money(display.amountFrom, display.currencyFrom))
                                 ReviewLine(message(R.string.msg_source_tax_quoted), display.taxFrom?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_not_reported_by_the_bank))
                                 ReviewLine(message(R.string.msg_destination_tax_quoted), display.taxTo?.let { display.money(it, display.currencyTo) } ?: message(R.string.msg_not_reported_by_the_bank))
@@ -380,17 +408,12 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                                 ReviewLine(message(R.string.msg_commission), display.commission?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_select_the_network_to_know_the_commission))
                                 display.explicitNetCredit?.let { ReviewLine(message(R.string.msg_net_to_be_received_reported_by_the_bank), display.money(it, display.currencyTo)) }
                                 HorizontalDivider(color = Border, modifier = Modifier.padding(vertical = 10.dp))
-                                MoneySummary(message(R.string.msg_total_to_be_debited), display.totalDebit?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_missing_charges_quoted_by_the_bank))
+                                ReviewLine(message(R.string.msg_total_to_be_debited), display.totalDebit?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_missing_charges_quoted_by_the_bank),
+                                    emphasized = true, valueStyle = MaterialTheme.typography.headlineMedium)
                             }
                         }
                         ErrorBanner(error)
-                        InfoBanner(message(R.string.msg_you_will_send_from_to_funds_will_be_debited,
-                            display.totalDebit?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_the_quoted_amount),
-                            partyDescription(quote.draft.source), quotedDestination(quote)))
-                        LargeButton(if (paymentMode) message(R.string.msg_send_payment) else message(R.string.msg_send_transfer), {
-                            request(if (paymentMode) message(R.string.msg_sending_payment_to_bank) else message(R.string.msg_sending_transfer_to_bank)) { reviewedSource = quote.draft.source; service.submit(quote.id) }
-                        }, Modifier.testTag("$tagPrefix-submit"),
-                            enabled = !busy && display.totalDebit != null && (quote.networks.isEmpty() || quote.selectedNetwork != null), loading = busy)
+
                     }, onFailure = {
                         ErrorBanner(message(R.string.msg_the_bank_quote_is_incomplete_or_cannot_be_displayed))
                     })

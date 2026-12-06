@@ -121,7 +121,7 @@ class BankingFlowTest {
         compose.onNodeWithTag("account-history").assertDoesNotExist()
         tap("account-history-entry")
         compose.onNodeWithTag("account-history").assertExists()
-        compose.onNodeWithText("Volver").performClick()
+        compose.onNode(hasText("Volver") or hasContentDescription("Volver")).performClick()
         compose.onNodeWithTag("account-history-entry").assertExists()
         compose.onNodeWithTag("account-history").assertDoesNotExist()
     }

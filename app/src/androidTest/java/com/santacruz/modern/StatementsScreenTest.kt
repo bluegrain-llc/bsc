@@ -49,7 +49,7 @@ internal fun statementFixture(protected: Boolean = false) = InstrumentationRegis
     .open("statements/${if (protected) "protected" else "plain"}.pdf").use { it.readBytes() }
 
 class StatementsScreenTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    @get:Rule val compose = visualFixtureRule()
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun waitFor(tag: String) = compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     private fun load(bank: StatementFakeBank): Pair<MobileBankClient, Account> {
@@ -66,12 +66,13 @@ class StatementsScreenTest {
             override fun forget() = Unit
             override fun cancel() = Unit
         }
-        compose.setContent { SpanishTestTheme { LiveBankScreen({}, { client }, { noLogin }) } }
+        compose.setFixtureContent { SpanishTestTheme { LiveBankScreen({}, { client }, { noLogin }) } }
         openFixtureLogin(compose)
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        openFixtureProducts(compose)
         waitFor("live-accounts")
         compose.onNodeWithText("Cuenta ficticia").performScrollTo().performClick()
         waitFor("live-account-actions")
@@ -121,12 +122,14 @@ class StatementsScreenTest {
         val bank = StatementFakeBank(); val (client, account) = load(bank)
         var shared: Intent? = null
         val wrapper = object : ContextWrapper(compose.activity) { override fun startActivity(intent: Intent) { shared = intent } }
-        compose.setContent { CompositionLocalProvider(LocalContext provides wrapper) { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } } }
+        compose.setFixtureContent { CompositionLocalProvider(LocalContext provides wrapper) { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } } }
         waitFor("statement-period-0")
         assertEquals(0, bank.calls.count { it.responseType == BankResponseType.PDF })
         compose.onNodeWithTag("statement-period-1").assertIsNotEnabled()
         compose.onNodeWithTag("statement-period-0").performScrollTo().performClick()
         waitFor("statement-viewer")
+        waitFor("statement-image")
+        captureClassicFixture(compose, "statements")
         compose.onNodeWithTag("statement-page").assertTextEquals("Página 1 de 2")
         compose.onNodeWithTag("statement-previous").assertIsNotEnabled()
         assertNull(shared)
@@ -146,6 +149,14 @@ class StatementsScreenTest {
             assertEquals("statement-1234-2026-Sep.pdf", cursor.getString(0))
         }
         assertArrayEquals(statementFixture(), context.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
+        shared = null
+        compose.onNodeWithTag("statement-open").performClick()
+        compose.waitUntil(5000) { shared != null }
+        @Suppress("DEPRECATION") val view = shared!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(Intent.ACTION_VIEW, view.action)
+        assertEquals("application/pdf", view.type)
+        assertTrue(view.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        assertArrayEquals(statementFixture(), context.contentResolver.openInputStream(view.data!!)!!.use { it.readBytes() })
         val files = File(context.cacheDir, "statement-previews").listFiles().orEmpty()
         assertTrue(files.isNotEmpty())
         compose.onNodeWithTag("statements-back").performClick()
@@ -156,7 +167,7 @@ class StatementsScreenTest {
     }
     @Test fun logoutClosesPreviewWithoutReissuingTheDownload() {
         val bank = StatementFakeBank(); val (client, account) = load(bank)
-        compose.setContent { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } }
+        compose.setFixtureContent { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } }
         waitFor("statement-period-0"); compose.onNodeWithTag("statement-period-0").performScrollTo().performClick(); waitFor("statement-viewer")
         compose.runOnIdle { client.clearSession() }
         compose.waitUntil(5000) { compose.onAllNodesWithTag("statement-viewer").fetchSemanticsNodes().isEmpty() }
@@ -165,7 +176,7 @@ class StatementsScreenTest {
     }
     @Test fun protectedPdfCanBeSharedWithoutInventingAPreviewOrAskingForBankPassword() {
         val bank = StatementFakeBank(protected = true); val (client, account) = load(bank)
-        compose.setContent { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } }
+        compose.setFixtureContent { SpanishTestTheme { LiveStatementsScreen(client, account, {}) } }
         waitFor("statement-period-0"); compose.onNodeWithTag("statement-period-0").performScrollTo().performClick()
         waitFor("statement-preview-unavailable")
         compose.onNodeWithTag("statement-share").assertIsEnabled()
@@ -182,11 +193,12 @@ class StatementsScreenTest {
             override fun forget() = Unit
             override fun cancel() = Unit
         }
-        compose.setContent { SpanishTestTheme { LiveBankScreen({}, { client }, { noLogin }) } }
+        compose.setFixtureContent { SpanishTestTheme { LiveBankScreen({}, { client }, { noLogin }) } }
         openFixtureLogin(compose)
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        openFixtureProducts(compose)
         waitFor("live-accounts")
         assertFalse(bank.calls.any { it.url.contains("StatementDates") })
         compose.waitUntil(10_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }

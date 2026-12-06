@@ -110,7 +110,7 @@ class FirstUseNoticeTest {
         compose.onNodeWithTag("privacy-open-notice").performScrollTo().performClick()
         compose.onNodeWithTag("privacy-policy-body").assertExists()
         assertFalse(TermsAcceptanceStore(context).hasAccepted())
-        compose.onNodeWithText("Volver").performClick()
+        compose.onNode(hasText("Volver") or hasContentDescription("Volver")).performClick()
         compose.onNodeWithTag("terms-continue").assertIsNotEnabled()
         assertFalse(TermsAcceptanceStore(context).hasAccepted())
     }
@@ -118,7 +118,7 @@ class FirstUseNoticeTest {
     @Test fun openingTermsAndGoingBackDoesNotAcceptThem() {
         waitFor("terms-open")
         compose.onNodeWithTag("terms-open").performScrollTo().performClick()
-        compose.onNodeWithText("Volver").performClick()
+        compose.onNode(hasText("Volver") or hasContentDescription("Volver")).performClick()
         compose.onNodeWithTag("terms-continue").assertIsNotEnabled()
         assertFalse(TermsAcceptanceStore(context).hasAccepted())
         scenario.recreate()

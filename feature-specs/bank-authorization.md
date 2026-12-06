@@ -182,7 +182,7 @@ flowchart TD
     n4["Combined login challenge"]
     n5["Enrollment and required setup"]
     n6["Native token help"]
-    x0["Accounts ready"]
+    x0["Home ready"]
     x1["Signed out"]
     x2["Session closure pending"]
     x3["Settings and public FAQ"]

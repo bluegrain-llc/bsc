@@ -8,6 +8,7 @@ import android.view.WindowManager
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.test.espresso.Espresso
@@ -23,7 +24,7 @@ internal fun captureFictionalLoginDialog(compose: ComposeTestRule, target: Seman
     check(emulator == "1") { "Fictional dialog capture is confined to emulators." }
     compose.waitForIdle()
     val image = if (Build.VERSION.SDK_INT >= 28) {
-        compose.onNodeWithTag("live-login-dialog").captureToImage().asAndroidBitmap()
+        compose.onNodeWithTag("live-login-viewport").captureToImage().asAndroidBitmap()
     } else {
         // Compose captureToImage cannot capture dialog windows below API 28.
         // Draw this test-owned view in-process; never clear FLAG_SECURE or use
@@ -54,4 +55,23 @@ internal fun captureFictionalLoginDialog(compose: ComposeTestRule, target: Seman
     val bottom = kotlin.math.ceil(bounds.bottom).toInt().coerceAtMost(readable.height)
     check(right > left && bottom > top) { "The fictional dialog target has no visible drawable bounds." }
     return Bitmap.createBitmap(readable, left, top, right - left, bottom - top)
+}
+
+/** Engineering captures of production composables with fictional transports only. */
+internal fun captureClassicFixture(compose: ComposeTestRule, name: String, dialog: Boolean = false) {
+    val instrumentation = InstrumentationRegistry.getInstrumentation()
+    if (InstrumentationRegistry.getArguments().getString("captureClassic") != "true") return
+    val shell = instrumentation.uiAutomation.executeShellCommand("getprop ro.kernel.qemu")
+    check(ParcelFileDescriptor.AutoCloseInputStream(shell).bufferedReader().use { it.readText().trim() } == "1")
+    compose.waitForIdle()
+    val bitmap = if (dialog) captureFictionalLoginDialog(compose) else compose.onRoot().captureToImage().asAndroidBitmap()
+    val readable = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false)!! else bitmap
+    val colors = mutableSetOf<Int>()
+    for (y in 0 until readable.height step maxOf(1, readable.height / 64))
+        for (x in 0 until readable.width step maxOf(1, readable.width / 64)) colors += readable.getPixel(x, y)
+    check(colors.size > 8) { "Blank or obscured fictional capture" }
+    val variant = InstrumentationRegistry.getArguments().getString("captureVariant", "phone-light")
+    check(variant.matches(Regex("[a-z0-9-]+")))
+    val directory = java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "classic-qa/$variant").apply { mkdirs() }
+    java.io.File(directory, name + ".png").outputStream().use { readable.compress(Bitmap.CompressFormat.PNG, 100, it) }
 }

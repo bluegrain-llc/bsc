@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic page designs · Santa Cruz Modern</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #13382b; background: #f3f6f3; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1400px; margin: auto; padding: 32px clamp(16px, 3vw, 48px) 48px; }
+header { max-width: 74ch; margin-bottom: 32px; }
+h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; margin: 0 0 12px; font-weight: 650; }
+p { line-height: 1.6; margin: 0 0 12px; }
+a { color: #005b3c; text-underline-offset: .2em; }
+a:hover { color: #003d29; }
+a:focus-visible { outline: 3px solid #005b3c; outline-offset: 5px; }
+::selection { background: #b8edcb; color: #072e20; }
+nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+nav a { display: inline-flex; align-items: center; min-height: 48px; }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 28px; align-items: start; }
+figure { margin: 0; min-width: 0; }
+figure > a { display: block; }
+img { display: block; width: 100%; height: auto; background: #fff; }
+figcaption { margin-top: 14px; }
+h2 { font-size: 1.1rem; margin: 0 0 6px; font-weight: 650; }
+figcaption p { font-size: .95rem; }
+footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #b9c9bf; max-width: 74ch; }
+@media (max-width: 920px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .gallery { grid-template-columns: minmax(0, 1fr); max-width: 390px; margin: auto; } main { padding-top: 24px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Classic page designs</h1>
+<p>Six individual Santa Cruz Modern screens based on the original classic direction. Select a screen to view it at full resolution.</p>
+<p>Approved classic direction · native Android implementation · fictional data</p>
+<nav aria-label="Design references"><a href="login-alternative/">Alternative login proposal</a><a href="implementation/">View actual Android screens</a><a href="reference/classic.png">Original reference</a><a href="README.md">Design notes</a><a href="prompts.json">Prompts and provenance</a></nav>
+</header>
+<section class="gallery" aria-label="Six classic phone screen designs">
+<figure><a href="login-alternative/" aria-label="View approved compact login"><img src="login-alternative/preview.png" alt="Login design in Spanish. Forest login with compact credentials and recovery access." width="390" height="844"></a><figcaption><h2>Login</h2><p>Approved compact forest header with a rounded login sheet. <a href="01-login.png">Original design</a>.</p></figcaption></figure>
+<figure><a href="02-home.png" aria-label="View home at full resolution"><img src="02-home.png" alt="Home design in Spanish. Account summary, four shortcuts, recent activity and four destinations." width="852" height="1846"></a><figcaption><h2>Home</h2><p>Account summary, four shortcuts, recent activity and four destinations.</p></figcaption></figure>
+<figure><a href="03-payment-review.png" aria-label="View payment review at full resolution"><img src="03-payment-review.png" alt="Payment review design in Spanish. Service details, debit total and explicit confirmation." width="853" height="1844"></a><figcaption><h2>Payment review</h2><p>Service details, debit total and explicit confirmation.</p></figcaption></figure>
+<figure><a href="04-transfer-review.png" aria-label="View transfer review at full resolution"><img src="04-transfer-review.png" alt="Transfer review design in Spanish. Source, beneficiary, amount and explicit confirmation." width="852" height="1846"></a><figcaption><h2>Transfer review</h2><p>Source, beneficiary, amount and explicit confirmation.</p></figcaption></figure>
+<figure><a href="05-receipt-v2.png" aria-label="View receipt at full resolution"><img src="05-receipt-v2.png" alt="Receipt design in Spanish. Recorded movement and reference. One icon row: Share, Print, Download, Open." width="852" height="1846"></a><figcaption><h2>Receipt</h2><p>Recorded movement and reference. One icon row: Share, Print, Download, Open.</p></figcaption></figure>
+<figure><a href="06-statements-v2.png" aria-label="View statements at full resolution"><img src="06-statements-v2.png" alt="Statements design in Spanish. Document preview and period. One icon row: Share, Print, Download, Open." width="852" height="1846"></a><figcaption><h2>Statements</h2><p>Document preview and period. One icon row: Share, Print, Download, Open.</p></figcaption></figure>
+</section>
+<footer><p>These images propose the visual design. Controls inside the images are illustrative. This gallery does not connect to banking services.</p></footer>
+</main>
+</body>
+</html>

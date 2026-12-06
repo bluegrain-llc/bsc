@@ -1,0 +1,53 @@
+{
+  "name": "receipt",
+  "file": "05-receipt-v2.png",
+  "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: RECORDED TRANSACTION RECEIPT, reconstruct the fifth phone from classic.png as an unobstructed screen. Compact forest toolbar, back arrow, Comprobante. Mint status panel with a receipt icon and Movimiento registrado; this is a record returned by history, not a claim that a new transfer has settled. Clean white receipt rows: Importe / DOP 5,000.00; Cuenta / Ahorro •••• 4827; Descripción / Alquiler enero; Fecha y hora / 14 ene 2026, 10:24 a. m.; Referencia / EJEMPLO-084573291. Keep labels quiet and values dark and clear, amount strongest. A short readable qualification beneath facts: Copia del historial. No certifica la liquidación definitiva. Two equal mint action tiles near bottom, outline share and download icons, Compartir and Guardar; quiet Imprimir link beneath. Match classic's compact status/facts/actions proportions. No bottom tabs, invented bank seals, financial guarantee, huge illustrations or generated M logo. Every control and qualification visible in the first viewport.",
+  "editPrompt": "Use case: ui-mockup edit. Edit the supplied Santa Cruz Modern receipt screen only in its document-action area. Preserve the full portrait canvas, forest header, exact typography, receipt illustration, all financial facts, reference, spacing above the actions, and the qualification 'Copia del historial. No certifica la liquidación definitiva.' Do not redesign anything else. Replace the existing Compartir / Guardar tiles and Imprimir text link with exactly FOUR matching compact icon-only buttons on ONE horizontal line, in this left-to-right order: Share, Print, Download, Open. Use the same forest outline icon family with equal 28dp icon size and stroke: three connected nodes for Share; a recognizable printer with paper for Print; downward arrow into a tray for Download; square with arrow pointing up-right out of it for Open in an external viewer. Four identical pale mint rounded button backgrounds, equal widths and 64dp heights, generous touch areas, even gaps, horizontal outer margins. Place this single action row in the lower action area with comfortable bottom breathing room. There must be no visible button labels, no 'Compartir', 'Guardar', 'Imprimir', 'Descargar' or 'Abrir' in this action row, and no additional action underneath. Keep all four icons fully visible without wrapping or cropping. This is the user's sole requested refinement to an approved design; retain every other region and all fictional data.",
+  "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-b757d04e-6fba-4d1e-b150-5fb5d42da2c1.png",
+  "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-746bed8c-c9cf-4cec-b5cb-61395017f573.png",
+  "approved": true,
+  "pixels": [
+    852,
+    1846
+  ],
+  "sha256": "09c9b05451b73d88b9062cc486cf3fb48d2a42c14b6c95015221bb615e100386",
+  "previousVersions": [
+    {
+      "name": "receipt",
+      "file": "05-receipt.png",
+      "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: RECORDED TRANSACTION RECEIPT, reconstruct the fifth phone from classic.png as an unobstructed screen. Compact forest toolbar, back arrow, Comprobante. Mint status panel with a receipt icon and Movimiento registrado; this is a record returned by history, not a claim that a new transfer has settled. Clean white receipt rows: Importe / DOP 5,000.00; Cuenta / Ahorro •••• 4827; Descripción / Alquiler enero; Fecha y hora / 14 ene 2026, 10:24 a. m.; Referencia / EJEMPLO-084573291. Keep labels quiet and values dark and clear, amount strongest. A short readable qualification beneath facts: Copia del historial. No certifica la liquidación definitiva. Two equal mint action tiles near bottom, outline share and download icons, Compartir and Guardar; quiet Imprimir link beneath. Match classic's compact status/facts/actions proportions. No bottom tabs, invented bank seals, financial guarantee, huge illustrations or generated M logo. Every control and qualification visible in the first viewport.",
+      "editPrompt": null,
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-746bed8c-c9cf-4cec-b5cb-61395017f573.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-746bed8c-c9cf-4cec-b5cb-61395017f573.png",
+      "approved": true,
+      "pixels": [
+        852,
+        1846
+      ],
+      "sha256": "8fb0dc066cc7735df7630e0a94c3333e43cca22f3e18a663bede6bbbafab8f87",
+      "approval": {
+        "by": "user",
+        "quote": "i love this design fix issues that impecable found",
+        "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+        "scope": "Visual composition of the six classic page designs."
+      }
+    }
+  ],
+  "requestedRevision": true,
+  "request": "i love it, fix only one thing, everythwere where there is document present, have 4 buttons: share, print, download, open use same icons and text everywhere, probably drop texts and try to fit em all into one line",
+  "mode": "built-in image_gen",
+  "fictionalData": true,
+  "reference": {
+    "path": "reference/classic.png",
+    "source": ".impeccable/mocks/decision/classic.png",
+    "originalSha256": "dc5c9a5fbce2018c0c7fe457f6a1ce602d4320f1a2e099a0b61b0db302f6a480",
+    "sha256WithProvenance": "e717bb87fe525a101dc463648b6739472cb40891d8519fb7202385765a760ad3"
+  },
+  "editReferences": [
+    "05-receipt.png"
+  ],
+  "approval": {
+    "by": "user",
+    "quote": "perfect now implement it"
+  }
+}

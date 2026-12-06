@@ -115,12 +115,18 @@ class ReceiptPdfTest {
         compose.setContent { SpanishTestTheme { Column(Modifier.verticalScroll(rememberScrollState())) {
             TransactionReceipt(transaction, account, demo = false)
         } } }
-        waitReady()
-        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("USD 12.34", substring = true)
-        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("2026-11-29", substring = true)
-        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("Abono del banco — Марія", substring = true)
-        assertFalse(compose.onNodeWithTag("receipt-preview").fetchSemanticsNode().config[
-            androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString().contains(spanish(R.string.history_receipt_reference) + ":"))
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithTag("receipt-save").fetchSemanticsNodes().any {
+                !it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
+            }
+        }
+        compose.onNodeWithText("USD 12.34").assertExists()
+        compose.onNodeWithText("2026-11-29").assertExists()
+        compose.onNodeWithText("Abono del banco — Марія").assertExists()
+        compose.onNodeWithText(spanish(R.string.history_receipt_reference)).assertDoesNotExist()
+        listOf("share", "print", "save", "open").forEach {
+            compose.onNodeWithTag("receipt-$it").assertExists().assertIsEnabled()
+        }
     }
 
     @Test fun printButtonOpensAndroidPrintPreviewAndCancellationKeepsReceipt() {

@@ -1,0 +1,28 @@
+{
+  "name": "transfer",
+  "file": "04-transfer-review.png",
+  "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: TRANSFER REVIEW, reconstruct the fourth phone from classic.png as an unobstructed screen. Short forest toolbar with back arrow and Transferir. Heading Revisar transferencia. White factual rows with mint leading icons in this exact reading order: Desde / Cuenta de ahorro •••• 4827; Hacia / María Ejemplo / Cuenta •••• 9173; Monto / DOP 5,000.00 in bold; Concepto / Alquiler enero. Then quieter Comisión / DOP 0.00, Impuesto / DOP 0.00 and bold Total a debitar / DOP 5,000.00 separated by a fine rule. Readable consequence before the action: Se enviarán DOP 5,000.00 a María Ejemplo. A wide forest Confirmar transferencia button near bottom. Keep the reference's compact party rows and amount hierarchy; fit the entire review and consequence in the first viewport. No bottom tabs, oversized headings, decorative gradients, success status or already-completed-transfer claim. This is explicitly the review before money submission.",
+  "editPrompt": null,
+  "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-0b5f7bbd-1acf-4f65-bf41-1a37b2c5b5bb.png",
+  "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-0b5f7bbd-1acf-4f65-bf41-1a37b2c5b5bb.png",
+  "approved": true,
+  "pixels": [
+    852,
+    1846
+  ],
+  "sha256": "c8831ddd0da134897cfdbecd8bf435700d835b764a75e4316c4bc6a4124a0cff",
+  "mode": "built-in image_gen",
+  "useCase": "ui-mockup",
+  "fictionalData": true,
+  "reference": {
+    "path": "reference/classic.png",
+    "source": ".impeccable/mocks/decision/classic.png",
+    "originalSha256": "dc5c9a5fbce2018c0c7fe457f6a1ce602d4320f1a2e099a0b61b0db302f6a480"
+  },
+  "approval": {
+    "by": "user",
+    "quote": "i love this design fix issues that impecable found",
+    "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+    "scope": "Visual composition of the six classic page designs."
+  }
+}

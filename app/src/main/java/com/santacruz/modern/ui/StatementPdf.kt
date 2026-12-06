@@ -20,8 +20,11 @@ import kotlin.math.roundToInt
 /** One private preview. The renderer owns its descriptor; pages are always closed before it. */
 class StatementPdfDocument private constructor(private val file: File, private val renderer: PdfRenderer?) : AutoCloseable {
     private var closed = false
+    val byteCount: Long get() = file.length()
     val pageCount: Int = renderer?.pageCount ?: 0
     val canPreview: Boolean = pageCount in 1..200
+    /** Original bytes for Android printing; never a rendered or translated reconstruction. */
+    @Synchronized internal fun printBytes(): ByteArray { check(!closed); return file.readBytes() }
     init { require(renderer == null || pageCount > 0) }
     @Synchronized fun render(index: Int): Bitmap {
         check(!closed); require(canPreview && index in 0 until pageCount)
@@ -102,6 +105,18 @@ fun shareStatementPdf(context: Context, file: File, displayName: String) {
         type = "application/pdf"
         putExtra(Intent.EXTRA_STREAM, uri)
         putExtra(Intent.EXTRA_TITLE, displayName)
+        clipData = ClipData.newUri(context.contentResolver, title, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, title))
+}
+
+/** Grant only the selected external reader temporary access to this explicit export. */
+fun openStatementPdf(context: Context, file: File, displayName: String) {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.exports", file, displayName)
+    val title = message(R.string.document_open).resolve(context)
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/pdf")
         clipData = ClipData.newUri(context.contentResolver, title, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }

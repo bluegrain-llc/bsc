@@ -1,0 +1,54 @@
+{
+  "name": "statements",
+  "file": "06-statements-v2.png",
+  "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: ACCOUNT STATEMENT VIEWER, reconstruct the rightmost phone from classic.png as an unobstructed screen. Compact forest toolbar with back arrow and Estados de cuenta. A clean metadata row with red PDF badge, Estado de cuenta, Enero 2026 and 1.2 MB; subtle period-selector chevron. The main area is a white, thin-bordered readable PDF page preview, fully contained: retained bank-building icon and Santa Cruz Modern, Estado de cuenta, Cuenta de ahorro •••• 4827, Período: 01 ene – 31 ene 2026. A simple statement table: Saldo inicial DOP 48,500.00; Movimientos (créditos) DOP 12,900.00; Movimientos (débitos) −DOP 5,079.25; bold Saldo final DOP 56,320.75. This page is explicitly fictional design content; never draw an official bank seal. Small Página 1 de 1 / zoom controls below the PDF, wide forest Descargar PDF button near bottom and quieter Compartir action. No bottom tabs, dashboard cards, large explanatory banners or altered concept identity. Keep the original document-dominant composition.",
+  "editPrompt": "Use case: ui-mockup edit. Edit target: FIRST image, the Santa Cruz Modern statement viewer. Supporting reference: SECOND image, the revised receipt, supplies ONLY its four-button document-action row. Preserve the first image's entire portrait canvas, forest toolbar, all exact Spanish text, PDF metadata, bank-building identity, white PDF page preview, every statement value, border and page/zoom controls. Change ONLY the existing two document actions below the page controls. Replace Descargar PDF and Compartir with exactly FOUR identical mint icon-only buttons in ONE horizontal line, matching the second image's row: same forest outline glyphs, stroke weight, icon proportions, rounded mint backgrounds, even spacing and equal button sizes. Left to right: Share (three connected nodes), Print (printer and paper), Download (down arrow into tray), Open (square with arrow pointing up-right out of it). Use exactly the icon family and row styling in reference two. No visible labels anywhere in this action row, no two-row stack, no extra action underneath. Fit the four controls below the existing page/zoom controls within the original screen, each with at least 48dp touch area. Keep all existing content above this new row unchanged and fully visible. Do not move, scale, simplify, rewrite or crop the document. This is the user's sole requested refinement; all financial content is fictional design data.",
+  "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-91b8c23b-d04b-4e72-ad33-a802557937d4.png",
+  "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-643e6a07-fde5-4adc-a71f-eac07dbe9501.png",
+  "approved": true,
+  "pixels": [
+    852,
+    1846
+  ],
+  "sha256": "604ac8ab17fa938ccda6b5c6d22ae3809046b9f6bcb794f371e1e86b674c04b1",
+  "previousVersions": [
+    {
+      "name": "statements",
+      "file": "06-statements.png",
+      "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: ACCOUNT STATEMENT VIEWER, reconstruct the rightmost phone from classic.png as an unobstructed screen. Compact forest toolbar with back arrow and Estados de cuenta. A clean metadata row with red PDF badge, Estado de cuenta, Enero 2026 and 1.2 MB; subtle period-selector chevron. The main area is a white, thin-bordered readable PDF page preview, fully contained: retained bank-building icon and Santa Cruz Modern, Estado de cuenta, Cuenta de ahorro •••• 4827, Período: 01 ene – 31 ene 2026. A simple statement table: Saldo inicial DOP 48,500.00; Movimientos (créditos) DOP 12,900.00; Movimientos (débitos) −DOP 5,079.25; bold Saldo final DOP 56,320.75. This page is explicitly fictional design content; never draw an official bank seal. Small Página 1 de 1 / zoom controls below the PDF, wide forest Descargar PDF button near bottom and quieter Compartir action. No bottom tabs, dashboard cards, large explanatory banners or altered concept identity. Keep the original document-dominant composition.",
+      "editPrompt": null,
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-643e6a07-fde5-4adc-a71f-eac07dbe9501.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-643e6a07-fde5-4adc-a71f-eac07dbe9501.png",
+      "approved": true,
+      "pixels": [
+        852,
+        1846
+      ],
+      "sha256": "08a108f2e1e7d50aaaca0414850c5e358036591639cb1e97796fc8a8c4ea40d1",
+      "approval": {
+        "by": "user",
+        "quote": "i love this design fix issues that impecable found",
+        "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+        "scope": "Visual composition of the six classic page designs."
+      }
+    }
+  ],
+  "requestedRevision": true,
+  "request": "i love it, fix only one thing, everythwere where there is document present, have 4 buttons: share, print, download, open use same icons and text everywhere, probably drop texts and try to fit em all into one line",
+  "mode": "built-in image_gen",
+  "fictionalData": true,
+  "reference": {
+    "path": "reference/classic.png",
+    "source": ".impeccable/mocks/decision/classic.png",
+    "originalSha256": "dc5c9a5fbce2018c0c7fe457f6a1ce602d4320f1a2e099a0b61b0db302f6a480",
+    "sha256WithProvenance": "e717bb87fe525a101dc463648b6739472cb40891d8519fb7202385765a760ad3"
+  },
+  "editReferences": [
+    "06-statements.png",
+    "05-receipt-v2.png"
+  ],
+  "approval": {
+    "by": "user",
+    "quote": "perfect now implement it"
+  }
+}

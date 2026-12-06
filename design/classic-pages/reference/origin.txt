@@ -1,0 +1,1 @@
+Source: original approved classic.png concept retained at .impeccable/mocks/decision/classic.png. Original file SHA-256: dc5c9a5fbce2018c0c7fe457f6a1ce602d4320f1a2e099a0b61b0db302f6a480. Copied as a visual reference; not generated in this design reset.

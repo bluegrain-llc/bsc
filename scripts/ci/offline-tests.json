@@ -349,7 +349,15 @@
     "LiveScreenTest#liveQrShareKeepsAccountAndRequestLabelsReadable",
     "SystemBarPresentationTest#settingsRetainDarkStatusIconsAboveTheirPaleInset",
     "SystemBarPresentationTest#firstUseRetainsDarkStatusIconsAboveItsPaleInset",
-    "SystemBarPresentationTest#darkDemoProfileQualifierHasReadableContrast"
+    "SystemBarPresentationTest#darkDemoProfileQualifierHasReadableContrast",
+    "BankHomeScreenTest#classicHomeAndReceiptKeepAllFourDocumentActions",
+    "BankHomeScreenTest#homeLoadsThreeRealRowsAndFullHistoryReusesItsRead",
+    "BankHomeScreenTest#destinationsAndSystemBackReturnToHomeWithTheSelectedAccount",
+    "BankHomeScreenTest#changingAccountLoadsItsCurrencyAndPrivacyMasksActivity",
+    "BankHomeScreenTest#failedAutomaticReadStaysInlineAndExplicitRetryLoadsActualRows",
+    "DocumentActionsTest#bothDocumentSurfacesUseTheSameAccessibleSingleRowAtLargeText",
+    "DocumentActionsTest#disabledDocumentsCannotDispatchAnyAction",
+    "BankHomeScreenTest#largeNavigationKeepsFullAccessibleNamesOnOneLine"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

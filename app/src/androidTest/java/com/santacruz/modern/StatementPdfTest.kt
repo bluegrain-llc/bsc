@@ -18,6 +18,7 @@ class StatementPdfTest {
         try {
             assertEquals(2, doc.pageCount)
             assertTrue(doc.canPreview)
+            assertArrayEquals(original, doc.printBytes())
             val image = doc.render(1)
             assertTrue(image.width <= 2048 && image.height <= 3072); image.recycle()
             for (file in files) {
@@ -30,6 +31,7 @@ class StatementPdfTest {
             exported = doc.export(context)
             assertArrayEquals(original, exported.readBytes())
             doc.close(); assertTrue(exported.exists())
+            try { doc.printBytes(); fail("Closed preview printed") } catch (_: IllegalStateException) { }
             assertEquals(2, other.pageCount)
             exported.setLastModified(System.currentTimeMillis() - 2 * 24 * 60 * 60_000L)
             cleanupMovementExports(context); assertFalse(exported.exists())
@@ -47,6 +49,7 @@ class StatementPdfTest {
         val original = statementFixture(true)
         StatementPdfDocument.open(context, original).use { document ->
             assertFalse(document.canPreview)
+            assertArrayEquals(original, document.printBytes())
             val exported = document.export(context)
             try { assertArrayEquals(original, exported.readBytes()) } finally { exported.delete() }
         }

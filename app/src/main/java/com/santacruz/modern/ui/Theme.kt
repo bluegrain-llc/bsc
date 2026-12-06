@@ -22,9 +22,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Brand surfaces keep their own foreground pair in both system themes.
-val BrandSurface = Color(0xFF063C2D)
-val BrandAccent = Color(0xFF70F58B)
+// Brand pairs follow the device theme: calmer forest/mint in light mode,
+// with the established dark treatment retained.
+val BrandSurface: Color @Composable get() = if (isSystemInDarkTheme()) Color(0xFF063C2D) else Color(0xFF174C3B)
+val BrandAccent: Color @Composable get() = if (isSystemInDarkTheme()) Color(0xFF70F58B) else Color(0xFFA4D8AE)
 val BrandOnSurface = Color(0xFFFFFFFF)
 
 // Existing screens resolve these semantic roles at composition time.
@@ -36,19 +37,19 @@ val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
 val Border: Color @Composable get() = MaterialTheme.colorScheme.outlineVariant
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF087443), onPrimary = Color.White,
-    primaryContainer = Color(0xFFD5F8DF), onPrimaryContainer = Color(0xFF073B29),
+    primary = Color(0xFF2E7052), onPrimary = Color.White,
+    primaryContainer = Color(0xFFDDEFE0), onPrimaryContainer = Color(0xFF264D37),
     secondary = Color(0xFF315C50), onSecondary = Color.White,
     secondaryContainer = Color(0xFFE4F1EC), onSecondaryContainer = Color(0xFF123D30),
     tertiary = Color(0xFF275ABF), onTertiary = Color.White,
     tertiaryContainer = Color(0xFFE5EDFF), onTertiaryContainer = Color(0xFF163E86),
-    background = Color.White, onBackground = Color(0xFF102E24),
-    surface = Color.White, onSurface = Color(0xFF102E24),
-    surfaceVariant = Color(0xFFEBF1EE), onSurfaceVariant = Color(0xFF50645B),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF9FBFA),
-    surfaceContainer = Color(0xFFEEF4F0), surfaceContainerHigh = Color(0xFFE8F0EB),
-    surfaceContainerHighest = Color(0xFFE2ECE6),
-    outline = Color(0xFF778C80), outlineVariant = Color(0xFFD6E2DA),
+    background = Color(0xFFF2F5F1), onBackground = Color(0xFF263D32),
+    surface = Color(0xFFFAFCF9), onSurface = Color(0xFF263D32),
+    surfaceVariant = Color(0xFFE9EFE8), onSurfaceVariant = Color(0xFF586A5D),
+    surfaceContainerLowest = Color(0xFFFAFCF9), surfaceContainerLow = Color(0xFFF6F8F3),
+    surfaceContainer = Color(0xFFEBF0E8), surfaceContainerHigh = Color(0xFFE6EDE3),
+    surfaceContainerHighest = Color(0xFFE0E9DC),
+    outline = Color(0xFF788A7B), outlineVariant = Color(0xFFDCE5DC),
     error = Color(0xFFB32632), onError = Color.White,
     errorContainer = Color(0xFFFFE9E9), onErrorContainer = Color(0xFF811A25),
 )

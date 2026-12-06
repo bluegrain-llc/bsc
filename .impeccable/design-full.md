@@ -2,10 +2,10 @@
 name: Santa Cruz Modern
 description: Native banking and a real-interface public showcase with explicit financial meaning.
 colors:
-  primary: '#087443'
+  primary: '#2E7052'
   on-primary: '#FFFFFF'
-  primary-container: '#D5F8DF'
-  on-primary-container: '#073B29'
+  primary-container: '#DDEFE0'
+  on-primary-container: '#264D37'
   secondary: '#315C50'
   on-secondary: '#FFFFFF'
   secondary-container: '#E4F1EC'
@@ -14,19 +14,19 @@ colors:
   on-tertiary: '#FFFFFF'
   tertiary-container: '#E5EDFF'
   on-tertiary-container: '#163E86'
-  background: '#FFFFFF'
-  on-background: '#102E24'
-  surface: '#FFFFFF'
-  on-surface: '#102E24'
-  surface-variant: '#EBF1EE'
-  on-surface-variant: '#50645B'
-  surface-container-lowest: '#FFFFFF'
-  surface-container-low: '#F9FBFA'
-  surface-container: '#EEF4F0'
-  surface-container-high: '#E8F0EB'
-  surface-container-highest: '#E2ECE6'
-  outline: '#778C80'
-  outline-variant: '#D6E2DA'
+  background: '#F2F5F1'
+  on-background: '#263D32'
+  surface: '#FAFCF9'
+  on-surface: '#263D32'
+  surface-variant: '#E9EFE8'
+  on-surface-variant: '#586A5D'
+  surface-container-lowest: '#FAFCF9'
+  surface-container-low: '#F6F8F3'
+  surface-container: '#EBF0E8'
+  surface-container-high: '#E6EDE3'
+  surface-container-highest: '#E0E9DC'
+  outline: '#788A7B'
+  outline-variant: '#DCE5DC'
   error: '#B32632'
   on-error: '#FFFFFF'
   error-container: '#FFE9E9'
@@ -60,9 +60,12 @@ colors:
   dark-on-error: '#640F1A'
   dark-error-container: '#72232D'
   dark-on-error-container: '#FFDADC'
-  brand-surface: '#063C2D'
-  brand-accent: '#70F58B'
+  brand-surface: '#174C3B'
+  brand-accent: '#A4D8AE'
   brand-on-surface: '#FFFFFF'
+  dark-brand-on-surface: '#FFFFFF'
+  dark-brand-accent: '#70F58B'
+  dark-brand-surface: '#063C2D'
   web-forest: '#063c2d'
   web-ink: '#072d24'
   web-canvas: '#fff'
@@ -382,7 +385,7 @@ components:
 
 **Creative North Star: "Clear Native Banking"**
 
-Compact forest login identity above a theme-aware credential sheet, compact task bars and white account summaries bring the selected classic app-preview composition into the native Android interface. Icon shortcut groups, compact party/cost rows and visible document content reduce the space between account context and the next explicit action. White and cool pale surfaces define the light theme; dark mode retains its own complete green-neutral roles.
+Compact forest login identity above a theme-aware credential sheet, compact task bars and soft off-white account summaries bring the selected classic app-preview composition into the native Android interface. Icon shortcut groups, compact party/cost rows and visible document content reduce the space between account context and the next explicit action. Pale green-gray and soft off-white surfaces define the light theme; dark mode retains its own complete green-neutral roles.
 
 This system records the Kotlin/Jetpack Compose implementation; native color, typography and shape tokens come from `app/src/main/java/com/santacruz/modern/ui/Theme.kt`. The shared components and banking screens apply those roles. The owner requested layouts as close as possible to the selected classic app previews. Composition is adapted to actual native flows, enlarged text and known bank data: there is no invented live greeting or preloaded history, and a receipt reference is not proof of settlement. The generated “M” mark is not an authentic identity asset; the app keeps its Material bank-building mark and “Santa Cruz Modern” identity. Bundled offline Murecho for Latin locales and Noto Sans for Russian/Ukrainian, Android prompts, keyboard behavior and file flows remain integral. The website has a separate product boundary in `website/PRODUCT.md`.
 
@@ -407,13 +410,15 @@ Self-hosted Murecho Latin and extended Latin, with Noto Sans Cyrillic coverage, 
 
 ## Colors
 
-The palette joins forest brand context, green action and mint summary surfaces with cool green-neutral text, containers and boundaries. Frontmatter records the actual native theme roles; unprefixed roles are light, `dark-` roles are the system-dark counterparts, and `brand-` roles retain the same pair in both themes. `app/src/main/java/com/santacruz/modern/ui/Theme.kt` is authoritative. The extracted snapshot in `design/tokens/android-colors.css` exports equivalent CSS hex values for tooling that does not recognize Kotlin ARGB literals. It is not loaded by the app or website; refresh it alongside theme changes.
+The owner requested a softer light palette after using 1.13.1: background `#F2F5F1`, surfaces `#FAFCF9`, reading text `#263D32`, forest context `#174C3B` and calmer credential mint `#A4D8AE`. Existing composition and dark colors remain unchanged. Original PDFs retain their own colors.
+
+The palette joins forest brand context, green action and mint summary surfaces with cool green-neutral text, containers and boundaries. Frontmatter records the actual native theme roles; unprefixed roles are light, `dark-` roles are the system-dark counterparts, and `brand-` roles describe the light brand pairs with explicit `dark-brand-` counterparts. `app/src/main/java/com/santacruz/modern/ui/Theme.kt` is authoritative. The extracted snapshot in `design/tokens/android-colors.css` exports equivalent CSS hex values for tooling that does not recognize Kotlin ARGB literals. It is not loaded by the app or website; refresh it alongside theme changes.
 
 ### Primary
 
 - **Action green** (`primary` / `dark-primary`): standard enabled task buttons, active fields and links, paired with their `on-primary` foregrounds. Compact live home balances use the reading foreground rather than action color.
 - **Summary mint** (`primary-container` / `dark-primary-container`): total-debit summaries, party/quick-action icon wells, receipt-reference panels and selected navigation indicators; use the matching `on-primary-container` text.
-- **Context forest** (`brand-surface`): integrated live credential entry, signed-out home, compact task/navigation bars, the self-contained live accounts heading and selected account-detail surfaces. **Context white** (`brand-on-surface`) supplies its text; **Fresh green** (`brand-accent`) with forest text supplies the credential CTA and identity icon well in both themes. Credential fields use the theme's `surface-container` fill on the theme-background sheet, paired with reading text and muted labels in either theme. The demo More profile qualifier uses fixed `brand-on-surface`, and the demo forest credit-card icon well uses fixed `brand-accent`; both retain these brand pairs in either theme.
+- **Context forest** (`brand-surface`): integrated live credential entry, signed-out home, compact task/navigation bars, the self-contained live accounts heading and selected account-detail surfaces. **Context white** (`brand-on-surface`) supplies its text; **Calm mint** (`brand-accent`) with forest text supplies the credential CTA and identity icon well in both themes. Credential fields use the theme's `surface-container` fill on the theme-background sheet, paired with reading text and muted labels in either theme. The demo More profile qualifier uses fixed `brand-on-surface`, and the demo forest credit-card icon well uses theme-aware `brand-accent`; both retain paired brand colors in either theme.
 
 ### Secondary
 
@@ -425,7 +430,7 @@ The palette joins forest brand context, green action and mint summary surfaces w
 
 ### Neutral
 
-- **White canvas** (`background`) and **Task white** (`surface`): the light-theme page and content layers. Their dark counterparts are separate opaque green-neutral surfaces, rather than a tint or inversion of white.
+- **Pale green-gray canvas** (`background`) and **Soft off-white surface** (`surface`): the light-theme page and content layers. Their dark counterparts are separate opaque green-neutral surfaces, rather than a tint or inversion of white.
 - **Reading forest** (`on-surface` / `on-background`) and **Supporting gray-green** (`on-surface-variant`): primary and secondary text.
 - **Quiet containers** (`surface-container-lowest` through `surface-container-highest`, plus `surface-variant`): the theme's tonal hierarchy for Material surfaces.
 - **Control outline** (`outline`) and **Quiet boundary** (`outline-variant`): outlined controls and content dividers.
@@ -433,7 +438,7 @@ The palette joins forest brand context, green action and mint summary surfaces w
 
 ### Named Rules
 
-**The Paired Roles Rule.** Use each semantic container with its matching foreground; fixed brand surfaces keep their explicit brand foregrounds in both themes.
+**The Paired Roles Rule.** Use each semantic container with its matching foreground; theme-aware brand surfaces keep their explicit paired foregrounds in both themes.
 
 **The Meaning Before Color Rule.** Preserve labels, currency, amounts and actual operation state; green is never proof that a bank operation completed.
 
@@ -537,7 +542,7 @@ Outlined Material controls keep persistent labels, native keyboard/cursor/focus 
 
 ### Navigation
 
-The live Home/Products/Services/More navigation and the separate demo navigation use theme-surface Material bars or rails with native icon/label state treatment. Live destination labels keep one visual line with ellipsis where space is constrained, while semantics preserve the full localized text and user font scaling remains unchanged. Live top navigation uses fixed forest/white context with the bank-building identity. `TaskHeader` defaults to title-large text with a separately labeled back icon. Call sites may override the title: statements and historical receipts use a 24 sp headline-large task label, while review content uses display-medium. Optional centered brand context is available for review pages. Header titles may wrap with enlarged text; the bar has a minimum height rather than a clipped fixed height. `TaskHeader` never writes window appearance. System-bar icon changes belong to the surfaces that paint the actual insets. `ForestStatusBar(forestNavigationBar = false)` scopes light status icons over forest and restores their previous appearance on exit; it leaves navigation icons untouched. With `forestNavigationBar = true`, it also scopes light navigation icons and restores both previous appearance flags. The live home top bar uses the signed-out-home state for that navigation argument: signed-out forest controls both bars, while authenticated pale navigation retains its theme icons. The compact credential dialog requests only forest status icons and leaves navigation icons under the theme, matching its pale lower sheet. Live transfer, statements and live recipient scan/share/beneficiary branches request both forest bars. Their wrappers paint `BrandSurface` before safe or system-bar padding; statements keeps pale document content inside the forest inset wrapper. The recipient QR-share screen explicitly paints theme Ivory inside that forest inset wrapper, keeping its on-surface fields and muted supporting text paired with the pale content background. The live transfer contract viewer also paints theme Ivory inside its forest inset parent, keeping bank-description, read-to-end and consent text on their intended pale background without changing acceptance gates. Demo pages, First Use, settings and card-operation pages retain theme icons on their pale insets, independently of their compact task headers. Back actions, account/history entry points, hidden navigation during review/receipts and mode boundaries retain their existing handlers and transitions.
+The live Home/Products/Services/More navigation and the separate demo navigation use theme-surface Material bars or rails with native icon/label state treatment. Live destination labels keep one visual line with ellipsis where space is constrained, while semantics preserve the full localized text and user font scaling remains unchanged. Live top navigation uses theme-aware forest/white context with the bank-building identity. `TaskHeader` defaults to title-large text with a separately labeled back icon. Call sites may override the title: statements and historical receipts use a 24 sp headline-large task label, while review content uses display-medium. Optional centered brand context is available for review pages. Header titles may wrap with enlarged text; the bar has a minimum height rather than a clipped fixed height. `TaskHeader` never writes window appearance. System-bar icon changes belong to the surfaces that paint the actual insets. `ForestStatusBar(forestNavigationBar = false)` scopes light status icons over forest and restores their previous appearance on exit; it leaves navigation icons untouched. With `forestNavigationBar = true`, it also scopes light navigation icons and restores both previous appearance flags. The live home top bar uses the signed-out-home state for that navigation argument: signed-out forest controls both bars, while authenticated pale navigation retains its theme icons. The compact credential dialog requests only forest status icons and leaves navigation icons under the theme, matching its pale lower sheet. Live transfer, statements and live recipient scan/share/beneficiary branches request both forest bars. Their wrappers paint `BrandSurface` before safe or system-bar padding; statements keeps pale document content inside the forest inset wrapper. The recipient QR-share screen explicitly paints theme Ivory inside that forest inset wrapper, keeping its on-surface fields and muted supporting text paired with the pale content background. The live transfer contract viewer also paints theme Ivory inside its forest inset parent, keeping bank-description, read-to-end and consent text on their intended pale background without changing acceptance gates. Demo pages, First Use, settings and card-operation pages retain theme icons on their pale insets, independently of their compact task headers. Back actions, account/history entry points, hidden navigation during review/receipts and mode boundaries retain their existing handlers and transitions.
 
 ### Financial Review and Documents
 

@@ -2,10 +2,10 @@
 name: Santa Cruz Modern
 description: Native banking and a real-interface public showcase with explicit financial meaning.
 colors:
-  primary: '#087443'
+  primary: '#2E7052'
   on-primary: '#FFFFFF'
-  primary-container: '#D5F8DF'
-  on-primary-container: '#073B29'
+  primary-container: '#DDEFE0'
+  on-primary-container: '#264D37'
   secondary: '#315C50'
   on-secondary: '#FFFFFF'
   secondary-container: '#E4F1EC'
@@ -14,19 +14,19 @@ colors:
   on-tertiary: '#FFFFFF'
   tertiary-container: '#E5EDFF'
   on-tertiary-container: '#163E86'
-  background: '#FFFFFF'
-  on-background: '#102E24'
-  surface: '#FFFFFF'
-  on-surface: '#102E24'
-  surface-variant: '#EBF1EE'
-  on-surface-variant: '#50645B'
-  surface-container-lowest: '#FFFFFF'
-  surface-container-low: '#F9FBFA'
-  surface-container: '#EEF4F0'
-  surface-container-high: '#E8F0EB'
-  surface-container-highest: '#E2ECE6'
-  outline: '#778C80'
-  outline-variant: '#D6E2DA'
+  background: '#F2F5F1'
+  on-background: '#263D32'
+  surface: '#FAFCF9'
+  on-surface: '#263D32'
+  surface-variant: '#E9EFE8'
+  on-surface-variant: '#586A5D'
+  surface-container-lowest: '#FAFCF9'
+  surface-container-low: '#F6F8F3'
+  surface-container: '#EBF0E8'
+  surface-container-high: '#E6EDE3'
+  surface-container-highest: '#E0E9DC'
+  outline: '#788A7B'
+  outline-variant: '#DCE5DC'
   error: '#B32632'
   on-error: '#FFFFFF'
   error-container: '#FFE9E9'
@@ -60,9 +60,12 @@ colors:
   dark-on-error: '#640F1A'
   dark-error-container: '#72232D'
   dark-on-error-container: '#FFDADC'
-  brand-surface: '#063C2D'
-  brand-accent: '#70F58B'
+  brand-surface: '#174C3B'
+  brand-accent: '#A4D8AE'
   brand-on-surface: '#FFFFFF'
+  dark-brand-on-surface: '#FFFFFF'
+  dark-brand-accent: '#70F58B'
+  dark-brand-surface: '#063C2D'
   web-forest: '#063c2d'
   web-ink: '#072d24'
   web-canvas: '#fff'
@@ -392,20 +395,22 @@ Full: .impeccable/design-full.md (read the relevant visual section and retained 
 
 **Creative North Star: "Clear Native Banking"**
 
-Forest entry and task chrome frame white account summaries, compact financial reviews and factual documents. The native implementation follows the approved compact alternative login and the five other classic page compositions while preserving actual bank data, explicit consent and qualified operation outcomes. Concept approval establishes visual direction; capture and implementation verification remain separate.
+Forest entry and task chrome frame soft off-white account summaries, compact financial reviews and factual documents. The native implementation follows the approved compact alternative login and the five other classic page compositions while preserving actual bank data, explicit consent and qualified operation outcomes. Concept approval establishes visual direction; capture and implementation verification remain separate.
 
 **Key Characteristics:**
 
-- Forest context, white light-theme canvas and explicit dark roles.
+- Calmer forest context, pale green-gray light canvas, soft off-white surfaces and explicit dark roles.
 - Bundled offline Murecho and Noto Sans with tabular financial text.
 - Four live destinations and shared icon-only document actions.
 - Separate website expression and retained banking/integration requirements in the full record.
 
 ## Colors
 
-`Theme.kt` owns native light, dark and fixed brand pairs. `design/tokens/android-colors.css` is the exact tooling snapshot; Android does not load it. Website tokens stay namespaced `web-` and retain their separate implementation in `src/style.css`.
+The owner requested a softer light palette after using 1.13.1: background `#F2F5F1`, surfaces `#FAFCF9`, reading text `#263D32`, forest context `#174C3B` and calmer credential mint `#A4D8AE`. Existing composition and dark colors remain unchanged. Original PDFs retain their own colors.
 
-**The Paired Roles Rule.** Use each semantic container with its matching foreground; fixed brand surfaces keep their explicit brand foregrounds in both themes.
+`Theme.kt` owns native light, dark and theme-aware brand pairs. `design/tokens/android-colors.css` is the exact tooling snapshot; Android does not load it. Website tokens stay namespaced `web-` and retain their separate implementation in `src/style.css`.
+
+**The Paired Roles Rule.** Use each semantic container with its matching foreground; theme-aware brand surfaces keep their explicit paired foregrounds in both themes.
 
 **The Meaning Before Color Rule.** Preserve labels, currency, amounts and actual operation state; green is never proof that a bank operation completed.
 

@@ -1,6 +1,7 @@
 """Reject incomplete evidence and unsafe guest/candidate boundaries before publication."""
 import importlib.util
 from pathlib import Path
+import re
 import struct
 import sys
 import tempfile
@@ -56,8 +57,8 @@ class CandidateVisualTest(unittest.TestCase):
 
     def test_guarded_runner_allowlist_matches_capture_manifest(self):
         runner = (visual.ROOT / 'app/src/androidTest/java/com/santacruz/modern/VisualCandidateRunner.kt').read_text()
-        for method in visual.read(visual.CASES)['methods']:
-            self.assertIn('"com.santacruz.modern.' + method + '"', runner)
+        registered = re.findall(r'"com\.santacruz\.modern\.([A-Za-z0-9]+#[A-Za-z0-9]+)"', runner)
+        self.assertEqual(sorted(visual.read(visual.CASES)['methods']), sorted(registered))
         self.assertLess(runner.index('requireVisualCandidate()'), runner.index('super.onStart()'))
 
 

@@ -132,7 +132,8 @@ class LiveCardsScreenTest {
         openFixtureLogin(compose)
         compose.onNodeWithTag("live-username").performTextInput("fictional-user")
         compose.onNodeWithTag("live-password").performTextInput("fictional-password")
-        compose.onNodeWithTag("live-login").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed().performClick()
         openFixtureProducts(compose)
         try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isEmpty() } }
         catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake paths: ${bank.paths}\n${compose.onAllNodes(isRoot()).fetchSemanticsNodes().size} UI roots", error) }

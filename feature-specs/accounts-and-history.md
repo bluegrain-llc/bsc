@@ -630,7 +630,7 @@ Exercise Home automatic recent reads, account actions, explicit full-history ope
 - Expiry detected while opening or printing history receipts closes private UI without another bank request and preserves the money guard: app/src/androidTest/java/com/santacruz/modern/LiveScreenTest.kt:expiredSessionWhenOpeningReceiptClosesPrivateHistoryAndKeepsMoneyGuard,expiredSessionWhenPrintingReceiptClosesPrivateHistoryAndKeepsMoneyGuard
 
 - BankHomeScreenTest verifies actual Home state and shared document controls: app/src/androidTest/java/com/santacruz/modern/BankHomeScreenTest.kt:largeNavigationKeepsFullAccessibleNamesOnOneLine,classicHomeAndReceiptKeepAllFourDocumentActions,homeLoadsThreeRealRowsAndFullHistoryReusesItsRead,destinationsAndSystemBackReturnToHomeWithTheSelectedAccount,changingAccountLoadsItsCurrencyAndPrivacyMasksActivity,failedAutomaticReadStaysInlineAndExplicitRetryLoadsActualRows
-- DocumentActionsTest verifies actual Home state and shared document controls: app/src/androidTest/java/com/santacruz/modern/DocumentActionsTest.kt:bothDocumentSurfacesUseTheSameAccessibleSingleRowAtLargeText,disabledDocumentsCannotDispatchAnyAction
+- DocumentActionsTest verifies shared document-control geometry, accessible labels and disabled dispatch: app/src/androidTest/java/com/santacruz/modern/DocumentActionsTest.kt:bothDocumentSurfacesUseTheSameAccessibleSingleRowAtLargeText,disabledDocumentsCannotDispatchAnyAction
 
 ## Test Generation Notes
 

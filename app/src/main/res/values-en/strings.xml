@@ -805,7 +805,7 @@
     <string name="msg_see_all">See all</string>
     <!-- Context: Demo home: account cards, card summary and recent transactions. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/BankingApp.kt:231. -->
     <string name="msg_last_moves">Recent transactions</string>
-    <!-- Context: Authenticated Home selected account, shortcuts and actual recent activity (balance privacy applies); Demo home: account cards, card summary and recent transactions; Live login, accounts and history. Display: Accounts section heading above the user’s account cards. Source: ui/LiveBankScreen.kt:1402, ui/BankHome.kt:39. -->
+    <!-- Context: Authenticated Products catalogue when no account is selected. Display: Accounts section heading above account rows. Source: ui/LiveBankScreen.kt:1403. Args: none. -->
     <string name="msg_your_accounts">Your accounts</string>
     <!-- Context: Authenticated Home selected account, shortcuts and actual recent activity (balance privacy applies); Demo home: account cards, card summary and recent transactions; Live login, accounts and history. Display: Privacy/reveal toggle label or icon accessibility description. Name the action available now, not the current visibility state. Source: ui/LiveBankScreen.kt:1201, ui/BankingApp.kt:231, ui/BankHome.kt:68. -->
     <string name="msg_hide_balances">Hide balances</string>
@@ -1035,9 +1035,9 @@
     <string name="msg_sending_transfer_to_bank">Sending transfer to bank…</string>
     <!-- Context: Live transfer and payment flow. Display: Blocking request-progress label while waiting for the bank. Use ongoing-action wording and keep it concise. Source: ui/LiveTransferScreen.kt:354. -->
     <string name="msg_sending_payment_to_bank">Sending payment to bank…</string>
-    <!-- Context: Live transfer/payment review immediately before the explicit Send button. Display: Inline real-money consent notice states the actual total debit, source and recipient. No second confirmation dialog follows. Source: ui/LiveTransferScreen.kt:350. Args: %1$s = formatted total debit including fees, or quoted-amount fallback; %2$s = source account description; %3$s = recipient description. -->
+    <!-- Context: Retained legacy transfer/payment consent sentence; unused after compact review adoption. Display: No current call site; current review uses review_debit_consequence only with an actual quoted total. Source: unused. Args: %1$s = legacy formatted total debit or fallback; %2$s = legacy source description; %3$s = legacy recipient description. -->
     <string name="msg_you_will_send_from_to_funds_will_be_debited">You will send %1$s from %2$s to %3$s. Funds will be debited from your account.</string>
-    <!-- Context: Live transfer/payment review when the total debit cannot be formed because required bank charges are missing. Display: Amount phrase nested into the inline real-money consent notice; the missing-cost label remains visible and Send stays disabled. This is not a computed total or successful submission. Source: ui/LiveTransferScreen.kt:351. Args: none. -->
+    <!-- Context: Retained legacy translated amount fallback; unused after compact review adoption. Display: No current call site; missing charges are stated explicitly and Send stays disabled. Source: unused. Args: none. -->
     <string name="msg_the_quoted_amount">the quoted amount</string>
     <!-- Context: Retained translated resource with no current application call site after the banking-flow simplification. Display: Unused; does not describe a currently visible dialog, button or bank action. Source: unused; retained translated resource. Args: none. -->
     <string name="msg_send_this_transfer">Send this transfer?</string>
@@ -1155,7 +1155,7 @@
     <string name="msg_towards">To</string>
     <!-- Context: Live transfer and payment flow; Demo operation review and test-code authorization; Completed demo operation receipt. PDF usage: Receipt preview text alternative and selectable-text exported PDF; keep bank/user values and demo/unresolved/settlement meaning intact. Display: Detail-row label next to/above a bank or user value. Translate the label only; keep it a concise noun phrase. Source: ui/LiveTransferScreen.kt:364, ui/LiveTransferScreen.kt:366, ui/Operations.kt:186, ui/Operations.kt:218. -->
     <string name="msg_from">From</string>
-    <!-- Context: Live transfer or payment review after successful bank preflight. Display: Page subtitle for the bank calculation of principal, currency conversion and charges; quote is not a commercial offer, exchange-rate-only screen or confirmed transfer receipt. Source: ui/LiveTransferScreen.kt:305. Args: none. -->
+    <!-- Context: Live transfer/payment review after bank preflight. Display: Supporting text inside expanded quote details; hidden when those optional details are collapsed. A quote is a calculation, not confirmed submission or settlement. Source: ui/LiveTransferScreen.kt:403. Args: none. -->
     <string name="msg_quote_sent_by_the_bank">Quote sent by the bank</string>
     <!-- Context: Live transfer and payment flow; Demo operation review and test-code authorization. Display: Page/section or empty-state heading and supporting text. Title stays brief; explanation can wrap. Source: ui/LiveTransferScreen.kt:344, ui/Operations.kt:182. -->
     <string name="msg_review_transfer">Review transfer</string>

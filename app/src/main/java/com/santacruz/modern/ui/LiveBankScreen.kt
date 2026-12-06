@@ -13,6 +13,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.window.Dialog
@@ -1814,9 +1816,10 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                         Spacer(Modifier.height(8.dp))
                         var securityDetails by remember { mutableStateOf(false) }
+                        val securityExpansion = localized(message(if (securityDetails) R.string.ux_expanded else R.string.ux_collapsed))
                         TextButton(onClick = { securityDetails = !securityDetails },
                             colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = Teal),
-                            modifier = Modifier.fillMaxWidth().testTag("login-security-details")) {
+                            modifier = Modifier.fillMaxWidth().testTag("login-security-details").semantics { stateDescription = securityExpansion }) {
                             LocalizedText(message(R.string.login_security_details), Modifier.weight(1f), color = Muted)
                             LocalizedIcon(if (securityDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = Muted)
                         }

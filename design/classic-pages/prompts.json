@@ -1,0 +1,210 @@
+{
+  "schema": 1,
+  "status": "approved-for-native-implementation",
+  "direction": "classic",
+  "mode": "built-in image_gen",
+  "useCase": "ui-mockup",
+  "fictionalData": true,
+  "approved": true,
+  "priorImplementationCheckpoint": {
+    "branch": "redesign/showcase-correction",
+    "commit": "2252aae"
+  },
+  "reference": {
+    "path": "reference/classic.png",
+    "source": ".impeccable/mocks/decision/classic.png",
+    "originalSha256": "dc5c9a5fbce2018c0c7fe457f6a1ce602d4320f1a2e099a0b61b0db302f6a480",
+    "sha256WithProvenance": "e717bb87fe525a101dc463648b6739472cb40891d8519fb7202385765a760ad3"
+  },
+  "pages": [
+    {
+      "name": "login",
+      "file": "01-login.png",
+      "prompt": "Use case: ui-mockup. Create ONE high-fidelity native Android LOGIN screen for Santa Cruz Modern, edge to edge, portrait phone content viewport with exact 390:844 proportions (prefer 780×1688 pixels). No phone bezel, perspective, surrounding webpage, collage or overlapping screens.\nReference image: classic.png supplies the approved classic design, specifically its leftmost login phone. Recreate that phone's restrained composition and rounded humanist lettering as a complete unobstructed screen. Deep forest background, a small stacked bank-building icon and Santa Cruz Modern wordmark centered above the form, compact white credential fields, fresh-green primary action. Preserve the app's bank-building identity; do not use the reference's generated M logo.\nReading order: discreet Cancelar at upper right; centered identity; Iniciar sesión heading; Usuario field showing usuario.ejemplo; Contraseña field with password dots and eye icon; checked Recordar acceso; wide Entrar button; ¿Olvidaste tu contraseña?; quiet Seguridad del acceso disclosure link. The form is compact, with normal readable 14–16sp body and 22–24sp heading, not huge accessibility-size text. Keep vertical spacing controlled so every listed control is visible at this viewport, matching the classic reference's first-screen density. Flat production UI, crisp Spanish text, one consistent outline icon family, no dramatic shadows or decorative background. This is a visual design with fictional credentials.",
+      "editPrompt": "Use case: ui-mockup edit. Edit target: first image, the forest Santa Cruz Modern login. Supporting image: second image, the payment screen; it provides ONLY the tall portrait canvas aspect ratio, not its white layout. Recompose the login into the same tall 390:844 phone-screen proportions as the second image, edge to edge, no bezel or surrounding page. Preserve the first image's full forest composition, white outline bank-building icon, stacked Santa Cruz Modern wordmark, rounded humanist lettering, white fields and fresh green Entrar button. All existing exact Spanish text and values must remain, in the same reading order: Cancelar; identity; Iniciar sesión; Usuario / usuario.ejemplo; Contraseña / password dots and eye; checked Recordar acceso; Entrar; ¿Olvidaste tu contraseña?; Seguridad del acceso. Reduce excess scale and redistribute the spacing to fit a realistic normal-text phone UI with every control visible. Keep the form compact and centered, no new content, no huge display type, no generated M mark. Output exactly one complete tall native login screen.",
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-b9105f6b-7a7f-4be9-9da8-2f7b8badd9da.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-5bd45af0-b4dc-40d4-9f9a-a52773e17d59.png",
+      "approved": true,
+      "pixels": [
+        853,
+        1844
+      ],
+      "sha256": "63ad5b88391480b0e15a3ffb2cc85c64591ae54cbe656da0111486c1c70bd185",
+      "approval": {
+        "by": "user",
+        "quote": "i love this design fix issues that impecable found",
+        "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+        "scope": "Visual composition of the six classic page designs."
+      }
+    },
+    {
+      "name": "home",
+      "file": "02-home.png",
+      "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: HOME, reconstruct the central phone from classic.png as an unobstructed screen. Compact forest upper section: small bank-building mark and Santa Cruz Modern wordmark, refresh icon; Inicio heading. One white selected-account card with Cuenta de ahorro, chevron, •••• 4827 · DOP, eye privacy control, Balance disponible and bold DOP 56,320.75. Under the forest area, four equally spaced mint icon shortcuts labeled Transferir, Pagar, Comprobantes, Estados de cuenta. Then Movimientos recientes with Ver todos and exactly three compact real-looking fictional rows: Supermercado ejemplo / 14 ene 2026 / −DOP 2,350.00; Depósito ejemplo / 13 ene 2026 / +DOP 12,900.00; Servicio ejemplo / 12 ene 2026 / −DOP 1,850.00. Bottom navigation Inicio, Productos, Servicios, Más; Inicio selected in mint. Preserve classic's visual hierarchy; fit all three rows and navigation in the first viewport by keeping context and rows compact. No notifications, charts, extra cards, advertising or invented greeting.",
+      "editPrompt": null,
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-e1f9a68b-b448-4707-9259-834efd8ac679.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-e1f9a68b-b448-4707-9259-834efd8ac679.png",
+      "approved": true,
+      "pixels": [
+        852,
+        1846
+      ],
+      "sha256": "6dce8111c0b71214be2d112b1f51ecc3e6e953d7039294771f82249392143210",
+      "approval": {
+        "by": "user",
+        "quote": "i love this design fix issues that impecable found",
+        "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+        "scope": "Visual composition of the six classic page designs."
+      }
+    },
+    {
+      "name": "payment",
+      "file": "03-payment-review.png",
+      "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: SERVICE PAYMENT REVIEW, reconstruct the second phone from classic.png as an unobstructed screen. Short forest toolbar with back arrow and Pagar servicios. White content, heading Revisar pago. A single compact group of factual rows with mint leading icons: Servicio / Servicio ejemplo; Referencia / contrato / 1034567890; Desde / Cuenta de ahorro •••• 4827. Below, prominent Monto / DOP 1,850.00, then Comisión / DOP 0.00, Impuesto / DOP 0.00, thin divider, bold Total a debitar / DOP 1,850.00. Quiet but readable consequence text immediately before the bottom action: Se debitarán DOP 1,850.00 de tu cuenta. Full-width forest Confirmar pago button anchored near bottom. No bottom tabs in this task. All costs, consequence and the primary action are visible without scrolling at normal size. Calm, compact reference density; no oversized panels or excessive rounded cards. This screen is before submission: no success checkmark, completed status or receipt.",
+      "editPrompt": "Edit target: first image, the Santa Cruz Modern payment review mockup. Supporting identity reference: second image, the login mockup. Replace ONLY the bright green M mark beside Santa Cruz Modern in the payment header with the simple white outline bank-building icon shown in the supporting reference. Keep the payment canvas size and every other pixel region, Spanish wording, amount, field, line, button, type size and placement as close to the target as possible. Keep the header wordmark. Do not introduce a monogram, new identity, decorative symbol or seal. Output one complete portrait payment screen.",
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-9003841d-3b50-4be1-aa61-338c6a276716.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-84d94bca-f4e9-4d27-86ca-edfe51f4f97a.png",
+      "approved": true,
+      "pixels": [
+        853,
+        1844
+      ],
+      "sha256": "8dd7919f77066e3806867565322e142edf294e9414e6f700a60ad26585fb7302",
+      "approval": {
+        "by": "user",
+        "quote": "i love this design fix issues that impecable found",
+        "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+        "scope": "Visual composition of the six classic page designs."
+      }
+    },
+    {
+      "name": "transfer",
+      "file": "04-transfer-review.png",
+      "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: TRANSFER REVIEW, reconstruct the fourth phone from classic.png as an unobstructed screen. Short forest toolbar with back arrow and Transferir. Heading Revisar transferencia. White factual rows with mint leading icons in this exact reading order: Desde / Cuenta de ahorro •••• 4827; Hacia / María Ejemplo / Cuenta •••• 9173; Monto / DOP 5,000.00 in bold; Concepto / Alquiler enero. Then quieter Comisión / DOP 0.00, Impuesto / DOP 0.00 and bold Total a debitar / DOP 5,000.00 separated by a fine rule. Readable consequence before the action: Se enviarán DOP 5,000.00 a María Ejemplo. A wide forest Confirmar transferencia button near bottom. Keep the reference's compact party rows and amount hierarchy; fit the entire review and consequence in the first viewport. No bottom tabs, oversized headings, decorative gradients, success status or already-completed-transfer claim. This is explicitly the review before money submission.",
+      "editPrompt": null,
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-0b5f7bbd-1acf-4f65-bf41-1a37b2c5b5bb.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-0b5f7bbd-1acf-4f65-bf41-1a37b2c5b5bb.png",
+      "approved": true,
+      "pixels": [
+        852,
+        1846
+      ],
+      "sha256": "c8831ddd0da134897cfdbecd8bf435700d835b764a75e4316c4bc6a4124a0cff",
+      "approval": {
+        "by": "user",
+        "quote": "i love this design fix issues that impecable found",
+        "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+        "scope": "Visual composition of the six classic page designs."
+      }
+    },
+    {
+      "name": "receipt",
+      "file": "05-receipt-v2.png",
+      "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: RECORDED TRANSACTION RECEIPT, reconstruct the fifth phone from classic.png as an unobstructed screen. Compact forest toolbar, back arrow, Comprobante. Mint status panel with a receipt icon and Movimiento registrado; this is a record returned by history, not a claim that a new transfer has settled. Clean white receipt rows: Importe / DOP 5,000.00; Cuenta / Ahorro •••• 4827; Descripción / Alquiler enero; Fecha y hora / 14 ene 2026, 10:24 a. m.; Referencia / EJEMPLO-084573291. Keep labels quiet and values dark and clear, amount strongest. A short readable qualification beneath facts: Copia del historial. No certifica la liquidación definitiva. Two equal mint action tiles near bottom, outline share and download icons, Compartir and Guardar; quiet Imprimir link beneath. Match classic's compact status/facts/actions proportions. No bottom tabs, invented bank seals, financial guarantee, huge illustrations or generated M logo. Every control and qualification visible in the first viewport.",
+      "editPrompt": "Use case: ui-mockup edit. Edit the supplied Santa Cruz Modern receipt screen only in its document-action area. Preserve the full portrait canvas, forest header, exact typography, receipt illustration, all financial facts, reference, spacing above the actions, and the qualification 'Copia del historial. No certifica la liquidación definitiva.' Do not redesign anything else. Replace the existing Compartir / Guardar tiles and Imprimir text link with exactly FOUR matching compact icon-only buttons on ONE horizontal line, in this left-to-right order: Share, Print, Download, Open. Use the same forest outline icon family with equal 28dp icon size and stroke: three connected nodes for Share; a recognizable printer with paper for Print; downward arrow into a tray for Download; square with arrow pointing up-right out of it for Open in an external viewer. Four identical pale mint rounded button backgrounds, equal widths and 64dp heights, generous touch areas, even gaps, horizontal outer margins. Place this single action row in the lower action area with comfortable bottom breathing room. There must be no visible button labels, no 'Compartir', 'Guardar', 'Imprimir', 'Descargar' or 'Abrir' in this action row, and no additional action underneath. Keep all four icons fully visible without wrapping or cropping. This is the user's sole requested refinement to an approved design; retain every other region and all fictional data.",
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-b757d04e-6fba-4d1e-b150-5fb5d42da2c1.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-746bed8c-c9cf-4cec-b5cb-61395017f573.png",
+      "approved": true,
+      "pixels": [
+        852,
+        1846
+      ],
+      "sha256": "09c9b05451b73d88b9062cc486cf3fb48d2a42c14b6c95015221bb615e100386",
+      "previousVersions": [
+        {
+          "name": "receipt",
+          "file": "05-receipt.png",
+          "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: RECORDED TRANSACTION RECEIPT, reconstruct the fifth phone from classic.png as an unobstructed screen. Compact forest toolbar, back arrow, Comprobante. Mint status panel with a receipt icon and Movimiento registrado; this is a record returned by history, not a claim that a new transfer has settled. Clean white receipt rows: Importe / DOP 5,000.00; Cuenta / Ahorro •••• 4827; Descripción / Alquiler enero; Fecha y hora / 14 ene 2026, 10:24 a. m.; Referencia / EJEMPLO-084573291. Keep labels quiet and values dark and clear, amount strongest. A short readable qualification beneath facts: Copia del historial. No certifica la liquidación definitiva. Two equal mint action tiles near bottom, outline share and download icons, Compartir and Guardar; quiet Imprimir link beneath. Match classic's compact status/facts/actions proportions. No bottom tabs, invented bank seals, financial guarantee, huge illustrations or generated M logo. Every control and qualification visible in the first viewport.",
+          "editPrompt": null,
+          "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-746bed8c-c9cf-4cec-b5cb-61395017f573.png",
+          "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-746bed8c-c9cf-4cec-b5cb-61395017f573.png",
+          "approved": true,
+          "pixels": [
+            852,
+            1846
+          ],
+          "sha256": "8fb0dc066cc7735df7630e0a94c3333e43cca22f3e18a663bede6bbbafab8f87",
+          "approval": {
+            "by": "user",
+            "quote": "i love this design fix issues that impecable found",
+            "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+            "scope": "Visual composition of the six classic page designs."
+          }
+        }
+      ],
+      "requestedRevision": true,
+      "request": "i love it, fix only one thing, everythwere where there is document present, have 4 buttons: share, print, download, open use same icons and text everywhere, probably drop texts and try to fit em all into one line",
+      "editReferences": [
+        "05-receipt.png"
+      ],
+      "approval": {
+        "by": "user",
+        "quote": "perfect now implement it",
+        "scope": "four icon-only document actions in one row; remaining composition retained"
+      }
+    },
+    {
+      "name": "statements",
+      "file": "06-statements-v2.png",
+      "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: ACCOUNT STATEMENT VIEWER, reconstruct the rightmost phone from classic.png as an unobstructed screen. Compact forest toolbar with back arrow and Estados de cuenta. A clean metadata row with red PDF badge, Estado de cuenta, Enero 2026 and 1.2 MB; subtle period-selector chevron. The main area is a white, thin-bordered readable PDF page preview, fully contained: retained bank-building icon and Santa Cruz Modern, Estado de cuenta, Cuenta de ahorro •••• 4827, Período: 01 ene – 31 ene 2026. A simple statement table: Saldo inicial DOP 48,500.00; Movimientos (créditos) DOP 12,900.00; Movimientos (débitos) −DOP 5,079.25; bold Saldo final DOP 56,320.75. This page is explicitly fictional design content; never draw an official bank seal. Small Página 1 de 1 / zoom controls below the PDF, wide forest Descargar PDF button near bottom and quieter Compartir action. No bottom tabs, dashboard cards, large explanatory banners or altered concept identity. Keep the original document-dominant composition.",
+      "editPrompt": "Use case: ui-mockup edit. Edit target: FIRST image, the Santa Cruz Modern statement viewer. Supporting reference: SECOND image, the revised receipt, supplies ONLY its four-button document-action row. Preserve the first image's entire portrait canvas, forest toolbar, all exact Spanish text, PDF metadata, bank-building identity, white PDF page preview, every statement value, border and page/zoom controls. Change ONLY the existing two document actions below the page controls. Replace Descargar PDF and Compartir with exactly FOUR identical mint icon-only buttons in ONE horizontal line, matching the second image's row: same forest outline glyphs, stroke weight, icon proportions, rounded mint backgrounds, even spacing and equal button sizes. Left to right: Share (three connected nodes), Print (printer and paper), Download (down arrow into tray), Open (square with arrow pointing up-right out of it). Use exactly the icon family and row styling in reference two. No visible labels anywhere in this action row, no two-row stack, no extra action underneath. Fit the four controls below the existing page/zoom controls within the original screen, each with at least 48dp touch area. Keep all existing content above this new row unchanged and fully visible. Do not move, scale, simplify, rewrite or crop the document. This is the user's sole requested refinement; all financial content is fictional design data.",
+      "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-91b8c23b-d04b-4e72-ad33-a802557937d4.png",
+      "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-643e6a07-fde5-4adc-a71f-eac07dbe9501.png",
+      "approved": true,
+      "pixels": [
+        852,
+        1846
+      ],
+      "sha256": "604ac8ab17fa938ccda6b5c6d22ae3809046b9f6bcb794f371e1e86b674c04b1",
+      "previousVersions": [
+        {
+          "name": "statements",
+          "file": "06-statements.png",
+          "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: ACCOUNT STATEMENT VIEWER, reconstruct the rightmost phone from classic.png as an unobstructed screen. Compact forest toolbar with back arrow and Estados de cuenta. A clean metadata row with red PDF badge, Estado de cuenta, Enero 2026 and 1.2 MB; subtle period-selector chevron. The main area is a white, thin-bordered readable PDF page preview, fully contained: retained bank-building icon and Santa Cruz Modern, Estado de cuenta, Cuenta de ahorro •••• 4827, Período: 01 ene – 31 ene 2026. A simple statement table: Saldo inicial DOP 48,500.00; Movimientos (créditos) DOP 12,900.00; Movimientos (débitos) −DOP 5,079.25; bold Saldo final DOP 56,320.75. This page is explicitly fictional design content; never draw an official bank seal. Small Página 1 de 1 / zoom controls below the PDF, wide forest Descargar PDF button near bottom and quieter Compartir action. No bottom tabs, dashboard cards, large explanatory banners or altered concept identity. Keep the original document-dominant composition.",
+          "editPrompt": null,
+          "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-643e6a07-fde5-4adc-a71f-eac07dbe9501.png",
+          "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-643e6a07-fde5-4adc-a71f-eac07dbe9501.png",
+          "approved": true,
+          "pixels": [
+            852,
+            1846
+          ],
+          "sha256": "08a108f2e1e7d50aaaca0414850c5e358036591639cb1e97796fc8a8c4ea40d1",
+          "approval": {
+            "by": "user",
+            "quote": "i love this design fix issues that impecable found",
+            "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+            "scope": "Visual composition of the six classic page designs."
+          }
+        }
+      ],
+      "requestedRevision": true,
+      "request": "i love it, fix only one thing, everythwere where there is document present, have 4 buttons: share, print, download, open use same icons and text everywhere, probably drop texts and try to fit em all into one line",
+      "editReferences": [
+        "06-statements.png",
+        "05-receipt-v2.png"
+      ],
+      "approval": {
+        "by": "user",
+        "quote": "perfect now implement it",
+        "scope": "four icon-only document actions in one row; remaining composition retained"
+      }
+    }
+  ],
+  "approval": {
+    "by": "user",
+    "quote": "i love this design fix issues that impecable found",
+    "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+    "scope": "Visual composition of the six classic page designs."
+  },
+  "documentActions": {
+    "visibleLabels": false,
+    "actionOrder": [
+      "share",
+      "print",
+      "download",
+      "open"
+    ],
+    "spec": "document-actions.md"
+  }
+}

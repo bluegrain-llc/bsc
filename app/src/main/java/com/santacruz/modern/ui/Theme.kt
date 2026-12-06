@@ -15,6 +15,9 @@ import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
+import com.santacruz.modern.R
+import com.santacruz.modern.i18n.LocalAppLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,7 +42,7 @@ private val LightColors = lightColorScheme(
     secondaryContainer = Color(0xFFE4F1EC), onSecondaryContainer = Color(0xFF123D30),
     tertiary = Color(0xFF275ABF), onTertiary = Color.White,
     tertiaryContainer = Color(0xFFE5EDFF), onTertiaryContainer = Color(0xFF163E86),
-    background = Color(0xFFF8FAF9), onBackground = Color(0xFF102E24),
+    background = Color.White, onBackground = Color(0xFF102E24),
     surface = Color.White, onSurface = Color(0xFF102E24),
     surfaceVariant = Color(0xFFEBF1EE), onSurfaceVariant = Color(0xFF50645B),
     surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF9FBFA),
@@ -67,9 +70,13 @@ private val DarkColors = darkColorScheme(
     errorContainer = Color(0xFF72232D), onErrorContainer = Color(0xFFFFDADC),
 )
 
-private fun appText(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(
-    fontFamily = FontFamily.SansSerif, fontWeight = weight, fontSize = size.sp,
-    lineHeight = line.sp, fontFeatureSettings = "tnum",
+private val LatinFonts = FontFamily(
+    Font(R.font.murecho_400, FontWeight.Normal), Font(R.font.murecho_500, FontWeight.Medium),
+    Font(R.font.murecho_600, FontWeight.SemiBold), Font(R.font.murecho_700, FontWeight.Bold),
+)
+private val CyrillicFonts = FontFamily(
+    Font(R.font.noto_sans_400, FontWeight.Normal), Font(R.font.noto_sans_500, FontWeight.Medium),
+    Font(R.font.noto_sans_600, FontWeight.SemiBold), Font(R.font.noto_sans_700, FontWeight.Bold),
 )
 
 /** Forest task chrome needs light status icons in either theme, including dialog windows. */
@@ -102,6 +109,11 @@ fun ForestStatusBar(forestNavigationBar: Boolean = false) {
 
 @Composable
 fun SantaCruzTheme(content: @Composable () -> Unit) {
+    val family = if ((LocalAppLocale.current ?: com.santacruz.modern.i18n.DisplayLocale.current).language in setOf("ru", "uk")) CyrillicFonts else LatinFonts
+    fun appText(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) = TextStyle(
+        fontFamily = family, fontWeight = weight, fontSize = size.sp,
+        lineHeight = line.sp, fontFeatureSettings = "tnum",
+    )
     val dark = isSystemInDarkTheme()
     val view = LocalView.current
     if (!view.isInEditMode) SideEffect {
@@ -121,6 +133,7 @@ fun SantaCruzTheme(content: @Composable () -> Unit) {
         ),
         typography = Typography(
             displaySmall = appText(36, 44, FontWeight.Bold),
+            displayMedium = appText(30, 38, FontWeight.Bold),
             headlineLarge = appText(26, 32, FontWeight.Bold),
             headlineMedium = appText(22, 28, FontWeight.Bold),
             headlineSmall = appText(20, 26, FontWeight.SemiBold),

@@ -28,7 +28,7 @@ fresh-login binding and an explicit confirmation action. Neither login nor
 opening recovery creates, confirms or unlinks a token by itself.
 
 Without saved access, tapping opens a secure, scrollable username/password/Remember login dialog without biometrics or a
-bank request. With saved access, the primary action names the bound username
+bank request. A compact forest header retains the building identity and cancellation; a rounded theme-aware form sheet places the credentials and primary action before recovery and expandable security information. The complete dialog scrolls at natural text size, including with the keyboard visible. With saved access, the primary action names the bound username
 when its preview is available, otherwise uses a generic login label, and
 explicitly requests biometric unlock, then submits login once on approval. A
 separate other-account action opens blank manual entry with remembering off.
@@ -132,6 +132,7 @@ eligibility failures remain local Unavailable status.
 | login-entry | [Forget saved access](ui/glossary.md#a-forget) | [credentials-forget](ui/layouts.md#credentials-forget) | [Saved access](ui/glossary.md#c-saved); successful removal records passive [request feedback](ui/glossary.md#c-feedback), retained on home after closing the credential dialog; no bank login. | [login-entry](#login-entry) |
 | login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Journey boundary](ui/glossary.md#c-boundary); browser opens the official reset page; retain the invoking credential dialog. | [login-recovery](#login-recovery) |
 | login-entry | [Recover access](ui/glossary.md#a-recover) | [credentials-recover](ui/layouts.md#credentials-recover) | [Request feedback](ui/glossary.md#c-feedback) · [Invoking context](ui/glossary.md#c-return-context); browser launch failure shows a transient Android Toast with no app acknowledgment; credentials remain open and no bank request occurs. | [login-entry](#login-entry) |
+| login-entry | [Toggle choice](ui/glossary.md#a-toggle) | [credentials-security-toggle](ui/layouts.md#credentials-security-toggle) | [Login security information](ui/glossary.md#c-login-security); local disclosure only, no biometric prompt or bank request. | [login-entry](#login-entry) |
 | login-entry | [Back](ui/glossary.md#a-back) | [credentials-cancel](ui/layouts.md#credentials-cancel) | [Credentials](ui/glossary.md#c-credentials) | [login-home](#login-home) |
 | login-entry | [Submit login](ui/glossary.md#a-login) | [credentials-login](ui/layouts.md#credentials-login) | [Remember login](ui/glossary.md#c-remember); Remembering/saved selection requires biometric approval first. | [login-biometric](#login-biometric) |
 | login-entry | [Submit login](ui/glossary.md#a-login) | [credentials-login](ui/layouts.md#credentials-login) | [Bank session](ui/glossary.md#c-session); Only manual login with remembering disabled; advance after actual trusted bank authentication. A read failure may leave the authenticated accounts surface with feedback. | [accounts](accounts-and-history.md#accounts) |
@@ -179,7 +180,7 @@ flowchart TD
     n10["Enrollment and required setup"]
     n11["Privacy information"]
     n12["Settings and public FAQ"]
-    x0["Accounts ready"]
+    x0["Home ready"]
     x1["Manual challenge"]
     x2["Bank terms pending"]
     n0 -->|"Open terms"| n1
@@ -210,6 +211,7 @@ flowchart TD
     n7 -->|"Forget saved access"| n7
     n7 -->|"Recover access"| n9
     n7 -->|"Recover access"| n7
+    n7 -->|"Toggle choice"| n7
     n7 -->|"Back"| n3
     n7 -->|"Submit login"| n8
     n7 -->|"Submit login"| x0

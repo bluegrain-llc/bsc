@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,6 +36,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
 import com.santacruz.modern.data.*
 import java.time.Instant
 import java.time.ZoneId
@@ -72,12 +78,21 @@ fun dateText(timestamp: Long, includeTime: Boolean = false): String = Instant.of
     .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern(if (includeTime) "d MMM yyyy · HH:mm" else "d MMM yyyy", DisplayLocale.current))
 
 @Composable
-fun BrandMark(modifier: Modifier = Modifier, dark: Boolean = false) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(if (dark) BrandAccent else BrandSurface), contentAlignment = Alignment.Center) {
-            LocalizedIcon(Icons.Default.AccountBalance, null, tint = if (dark) BrandSurface else BrandAccent, modifier = Modifier.size(20.dp))
-        }
-        LocalizedText("Santa Cruz Modern", style = MaterialTheme.typography.titleMedium, color = if (dark) BrandOnSurface else Forest)
+fun BrandMark(modifier: Modifier = Modifier, dark: Boolean = false,
+    textStyle: TextStyle = MaterialTheme.typography.titleLarge.copy(lineHeight = 23.sp)) {
+    val color = if (dark) BrandOnSurface else BrandSurface
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LocalizedIcon(Icons.Outlined.AccountBalance, null, tint = color, modifier = Modifier.size(44.dp))
+        LocalizedText("Santa Cruz\nModern", style = textStyle, color = color)
+    }
+}
+
+@Composable
+fun StackedBrandMark(modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LocalizedIcon(Icons.Outlined.AccountBalance, null, tint = BrandOnSurface, modifier = Modifier.size(56.dp))
+        LocalizedText("Santa Cruz\nModern", style = MaterialTheme.typography.headlineLarge.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+            color = BrandOnSurface)
     }
 }
 
@@ -92,41 +107,59 @@ fun DemoLabel() {
 
 /** Compact, shared forest chrome; navigation keeps the caller's Back handler. */
 @Composable
-fun TaskHeader(title: CharSequence, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, backModifier: Modifier = Modifier) {
+fun TaskHeader(title: CharSequence, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier, backModifier: Modifier = Modifier,
+    titleStyle: TextStyle = MaterialTheme.typography.titleLarge, showBrand: Boolean = false) {
     Surface(color = BrandSurface, contentColor = BrandOnSurface, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) TextButton(onClick = onBack, modifier = backModifier,
-                colors = ButtonDefaults.textButtonColors(contentColor = BrandOnSurface),
-                contentPadding = PaddingValues(horizontal = 8.dp)) {
-                LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(20.dp))
-                Spacer(Modifier.width(4.dp))
-                LocalizedText(message(R.string.msg_back), style = MaterialTheme.typography.labelMedium)
+        Column {
+            if (showBrand) BrandMark(Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp, bottom = 8.dp), dark = true)
+            Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onBack != null) IconButton(onClick = onBack, modifier = backModifier) {
+                    LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, message(R.string.msg_back), Modifier.size(24.dp))
+                }
+                LocalizedText(title, Modifier.weight(1f).padding(horizontal = 8.dp), style = titleStyle)
             }
-            LocalizedText(title, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
 
 @Composable
-fun ReviewParty(label: CharSequence, value: CharSequence, icon: ImageVector) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+fun ReviewParty(label: CharSequence, value: CharSequence, icon: ImageVector,
+    labelStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    valueStyle: TextStyle = MaterialTheme.typography.bodyLarge) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(32.dp).background(Lime, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
-            LocalizedIcon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+        Box(Modifier.size(48.dp).background(Lime, MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
+            LocalizedIcon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            LocalizedText(label, style = MaterialTheme.typography.bodySmall, color = Muted)
-            LocalizedText(value, style = MaterialTheme.typography.bodyMedium, color = Forest)
+            LocalizedText(label, style = labelStyle, fontWeight = FontWeight.Normal, color = Muted)
+            LocalizedText(value, style = valueStyle, color = Forest)
         }
     }
 }
 
 @Composable
-fun ReviewLine(label: CharSequence, value: CharSequence) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        LocalizedText(label, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Muted)
-        LocalizedText(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-            color = Forest, fontWeight = FontWeight.SemiBold)
+fun ReviewLine(label: CharSequence, value: CharSequence, verticalPadding: Dp = 7.dp,
+    emphasized: Boolean = false, valueStyle: TextStyle = MaterialTheme.typography.bodyLarge) {
+    val resolvedStyle = if (emphasized) valueStyle.copy(fontWeight = FontWeight.Bold) else valueStyle
+    val measurer = rememberTextMeasurer()
+    val valueWidth = measurer.measure(localized(value), resolvedStyle, softWrap = false, maxLines = 1).size.width
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = verticalPadding)) {
+        val columnWidth = with(density) { ((maxWidth - 12.dp) * .575f).toPx() }
+        // Large text and long money use the whole line; never truncate financial evidence.
+        if (maxWidth < 320.dp || density.fontScale > 1.2f || valueWidth > columnWidth) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LocalizedText(label, style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal, color = Muted)
+                LocalizedText(value, style = resolvedStyle, color = Forest)
+            }
+        } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LocalizedText(label, Modifier.weight(.85f), style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Normal, color = Muted)
+            LocalizedText(value, Modifier.weight(1.15f), style = resolvedStyle,
+                color = Forest, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        }
     }
 }
 
@@ -193,13 +226,14 @@ fun WalletCard(account: Account, hidden: Boolean, onClick: () -> Unit, modifier:
 }
 
 @Composable
-fun QuickAction(label: CharSequence, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun QuickAction(label: CharSequence, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    iconSize: Dp = 44.dp, labelStyle: TextStyle? = null) {
     Column(modifier.heightIn(min = 64.dp).clip(MaterialTheme.shapes.medium).clickable(enabled = enabled, onClick = onClick).padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(44.dp).clip(MaterialTheme.shapes.small).background(Lime), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(iconSize).clip(MaterialTheme.shapes.small).background(Lime), contentAlignment = Alignment.Center) {
             LocalizedIcon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp))
         }
-        LocalizedText(label, style = MaterialTheme.typography.labelSmall, color = Forest)
+        LocalizedText(label, style = (labelStyle ?: MaterialTheme.typography.labelSmall).copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center), color = Forest)
     }
 }
 
@@ -257,14 +291,15 @@ fun MoneySummary(label: CharSequence, value: CharSequence, modifier: Modifier = 
 
 @Composable
 fun LargeButton(text: CharSequence, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    loading: Boolean = false) {
-    Button(onClick = onClick, enabled = enabled && !loading, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp), shape = MaterialTheme.shapes.medium,
+    loading: Boolean = false, labelStyle: TextStyle = MaterialTheme.typography.labelLarge,
+    shape: androidx.compose.ui.graphics.Shape = MaterialTheme.shapes.medium) {
+    Button(onClick = onClick, enabled = enabled && !loading, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp), shape = shape,
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
         if (loading) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = LocalContentColor.current)
             Spacer(Modifier.width(10.dp))
         }
-        LocalizedText(text)
+        LocalizedText(text, style = labelStyle)
     }
 }
 

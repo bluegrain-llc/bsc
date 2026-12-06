@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "language": "es-DO",
+  "methods": [
+    "BankHomeScreenTest#classicHomeAndReceiptKeepAllFourDocumentActions",
+    "AccountSourceScreenTest#accountEntryKeepsSamePayerAcrossOwnSameBankAndOtherBankTransfers",
+    "AccountSourceScreenTest#accountEntryKeepsSamePayerForCardAndServicePayments",
+    "StatementsScreenTest#listDoesNotDownloadUntilSelectedAndViewerPagesAndSharesOriginalPdf"
+  ],
+  "cases": ["login", "home", "payment-review", "transfer-review", "receipt", "statements"],
+  "enlargedCases": ["login-actions", "home-activity", "receipt-actions", "payment-review-total", "transfer-review-total", "payment-review-amount", "transfer-review-amount"],
+  "variants": {
+    "phone-light": {"pixels": [780, 1688], "dp": [390, 844], "fontScale": 1.0, "theme": "light"},
+    "phone-dark": {"pixels": [780, 1688], "dp": [390, 844], "fontScale": 1.0, "theme": "dark"},
+    "narrow-large": {"pixels": [640, 1280], "dp": [320, 640], "fontScale": 1.5, "theme": "light"},
+    "tablet": {"pixels": [1600, 2560], "dp": [800, 1280], "fontScale": 1.0, "theme": "light"}
+  }
+}

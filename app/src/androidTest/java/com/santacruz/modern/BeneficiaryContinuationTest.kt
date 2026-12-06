@@ -168,7 +168,7 @@ class BeneficiaryContinuationTest {
         compose.onNodeWithTag("live-beneficiaries-alias").performScrollTo().performTextInput("Mi destinatario ficticio")
         compose.onNodeWithTag("live-beneficiaries-validate").performScrollTo().performClick()
         waitForTag("live-beneficiaries-save")
-        compose.onNodeWithText("Volver").assertIsDisplayed().performClick()
+        compose.onNode(hasText("Volver") or hasContentDescription("Volver")).assertIsDisplayed().performClick()
         waitForTag("live-beneficiaries-number")
         compose.onNodeWithTag("live-beneficiaries-number").assertTextContains("0000123456")
         compose.onNodeWithTag("live-beneficiaries-alias").assertTextContains("Mi destinatario ficticio")
@@ -208,7 +208,9 @@ class BeneficiaryContinuationTest {
                 setLocale(java.util.Locale.forLanguageTag(tag)); fontScale = scale
             })
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().performTextInput(number)
-        compose.onNodeWithTag("live-beneficiaries-additional-details").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-beneficiaries-additional-details").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        waitForTag("live-beneficiaries-alias")
         compose.onNodeWithTag("live-beneficiaries-alias").performScrollTo().performTextInput(alias)
         compose.onNode(hasSetTextAction() and hasText(resources("es", 1f).getString(R.string.msg_comment_optional)))
             .performScrollTo().performTextInput(comment)

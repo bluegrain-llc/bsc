@@ -311,7 +311,7 @@ class LanguageIntegrationTest {
             for (scale in listOf(1f, 1.5f)) {
                 compose.runOnIdle { textScale = scale }
                 val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
-                compose.onNode(hasText(message(R.string.msg_log_in).resolve(displayContext)) and hasAnyAncestor(isDialog()))
+                compose.onNode(hasText(message(R.string.msg_log_in).resolve(displayContext)) and hasAnyAncestor(isDialog()) and !hasClickAction())
                     .performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
                 assertEquals(scale, layouts.single().layoutInput.density.fontScale, 0.01f)
                 compose.onNodeWithTag("live-username").performScrollTo().assertIsDisplayed().assertTextContains("fictional-user")
@@ -614,6 +614,7 @@ class LanguageIntegrationTest {
     }
     @Test fun authenticatedAccountAndNavigationSurviveSwitching() {
         val bank = FakeBank(); bankScreen(bank); signIn()
+        openFixtureProducts(compose)
         compose.waitUntil(8_000) { compose.onAllNodesWithText("Nombre del banco sin traducir").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Nombre del banco sin traducir").performClick()
         compose.waitForIdle()
@@ -865,7 +866,7 @@ class LanguageIntegrationTest {
                 compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
                 compose.onNodeWithTag("native-token-code").assertDoesNotExist()
                 capture("settings", tag)
-                compose.onNodeWithText(message(R.string.msg_back).resolve(displayContext).toString()).performClick()
+                compose.onNode(hasText(message(R.string.msg_back).resolve(displayContext).toString()) or hasContentDescription(message(R.string.msg_back).resolve(displayContext).toString())).performClick()
                 compose.onNodeWithTag("live-login-entry").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
                 compose.onNodeWithTag("token-bsc-help").assertDoesNotExist()
@@ -956,7 +957,7 @@ class LanguageIntegrationTest {
         }
         openFixtureLogin(compose)
         signIn()
-        compose.waitUntil(8_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(8_000) { compose.onAllNodesWithTag("bank-home").fetchSemanticsNodes().isNotEmpty() }
         val folder = java.io.File(activity.getExternalFilesDir(null), "language-qa").apply { mkdirs() }
         for (tag in AppLanguage.supported.keys) {
             language(tag)
@@ -964,7 +965,7 @@ class LanguageIntegrationTest {
                 compose.runOnIdle { scale = size }
                 compose.onNodeWithTag("live-home-transfer").performScrollTo().assertIsDisplayed()
                 compose.onNodeWithTag("live-home-payment").performScrollTo().assertIsDisplayed()
-                compose.onNodeWithTag("live-more-actions").assertIsDisplayed()
+                compose.onNodeWithTag("bank-tab-more").assertIsDisplayed()
                 saveEvidence(java.io.File(folder, "$tag-simplified-home-$size.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
@@ -1224,7 +1225,8 @@ class LanguageIntegrationTest {
                 path.endsWith("initAnonymous") -> """{"Code":"0000","Data":{"Token":"fake-anonymous"}}"""
                 path.endsWith("/auth/api/auth/init/") && challenge -> """{"Code":"SEC-0001","Data":{"Token":"fake-provisional","__type":"QUESTIONS","__challengeId":"fake-question","__challengeContent":"Pregunta del banco sin traducir","ShowTokenMediaOption":false}}"""
                 path.endsWith("/auth/api/auth/init/") -> """{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true}}"""
-                path.endsWith("summary/summary/accounts") -> """[{"accountNumber":"00123456","alias":"Nombre del banco sin traducir","accountCurrency":"DOP","availableBalance":1000.01}]"""
+                path.endsWith("summary/summary/accounts") -> """[{"accountNumber":"00123456","alias":"Nombre del banco sin traducir","accountType":"SAVINGS","accountCurrency":"DOP","availableBalance":1000.01}]"""
+                path.endsWith("searchTransactions") -> """{"maxResults":1,"transactions":[{"postedDate":"2026-01-14T12:00:00Z","description":"Movimiento ficticio sin traducir","type":"DEBIT","amount":10,"referenceNumber":"LANG-01"}]}"""
                 path.endsWith("getMyAccountsPayees") || path.endsWith("getAccountsThirdPartyPayees") || path.endsWith("getInterbankingPayees") -> """{"Accounts":[{"number":"00123456","currency":"DOP","alias":"Fake source","availableBalance":1000}],"Payees":[{"number":"00998877","currency":"DOP","alias":"Fake recipient","payeeType":"ACCOUNT"}]}"""
                 path.endsWith("checkTransaction") -> {
                     val raw = BankProtocol.json.parseToJsonElement(request.body!!).let { it as kotlinx.serialization.json.JsonObject }

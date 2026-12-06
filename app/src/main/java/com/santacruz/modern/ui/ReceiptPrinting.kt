@@ -71,10 +71,11 @@ suspend fun writeReceiptForPrint(bytes: ByteArray, destination: ParcelFileDescri
     } finally { destination.close() }
 }
 
-fun printReceiptPdf(context: Context, bytes: ByteArray, pageCount: Int, title: String, validate: () -> Unit) {
+fun printReceiptPdf(context: Context, bytes: ByteArray, pageCount: Int, title: String,
+    failureMessage: String = message(R.string.receipt_print_failed).resolve(context), validate: () -> Unit) {
     validate()
     val manager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
     checkNotNull(manager.print(title, ReceiptPrintAdapter(bytes, pageCount, validate,
-        message(R.string.receipt_print_failed).resolve(context)), PrintAttributes.Builder()
+        failureMessage), PrintAttributes.Builder()
         .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build()))
 }

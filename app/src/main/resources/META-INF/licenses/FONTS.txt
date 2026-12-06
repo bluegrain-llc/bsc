@@ -1,0 +1,6 @@
+Offline Murecho (Latin/extended Latin) and Noto Sans (Cyrillic) static weights
+400, 500, 600 and 700, derived from Google Fonts variable fonts on 2026-12-05:
+https://github.com/google/fonts/tree/main/ofl/murecho
+https://github.com/google/fonts/tree/main/ofl/notosans
+Subset includes Latin, extended Latin, Cyrillic, punctuation and currency marks.
+SIL Open Font License copies are bundled under META-INF/licenses in the APK.

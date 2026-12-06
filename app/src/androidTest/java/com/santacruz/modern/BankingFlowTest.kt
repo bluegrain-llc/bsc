@@ -64,7 +64,7 @@ class BankingFlowTest {
         compose.onNodeWithTag("confirm-code").performTextInput("123456")
         tap("confirm-submit")
         compose.waitUntil(10_000) { snapshot().receipts.size == 1 }
-        compose.onNodeWithText("No se movió dinero real.", substring = true).assertExists()
+        compose.onAllNodesWithText("No se movió dinero real.", substring = true).onFirst().assertExists()
         val after = snapshot()
         assertEquals(before.accounts.first { it.id == "dop-savings" }.balanceMinor - 10050,
             after.accounts.first { it.id == "dop-savings" }.balanceMinor)
@@ -72,7 +72,7 @@ class BankingFlowTest {
             after.accounts.first { it.id == "dop-current" }.balanceMinor)
         assertEquals(before.transactions.size + 2, after.transactions.size)
         scenario.recreate()
-        compose.onNodeWithText("No se movió dinero real.", substring = true).assertExists()
+        compose.onAllNodesWithText("No se movió dinero real.", substring = true).onFirst().assertExists()
         // A configuration change retains the ViewModel/receipt; a fresh Activity reads disk.
         scenario.close()
         scenario = ActivityScenario.launch(DemoActivity::class.java)
@@ -121,7 +121,7 @@ class BankingFlowTest {
         compose.onNodeWithTag("account-history").assertDoesNotExist()
         tap("account-history-entry")
         compose.onNodeWithTag("account-history").assertExists()
-        compose.onNodeWithText("Volver").performClick()
+        compose.onNode(hasText("Volver") or hasContentDescription("Volver")).performClick()
         compose.onNodeWithTag("account-history-entry").assertExists()
         compose.onNodeWithTag("account-history").assertDoesNotExist()
     }

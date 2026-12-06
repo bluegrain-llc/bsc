@@ -1,0 +1,28 @@
+{
+  "name": "payment",
+  "file": "03-payment-review.png",
+  "prompt": "Use case: ui-mockup. Render ONE complete native Android screen for Santa Cruz Modern, edge-to-edge as a tall portrait phone UI, approximately 390×844 logical viewport, more than twice as tall as wide. No device frame, perspective, website, collage, overlapping phones or surrounding presentation board. Reference 1 is the approved classic.png; follow the corresponding phone's actual composition, rounded humanist type, compact forest context, white grouped facts, mint accents and restrained controls. Reference 2 carries the retained bank-building identity and lettering family, not the login screen's layout. This is a design concept with fictional banking data, not an actual banking result. Render crisp legible Spanish, normal text sizes, no giant display text, one consistent outline icon family. Surface: SERVICE PAYMENT REVIEW, reconstruct the second phone from classic.png as an unobstructed screen. Short forest toolbar with back arrow and Pagar servicios. White content, heading Revisar pago. A single compact group of factual rows with mint leading icons: Servicio / Servicio ejemplo; Referencia / contrato / 1034567890; Desde / Cuenta de ahorro •••• 4827. Below, prominent Monto / DOP 1,850.00, then Comisión / DOP 0.00, Impuesto / DOP 0.00, thin divider, bold Total a debitar / DOP 1,850.00. Quiet but readable consequence text immediately before the bottom action: Se debitarán DOP 1,850.00 de tu cuenta. Full-width forest Confirmar pago button anchored near bottom. No bottom tabs in this task. All costs, consequence and the primary action are visible without scrolling at normal size. Calm, compact reference density; no oversized panels or excessive rounded cards. This screen is before submission: no success checkmark, completed status or receipt.",
+  "editPrompt": "Edit target: first image, the Santa Cruz Modern payment review mockup. Supporting identity reference: second image, the login mockup. Replace ONLY the bright green M mark beside Santa Cruz Modern in the payment header with the simple white outline bank-building icon shown in the supporting reference. Keep the payment canvas size and every other pixel region, Spanish wording, amount, field, line, button, type size and placement as close to the target as possible. Keep the header wordmark. Do not introduce a monogram, new identity, decorative symbol or seal. Output one complete portrait payment screen.",
+  "generatedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-9003841d-3b50-4be1-aa61-338c6a276716.png",
+  "initialGeneratedSource": "/home/dkropachev/.codex/generated_images/01a24850-487b-7892-bcb2-cc5ab4aa7447/exec-84d94bca-f4e9-4d27-86ca-edfe51f4f97a.png",
+  "approved": true,
+  "pixels": [
+    853,
+    1844
+  ],
+  "sha256": "8dd7919f77066e3806867565322e142edf294e9414e6f700a60ad26585fb7302",
+  "mode": "built-in image_gen",
+  "useCase": "ui-mockup",
+  "fictionalData": true,
+  "reference": {
+    "path": "reference/classic.png",
+    "source": ".impeccable/mocks/decision/classic.png",
+    "originalSha256": "dc5c9a5fbce2018c0c7fe457f6a1ce602d4320f1a2e099a0b61b0db302f6a480"
+  },
+  "approval": {
+    "by": "user",
+    "quote": "i love this design fix issues that impecable found",
+    "recordedAt": "2026-12-06T00:49:44.880368+00:00",
+    "scope": "Visual composition of the six classic page designs."
+  }
+}

@@ -46,4 +46,5 @@ raw-media/
 # Local design measurements/captures are working evidence, not public assets.
 .impeccable/*
 !.impeccable/design.json
+!.impeccable/design-full.md
 !.impeccable/surfaces/

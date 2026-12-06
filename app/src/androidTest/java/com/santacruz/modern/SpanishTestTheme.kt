@@ -50,5 +50,19 @@ internal fun openFixtureLogin(compose: androidx.compose.ui.test.junit4.ComposeTe
 
 /** Open the bank toolbar menu before choosing its secondary actions. */
 internal fun openFixtureBankMenu(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
-    compose.onNodeWithTag("live-more-actions").performClick()
+    if (compose.onAllNodesWithTag("bank-tab-more").fetchSemanticsNodes().isNotEmpty()) {
+        compose.onNodeWithTag("bank-tab-more").performClick()
+    } else compose.onNodeWithTag("live-more-actions").performClick()
+}
+
+/** Account-catalogue fixtures explicitly enter Products after authentication. */
+internal fun openFixtureProducts(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
+    compose.waitUntil(10_000) {
+        compose.onAllNodesWithTag("bank-tab-products").fetchSemanticsNodes().isNotEmpty() ||
+            compose.onAllNodesWithTag("live-account-actions").fetchSemanticsNodes().isNotEmpty() ||
+            compose.onAllNodesWithTag("live-history").fetchSemanticsNodes().isNotEmpty()
+    }
+    if (compose.onAllNodesWithTag("bank-tab-products").fetchSemanticsNodes().isNotEmpty()) {
+        compose.onNodeWithTag("bank-tab-products").performClick()
+    }
 }

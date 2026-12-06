@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -15,7 +16,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -25,6 +31,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -83,7 +90,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
         }
         error = if (failure is BankApiException) plainText(failure.displayMessage) else fallback
     }
-    fun request(progress: CharSequence, action: suspend () -> Unit) {
+    fun request(progress: CharSequence, failureMessage: CharSequence? = null, action: suspend () -> Unit) {
         if (busy) return
         busy = true; label = progress; revision++; error = null
         val generation = ++requestGeneration
@@ -91,7 +98,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
             try { action() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                handleFailure(failure, message(if (saving) R.string.st_save_failed else R.string.st_download_failed))
+                handleFailure(failure, failureMessage ?: message(if (saving) R.string.st_save_failed else R.string.st_download_failed))
             } finally { if (generation == requestGeneration) { busy = false; saving = false } }
         }
     }
@@ -180,6 +187,19 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
             delay(1000)
         }
     }
+    fun exportDocument(preview: StatementPdfDocument, period: BankStatementPeriod, open: Boolean) {
+        request(message(R.string.document_preparing)) {
+            client.validateStatement(account, period)
+            var file: java.io.File? = null
+            try {
+                withContext(Dispatchers.IO) { file = preview.export(context) }
+                currentCoroutineContext().ensureActive(); client.validateStatement(account, period)
+                if (open) openStatementPdf(context, file!!, statementFileName(account.number, period.end))
+                else shareStatementPdf(context, file!!, statementFileName(account.number, period.end))
+                file = null
+            } finally { file?.delete() }
+        }
+    }
     BackHandler { if (document != null) { closeDocument(); busy = false } else onBack() }
     BankFeedbackHost(busy && !saving, label, error, revision) {
         Surface(color = Ivory, modifier = Modifier.fillMaxSize()) {
@@ -187,9 +207,9 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
             Column(Modifier.fillMaxSize().background(BrandSurface).statusBarsPadding().navigationBarsPadding()) {
                 TaskHeader(message(R.string.st_title),
                     { if (document != null) { closeDocument(); busy = false } else onBack() },
-                    backModifier = Modifier.testTag("statements-back"))
+                    backModifier = Modifier.testTag("statements-back"), titleStyle = MaterialTheme.typography.headlineLarge.copy(fontSize = 24.sp))
                 Column(Modifier.fillMaxSize().background(Ivory).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LocalizedText(joinedText(accountDisplayName(account), " · •••• ", account.number.takeLast(4), " · ", account.currency.name),
+                    if (document == null) LocalizedText(joinedText(accountDisplayName(account), " · •••• ", account.number.takeLast(4), " · ", account.currency.name),
                         style = MaterialTheme.typography.bodySmall, color = Muted)
                 saveOutcome?.let { LocalizedText(it, Modifier.testTag("statements-save-result"), style = MaterialTheme.typography.bodyMedium) }
                 val preview = document
@@ -237,39 +257,59 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                         }
                     }
                 } else {
-                    LocalizedText(message(R.string.st_period, displayDate(period.start.toString()), displayDate(period.end.toString())))
-                    if (preview.canPreview) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { showPage(page - 1) }, enabled = page > 0 && !busy, modifier = Modifier.testTag("statement-previous")) { LocalizedText(message(R.string.st_previous)) }
-                        LocalizedText(message(R.string.st_page, page + 1, preview.pageCount), Modifier.padding(vertical = 12.dp).testTag("statement-page"))
-                        TextButton(onClick = { showPage(page + 1) }, enabled = page + 1 < preview.pageCount && !busy, modifier = Modifier.testTag("statement-next")) { LocalizedText(message(R.string.st_next)) }
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (preview.canPreview) TextButton(onClick = { zoom = (zoom - .5f).coerceAtLeast(1f) }, enabled = zoom > 1f && !busy) { LocalizedText(message(R.string.st_zoom_out)) }
-                        if (preview.canPreview) TextButton(onClick = { zoom = (zoom + .5f).coerceAtMost(3f) }, enabled = zoom < 3f && !busy, modifier = Modifier.testTag("statement-zoom")) { LocalizedText(message(R.string.st_zoom_in)) }
-                        Button(onClick = {
-                            pendingSave = period to preview; pickerOpen = true
-                            try { savePicker.launch(statementFileName(account.number, period.end)) }
-                            catch (_: Exception) { pendingSave = null; pickerOpen = false; error = message(R.string.st_save_failed); revision++ }
-                        }, enabled = !busy && !pickerOpen && foreground, modifier = Modifier.testTag("statement-save")) { LocalizedText(message(R.string.st_save)) }
-                        TextButton(onClick = { request(message(R.string.st_sharing)) {
-                            client.validateStatement(account, period)
-                            var file: java.io.File? = null
-                            try {
-                                withContext(Dispatchers.IO) { file = preview.export(context) }
-                                currentCoroutineContext().ensureActive(); client.validateStatement(account, period)
-                                shareStatementPdf(context, file!!, statementFileName(account.number, period.end)); file = null
-                            } finally { file?.delete() }
-                        } }, enabled = !busy && !pickerOpen && foreground, modifier = Modifier.testTag("statement-share")) { LocalizedText(message(R.string.st_share)) }
+                    Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.small, border = androidx.compose.foundation.BorderStroke(1.dp, Border)) {
+                        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            LocalizedIcon(androidx.compose.material.icons.Icons.Default.PictureAsPdf, null, Modifier.size(28.dp))
+                            Column(Modifier.weight(1f)) {
+                                LocalizedText(message(R.string.st_period, displayDate(period.start.toString()), displayDate(period.end.toString())), style = MaterialTheme.typography.titleSmall)
+                                LocalizedText(joinedText(accountDisplayName(account), " · •••• ", account.number.takeLast(4)), style = MaterialTheme.typography.bodySmall, color = Muted)
+                            }
+                            LocalizedText(android.text.format.Formatter.formatShortFileSize(context, preview.byteCount), style = MaterialTheme.typography.bodySmall, color = Muted)
+                        }
                     }
                     if (!preview.canPreview) LocalizedText(message(R.string.st_preview_unavailable), Modifier.testTag("statement-preview-unavailable"))
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clipToBounds().background(MaterialTheme.colorScheme.surface).testTag("statement-viewer")) {
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().border(1.dp, Border, MaterialTheme.shapes.small).clipToBounds().background(MaterialTheme.colorScheme.surface).testTag("statement-viewer")) {
                         val width = maxWidth
                         val rendered = bitmap
                         if (foreground && rendered != null) Box(Modifier.fillMaxSize().horizontalScroll(rememberScrollState()).verticalScroll(rememberScrollState())) {
                             Image(rendered.asImageBitmap(), message(R.string.st_page, page + 1, preview.pageCount).resolve(context),
-                                Modifier.width(width * zoom).aspectRatio(rendered.width.toFloat() / rendered.height))
+                                Modifier.width(width * zoom).aspectRatio(rendered.width.toFloat() / rendered.height).testTag("statement-image"))
                         }
                     }
+                    if (preview.canPreview) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        if (preview.pageCount > 1) IconButton(onClick = { showPage(page - 1) }, enabled = page > 0 && !busy,
+                            modifier = Modifier.size(48.dp).testTag("statement-previous")) {
+                            LocalizedIcon(Icons.AutoMirrored.Outlined.ArrowBack, message(R.string.st_previous))
+                        }
+                        LocalizedText(message(R.string.st_page, page + 1, preview.pageCount),
+                            Modifier.weight(1f).padding(vertical = 12.dp).testTag("statement-page"),
+                            style = MaterialTheme.typography.bodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        if (preview.pageCount > 1) IconButton(onClick = { showPage(page + 1) }, enabled = page + 1 < preview.pageCount && !busy,
+                            modifier = Modifier.size(48.dp).testTag("statement-next")) {
+                            LocalizedIcon(Icons.AutoMirrored.Outlined.ArrowForward, message(R.string.st_next))
+                        }
+                        FilledTonalIconButton(onClick = { zoom = (zoom - .5f).coerceAtLeast(1f) }, enabled = zoom > 1f && !busy,
+                            modifier = Modifier.size(48.dp)) { LocalizedIcon(Icons.Outlined.Remove, message(R.string.st_zoom_out)) }
+                        FilledTonalIconButton(onClick = { zoom = (zoom + .5f).coerceAtMost(3f) }, enabled = zoom < 3f && !busy,
+                            modifier = Modifier.size(48.dp).testTag("statement-zoom")) { LocalizedIcon(Icons.Outlined.Add, message(R.string.st_zoom_in)) }
+                    }
+                    DocumentActions("statement", !busy && !pickerOpen && foreground,
+                        onShare = { exportDocument(preview, period, open = false) },
+                        onPrint = { request(message(R.string.document_preparing), message(R.string.document_print_failed)) {
+                            client.validateStatement(account, period)
+                            val bytes = withContext(Dispatchers.IO) { preview.printBytes() }
+                            currentCoroutineContext().ensureActive(); client.validateStatement(account, period)
+                            printReceiptPdf(context, bytes, preview.pageCount.takeIf { it > 0 } ?: android.print.PrintDocumentInfo.PAGE_COUNT_UNKNOWN,
+                                statementFileName(account.number, period.end), failureMessage = message(R.string.document_print_failed).resolve(context)) { client.validateStatement(account, period) }
+                        } },
+                        onDownload = {
+                            pendingSave = period to preview; pickerOpen = true
+                            try { savePicker.launch(statementFileName(account.number, period.end)) }
+                            catch (_: Exception) { pendingSave = null; pickerOpen = false; error = message(R.string.st_save_failed); revision++ }
+                        }, onOpen = { exportDocument(preview, period, open = true) })
+
                 }
             }
         }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Context: Home destination for selected account summary and recent activity. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/BankDestinations.kt:16, ui/BankHome.kt:38. -->
+    <string name="nav_home">Início</string>
+    <!-- Context: Products destination for existing bank accounts and cards. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/BankDestinations.kt:17. -->
+    <string name="nav_products">Produtos</string>
+    <!-- Context: Services destination for service, tax and credit-card payment entries. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/LiveBankScreen.kt:1361, ui/BankDestinations.kt:18. -->
+    <string name="nav_services">Serviços</string>
+    <!-- Context: More destination for beneficiaries, settings, token, help and sign out. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/LiveBankScreen.kt:1377, ui/BankDestinations.kt:19. -->
+    <string name="nav_more">Mais</string>
+    <!-- Context: Home shortcut opens selected account history for explicit transaction selection; never invents a receipt. Display: Short destination, section or action label; may wrap at large text. Source: ui/BankHome.kt:83. -->
+    <string name="home_receipts">Comprovantes</string>
+    <!-- Context: Home heading above up to three actual latest selected-account transactions. Display: Short destination, section or action label; may wrap at large text. Source: ui/BankHome.kt:99, ui/BankHome.kt:101. -->
+    <string name="home_recent_activity">Transações recentes</string>
+    <!-- Context: Opens selected-account transaction history, reusing loaded activity. Display: Short destination, section or action label; may wrap at large text. Source: ui/BankHome.kt:100, ui/BankHome.kt:101. -->
+    <string name="home_view_all">Ver todas</string>
+    <!-- Context: Services entry opens existing registered-service payment flow with explicit review and authorization. Display: Short destination, section or action label; may wrap at large text. Source: ui/LiveBankScreen.kt:1364. -->
+    <string name="nav_service_payments">Pagar serviços</string>
+    <!-- Context: Services entry opens tax authority and reference selection, never submits payment. Display: Short destination, section or action label; may wrap at large text. Source: ui/LiveBankScreen.kt:1365. -->
+    <string name="nav_tax_payments">Pagar impostos</string>
+    <!-- Context: Services entry opens existing credit-card payment flow with bank-offered funding. Display: Short destination, section or action label; may wrap at large text. Source: ui/LiveBankScreen.kt:1366. -->
+    <string name="nav_card_payments">Pagar cartões</string>
+    <!-- Context: Login expands optional biometric storage and device availability explanations without changing remembering or login consent. Display: Disclosure button below the primary action and recovery. Source: ui/LiveBankScreen.kt:1798. -->
+    <string name="login_security_details">Segurança do acesso</string>
+    <!-- Context: Live service-payment quote review. Display: Label above the actual bank-provided service/company name; no payment outcome implied. Source: ui/LiveTransferScreen.kt:359. Args: none. -->
+    <string name="ux_review_service">Serviço</string>
+    <!-- Context: Live service-payment quote review. Display: Label above the exact bank-provided contract/reference, never the registration ID or a settlement receipt. Source: ui/LiveTransferScreen.kt:361. Args: none. -->
+    <string name="ux_review_contract">Referência / contrato</string>
+    <!-- Context: Live receipt for an explicitly selected bank-history row. Display: Factual status heading; confirms only presence in returned history, never final settlement or a successful new transfer. Adjacent receipt qualification remains visible. Source: ui/TransactionReceipt.kt:32. Args: none. -->
+    <string name="history_receipt_status">Transação registrada</string>
+</resources>

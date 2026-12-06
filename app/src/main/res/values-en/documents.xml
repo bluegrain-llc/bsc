@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Context: Receipt and statement documents. Shares the displayed document through the Android chooser. Display: Accessible name and tooltip on the shared icon-only document toolbar; use the same wording across receipt and statement viewers. Source: ui/DocumentActions.kt:30 Args: none. -->
+    <string name="document_share">Share</string>
+    <!-- Context: Receipt and statement documents. Prints the displayed document through Android printing. Display: Accessible name and tooltip on the shared icon-only document toolbar; use the same wording across receipt and statement viewers. Source: ui/DocumentActions.kt:30 Args: none. -->
+    <string name="document_print">Print</string>
+    <!-- Context: Receipt and statement documents. Saves the displayed document to an explicitly selected location. Display: Accessible name and tooltip on the shared icon-only document toolbar; use the same wording across receipt and statement viewers. Source: ui/DocumentActions.kt:30 Args: none. -->
+    <string name="document_download">Download</string>
+    <!-- Context: Receipt and statement documents. Opens the displayed document in an external PDF viewer. Display: Accessible name and tooltip on the shared icon-only document toolbar; use the same wording across receipt and statement viewers. Source: ui/DocumentActions.kt:30 Args: none. -->
+    <string name="document_open">Open</string>
+    <!-- Context: Receipt and statement documents. Prepares a local document for printing or opening; no banking operation is submitted. Display: Progress label during local document preparation. Source: ui/LiveStatementsScreen.kt:280 Args: none. -->
+    <string name="document_preparing">Preparing document…</string>
+    <!-- Context: Transfer and payment review before explicit submission. Display: Compact consequence text alongside the explicit send button; payer and recipient remain visible in review rows. Source: ui/LiveTransferScreen.kt:346 Args: %1$s = the bank-quoted total debit including currency, formatted for the selected language. This is prospective consent, not a completed-operation claim. -->
+    <string name="review_debit_consequence">%1$s will be debited from your account.</string>
+    <!-- Context: Transfer review. Display: Forest toolbar title naming the transfer journey. Source: ui/LiveTransferScreen.kt:344 Args: none. -->
+    <string name="review_transfer_title">Transfer</string>
+    <!-- Context: Payment review including cards, services and taxes. Display: Forest toolbar title naming the payment journey. Source: ui/LiveTransferScreen.kt:344 Args: none. -->
+    <string name="review_payment_title">Pay</string>
+    <!-- Context: History receipt. Display: Compact toolbar title; actual recorded movement and outcome qualification remain in the body. Source: ui/LiveBankScreen.kt:1183 Args: none. -->
+    <string name="receipt_short_title">Receipt</string>
+    <!-- Context: Manual bank login with username and password. Display: Primary submit button on the rounded theme-aware login sheet below the compact forest identity; keeps current credential, remembering and biometric checks. Source: ui/LiveBankScreen.kt:1780 Args: none. -->
+    <string name="login_submit">Sign in</string>
+    <!-- Context: Statement PDF print launch or Android print layout/write failure, including expired document access. Display: Error in the viewer or Android print system; retry explicitly from the document, with no bank operation submitted. Source: ui/LiveStatementsScreen.kt:300 Args: none. -->
+    <string name="document_print_failed">Could not print the document. Try again from the document.</string>
+</resources>

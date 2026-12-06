@@ -1,0 +1,21 @@
+{
+  "request": "can you propose another design for login page",
+  "approved": true,
+  "status": "approved; native implementation verified by independent visual review",
+  "structure": "compact horizontal forest identity; rounded white or dark login sheet; earlier credentials and main action; recovery and security below",
+  "sourceSha256": "139d4badd0c62f337298beec494e0c72f7652c4acd3d5fa61048edf140b38815",
+  "media": [
+    {
+      "path": "preview.png",
+      "sha256": "ffe677a9c36d668060779045a4de209ae21fa6413ee089a19b89427f968ab629",
+      "origin": "Origin: Chrome rendering of the unapproved browser login design study in design/classic-pages/login-alternative/screen.html. Source SHA256 139d4badd0c62f337298beec494e0c72f7652c4acd3d5fa61048edf140b38815; viewport390x844 CSS pixels, normal text, light theme. Fictional credentials. This is a browser prototype, not an Android capture or production acceptance evidence."
+    },
+    {
+      "path": "preview-dark.png",
+      "sha256": "e69b3d3e2c72d99127c579b0bc33a3e54813f209c6d2432f701778261dc2a64c",
+      "origin": "Origin: Chrome rendering of the unapproved browser login design study in design/classic-pages/login-alternative/screen.html. Source SHA256 139d4badd0c62f337298beec494e0c72f7652c4acd3d5fa61048edf140b38815; viewport390x844 CSS pixels, normal text, dark theme. Fictional credentials. This is a browser prototype, not an Android capture or production acceptance evidence."
+    }
+  ],
+  "verification": "Chrome:390x844 light/dark;320x640 at150%; disclosure/password toggle/disabled input/simulated submit; mobile+desktop wrapper settings/no horizontal overflow",
+  "approvalQuote": "yes, i love it more fix app create pr and merge it"
+}

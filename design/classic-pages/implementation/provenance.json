@@ -1,0 +1,481 @@
+{
+  "identity": {
+    "sourceMainSha256": "03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce",
+    "apkSha256": "c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e",
+    "testApkSha256": "8114ce78c1536bef3f4e3ea18c07e005af8ee8b3c54e4bbf0e328f4969b5dbef",
+    "sourceCommit": "821764204b7023b9f036273ac97ee68f1d41c8e1",
+    "workingDiffSha256": "5f609e0dfb2a909ceeef5d58ab00b747a442b47d0e9e40b2b27e3b6622f20343",
+    "api": "35",
+    "serial": "emulator-5582",
+    "kind": "unconfigured debug engineering fixtures; not a distribution candidate",
+    "guestNetwork": "IPv4/IPv6 non-loopback OUTPUT REJECT verified before launch"
+  },
+  "media": [
+    {
+      "path": "narrow-large/home-activity.png",
+      "sha256": "ca63f62ba5bbdd23a45b3dfb719265ffdc00929af2467efd50d93d41f9558755",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "b0c5d85b0934fe429be1f281af340c9f29f2ed83b00f819ad1f63c02ade4e743",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/home-activity.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 b0c5d85b0934fe429be1f281af340c9f29f2ed83b00f819ad1f63c02ade4e743. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/home.png",
+      "sha256": "64b5e12b2bd8b45da94c2d9d286fa0371142382f049196179d4fc83698700a88",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "63c99488ca58ef543a45a1ec519584df7cd7f1842b37a84e70199623242646ce",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/home.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 63c99488ca58ef543a45a1ec519584df7cd7f1842b37a84e70199623242646ce. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/login-actions.png",
+      "sha256": "81d16da5a44cb57f5a08104d728f1bc05b188edac6275f70fa997ba92d4ef734",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "ba01291ba2d0cdb151eec6ef1e8da3239b0dbb247a2e40c079eccf2c181a00d6",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/login-actions.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 ba01291ba2d0cdb151eec6ef1e8da3239b0dbb247a2e40c079eccf2c181a00d6. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/login.png",
+      "sha256": "29789f4717cba1e0fcaa3422dd275d3f2937267ec44cab1db0e8d32faca6d214",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "15d986a16e971e8b53e50929aabf34f8f68cb896ef328e42e59f1b764085e699",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/login.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 15d986a16e971e8b53e50929aabf34f8f68cb896ef328e42e59f1b764085e699. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/payment-review-amount.png",
+      "sha256": "77a263708e80be7653e3a274775e76cd476ac7614b1d415fd5ee4caa1fc3ea20",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "d57e677e4841b4e93d9ddf74f62995928e834c38dc68954f73c4cde63c0f634e",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/payment-review-amount.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 d57e677e4841b4e93d9ddf74f62995928e834c38dc68954f73c4cde63c0f634e. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/payment-review-total.png",
+      "sha256": "1d23959c4cf28d00fac7258b23db9ae8b5b2a2aac2cfb19d2cc68a6226714d6b",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "6958c9fea9b50b47b7529de44e40aaa8afb448d1d86f099eb4f4d4f591f4339b",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/payment-review-total.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 6958c9fea9b50b47b7529de44e40aaa8afb448d1d86f099eb4f4d4f591f4339b. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/payment-review.png",
+      "sha256": "157b718aa2a785ab87f85a1fcc81d0645129fdb73dfe318bec04f425017ae48b",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "d91f33af17f7c11e86e95ebcc404a34a1931e7c2f9bda4fbce8c643b706454ed",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/payment-review.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 d91f33af17f7c11e86e95ebcc404a34a1931e7c2f9bda4fbce8c643b706454ed. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/receipt-actions.png",
+      "sha256": "359d774441f3515f81a19286e4ffc06980cd03c6272319b36d4cea9d8a5135e9",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "daec1b7411f3e06d858c0c108f9060df71f6083ad9c3fad50bfa2fbe78a320cd",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/receipt-actions.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 daec1b7411f3e06d858c0c108f9060df71f6083ad9c3fad50bfa2fbe78a320cd. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/receipt.png",
+      "sha256": "3fe48fa21c8bf4999069776b8a046581eb133e03f7fca94f8fa14d838a5fcd44",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "67e9ecab3276f6706b7bd473a6e63d551f2dbb94906b3196016c36c7d81905bc",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/receipt.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 67e9ecab3276f6706b7bd473a6e63d551f2dbb94906b3196016c36c7d81905bc. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/statements.png",
+      "sha256": "f6067be27273e8d0aa823e077007acd015b27325ee7a9d74f0ff59be33dd01e4",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "53f273ca8c8b565d0b9290dbda74c0dfe94662feb176f6409484e34f936a2a58",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/statements.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 53f273ca8c8b565d0b9290dbda74c0dfe94662feb176f6409484e34f936a2a58. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/transfer-review-amount.png",
+      "sha256": "9077345de0134c38cd9169a655483c3fc7320321622120de415238e4570b4aeb",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "23175ca74e258aa11026504c4aa36ac92bfe45f7b1190a0fccb3b0c721e418db",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/transfer-review-amount.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 23175ca74e258aa11026504c4aa36ac92bfe45f7b1190a0fccb3b0c721e418db. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/transfer-review-total.png",
+      "sha256": "c227b81d9f86f30861508791ec9a836bb231142b7a72b1f1c97a33cbff9fce3c",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "71d22a4b8bf69cf97ea7e8fab0f5d0f9d2ba8f10f25791b83c0ae60e695465b7",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/transfer-review-total.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 71d22a4b8bf69cf97ea7e8fab0f5d0f9d2ba8f10f25791b83c0ae60e695465b7. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "narrow-large/transfer-review.png",
+      "sha256": "10e72818f8f58484cc74912aa11d0e7273c8a6767c95f5bc6152201591577c7a",
+      "viewport": {
+        "dp": [
+          320,
+          640
+        ],
+        "scale": 1.5,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "a78f1b161f29e4d0d67f927b23775d23f49079840e330da7ba5dde0706ccbe6e",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case narrow-large/transfer-review.png; viewport {'dp': [320, 640], 'scale': 1.5, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 a78f1b161f29e4d0d67f927b23775d23f49079840e330da7ba5dde0706ccbe6e. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-dark/home.png",
+      "sha256": "f5e45e6267b460b35f3412066042d3aa5d2d680064ade943c945fe3b0d37a451",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "dark"
+      },
+      "language": "es-DO",
+      "originalSha256": "d5289e40f03cfea5a648d2a8542ef9a347cc26c4a87dd2e9265cb308fd03b5c6",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-dark/home.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'dark'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 d5289e40f03cfea5a648d2a8542ef9a347cc26c4a87dd2e9265cb308fd03b5c6. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-dark/login.png",
+      "sha256": "cd794127eadffa5c8b7f0012ccf54146f42e13e6d1aa7e88dcb24320ba76ab07",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "dark"
+      },
+      "language": "es-DO",
+      "originalSha256": "5d9037cf67cb17d2193f20c00ff3082c797b5789c2b591733b6e577d1acb4368",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-dark/login.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'dark'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 5d9037cf67cb17d2193f20c00ff3082c797b5789c2b591733b6e577d1acb4368. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-dark/payment-review.png",
+      "sha256": "fd96132e55ddf9ad230758d5389d64e32fa7489c67feda5be74aa79e9d01a842",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "dark"
+      },
+      "language": "es-DO",
+      "originalSha256": "d39a169bb25f65e034875ff2a29458bf3ce40091610d6a10598f60ac34586188",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-dark/payment-review.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'dark'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 d39a169bb25f65e034875ff2a29458bf3ce40091610d6a10598f60ac34586188. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-dark/receipt.png",
+      "sha256": "bafa08294b6d01de06b2239e4e2ebd35d54ffcb210083ba079f1045a054855e4",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "dark"
+      },
+      "language": "es-DO",
+      "originalSha256": "c7ecda5ae62b1587fb1323654ab39d3f660bbabcddae70739bad98db3ed84073",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-dark/receipt.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'dark'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 c7ecda5ae62b1587fb1323654ab39d3f660bbabcddae70739bad98db3ed84073. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-dark/statements.png",
+      "sha256": "f570d0b29098c8e031674d807b00b88cdcdff2401848cdaaab872cc381c314bf",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "dark"
+      },
+      "language": "es-DO",
+      "originalSha256": "c5cc73342d482c1ce6fa4c1e38434ab471e9ca7fe87129dba815d7eec15bcb8f",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-dark/statements.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'dark'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 c5cc73342d482c1ce6fa4c1e38434ab471e9ca7fe87129dba815d7eec15bcb8f. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-dark/transfer-review.png",
+      "sha256": "a7afc4ff5d54167069576b726eb695c2baadd5db1c778c392bfb73ee847fc2e0",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "dark"
+      },
+      "language": "es-DO",
+      "originalSha256": "6e0293e59bbcacf54ebb6f5c8fae31bd8a0f3d4baa1adf49e7ffc0dc32ca02a7",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-dark/transfer-review.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'dark'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 6e0293e59bbcacf54ebb6f5c8fae31bd8a0f3d4baa1adf49e7ffc0dc32ca02a7. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-light/home.png",
+      "sha256": "7c6a961bcb7a2fad5bfa83a519591f457052c02b66802ccb83046e7fd035c34e",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "f1bf789c6cea8f2123af76b3346e462692ef30aaab41d906e2ef73e1819c4caf",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-light/home.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 f1bf789c6cea8f2123af76b3346e462692ef30aaab41d906e2ef73e1819c4caf. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-light/login.png",
+      "sha256": "7464b5a1f6db7614d6606a147fb60feb8f2c1a23848d146d5f75d1527fc0468d",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "5c1eec3b00cc5d4a864b67a35387ba310465772be82987e3e6316f8573f0985b",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-light/login.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 5c1eec3b00cc5d4a864b67a35387ba310465772be82987e3e6316f8573f0985b. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-light/payment-review.png",
+      "sha256": "706add83a9f2714d07e79cf762fa6d036d00ad380a787b00b2d3c951b6473ba9",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "d4eb29badaf9e2ede1c48842c30a715a52d4aaa479eb06e34aeefe3fda2dad95",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-light/payment-review.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 d4eb29badaf9e2ede1c48842c30a715a52d4aaa479eb06e34aeefe3fda2dad95. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-light/receipt.png",
+      "sha256": "2c0ed8af05bd37ff74092be40c1019458f79175a3c757a0970e3653f3e6d3562",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "7334472d8dd0552ce08b586cca43ec510eefdf179f0d5fe9913e42f909c5431a",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-light/receipt.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 7334472d8dd0552ce08b586cca43ec510eefdf179f0d5fe9913e42f909c5431a. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-light/statements.png",
+      "sha256": "fe4d739199abdb562aa4617c593a100d3c2ab297e846350677b191eac5db99da",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "eb830765d8aff910ec717ab60b20ad2646e0d6f06c3d44f2ad7af16f61c5437c",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-light/statements.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 eb830765d8aff910ec717ab60b20ad2646e0d6f06c3d44f2ad7af16f61c5437c. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "phone-light/transfer-review.png",
+      "sha256": "500a3864d8b4b13e0617e6393289162d5c0db6487c9c5f501f98821b108eac3a",
+      "viewport": {
+        "dp": [
+          390,
+          844
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "ec0ccb624fea4619cf7a821b65668dcf02c9c6e72c7691521849ab3da04ddd44",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case phone-light/transfer-review.png; viewport {'dp': [390, 844], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 ec0ccb624fea4619cf7a821b65668dcf02c9c6e72c7691521849ab3da04ddd44. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "tablet/home.png",
+      "sha256": "1e3ae3ca88f62946c597d2d68f0a26adcfa2753a940a1b3743d115645ed68e59",
+      "viewport": {
+        "dp": [
+          800,
+          1280
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "d58d4826e2e6e7b30fb7de53a3dde376ae1fd1b1ee78a4c17168ad9358a1ffb9",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case tablet/home.png; viewport {'dp': [800, 1280], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 d58d4826e2e6e7b30fb7de53a3dde376ae1fd1b1ee78a4c17168ad9358a1ffb9. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "tablet/login.png",
+      "sha256": "a0b9a0a45b5ca3c0d38a44a75b5ae5d9c98303d7e6fea1ab91001b29af25bc91",
+      "viewport": {
+        "dp": [
+          800,
+          1280
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "768cb15024ff62ab882aef7c69e8394e67c945adef8cfc37856fef48092d6671",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case tablet/login.png; viewport {'dp': [800, 1280], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 768cb15024ff62ab882aef7c69e8394e67c945adef8cfc37856fef48092d6671. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "tablet/payment-review.png",
+      "sha256": "fa1de580b23a5b05df92a89d6aabc349dc5fc602997585f799b8ddc6971a2f6f",
+      "viewport": {
+        "dp": [
+          800,
+          1280
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "86b1e22c0ad861ae7eefe8344b560b479e778a7a98a5c71da4d174c2927a658d",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case tablet/payment-review.png; viewport {'dp': [800, 1280], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 86b1e22c0ad861ae7eefe8344b560b479e778a7a98a5c71da4d174c2927a658d. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "tablet/receipt.png",
+      "sha256": "7bbce5bffaadcbcd94c65a45fcc752e488df027fa71742f6712d6230d91c888b",
+      "viewport": {
+        "dp": [
+          800,
+          1280
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "b031e0ba66bde036b3873eaf8547d18ad4b7b6e116160f8a30a6ef64f19f122a",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case tablet/receipt.png; viewport {'dp': [800, 1280], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 b031e0ba66bde036b3873eaf8547d18ad4b7b6e116160f8a30a6ef64f19f122a. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "tablet/statements.png",
+      "sha256": "2513fa08b18a0a97309e49ce4b5bdf9353f7862f6d80b780b926db74d2892e9c",
+      "viewport": {
+        "dp": [
+          800,
+          1280
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "c0a0b24551718dacf7db881e76a5cf5b6d8ce47c4744bf78b9f91ba0af7ceffd",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case tablet/statements.png; viewport {'dp': [800, 1280], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 c0a0b24551718dacf7db881e76a5cf5b6d8ce47c4744bf78b9f91ba0af7ceffd. Engineering preview, not a distribution release."
+    },
+    {
+      "path": "tablet/transfer-review.png",
+      "sha256": "861a998036952d429f457d4e01e322eaa21aeda3f3c08e31150852f64774b5b9",
+      "viewport": {
+        "dp": [
+          800,
+          1280
+        ],
+        "scale": 1,
+        "theme": "light"
+      },
+      "language": "es-DO",
+      "originalSha256": "1d77f7d950f417a33e705d4e412cfdad18af163220732af96f83d37d234b512c",
+      "origin": "Origin: production Android composables captured in-process on an isolated API35 emulator with fictional banking fixtures. Case tablet/transfer-review.png; viewport {'dp': [800, 1280], 'scale': 1, 'theme': 'light'}; language es-DO; APK SHA256 c6e2c56b4aef28b372234621548955c6488f80fe5b985795f21a858dd655635e; main source SHA256 03040a2c685c5c2d59b6c4eb2cc5179416518a20f3bf05794318fd04fb3cd2ce. Original review media SHA256 1d77f7d950f417a33e705d4e412cfdad18af163220732af96f83d37d234b512c. Engineering preview, not a distribution release."
+    }
+  ],
+  "pixelData": "identical to original review captures; origin metadata added to delivery copies"
+}

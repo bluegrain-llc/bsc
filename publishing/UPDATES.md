@@ -428,6 +428,33 @@ payload/report hash, tested baseline records and CI/build/verification run IDs.
 It contains no private configuration or credentials. The manifest hash printed by
 the trusted job is the explicit promotion input.
 
+Before promoting a presentation change, run **Signed candidate visuals** on `main`
+with the sealed candidate tag and manifest SHA-256. Current `main` must still be
+that candidate's source; run this gate before website publication advances it.
+The job verifies the existing schema-1 archive without modifying it, compiles a
+separate unconfigured visual instrumentation APK and signs only that harness with
+the retained distribution certificate. The restricted upgrade instrumentation is
+unchanged. Neither fixture hosts nor transports enter the application APK.
+
+The visual harness declares only `VisualCandidateRunner`. Before test discovery
+or Activity launch it requires an emulator, IPv4/IPv6 network isolation, the
+installed candidate hash and one of the four registered fixture methods. It uses
+the shipping MainActivity as its host, replaces the fresh consent composition
+with fictional production-composable fixtures and enables screenshot protection.
+It does not accept terms or initiate a bank request. Captures are guarded and
+made in-process, including the complete tablet viewport.
+
+`scripts/ci/visual-cases.json` defines the 31 required Spanish states across
+390×844 dp light/dark, 320×640 dp at 150% text, and 800×1280 dp tablet views.
+Evidence binds the candidate, harness, case manifest, source, version, certificate,
+API, geometry, theme, language and media hashes. Missing states, wrong viewports,
+stale source or a failed fixture reject the run. Download the capture artifact and
+the one-day guarded-harness artifact into private retained evidence. Keep signing
+inputs and the configured candidate out of Actions artifacts and public payloads.
+An independent side-by-side visual review must pass before actual promotion;
+the capture job's success alone is not visual approval. Historical archives keep
+their original evidence unchanged.
+
 Dispatch **Promote signed website release** on `main` with the release tag and expected
 manifest SHA-256. Keep `stable=true` for a stable release marked Latest; select
 `stable=false` only for an explicitly requested preview. Leave `dry_run=true`

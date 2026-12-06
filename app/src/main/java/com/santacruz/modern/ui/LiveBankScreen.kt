@@ -13,6 +13,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.material.icons.filled.*
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
@@ -27,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -77,6 +82,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -101,6 +107,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.santacruz.modern.data.Account
 import com.santacruz.modern.data.Currency
 import com.santacruz.modern.data.Transaction
@@ -279,6 +286,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     var scannedRecipient by remember { mutableStateOf<ScannedRecipient?>(null) }
     var transferKind by remember { mutableStateOf(LiveTransferKind.OWN) }
     var transferBeneficiary by remember { mutableStateOf<BeneficiaryTransferTarget?>(null) }
+    val activityCache = remember(client, scope) { client?.let { LiveActivityCache(it, scope) } }
+    val homeState = remember { BankHomeState() }
     val historyCache = remember { mutableMapOf<Pair<String, Currency>, LiveHistorySnapshot>() }
     var transactions by remember { mutableStateOf<List<Transaction>>(emptyList()) }
     var page by remember { mutableStateOf(0) }
@@ -359,6 +368,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         cardHistory = null; cardHistoryOpen = false; cardHistoryCurrency = null; cardControls = emptyList(); cardResult = CardAdministrationResult.Idle
         focusCardPanel = false
         accounts = emptyList()
+        homeState.clear()
         selectedAccount = null
         historyOpen = false
         sharingQr = false
@@ -367,8 +377,9 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         transferKind = LiveTransferKind.OWN
         transferBeneficiary = null
         transactions = emptyList()
-        historyCache.clear()
+        historyCache.clear(); activityCache?.clear(); homeState.activityRevision++
         accountsLoaded = false
+        homeState.accountsRefreshing = false
         historyLoaded = false
         historyQuery = ""
         historyDirection = "ALL"
@@ -512,9 +523,10 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
 
     suspend fun loadAccounts(bank: MobileBankClient) {
+        homeState.accountsRefreshing = true
         busyLabel = message(R.string.msg_loading_your_accounts)
         val generation = requestGeneration
-        historyCache.clear()
+        historyCache.clear(); activityCache?.clear(); homeState.activityRevision++
         historyLoaded = false
         val loaded = try { bank.accountProducts() } catch (failure: Exception) {
             if (failure is CancellationException || isSessionFailure(failure)) throw failure
@@ -522,12 +534,16 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
             readError = liveError(failure)
             retryRead = { perform { current -> loadAccounts(current) } }
+            homeState.accountsRefreshing = false
             return
         }
         currentCoroutineContext().ensureActive()
         if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
         products = loaded
         accounts = loaded.map { it.account }
+        val deposits = loaded.filter { it.type == LiveProductType.DEPOSIT }.map { it.account }
+        homeState.homeAccount = deposits.firstOrNull { it.id == homeState.homeAccount?.id && it.currency == homeState.homeAccount?.currency }
+            ?: deposits.firstOrNull()
         selectedAccount?.let { previous ->
             selectedAccount = accounts.firstOrNull { it.id == previous.id && it.currency == previous.currency }
         }
@@ -536,6 +552,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         transferOptionsCache?.clear()
         transferOptionsCache?.preload()
         loadCards(refresh = true)
+        homeState.accountsRefreshing = false
     }
 
     fun openCard(card: LiveCard) {
@@ -736,7 +753,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         outstandingOperation = submissionGuard.isOutstanding()
         if (!outstandingOperation) return
         // Clear the active snapshot too: selecting another account must not cache old rows again.
-        historyCache.clear()
+        historyCache.clear(); activityCache?.clear(); homeState.activityRevision++
         transactions = emptyList()
         historyLoaded = false
         page = 0
@@ -757,6 +774,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         rememberHistory()
         readError = null; retryRead = null
         selectedAccount = account
+        homeState.historyFromHome = false
+        activityCache?.select(account)
         val cached = historyCache[account.id to account.currency]
         transactions = cached?.transactions.orEmpty()
         page = cached?.page ?: 0
@@ -777,7 +796,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 maxResults = 0
                 page = 0
             }
-            val result = bank.transactions(account, page = nextPage)
+            val result = activityCache?.get(account, nextPage) ?: bank.transactions(account, page = nextPage)
             currentCoroutineContext().ensureActive()
             if (generation != requestGeneration) throw CancellationException("Obsolete UI request")
             transactions = if (more) transactions + result.transactions else result.transactions
@@ -852,6 +871,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             busy = false
             rememberHistory()
             historyOpen = false
+            if (homeState.historyFromHome) { selectedAccount = null; homeState.historyFromHome = false }
             error = null
         } else if (selectedAccount != null) {
             requestGeneration += 1
@@ -860,6 +880,8 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             rememberHistory()
             selectedAccount = null
             error = null
+        } else if (authenticated && homeState.destination != BankDestination.HOME) {
+            homeState.destination = BankDestination.HOME
         } else if (authenticated || challenge != null || devicePending != null) {
             confirmExit = true
         } else {
@@ -957,6 +979,27 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             delay(remaining.coerceAtLeast(0L))
         }
     }
+    LaunchedEffect(authenticated, homeState.homeAccount?.id, homeState.homeAccount?.currency, selectedAccount?.id, selectedAccount?.currency, homeState.accountsRefreshing, homeState.activityRevision, terminating) {
+        val account = homeState.homeAccount
+        homeState.recentActivity = emptyList(); homeState.activityError = null
+        homeState.recentAccountKey = account?.let { it.id to it.currency }
+        if (!authenticated || terminating || homeState.accountsRefreshing || selectedAccount != null || account == null || activityCache == null) {
+            homeState.activityLoading = false
+            return@LaunchedEffect
+        }
+        homeState.activityLoading = true
+        activityCache.select(account)
+        try {
+            val result = activityCache.get(account)
+            currentCoroutineContext().ensureActive()
+            homeState.recentActivity = result.transactions
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (failure: Exception) {
+            if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
+            else homeState.activityError = liveError(failure)
+        } finally { homeState.activityLoading = false }
+    }
+    DisposableEffect(activityCache) { onDispose { activityCache?.clear() } }
     BackHandler { navigateBack() }
 
     if (confirmExit) {
@@ -964,7 +1007,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             onDismissRequest = { confirmExit = false },
             title = { LocalizedText(message(R.string.msg_log_out)) },
             text = { LocalizedText(message(R.string.msg_your_account_details_will_no_longer_be_displayed_in)) },
-            confirmButton = { TextButton(onClick = { confirmExit = false; closeSession(exit = false) }) { LocalizedText(message(R.string.msg_sign_out)) } },
+            confirmButton = { TextButton(onClick = { confirmExit = false; closeSession(exit = false) }, modifier = Modifier.testTag("live-logout-confirm")) { LocalizedText(message(R.string.msg_sign_out)) } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { LocalizedText(message(R.string.msg_continue_here)) } },
         )
     }
@@ -1081,7 +1124,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
     }
     if (transferOpen && authenticated && client != null && !terminating) {
         Box(Modifier.fillMaxSize().then(interactionModifier)) {
-            LiveTransferScreen(client = client, paymentMode = paymentMode, initialSourceAccount = selectedAccount, initialKind = transferKind, initialBeneficiary = transferBeneficiary,
+            LiveTransferScreen(client = client, paymentMode = paymentMode, initialSourceAccount = selectedAccount ?: homeState.homeTransferSource, initialKind = transferKind, initialBeneficiary = transferBeneficiary,
                 onSessionExpired = { closeSession(exit = false, message = message(R.string.msg_your_banking_session_has_been_closed_log_in_again)) },
                 optionsCache = transferOptionsCache, accountProducts = products, balancesHidden = balancesHidden,
                 onUncertainResult = { invalidateUncertainHistory() },
@@ -1097,9 +1140,10 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 },
                 initialCard = if (paymentMode) selectedCard else null,
                 initialFundingProduct = if (paymentMode && selectedCard != null) selectedCard!!.linkedProducts(products).filter { it.type == LiveProductType.DEPOSIT }.singleOrNull() else null,
-                onBack = { invalidateUncertainHistory(); transferOpen = false; transferBeneficiary = null },
+                onBack = { invalidateUncertainHistory(); transferOpen = false; transferBeneficiary = null; homeState.homeTransferSource = null },
                 onCommitted = {
                     transferOpen = false
+                    homeState.homeTransferSource = null
                     transferBeneficiary = null
                     if (selectedCard == null) selectedAccount = null
                     historyOpen = false
@@ -1121,37 +1165,47 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
             if (exitAfterNoticeAck) { exitAfterNoticeAck = false; onExit() }
         }) {
     val signedOutHome = !authenticated && !faqOpen && challenge == null && devicePending == null && loginSetup == null && setup.isSuccess && !terminating
+    val rootDestination = authenticated && !terminating && !faqOpen && !settingsOpen &&
+        selectedAccount == null && selectedCard == null && historyReceipt == null && !historyOpen
+    val useRail = LocalConfiguration.current.screenWidthDp >= 600
+    fun chooseDestination(value: BankDestination) {
+        homeState.destination = value
+        readError = null; retryRead = null; homeState.homeTransferSource = null
+    }
     Scaffold(
         modifier = interactionModifier,
+        bottomBar = { if (rootDestination && !useRail) BankNavigation(homeState.destination, false, !busy, ::chooseDestination) },
         containerColor = if (signedOutHome) BrandSurface else Ivory,
         topBar = {
             ForestStatusBar(forestNavigationBar = signedOutHome)
             Surface(color = BrandSurface, contentColor = BrandOnSurface,
                 modifier = Modifier.background(BrandSurface).statusBarsPadding()) {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { navigateBack() }) {
+                    if (!rootDestination) IconButton(onClick = { navigateBack() }) {
                         LocalizedIcon(Icons.AutoMirrored.Filled.ArrowBack, message(R.string.msg_back))
                     }
-                    BrandMark(Modifier.weight(1f), dark = true)
+                    if (historyReceipt != null) LocalizedText(message(R.string.receipt_short_title),
+                        Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 24.sp))
+                    else BrandMark(Modifier.weight(1f), dark = true)
                     if (authenticated && !faqOpen && historyReceipt == null) IconButton(onClick = {
                         val account = selectedAccount
-                        historyCache.clear()
+                        historyCache.clear(); activityCache?.clear(); homeState.activityRevision++
                         if (cardHistoryOpen) cardHistoryAccount?.let { loadCardHistory(it) }
                         else if (account != null && historyOpen) loadHistory(account)
                         else perform { bank -> loadAccounts(bank) }
                     }, enabled = !busy && !terminating, modifier = Modifier.testTag("live-refresh")) {
                         LocalizedIcon(Icons.Default.Refresh, message(R.string.msg_update))
                     }
-                    if (authenticated && !faqOpen && historyReceipt == null) {
+                    if (authenticated && !faqOpen && historyReceipt == null && (!rootDestination || homeState.destination == BankDestination.PRODUCTS)) {
                         IconButton(onClick = { balancesHidden = !balancesHidden }, modifier = Modifier.testTag("live-balance-privacy")) {
                             LocalizedIcon(if (balancesHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                 if (balancesHidden) message(R.string.msg_show_balances) else message(R.string.msg_hide_balances))
                         }
                     }
-                    if (historyReceipt == null) Box {
+                    if (historyReceipt == null && (!rootDestination || homeState.destination == BankDestination.PRODUCTS)) Box {
                         IconButton(onClick = { moreActionsOpen = true }, enabled = !busy && !terminating && !biometricBusy,
                             modifier = Modifier.testTag("live-more-actions")) {
                             LocalizedIcon(Icons.Default.MoreVert, message(R.string.ux_more_actions))
@@ -1173,18 +1227,20 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         },
     ) { scaffoldPadding ->
         val listState = rememberLazyListState()
-        LaunchedEffect(authenticated, challenge?.type, devicePending != null, loginSetup != null, selectedAccount?.id, historyOpen, faqOpen, selectedCard?.identity, cardManagement, cardHistoryOpen, historyReceipt) { listState.scrollToItem(0) }
+        LaunchedEffect(homeState.destination, authenticated, challenge?.type, devicePending != null, loginSetup != null, selectedAccount?.id, historyOpen, faqOpen, selectedCard?.identity, cardManagement, cardHistoryOpen, historyReceipt) { listState.scrollToItem(0) }
         LaunchedEffect(focusCardPanel) {
             if (focusCardPanel) { listState.scrollToItem(1); focusCardPanel = false }
         }
-        BoxWithConstraints(Modifier.fillMaxSize().padding(scaffoldPadding).imePadding(),
+        Row(Modifier.fillMaxSize().padding(scaffoldPadding).imePadding()) {
+        if (rootDestination && useRail) BankNavigation(homeState.destination, true, !busy, ::chooseDestination)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxHeight(),
             contentAlignment = Alignment.TopCenter) {
         val homeMinHeight = (maxHeight - 32.dp).coerceAtLeast(0.dp)
         LazyColumn(
             state = listState,
             modifier = Modifier.widthIn(max = 720.dp).fillMaxSize()
-                .then(if (authenticated && !terminating && !faqOpen && selectedAccount == null && selectedCard == null) Modifier.testTag("live-accounts") else Modifier),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                .then(if (authenticated && !terminating && !faqOpen && selectedAccount == null && selectedCard == null && homeState.destination == BankDestination.PRODUCTS) Modifier.testTag("live-accounts") else Modifier),
+            contentPadding = if (rootDestination && homeState.destination == BankDestination.HOME) PaddingValues(0.dp) else PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (readError != null && !terminating) item {
@@ -1252,7 +1308,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 val (transaction, receiptAccount) = historyReceipt!!
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        LocalizedText(message(R.string.history_receipt_title), style = MaterialTheme.typography.headlineMedium)
                         TransactionReceipt(transaction, receiptAccount, demo = false, validate = historyReceiptValidation)
                     }
                 }
@@ -1277,7 +1332,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     if (cardHistory?.transactions?.isEmpty() == true) item { LocalizedText(message(R.string.msg_there_are_no_movements_in_this_period)) }
                 } else {
                     item { LiveCardDetails(card, products, balancesHidden,
-                        onPay = { paymentMode = true; transferOpen = true },
+                        onPay = { transferKind = LiveTransferKind.CREDIT_CARD; paymentMode = true; transferOpen = true },
                         onHistory = {
                             val creditProducts = card.linkedProducts(products).filter { it.type == LiveProductType.CREDIT_CARD }
                             cardHistoryOpen = true; cardHistory = null; cardHistoryCurrency = null; cardHistoryAccount = null
@@ -1287,6 +1342,60 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                         }, onManage = { cardManagement = true },
                         onStatements = { statementsAccount = it.account }) }
                     item { OutlinedButton(onClick = { balancesHidden = !balancesHidden }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-card-privacy")) { LocalizedText(if (balancesHidden) message(R.string.msg_show_balances_8117e) else message(R.string.msg_hide_balance_sheets)) } }
+                }
+            } else if (rootDestination && homeState.destination == BankDestination.HOME) {
+                item {
+                    val key = homeState.homeAccount?.let { it.id to it.currency }
+                    BankHome(products.filter { it.type == LiveProductType.DEPOSIT }.map { it.account },
+                        homeState.homeAccount, balancesHidden, !busy, homeState.activityLoading || key != homeState.recentAccountKey,
+                        if (key == homeState.recentAccountKey) homeState.recentActivity else emptyList(), if (key == homeState.recentAccountKey) homeState.activityError else null,
+                        products.any { it.account == homeState.homeAccount && it.supportsStatements },
+                        onSelect = { if (homeState.homeAccount != it) { homeState.homeAccount = it; activityCache?.select(it) } },
+                        onPrivacy = { balancesHidden = !balancesHidden },
+                        onTransfer = { homeState.homeTransferSource = homeState.homeAccount; transferBeneficiary = null; paymentMode = false; transferKind = LiveTransferKind.OWN; transferOpen = true },
+                        onPay = { homeState.homeTransferSource = homeState.homeAccount; transferBeneficiary = null; paymentMode = true; transferKind = LiveTransferKind.CREDIT_CARD; transferOpen = true },
+                        onHistory = { homeState.homeAccount?.let { selectAccount(it); homeState.historyFromHome = true; historyOpen = true; if (!historyLoaded) loadHistory(it) } },
+                        onStatements = { statementsAccount = homeState.homeAccount }, onRetry = { homeState.activityRevision++ },
+                        onReceipt = ::openHistoryReceipt)
+                }
+                if (outstandingOperation) item { InfoBanner(message(R.string.msg_there_is_an_operation_whose_result_you_must_check_cf929), Modifier.padding(16.dp)) }
+            } else if (rootDestination && homeState.destination == BankDestination.SERVICES) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionTitle(message(R.string.nav_services))
+                        listOf(LiveTransferKind.SERVICE, LiveTransferKind.TAX, LiveTransferKind.CREDIT_CARD).forEach { kind ->
+                            DestinationRow(message(when (kind) {
+                                LiveTransferKind.SERVICE -> R.string.nav_service_payments
+                                LiveTransferKind.TAX -> R.string.nav_tax_payments
+                                else -> R.string.nav_card_payments
+                            }), Icons.Default.Payments, "service-entry-${kind.name.lowercase()}", !busy) {
+                                homeState.homeTransferSource = null; transferBeneficiary = null
+                                paymentMode = true; transferKind = kind; transferOpen = true
+                            }
+                        }
+                    }
+                }
+            } else if (rootDestination && homeState.destination == BankDestination.MORE) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionTitle(message(R.string.nav_more))
+                        DestinationRow(message(R.string.msg_beneficiaries), Icons.Default.People, "live-beneficiaries-entry", !busy) { beneficiariesOpen = true }
+                        DestinationRow(message(R.string.msg_settings), Icons.Default.Settings, "live-settings", !busy) { settingsOpen = true }
+                        DestinationRow(message(R.string.msg_bank_faq), Icons.AutoMirrored.Filled.HelpOutline, "live-faq", !busy) { openFaq() }
+                        DestinationRow(message(R.string.msg_sign_out), Icons.AutoMirrored.Filled.Logout, "live-logout", !busy) { confirmExit = true }
+                    }
+                }
+                item {
+                    val tokenRevision = LocalNativeTokenRevision.current
+                    var tokenStatus by remember(client, tokenRevision) { mutableStateOf(TokenNoticeStatus.GUIDANCE) }
+                    LaunchedEffect(client, tokenRevision) {
+                        try { tokenStatus = tokenNoticeStatus(authenticated, owner = { client?.tokenAccount() }, readRecord = { tokenStore?.read() }) }
+                        catch (failure: Exception) {
+                            if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
+                            else tokenStatus = TokenNoticeStatus.UNAVAILABLE
+                        }
+                    }
+                    TokenBscNotice(compact = true, status = tokenStatus)
                 }
             } else if (authenticated) {
                 val account = selectedAccount
@@ -1359,37 +1468,11 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                             }
                         }
                     }
-                    item {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            QuickAction(message(R.string.msg_transfer), Icons.AutoMirrored.Filled.Send,
-                                { transferBeneficiary = null; paymentMode = false; transferKind = LiveTransferKind.OWN; transferOpen = true },
-                                Modifier.weight(1f).testTag("live-home-transfer"), enabled = !busy)
-                            QuickAction(message(R.string.msg_pay), Icons.Default.Payments,
-                                { transferBeneficiary = null; paymentMode = true; transferOpen = true },
-                                Modifier.weight(1f).testTag("live-home-payment"), enabled = !busy)
-                            QuickAction(message(R.string.msg_beneficiaries), Icons.Default.People,
-                                { beneficiariesOpen = true }, Modifier.weight(1f).testTag("live-beneficiaries-entry"), enabled = !busy)
-                            QuickAction(message(R.string.ux_more_actions), Icons.Default.GridView,
-                                { moreActionsOpen = true }, Modifier.weight(1f).testTag("live-home-more"), enabled = !busy && !biometricBusy)
-                        }
-                    }
-            if (!terminating && !faqOpen && challenge == null && devicePending == null && selectedAccount == null && selectedCard == null &&
-                authenticated) {
-                item {
-                    val tokenRevision = LocalNativeTokenRevision.current
-                    var tokenStatus by remember(context, client, authenticated, tokenRevision) { mutableStateOf(TokenNoticeStatus.GUIDANCE) }
-                    LaunchedEffect(context, client, authenticated, tokenRevision) {
-                        try {
-                            tokenStatus = tokenNoticeStatus(authenticated, owner = { client?.tokenAccount() },
-                                readRecord = { tokenStore?.read() })
-                        } catch (failure: BankApiException) {
-                            if (isSessionFailure(failure)) closeSession(exit = false, message = liveError(failure))
-                            else tokenStatus = TokenNoticeStatus.UNAVAILABLE
-                        }
-                    }
-                    TokenBscNotice(compact = true, status = tokenStatus)
-                }
-            }
+                    item { DestinationRow(message(R.string.msg_transfer), Icons.AutoMirrored.Filled.Send,
+                        "live-general-transfer", !busy) {
+                        homeState.homeTransferSource = null; transferBeneficiary = null; paymentMode = false
+                        transferKind = LiveTransferKind.OWN; transferOpen = true
+                    } }
                     val otherCards = cards.filter { it.linkedProducts(products).isEmpty() }
                     if (otherCards.isNotEmpty()) item { LiveOtherCards(otherCards, ::openCard) }
                 } else if (!historyOpen) {
@@ -1602,6 +1685,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
         }
         }
     }
+    }
     if (loginOpen && !authenticated && challenge == null && devicePending == null && loginSetup == null && !terminating && !faqOpen && client != null) {
         fun dismissLogin() {
             if (!busy && !biometricBusy) {
@@ -1622,10 +1706,23 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     loginView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
                     onDispose { loginView.importantForAutofill = formerAutofill }
                 }
-                ForestStatusBar(forestNavigationBar = true)
+                ForestStatusBar()
+                BoxWithConstraints(Modifier.fillMaxSize().background(BrandSurface).testTag("live-login-viewport"),
+                    contentAlignment = Alignment.TopCenter) {
+                    val gutter = with(loginDensity) { ((maxWidth - 560.dp).coerceAtLeast(0.dp) / 2).toPx() }
+                    Box(Modifier.fillMaxSize().pointerInput(gutter, busy, biometricBusy) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (!busy && !biometricBusy && (down.position.x < gutter || down.position.x > size.width - gutter)) {
+                                down.consume()
+                                dismissLogin()
+                            }
+                        }
+                    })
                 Surface(Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight().imePadding().testTag("live-login-dialog"),
-                    shape = androidx.compose.ui.graphics.RectangleShape, color = BrandSurface, contentColor = BrandOnSurface) {
-                    Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
+                    shape = androidx.compose.ui.graphics.RectangleShape, color = Ivory, contentColor = Forest) {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Column(Modifier.fillMaxWidth().background(BrandSurface).padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 28.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Spacer(Modifier.weight(1f))
                             TextButton(onClick = ::dismissLogin, enabled = !busy && !biometricBusy,
@@ -1634,33 +1731,39 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                                 LocalizedText(message(R.string.msg_cancel))
                             }
                         }
-                        BrandMark(Modifier.align(Alignment.CenterHorizontally).padding(top = 16.dp, bottom = 28.dp), dark = true)
-                        LocalizedText(message(R.string.msg_log_in), style = MaterialTheme.typography.titleLarge, color = BrandOnSurface)
-                        Spacer(Modifier.height(12.dp))
-                        val credentialColors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surface,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                            disabledContainerColor = MaterialTheme.colorScheme.surface,
+                            BrandMark(Modifier.padding(top = 12.dp), dark = true,
+                                textStyle = MaterialTheme.typography.headlineMedium.copy(lineHeight = 26.sp))
+                        }
+                        Box(Modifier.fillMaxWidth().background(BrandSurface)) {
+                            Surface(Modifier.fillMaxWidth(), color = Ivory, contentColor = Forest,
+                                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+                                Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 24.dp)) {
+                        LocalizedText(message(R.string.msg_log_in), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp, lineHeight = 35.sp), color = Forest)
+                        Spacer(Modifier.height(28.dp))
+                        val credentialColors = androidx.compose.material3.TextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                             focusedTextColor = Forest, unfocusedTextColor = Forest,
-                            focusedLabelColor = BrandOnSurface, unfocusedLabelColor = if (username.isEmpty()) Forest else BrandOnSurface,
-                            focusedBorderColor = BrandAccent, unfocusedBorderColor = BrandOnSurface,
+                            focusedLabelColor = Muted, unfocusedLabelColor = Muted,
+                            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
                             cursorColor = Teal)
-                        OutlinedTextField(
+                        TextField(
                             value = username, onValueChange = {
                                 if (it != username) { password = ""; passwordVisible = false }
                                 username = it; error = null
                             },
-                            label = { LocalizedText(message(R.string.msg_user)) }, modifier = Modifier.fillMaxWidth().testTag("live-username"),
-                            enabled = !busy && !biometricBusy, singleLine = true, shape = MaterialTheme.shapes.small, colors = credentialColors,
+                            label = { LocalizedText(message(R.string.msg_user), style = MaterialTheme.typography.bodySmall) }, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("live-username"),
+                            enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(12.dp), colors = credentialColors,
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None,
                                 autoCorrectEnabled = false, imeAction = ImeAction.Next),
                         )
                         Spacer(Modifier.height(14.dp))
-                        OutlinedTextField(
+                        TextField(
                             value = password,
                             onValueChange = { password = it; error = null },
-                            label = { LocalizedText(message(R.string.msg_password)) }, modifier = Modifier.fillMaxWidth().testTag("live-password"),
-                            enabled = !busy && !biometricBusy, singleLine = true, shape = MaterialTheme.shapes.small, colors = credentialColors.copy(unfocusedLabelColor = if (password.isEmpty()) Forest else BrandOnSurface),
+                            label = { LocalizedText(message(R.string.msg_password), style = MaterialTheme.typography.bodySmall) }, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("live-password"),
+                            enabled = !busy && !biometricBusy, singleLine = true, shape = RoundedCornerShape(12.dp), colors = credentialColors,
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { passwordVisible = !passwordVisible }, enabled = !busy && !biometricBusy) {
@@ -1671,26 +1774,20 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { if (!busy) logIn() }),
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = BrandAccent, checkmarkColor = BrandSurface, uncheckedColor = BrandOnSurface, disabledUncheckedColor = BrandOnSurface.copy(alpha = .5f)), checked = rememberAccess, onCheckedChange = {
+                        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = Teal, checkmarkColor = MaterialTheme.colorScheme.onPrimary, uncheckedColor = Muted, disabledUncheckedColor = Muted.copy(alpha = .5f)), checked = rememberAccess, onCheckedChange = {
                                 rememberAccess = it
                             },
                                 enabled = !busy && !biometricBusy && savedLogin.available(), modifier = Modifier.testTag("live-remember-access"))
                             LocalizedText(message(R.string.msg_remember_user), style = MaterialTheme.typography.bodyMedium)
                         }
-                        LocalizedText(message(R.string.msg_encrypted_access_on_this_device_every_startup_requires_biometrics),
-                            style = MaterialTheme.typography.bodySmall, color = BrandOnSurface.copy(alpha = .85f))
-                        if (!savedLogin.available()) {
-                            LocalizedText(message(R.string.msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41),
-                                style = MaterialTheme.typography.bodySmall, color = BrandOnSurface.copy(alpha = .85f))
-                        }
                         Spacer(Modifier.height(20.dp))
                         Button(onClick = { logIn() }, enabled = !busy && !biometricBusy &&
                             username.isNotBlank() && password.isNotEmpty(),
-                            shape = MaterialTheme.shapes.small,
+                            shape = RoundedCornerShape(50),
                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = BrandAccent, contentColor = BrandSurface, disabledContainerColor = BrandAccent.copy(alpha = .45f), disabledContentColor = BrandSurface),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-login"), contentPadding = PaddingValues(18.dp)) {
-                            LocalizedText(message(R.string.msg_access_the_bank))
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("live-login"), contentPadding = PaddingValues(12.dp)) {
+                            LocalizedText(message(R.string.login_submit), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 18.sp))
                         }
                         if (savedAccess) {
                             TextButton(onClick = {
@@ -1707,15 +1804,39 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                                     savedAccess = savedLogin.hasSavedCredentials()
                                     error = message(R.string.msg_failed_to_delete_saved_access_try_again)
                                 }
-                            }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = BrandOnSurface), enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().testTag("live-forget-access")) {
+                            }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = Teal), enabled = !busy && !biometricBusy, modifier = Modifier.fillMaxWidth().testTag("live-forget-access")) {
                                 LocalizedText(message(R.string.msg_delete_saved_access))
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
-                        TextButton(onClick = { openOfficial(context, BANK_RECOVERY) }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = BrandOnSurface), modifier = Modifier.fillMaxWidth()) {
+                        Spacer(Modifier.height(12.dp))
+                        TextButton(onClick = { openOfficial(context, BANK_RECOVERY) }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = Teal), modifier = Modifier.fillMaxWidth()) {
                             LocalizedText(message(R.string.msg_recover_access_to_bsc_online))
                         }
+                        Spacer(Modifier.height(24.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                        Spacer(Modifier.height(8.dp))
+                        var securityDetails by remember { mutableStateOf(false) }
+                        val securityExpansion = localized(message(if (securityDetails) R.string.ux_expanded else R.string.ux_collapsed))
+                        TextButton(onClick = { securityDetails = !securityDetails },
+                            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = Teal),
+                            modifier = Modifier.fillMaxWidth().testTag("login-security-details").semantics { stateDescription = securityExpansion }) {
+                            LocalizedText(message(R.string.login_security_details), Modifier.weight(1f), color = Muted)
+                            LocalizedIcon(if (securityDetails) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = Muted)
+                        }
+                        if (securityDetails) {
+                        LocalizedText(message(R.string.msg_encrypted_access_on_this_device_every_startup_requires_biometrics),
+                            style = MaterialTheme.typography.bodyMedium, color = Muted)
+                        if (!savedLogin.available()) {
+                            LocalizedText(message(R.string.msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41),
+                                style = MaterialTheme.typography.bodyMedium, color = Muted)
+                        }
+                        }
+
+                                }
+                            }
+                        }
                     }
+                }
                 }
             }
         }
@@ -1782,7 +1903,7 @@ private fun bankAccountTitle(account: Account, products: List<LiveAccountProduct
 
 private fun maskAccount(number: String): String = "•••• ${number.takeLast(4)}"
 
-private fun liveMoney(minor: Long, currency: Currency): String {
+internal fun liveMoney(minor: Long, currency: Currency): String {
     val formatter = NumberFormat.getNumberInstance(DisplayLocale.current).apply {
         minimumFractionDigits = 2
         maximumFractionDigits = 2
@@ -1832,18 +1953,22 @@ private fun LiveBalanceCard(account: Account, hidden: Boolean = false, credit: B
 }
 
 @Composable
-private fun LiveTransactionRow(transaction: Transaction, currency: Currency, hidden: Boolean = false, onReceipt: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            LocalizedText(transaction.title, style = MaterialTheme.typography.titleMedium)
-            OutlinedButton(onClick = onReceipt, modifier = Modifier.testTag("history-receipt-${transaction.id}")) {
-                LocalizedText(message(R.string.history_receipt_view))
+internal fun LiveTransactionRow(transaction: Transaction, currency: Currency, hidden: Boolean = false, showReference: Boolean = true, onReceipt: () -> Unit) {
+    Surface(onClick = onReceipt, color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("history-receipt-${transaction.id}")) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            LocalizedIcon(if (transaction.amountMinor > 0) Icons.Default.SouthWest else Icons.Default.NorthEast,
+                message(R.string.history_receipt_view), Modifier.size(22.dp), tint = Teal)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                LocalizedText(transaction.title, style = MaterialTheme.typography.bodyLarge)
+                LocalizedText(transaction.detail.takeUnless { it == transaction.timestamp.toString() || runCatching { java.time.Instant.parse(it) }.isSuccess } ?: dateText(transaction.timestamp), style = MaterialTheme.typography.bodySmall, color = Muted)
+                if (showReference && transaction.reference.isNotBlank()) LocalizedText(message(R.string.msg_ref, transaction.reference),
+                    style = MaterialTheme.typography.labelSmall, color = Muted)
             }
-            LocalizedText(if (hidden) "••••••" else liveMoney(transaction.amountMinor, currency), style = MaterialTheme.typography.titleMedium,
+            LocalizedText(if (hidden) "••••••" else liveMoney(transaction.amountMinor, currency),
+                Modifier.weight(.75f), style = MaterialTheme.typography.titleSmall,
                 color = if (transaction.amountMinor > 0) Teal else Forest)
-            LocalizedText(transaction.detail, style = MaterialTheme.typography.bodySmall, color = Muted)
-            if (transaction.reference.isNotBlank()) LocalizedText(message(R.string.msg_ref, transaction.reference),
-                style = MaterialTheme.typography.labelSmall, color = Muted)
         }
     }
 }

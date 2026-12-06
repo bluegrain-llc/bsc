@@ -156,7 +156,7 @@ fun TokenBscHelpButton(enabled: Boolean = true, modifier: Modifier = Modifier, s
 
 /** Token settings are the only persistent active-token surface; no setup advertising after activation. */
 @Composable
-internal fun TokenBscSettings() {
+internal fun TokenBscSettings(showHelp: Boolean = true) {
     val presence = LocalTokenPresence.current
     val manage = LocalNativeTokenManageAction.current
     Column(Modifier.fillMaxWidth().testTag("token-settings"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,7 +176,7 @@ internal fun TokenBscSettings() {
                     TokenPresence.RECOVERY -> R.string.nt_state_uncertain
                     else -> R.string.nt_not_active
                 }), Modifier.testTag("token-settings-inactive"))
-                TokenBscHelpButton()
+                if (showHelp) TokenBscHelpButton()
             }
         }
     }

@@ -198,17 +198,27 @@ private fun DemoNavigation(vm: AppViewModel, rail: Boolean) {
 
 @Composable
 fun Page(title: CharSequence, subtitle: CharSequence? = null, onBack: (() -> Unit)? = null, modifier: Modifier = Modifier,
-    sectionTitle: CharSequence? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(modifier = modifier.fillMaxSize(), color = Ivory, contentColor = MaterialTheme.colorScheme.onBackground) {
+    sectionTitle: CharSequence? = null, footer: (@Composable () -> Unit)? = null,
+    titleStyle: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleLarge,
+    roundedSheet: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier = modifier.fillMaxSize(), color = if (roundedSheet) BrandSurface else Ivory, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
-        TaskHeader(sectionTitle ?: title, onBack)
+        TaskHeader(sectionTitle ?: title, onBack, showBrand = sectionTitle != null)
+        Surface(Modifier.weight(1f).fillMaxWidth(), color = Ivory,
+            shape = if (roundedSheet) RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp) else androidx.compose.ui.graphics.RectangleShape) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 720.dp).fillMaxSize().verticalScroll(rememberScrollState()).imePadding()
                 .padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (sectionTitle != null) LocalizedText(title, style = MaterialTheme.typography.titleLarge)
+                if (sectionTitle != null) LocalizedText(title, style = titleStyle)
                 if (subtitle != null) LocalizedText(subtitle, style = MaterialTheme.typography.bodySmall, color = Muted)
                 content()
                 Spacer(Modifier.height(8.dp))
+            }
+        }
+        }
+        if (footer != null) Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Box(Modifier.widthIn(max = 720.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)) { footer() }
             }
         }
     }

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Sealed candidate tag, matching current main
+        description: Immutable sealed candidate tag
         required: true
         type: string
       manifest_sha256:
@@ -11,7 +11,8 @@ on:
         required: true
         type: string
 permissions:
-  contents: read
+  # GitHub exposes private draft archives only to repository writers.
+  contents: write
 concurrency:
   group: signed-candidate-visuals
   cancel-in-progress: false
@@ -21,8 +22,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - name: Validate immutable candidate tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          # Compile the harness from the sealed APK source, including after workflow-only repairs.
+          ref: ${{ inputs.tag }}
           persist-credentials: false
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:

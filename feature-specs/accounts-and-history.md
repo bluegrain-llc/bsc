@@ -141,7 +141,8 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-receipt | [Print receipt](ui/glossary.md#a-print-receipt) | [hr-print](ui/layouts.md#hr-print) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); local action only; exports validate original [bank session](ui/glossary.md#c-session), cancellation preserves history and local failure cannot change bank status. | [accounts-receipt](#accounts-receipt) |
 | accounts-receipt | [Open document](ui/glossary.md#a-open-document) | [hr-open](ui/layouts.md#hr-open) | [Receipt PDF](ui/glossary.md#c-receipt-pdf); explicit export with read-only URI grant; original [bank session](ui/glossary.md#c-session) is validated before dispatch. External cancellation preserves the history and monetary outcome. | [accounts-receipt](#accounts-receipt) |
 | accounts-receipt | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard receipt and private history, reject pending exports; retain any money uncertainty marker. | [login-home](session-and-login.md#login-home) |
-| accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
+| accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from account details. | [accounts-detail](#accounts-detail) |
+| accounts-history | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from Home; retain selected account and return without another read. | [accounts-home](#accounts-home) |
 | accounts-detail | [Back](ui/glossary.md#a-back) | [details-back](ui/layouts.md#details-back) | [Bank account](ui/glossary.md#c-account) | [accounts-list](#accounts-list) |
 | accounts-list | [Back](ui/glossary.md#a-back) | [accounts-back](ui/layouts.md#accounts-back) | [Banking destinations](ui/glossary.md#c-navigation); retain selected Home account, no bank write. | [accounts-home](#accounts-home) |
 | accounts-history | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history](#accounts-history) |
@@ -203,7 +204,8 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-detail | [Copy sensitive value](ui/glossary.md#a-copy) | [details-copy](ui/layouts.md#details-copy) | [Account number](ui/glossary.md#c-number) | [accounts-detail](#accounts-detail) |
 | accounts-history | [Toggle choice](ui/glossary.md#a-toggle) | [history-reveal](ui/layouts.md#history-reveal) | [Account number](ui/glossary.md#c-number) | [accounts-history](#accounts-history) |
 | accounts-history | [Copy sensitive value](ui/glossary.md#a-copy) | [history-copy](ui/layouts.md#history-copy) | [Account number](ui/glossary.md#c-number) | [accounts-history](#accounts-history) |
-| accounts-history-pending | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Bank account](ui/glossary.md#c-account) | [accounts-detail](#accounts-detail) |
+| accounts-history-pending | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from account details. | [accounts-detail](#accounts-detail) |
+| accounts-history-pending | [Back](ui/glossary.md#a-back) | [history-back](ui/layouts.md#history-back) | [Invoking context](ui/glossary.md#c-return-context); opened from Home; retain selected account and return without another read. | [accounts-home](#accounts-home) |
 | accounts-history-pending | [Edit value](ui/glossary.md#a-edit) | [history-search](ui/layouts.md#history-search) | [Account activity](ui/glossary.md#c-history) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Edit value](ui/glossary.md#a-edit) | [history-direction](ui/layouts.md#history-direction) | [Account activity](ui/glossary.md#c-history) | [accounts-history-pending](#accounts-history-pending) |
 | accounts-history-pending | [Refresh](ui/glossary.md#a-refresh) | [history-refresh](ui/layouts.md#history-refresh) | [Account activity](ui/glossary.md#c-history); clear loaded rows/counts and reset paging, then reload the selected account activity; retain local search/direction. This does not reload the account catalogue or invalidate transfer contexts. | [accounts-history-pending](#accounts-history-pending) |
@@ -269,7 +271,7 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-services | [Open another journey](ui/glossary.md#a-other) | [services-service](ui/layouts.md#services-service) | [Journey boundary](ui/glossary.md#c-boundary); retain explicit review and authorization. | [accounts-payments](#accounts-payments) |
 | accounts-services | [Open another journey](ui/glossary.md#a-other) | [services-tax](ui/layouts.md#services-tax) | [Journey boundary](ui/glossary.md#c-boundary); retain explicit review and authorization. | [accounts-payments](#accounts-payments) |
 | accounts-services | [Open another journey](ui/glossary.md#a-other) | [services-card](ui/layouts.md#services-card) | [Journey boundary](ui/glossary.md#c-boundary); retain explicit review and authorization. | [accounts-payments](#accounts-payments) |
-| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-general-transfer](ui/layouts.md#accounts-general-transfer) | [Funding account](ui/glossary.md#c-source); general source selection at the transfer behavior boundary. | [accounts-other](#accounts-other) |
+| accounts-list | [Open another journey](ui/glossary.md#a-other) | [accounts-general-transfer](ui/layouts.md#accounts-general-transfer) | [Funding account](ui/glossary.md#c-source); general source selection at the transfer behavior boundary. | [accounts-payments](#accounts-payments) |
 | accounts-receipt | [Back](ui/glossary.md#a-back) | [hr-back](ui/layouts.md#hr-back) | [Invoking context](ui/glossary.md#c-return-context); opened directly from a Home recent row, without full history. | [accounts-home](#accounts-home) |
 | accounts-services | [Back](ui/glossary.md#a-back) | [services-back](ui/layouts.md#services-back) | [Banking destinations](ui/glossary.md#c-navigation); return Home without submitting. | [accounts-home](#accounts-home) |
 | accounts-more | [Back](ui/glossary.md#a-back) | [more-back](ui/layouts.md#more-back) | [Banking destinations](ui/glossary.md#c-navigation); return Home without submitting. | [accounts-home](#accounts-home) |
@@ -319,6 +321,7 @@ flowchart TD
     n7 -->|"Open document"| n7
     n7 -->|"Session ended"| x1
     n6 -->|"Back"| n5
+    n6 -->|"Back"| n0
     n5 -->|"Back"| n4
     n4 -->|"Back"| n0
     n6 -->|"Edit value"| n6
@@ -381,6 +384,7 @@ flowchart TD
     n6 -->|"Toggle choice"| n6
     n6 -->|"Copy sensitive value"| n6
     n17 -->|"Back"| n5
+    n17 -->|"Back"| n0
     n17 -->|"Edit value"| n17
     n17 -->|"Edit value"| n17
     n17 -->|"Refresh"| n17
@@ -446,7 +450,7 @@ flowchart TD
     n1 -->|"Open another journey"| n13
     n1 -->|"Open another journey"| n13
     n1 -->|"Open another journey"| n13
-    n4 -->|"Open another journey"| n10
+    n4 -->|"Open another journey"| n13
     n7 -->|"Back"| n0
     n1 -->|"Back"| n0
     n2 -->|"Back"| n0

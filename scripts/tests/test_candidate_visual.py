@@ -24,6 +24,13 @@ class CandidateVisualTest(unittest.TestCase):
         visual.guest_guard('emulator-5582', '1', rules, rules)
         visual.guest_guard('emulator-5582', '1', rules + ' --reject-with icmp-port-unreachable', rules + ' --reject-with icmp6-port-unreachable')
 
+    def test_reject_rule_after_an_accept_cannot_prove_isolation(self):
+        isolated = '-P OUTPUT ACCEPT\n-A OUTPUT ! -o lo -j REJECT'
+        ineffective = '-P OUTPUT ACCEPT\n-A OUTPUT -j ACCEPT\n-A OUTPUT ! -o lo -j REJECT'
+        for v4, v6 in [(ineffective, isolated), (isolated, ineffective)]:
+            with self.subTest(v4=v4, v6=v6), self.assertRaisesRegex(ValueError, 'isolation'):
+                visual.guest_guard('emulator-5582', '1', v4, v6)
+
     def test_capture_manifest_requires_all31_states(self):
         self.assertEqual(31, len(visual.expected_images(visual.read(visual.CASES))))
         with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, 'Incomplete'):

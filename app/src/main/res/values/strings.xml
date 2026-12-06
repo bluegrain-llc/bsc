@@ -1806,7 +1806,7 @@
     <string name="nt_translation_warning">Traducción automática de Google Translate como ayuda de lectura; puede contener errores y no es una versión aprobada por el banco. La aceptación corresponde al contrato original en español.</string>
     <!-- Context: Token BSC bank-contract viewer showing a machine translation. Display: accessibility description for the official Google Translate attribution badge. Source: ui/TokenContractContent.kt:67. Args: none. -->
     <string name="nt_translation_attribution">Traducción con Google Translate</string>
-    <!-- Context: Live statement PDF viewer, including protected documents. Display: action opening Android Create Document to save the original PDF to a user-chosen location. Source: ui/LiveStatementsScreen.kt:274. Args: none. -->
+    <!-- Context: Retained legacy document action label; unused in the current interface. Display: no current call site; shared document actions use document_* resources. Source: unused. Args: none. -->
     <string name="st_save">Guardar PDF</string>
     <!-- Context: Live individual or bulk statement saving. Display: progress heading while writing user-chosen PDF copies. Source: ui/LiveStatementsScreen.kt:100, ui/LiveStatementsScreen.kt:252, ui/LiveStatementsScreen.kt:90. Args: none. -->
     <string name="st_saving">Guardando estados de cuenta…</string>
@@ -1914,9 +1914,9 @@
     <string name="nt_proof_paused">Las consultas automáticas están en pausa. Pulsa Consultar verificación para volver a comprobar el estado. La activación aún no está confirmada.</string>
     <!-- Context: Resumed Token BSC proof without its temporary browser link. Display: Explains continuing an existing bank browser page or contacting the bank before repeating activation; no new enrollment is sent. Source: ui/NativeTokenScreen.kt:188. Args: none. -->
     <string name="nt_proof_link_unavailable">El enlace de verificación ya no está disponible aquí. Si dejaste abierta la página del banco en el navegador, continúa allí y vuelve a consultar el estado. Si no puedes continuar, contacta con el banco antes de repetir la activación.</string>
-    <!-- Context: Demo or live transaction receipt, including account/card history and unresolved bank evidence with a valid reference. Display: Button opens Android’s file picker to save the displayed PDF; cancellation writes nothing. Source: ui/ReceiptPdf.kt:222. Args: none. -->
+    <!-- Context: Retained legacy document action label; unused in the current interface. Display: no current call site; shared document actions use document_* resources. Source: unused. Args: none. -->
     <string name="receipt_pdf_save">Guardar PDF</string>
-    <!-- Context: Demo or live transaction receipt, including account/card history and unresolved bank evidence with a valid reference. Display: Button shares the displayed PDF attachment through Android with temporary read access. Source: ui/ReceiptPdf.kt:243. Args: none. -->
+    <!-- Context: Retained legacy document action label; unused in the current interface. Display: no current call site; shared document actions use document_* resources. Source: unused. Args: none. -->
     <string name="receipt_pdf_share">Compartir PDF</string>
     <!-- Context: Demo or live operation/history receipt after the selected document provider completes a PDF save. Display: Local success feedback; does not claim transaction settlement. Source: ui/ReceiptPdf.kt:261. Args: none. -->
     <string name="receipt_pdf_saved">Comprobante PDF guardado.</string>
@@ -1949,7 +1949,7 @@
     <string name="history_receipt_notice">Copia del movimiento registrado en el historial del banco. No es una certificación bancaria ni una confirmación de liquidación definitiva.</string>
     <!-- Context: Demo transaction receipt generated from fictional history. Display: Warning in preview, accessible text, saved/shared PDF and printout; no real money moved. Source: ui/TransactionReceipt.kt:31. Args: none. -->
     <string name="history_receipt_demo_notice">Comprobante ficticio. Ningún dinero real fue movido.</string>
-    <!-- Context: Demo or live transaction receipt, including completed operations, history and unresolved evidence. Display: Button opens Android print preview for the displayed PDF snapshot; no bank request. Source: ui/ReceiptPdf.kt:256. Args: none. -->
+    <!-- Context: Retained legacy document action label; unused in the current interface. Display: no current call site; shared document actions use document_* resources. Source: unused. Args: none. -->
     <string name="receipt_print">Imprimir</string>
     <!-- Context: Receipt print launch, layout or document write fails, including expired bank session. Display: Local error in receipt or Android print dialog; does not change transaction status. Source: ui/ReceiptPrinting.kt:78, ui/ReceiptPdf.kt:259. Args: none. -->
     <string name="receipt_print_failed">No se pudo imprimir el comprobante. Inténtalo de nuevo desde el comprobante.</string>

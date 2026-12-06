@@ -1330,7 +1330,7 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                     if (cardHistory?.transactions?.isEmpty() == true) item { LocalizedText(message(R.string.msg_there_are_no_movements_in_this_period)) }
                 } else {
                     item { LiveCardDetails(card, products, balancesHidden,
-                        onPay = { paymentMode = true; transferOpen = true },
+                        onPay = { transferKind = LiveTransferKind.CREDIT_CARD; paymentMode = true; transferOpen = true },
                         onHistory = {
                             val creditProducts = card.linkedProducts(products).filter { it.type == LiveProductType.CREDIT_CARD }
                             cardHistoryOpen = true; cardHistory = null; cardHistoryCurrency = null; cardHistoryAccount = null

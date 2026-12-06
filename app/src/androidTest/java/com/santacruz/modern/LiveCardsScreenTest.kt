@@ -96,6 +96,7 @@ class LiveCardsScreenTest {
                 }
                 path.endsWith("digitalWallet/getCardListNonUI") -> ok("""{"Code":"0000","Data":[{"cardId":"debit-1","cardHolderName":"ANA EJEMPLO","cardNumber":"4111111111111111","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****1111","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-2","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****5678","brandName":"Visa","status":"ACTIVA"},{"cardId":"debit-3","accountId":"deposit-id","plasticType":"DEBIT","maskedNumber":"****9012","brandName":"Visa","status":"BLOQUEADA"},{"cardId":"credit-plastic","accountId":"credit-id","plasticType":"CREDIT","maskedNumber":"****1122","brandName":"Visa","status":"ACTIVA"}]}""")
                 path.endsWith("summary/summary/account/detail/$creditNumber") -> ok("""{"Summary":{"currentBalance":1000,"availableBalance":9000,"minPayment":100,"paymentDate":"2026-11-01"}}""")
+                path.endsWith("getPayTaxInfo") -> ok("""{"Accounts":[],"Companies":[]}""")
                 path.endsWith("payee/getCreditCardPayees") -> ok("""{"Accounts":[{"number":"00123456","currency":"DOP","typeShortName":"SAVINGS","alias":"Origen ficticio"}],"Payees":[{"number":"another-card","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122"},{"number":"$creditNumber","currency":"DOP","typeShortName":"CREDIT_CARD","maskedNumber":"****1122","alias":"Tarjeta correcta"}]}""")
                 path.endsWith("payee/getCreditCardBalance") -> ok("""{"currency":"DOP","currentBalance":1000,"minPayment":100,"activateCurrentBalance":true,"activateMinPayment":true}""")
                 path.endsWith("account/getRecentTransactions") && failCardHistory -> BankHttpResponse(500,
@@ -293,9 +294,11 @@ class LiveCardsScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Consumo ficticio").fetchSemanticsNodes().isNotEmpty() }
         scroll(hasContentDescription("Ver comprobante"))
         compose.onNodeWithContentDescription("Ver comprobante").performClick()
-        compose.waitUntil(15_000) { compose.onAllNodesWithTag("receipt-preview").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("FAKE-CARD", substring = true)
-        compose.onNodeWithTag("receipt-preview").assertContentDescriptionContains("DOP", substring = true)
+        compose.waitUntil(15_000) { compose.onAllNodes(hasTestTag("receipt-print") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("receipt-preview").assertDoesNotExist()
+        compose.onNodeWithText("FAKE-CARD").assertExists()
+        compose.onNodeWithText("DOP", substring = true).assertExists()
+        for (action in listOf("share", "print", "save", "open")) compose.onNodeWithTag("receipt-$action").assertIsEnabled()
         assertEquals(1, bank.paths.count { it.endsWith("getRecentTransactions") })
         assertTrue(bank.quotes.isEmpty())
         back(); compose.onNodeWithText("Consumo ficticio").assertExists()
@@ -355,6 +358,13 @@ class LiveCardsScreenTest {
 
     @Test fun selectedCreditCardUsesExactPayeeAndRequiresFundingSelection() {
         val bank = FakeBank(numericPaymentProduct = true); launch(bank)
+        // A previous tax journey must not leak its category into selected-card Pay.
+        compose.onNodeWithTag("bank-tab-services").performClick()
+        scroll(hasTestTag("service-entry-tax")); compose.onNodeWithTag("service-entry-tax").performClick()
+        compose.waitUntil(10_000) { bank.paths.any { it.endsWith("getPayTaxInfo") } }
+        compose.onNodeWithTag("live-tax-company").assertExists()
+        back()
+        compose.onNodeWithTag("bank-tab-products").performClick()
         scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
         compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
         compose.waitUntil(10_000) { bank.paths.any { it.endsWith("getCreditCardPayees") } }

@@ -62,7 +62,9 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
     val service = remember(client, paymentMode, optionsCache) { LivePaymentService(client, PersistentSubmissionGuard(context.applicationContext), optionsCache) }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    var kind by remember(paymentMode, initialKind) { mutableStateOf(if (paymentMode && initialKind !in listOf(LiveTransferKind.CREDIT_CARD, LiveTransferKind.SERVICE, LiveTransferKind.TAX)) LiveTransferKind.CREDIT_CARD else initialKind) }
+    var kind by remember(paymentMode, initialKind, initialCard) { mutableStateOf(
+        if (paymentMode && (initialCard != null || initialKind !in listOf(LiveTransferKind.CREDIT_CARD, LiveTransferKind.SERVICE, LiveTransferKind.TAX)))
+            LiveTransferKind.CREDIT_CARD else initialKind) }
     var options by remember { mutableStateOf<LiveTransferOptions?>(null) }
     var contexts by remember { mutableStateOf<Map<LiveTransferKind, LiveTransferOptions>>(emptyMap()) }
     var contextFailures by remember { mutableStateOf<Map<LiveTransferKind, CharSequence>>(emptyMap()) }

@@ -34,7 +34,8 @@ def collect(folder, cases):
 def guest_guard(serial, emulator, ipv4, ipv6):
     if not re.fullmatch(r'emulator-\d+', serial) or emulator != '1':
         raise ValueError('Visual candidates require an explicitly targeted emulator')
-    if any(not any(re.fullmatch(r'-A OUTPUT ! -o lo -j REJECT(?: --reject-with [a-z0-9-]+)?', line) for line in rules.splitlines()) for rules in (ipv4, ipv6)):
+    if any(not re.fullmatch(r'-A OUTPUT ! -o lo -j REJECT(?: --reject-with [a-z0-9-]+)?',
+            next((line for line in rules.splitlines() if line.startswith('-A OUTPUT ')), '')) for rules in (ipv4, ipv6)):
         raise ValueError('IPv4 and IPv6 guest network isolation is required')
 
 

@@ -52,7 +52,7 @@ flowchart TD
 | <a id="app-terms-root"></a>app-terms-root | — | [App terms](glossary.md#p-terms) | [Page](glossary.md#w-page) | — | [App terms](glossary.md#p-terms) | always |
 | <a id="app-terms-back"></a>app-terms-back | app-terms-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); top-bar and system Back. | always |
 | <a id="app-terms-body"></a>app-terms-body | app-terms-root | [Independent-app consent](glossary.md#c-consent) | [Text](glossary.md#w-text) | — | [Independent-app consent](glossary.md#c-consent) | always |
-| <a id="app-terms-return"></a>app-terms-return | app-terms-root | [Independent-app consent](glossary.md#c-consent) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | Android system [Back](glossary.md#a-back); root Products has no toolbar arrow. | always |
+| <a id="app-terms-return"></a>app-terms-return | app-terms-root | [Independent-app consent](glossary.md#c-consent) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | Explicit return button for the [Independent-app consent](glossary.md#c-consent) screen. | always |
 
 <!-- ui-diagram:app-terms:start -->
 ```mermaid

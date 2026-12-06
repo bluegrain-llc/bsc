@@ -49,7 +49,8 @@ internal fun requireVisualCandidate() {
     check(expected.matches(Regex("[0-9a-f]{64}"))) { "Candidate hash is required" }
     check(shell("getprop ro.kernel.qemu") == "1") { "Visual candidates require an emulator" }
     for (binary in listOf("iptables", "ip6tables")) {
-        check(shell("su 0 $binary -S OUTPUT").lineSequence().any { it.matches(Regex("-A OUTPUT ! -o lo -j REJECT(?: --reject-with [a-z0-9-]+)?")) }) {
+        check(shell("su 0 $binary -S OUTPUT").lineSequence().firstOrNull { it.startsWith("-A OUTPUT ") }
+            ?.matches(Regex("-A OUTPUT ! -o lo -j REJECT(?: --reject-with [a-z0-9-]+)?")) == true) {
             "Guest network isolation is required"
         }
     }

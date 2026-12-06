@@ -451,3 +451,7 @@ Login uses a compact horizontal bank-building mark, top Cancel, tinted fields wi
 - **Don't** truncate financial totals or substitute generated accounts, history, identity or settlement claims for real product data.
 - **Don't** infer bank completion from green styling, a challenge response or a loading transition.
 - **Don't** treat concept approval, the archived web build state or development captures as native release acceptance.
+
+## Unified Home showcase
+
+The public site retains its classic six-phone hero and five journey links. Updated native Home and login images lead the hero. A mint section after the journey links explains the unified Home, expandable account details, account QR sharing and task-scoped scanning, with two keyboard-accessible screenshot dialogs. All copy is localized in seven languages with adjacent translator context. The six silent 1.12.22 videos remain explicitly labeled as earlier-interface walkthroughs, with their original posters and capture provenance. Current screenshot provenance is tracked per image separately from historical clip versions. Signed-release metadata changes only through the verified release importer.

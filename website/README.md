@@ -2,9 +2,11 @@
 
 Seven-language static app showcase at https://bsc.apps.bluegrain.org/.
 Spanish is the default; English, German, French, Russian, Ukrainian and Portuguese
-have direct URLs and matching privacy pages. Native fictional screenshots and a
-six short current previews lead through login, services and taxes, transfers,
-receipts and statements. Earlier narrated tours remain in a labeled archive.
+have direct URLs and matching privacy pages. Native fictional screenshots show unified Home, expandable account details and
+account QR sharing. Six short earlier-interface previews lead through login,
+services and taxes, transfers, receipts and statements. Their 1.12.22 capture
+version is labeled separately from current screenshots and signed downloads.
+Earlier narrated tours remain in a labeled archive.
 
 The Android and website source share https://github.com/bluegrain-llc/bsc. APKs and checksums
 are public versioned Release assets, excluded from website history. The live
@@ -73,12 +75,13 @@ not personal-session recordings or proof of live access. Advanced walkthroughs d
 not imply every feature is in the historical basic demo. Translation checks
 and visual review do not certify native-speaker or independent legal review.
 
-## Current short previews
+## Earlier short previews
 
 `src/redesign-media.json` identifies six fictional development captures and their
 APK hashes. They were recorded from uncommitted 1.12.22 debug development builds;
-they are not recordings of the signed 1.13.0 candidate. Keep that distinction when
-updating release metadata. `src/redesign-evidence/` preserves original event bytes
+they are not recordings of the signed 1.14.0 release. Keep that distinction when
+updating release metadata. Each refreshed screenshot carries its own capture
+version and source; earlier clips retain original preview images. `src/redesign-evidence/` preserves original event bytes
 and each export's source hashes, cuts and mapped inputs. Real screenshot origins
 and hashes are in `assets/plates/provenance.json` and `src/redesign-media.json`.
 

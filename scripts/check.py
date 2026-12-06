@@ -116,7 +116,12 @@ for lang,c in content.items():
    assert p.video==p.templates==p.previews==20 and p.tracks==140
    assert all(f'/narrated/{lang}/' in src for src in p.sources if '/redesign/' not in src),'Historical players must use their own narrated language'
    assert sum('/redesign/' in src for src in p.sources)==6
-   assert {'journeys','journey-login','journey-payments','journey-transfers','journey-receipts','journey-statements','journey-tax','journey-history'}<=set(p.ids)
+   assert {'journeys','unified-home','journey-login','journey-payments','journey-transfers','journey-receipts','journey-statements','journey-tax','journey-history'}<=set(p.ids)
+   for key in ('homeTitle','homeBody','qrBody','homeDetails','accountQr','homeEvidence','previewNote'):
+    assert E(ux[lang]['showcase'][key]) in s, (lang,key,'Home/QR and historical media context')
+   for name in ('home-expanded-phone','account-qr-phone'):
+    image=DOCS/'media/redesign'/f'{name}.png'
+    assert f'{name}.png?v={hashlib.sha256(image.read_bytes()).hexdigest()[:12]}' in s
    for id,frame in posters['frames'].items():
     assert f'media/{id}.jpg?v={frame["sha256"][:12]}' in s,(lang,id,'Preview URL must track image bytes')
    assert not any(urlsplit(ref).path.endswith('.apk') for ref in p.refs),'Landing pages must show release details before APK downloads'

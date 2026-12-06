@@ -9,7 +9,7 @@
       "sha256": "8cc89a659f8d0b786f97914a268cc391cf83b5dfbdf77a990c887b723a9d390f",
       "body": "loginBody",
       "evidence": "src/redesign-evidence/login.json",
-      "poster": "login-phone.png"
+      "poster": "login-preview.png"
     },
     "transfers": {
       "file": "transfers.mp4",
@@ -17,7 +17,7 @@
       "sha256": "6a136cbee181f049e86b97f5212ac238c4d404f1e55bf7b800337ec66c0beed2",
       "body": "transferBody",
       "evidence": "src/redesign-evidence/transfers.json",
-      "poster": "transfer-phone.png"
+      "poster": "transfer-preview.png"
     },
     "payments": {
       "file": "payments.mp4",
@@ -25,7 +25,7 @@
       "sha256": "2854d7b3e43ac3d243fa067255ae58b62475540bb340d9a81ce539fe014e7cbf",
       "body": "payBody",
       "evidence": "src/redesign-evidence/payments.json",
-      "poster": "payment-phone.png"
+      "poster": "payment-preview.png"
     },
     "tax": {
       "file": "tax.mp4",
@@ -41,7 +41,7 @@
       "sha256": "68927612c13f5b288d4276af6c519ea5dfe4f4443eddfd689d7e2541a95f684f",
       "body": "statementsBody",
       "evidence": "src/redesign-evidence/statements.json",
-      "poster": "statement-phone.png"
+      "poster": "statement-preview.png"
     },
     "history": {
       "file": "history.mp4",
@@ -49,64 +49,10 @@
       "sha256": "c91d7b2bac0598f055913fb9c9deb35ffe5a343af008a67124480f8c0ecbe0fa",
       "body": "historyBody",
       "evidence": "src/redesign-evidence/history.json",
-      "poster": "home-phone.png"
+      "poster": "home-preview.png"
     }
   },
   "screenshots": [
-    {
-      "file": "assets/plates/login-phone.png",
-      "source": "/tmp/bsc-classic-contrast-no/es-login-submit-1.0.png",
-      "sourceSha256": "52b6fe1103929313467455bb8dc272b52b9161b2d098a1c14ef1fefe721c8642",
-      "sha256": "09bf8b9f84e59219811dd89cc66abec8804a517462714a3e6a3b65f77c679944",
-      "fictional": true,
-      "type": "emulator screenshot",
-      "region": "login-phone"
-    },
-    {
-      "file": "assets/plates/home-phone.png",
-      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/login-01/captures/screen-009.png",
-      "sourceSha256": "fe91e1b69113631c1a595975b57a8335507e827e26639a0d30d3ab5a219f9348",
-      "sha256": "adb1eae96be9d338b9d5f77c2e0260e0a83c7f0217b44e50f9de53d31b4162d9",
-      "fictional": true,
-      "type": "emulator screenshot",
-      "region": "home-phone"
-    },
-    {
-      "file": "assets/plates/payment-phone.png",
-      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/payments-01/captures/screen-021.png",
-      "sourceSha256": "f31d44e0c2d63428f3f14cbd9184a309f827de516da9c5d62b9d376f7a21754d",
-      "sha256": "05d8e3d9b210fa86044f0b1a2a8b298636919e66e87463bdb1b1a6cd92e47264",
-      "fictional": true,
-      "type": "emulator screenshot",
-      "region": "payment-phone"
-    },
-    {
-      "file": "assets/plates/transfer-phone.png",
-      "source": "/tmp/bsc-classic-contrast-no/es-simplified-review-1.0.png",
-      "sourceSha256": "affbdcb9abce314cb5ad6b7ce2f3340ca6e866606f91ac0f47936e39e4d7da0a",
-      "sha256": "ebecdb5d245b76fb19ccda29a2772af995a7baf127fb55db740a584548915a7e",
-      "fictional": true,
-      "type": "emulator screenshot",
-      "region": "transfer-phone"
-    },
-    {
-      "file": "assets/plates/receipt-phone.png",
-      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/payments-01/captures/screen-035.png",
-      "sourceSha256": "09e692f509858b006c7c80bab97fbef6008a46aed6314f96da5775e3ab5dd4ca",
-      "sha256": "783b9fc8315cfd39ae8f40ebe6ac5f55176e7bc077478b042bcf245cb95a577a",
-      "fictional": true,
-      "type": "emulator screenshot",
-      "region": "receipt-phone"
-    },
-    {
-      "file": "assets/plates/statement-phone.png",
-      "source": "/tmp/bsc-classic-contrast-no/es-statements-save-preview-1.0.png",
-      "sourceSha256": "2eb60d26b1085bc2d1cd6635f14b6474627d7ef9ec1233c01dad8fa8ae75f0d5",
-      "sha256": "8a92bb9ee1ab0ac961884450c39bb030f4c0b5b162b42f5c6a51c38f9298d651",
-      "fictional": true,
-      "type": "emulator screenshot",
-      "region": "statement-phone"
-    },
     {
       "file": "docs/media/redesign/tax-phone.png",
       "source": "media-work/android-classic/payments-03/captures/screen-019.png",
@@ -115,6 +61,179 @@
       "fictional": true,
       "type": "emulator screenshot",
       "region": "tax-phone"
+    },
+    {
+      "file": "assets/plates/login-preview.png",
+      "source": "/tmp/bsc-classic-contrast-no/es-login-submit-1.0.png",
+      "sourceSha256": "52b6fe1103929313467455bb8dc272b52b9161b2d098a1c14ef1fefe721c8642",
+      "sha256": "09bf8b9f84e59219811dd89cc66abec8804a517462714a3e6a3b65f77c679944",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "login-preview"
+    },
+    {
+      "file": "assets/plates/home-preview.png",
+      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/login-01/captures/screen-009.png",
+      "sourceSha256": "fe91e1b69113631c1a595975b57a8335507e827e26639a0d30d3ab5a219f9348",
+      "sha256": "adb1eae96be9d338b9d5f77c2e0260e0a83c7f0217b44e50f9de53d31b4162d9",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "home-preview"
+    },
+    {
+      "file": "assets/plates/payment-preview.png",
+      "source": "/extra/dkropachev/bluegrain-llc/bsc/media-work/android-classic/payments-01/captures/screen-021.png",
+      "sourceSha256": "f31d44e0c2d63428f3f14cbd9184a309f827de516da9c5d62b9d376f7a21754d",
+      "sha256": "05d8e3d9b210fa86044f0b1a2a8b298636919e66e87463bdb1b1a6cd92e47264",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "payment-preview"
+    },
+    {
+      "file": "assets/plates/transfer-preview.png",
+      "source": "/tmp/bsc-classic-contrast-no/es-simplified-review-1.0.png",
+      "sourceSha256": "affbdcb9abce314cb5ad6b7ce2f3340ca6e866606f91ac0f47936e39e4d7da0a",
+      "sha256": "ebecdb5d245b76fb19ccda29a2772af995a7baf127fb55db740a584548915a7e",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "transfer-preview"
+    },
+    {
+      "file": "assets/plates/statement-preview.png",
+      "source": "/tmp/bsc-classic-contrast-no/es-statements-save-preview-1.0.png",
+      "sourceSha256": "2eb60d26b1085bc2d1cd6635f14b6474627d7ef9ec1233c01dad8fa8ae75f0d5",
+      "sha256": "8a92bb9ee1ab0ac961884450c39bb030f4c0b5b162b42f5c6a51c38f9298d651",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "statement-preview"
+    },
+    {
+      "file": "assets/plates/login-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/login-landing.png",
+      "sourceSha256": "58d2dd24bc7ced384f444ec7a3a447b1dd446d4575b4bff6882c0d613bda4fc4",
+      "sha256": "58d2dd24bc7ced384f444ec7a3a447b1dd446d4575b4bff6882c0d613bda4fc4",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "login-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/login-landing.png"
+    },
+    {
+      "file": "assets/plates/home-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/home.png",
+      "sourceSha256": "7823ded3b79ba717d04f1eb736c1e069ffc879942875d7890c0833620058d9f9",
+      "sha256": "7823ded3b79ba717d04f1eb736c1e069ffc879942875d7890c0833620058d9f9",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "home-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/home.png"
+    },
+    {
+      "file": "assets/plates/home-expanded-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/home-expanded.png",
+      "sourceSha256": "4da1236081f3ca26f4332ade7313cbfd844d8fd3ed9107761178ae8b117ef2ce",
+      "sha256": "4da1236081f3ca26f4332ade7313cbfd844d8fd3ed9107761178ae8b117ef2ce",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "home-expanded-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/home-expanded.png"
+    },
+    {
+      "file": "assets/plates/account-qr-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/account-qr.png",
+      "sourceSha256": "b28ac5bee1cbca6b0d5630a2ab80bb1c5c69a9eb8376d767bbb15a072ecaefee",
+      "sha256": "b28ac5bee1cbca6b0d5630a2ab80bb1c5c69a9eb8376d767bbb15a072ecaefee",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "account-qr-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/account-qr.png"
+    },
+    {
+      "file": "assets/plates/payment-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/payment-review.png",
+      "sourceSha256": "db36fccfd98717d1f8bf6c9fb88b8e72082ee9d402bc0ee2d5aa6fe1079f5bb9",
+      "sha256": "db36fccfd98717d1f8bf6c9fb88b8e72082ee9d402bc0ee2d5aa6fe1079f5bb9",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "payment-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/payment-review.png"
+    },
+    {
+      "file": "assets/plates/transfer-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/transfer-review.png",
+      "sourceSha256": "334f4519305a05d9c32c14598b144421c7972badfab15a738d175ae98856d15b",
+      "sha256": "334f4519305a05d9c32c14598b144421c7972badfab15a738d175ae98856d15b",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "transfer-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/transfer-review.png"
+    },
+    {
+      "file": "assets/plates/receipt-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/receipt.png",
+      "sourceSha256": "05eaa8313a9cb0614fc51c4ef62e43eea954f7acce7d44b7134fa05a723d48c3",
+      "sha256": "05eaa8313a9cb0614fc51c4ef62e43eea954f7acce7d44b7134fa05a723d48c3",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "receipt-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/receipt.png"
+    },
+    {
+      "file": "assets/plates/statement-phone.png",
+      "source": "Signed candidate visuals 47684339173 / classic-qa/phone-light/statements.png",
+      "sourceSha256": "0967b1b4d706bfcac09f13856bb2bc0ce2adc779d8feb7fbd4950ddf41dc64a2",
+      "sha256": "0967b1b4d706bfcac09f13856bb2bc0ce2adc779d8feb7fbd4950ddf41dc64a2",
+      "fictional": true,
+      "type": "emulator screenshot",
+      "region": "statement-phone",
+      "captureVersion": {
+        "versionCode": 54,
+        "versionName": "1.14.0"
+      },
+      "captureSource": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+      "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+      "releaseVisualCase": "phone-light/statements.png"
     }
   ]
 }

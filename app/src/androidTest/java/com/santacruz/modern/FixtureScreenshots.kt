@@ -48,7 +48,8 @@ internal fun captureFictionalLoginDialog(compose: ComposeTestRule, target: Seman
 }
 
 /** API-independent in-process capture of a secure test-owned modal and optional text crop. */
-internal fun captureFictionalModalWindow(compose: ComposeTestRule, target: SemanticsNodeInteraction? = null): Bitmap {
+internal fun captureFictionalModalWindow(compose: ComposeTestRule, target: SemanticsNodeInteraction? = null,
+    includeActivityBackdrop: Boolean = false): Bitmap {
     val shell = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("getprop ro.kernel.qemu")
     check(ParcelFileDescriptor.AutoCloseInputStream(shell).bufferedReader().use { it.readText().trim() } == "1")
     compose.waitForIdle()
@@ -57,7 +58,28 @@ internal fun captureFictionalModalWindow(compose: ComposeTestRule, target: Seman
         if (failure != null) throw failure
         check((root.layoutParams as WindowManager.LayoutParams).flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
         check(root.width > 0 && root.height > 0)
-        captured = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also { root.draw(Canvas(it)) }
+        val backdrop = if (includeActivityBackdrop) {
+            var context = root.context
+            while (context is android.content.ContextWrapper && context !is android.app.Activity && context.baseContext !== context) {
+                context = context.baseContext
+            }
+            val activity = checkNotNull(context as? android.app.Activity)
+            check(activity.packageName == InstrumentationRegistry.getInstrumentation().targetContext.packageName)
+            check(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+            activity.window.decorView.also {
+                check(it.width == root.width && it.height == root.height) { "Modal and Activity capture bounds differ" }
+                val activityOrigin = IntArray(2); val modalOrigin = IntArray(2)
+                it.getLocationOnScreen(activityOrigin); root.getLocationOnScreen(modalOrigin)
+                check(activityOrigin.contentEquals(modalOrigin)) { "Modal and Activity capture origins differ" }
+            }
+        } else null
+        captured = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888).also {
+            val canvas = Canvas(it)
+            // Draw the actual retained Activity before the translucent modal scrim.
+            // Both secure, test-owned views remain in-process; no synthetic backing.
+            backdrop?.draw(canvas)
+            root.draw(canvas)
+        }
     }
     val image = checkNotNull(captured)
     if (target == null) return image
@@ -81,14 +103,18 @@ internal fun captureClassicFixture(compose: ComposeTestRule, name: String, dialo
         // Include the complete drawable modal window; the
         // login content node excludes the system navigation area on API 35.
         // Draw in-process without disabling screenshot protection or using OS capture.
-        captureFictionalModalWindow(compose)
+        captureFictionalModalWindow(compose, includeActivityBackdrop = modalWindow)
     } else compose.onRoot().captureToImage().asAndroidBitmap()
     val readable = if (bitmap.config == Bitmap.Config.HARDWARE) bitmap.copy(Bitmap.Config.ARGB_8888, false)!! else bitmap
     val colors = mutableSetOf<Int>()
     // Sparse tablet landing screens need enough samples to include text edges;
     // keep the same color-variety requirement for blank/obscured image rejection.
     for (y in 0 until readable.height step maxOf(1, readable.height / 256))
-        for (x in 0 until readable.width step maxOf(1, readable.width / 256)) colors += readable.getPixel(x, y)
+        for (x in 0 until readable.width step maxOf(1, readable.width / 256)) {
+            val pixel = readable.getPixel(x, y)
+            check(android.graphics.Color.alpha(pixel) == 255) { "Incomplete fictional window composition" }
+            colors += pixel
+        }
     check(colors.size > 8) { "Blank or obscured fictional capture (${colors.size} sampled colors)" }
     val variant = InstrumentationRegistry.getArguments().getString("captureVariant", "phone-light")
     check(variant.matches(Regex("[a-z0-9-]+")))

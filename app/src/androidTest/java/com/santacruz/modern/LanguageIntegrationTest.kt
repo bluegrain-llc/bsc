@@ -416,6 +416,7 @@ class LanguageIntegrationTest {
             saveEvidence(java.io.File(folder, "$tag-qr-payment-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             for (fontScale in listOf(1f, 1.5f)) {
                 compose.runOnIdle { textScale = fontScale }
+                compose.onNodeWithTag("recipient-share-account-label").performScrollTo().assertTextEquals(account.name).assertIsDisplayed()
                 compose.onNodeWithTag("recipient-share-share").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 compose.onNodeWithContentDescription(displayContext.getString(R.string.document_download)).assertIsDisplayed().assertIsEnabled()
                 compose.onNodeWithContentDescription(displayContext.getString(R.string.document_print)).assertIsDisplayed().assertIsEnabled()

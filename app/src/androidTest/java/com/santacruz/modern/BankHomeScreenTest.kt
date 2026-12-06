@@ -220,6 +220,7 @@ class BankHomeScreenTest {
         captureClassicFixture(compose, "home-expanded")
         compose.onNodeWithTag("live-account-share-qr").performScrollTo().performClick()
         waitFor("recipient-share-qr")
+        compose.onNodeWithTag("recipient-share-account-label").assertTextEquals("Ahorro ficticio")
         compose.onNodeWithTag("recipient-share-payment-mode").assertDoesNotExist()
         listOf("share", "print", "save", "open").forEach {
             compose.onNodeWithTag("recipient-share-$it").performScrollTo().assertIsDisplayed().assertIsEnabled()

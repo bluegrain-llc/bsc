@@ -35,6 +35,13 @@ internal fun hideFixtureKeyboard(compose: androidx.compose.ui.test.junit4.Compos
     compose.waitForIdle()
 }
 
+/** Settle IME resizing before activating an optional-details disclosure. */
+internal fun toggleFixtureDetails(compose: androidx.compose.ui.test.junit4.ComposeContentTestRule, tag: String) {
+    hideFixtureKeyboard(compose)
+    compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().assertIsEnabled()
+        .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+}
+
 /** Open the public login entry before interacting with the credential modal. */
 internal fun openFixtureLogin(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
     compose.waitUntil(10_000) {

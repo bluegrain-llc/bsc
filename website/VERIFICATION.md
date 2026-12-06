@@ -326,3 +326,40 @@ Further tour compression was tested without replacing published media. H.264
 The existing small videos are retained to avoid another lossy encoding for that
 limited gain. The optimization reduces initial requests and transferred previews.
 These local website changes have not been deployed.
+
+# Unified Home and account sharing — signed 1.14.0 (54) captures
+
+Eight current website stills are unchanged captures of signed candidate
+`5ed5832fc219e7407f49ad50762f91ba0059e6c1`, APK SHA-256
+`e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6`.
+Official visual workflow 47684339173 produced all 43 required native states;
+independent native finish review approved the complete signed set. The embedded
+capture inventory and review in `src/home-release-evidence.json` bind source,
+APK and media hashes. All eight site images preserve the original capture pixels.
+The six 1.12.22 short recordings retain their original thumbnails and explicit
+earlier-interface labels. Current release links remain 1.13.1 until the separate
+signed publisher imports the promoted APK.
+
+The sealed candidate passed all 120 signed upgrade scenarios from 20 original
+baselines across API 26, 35 and 36, with pending and active token states. Every
+scenario preserved UID and saved state and passed seven rejection checks. An
+API 26 hosted ADB interruption required targeted retries; both exact signed
+positive upgrade paths also passed locally on separate fresh emulators. No
+checks were exempted and signed bytes were never rebuilt.
+
+Website build, static/media checks, all 402 Python tooling tests, and 21 Home/QR
+responsive and keyboard-dialog cases pass. The official first-viewport checks
+pass for the first visible phone and primary Explore action at 390 and 1440 px;
+the complete gallery intentionally scrolls horizontally on mobile. One detector
+pass reported no primary findings and 62 advisory differences between retained
+web styles and the native design sidecar. Independent website finish review
+inspected all 25 supplied captures and approved the extension with no material
+fixes. The incumbent world and design files are preserved; a historical seed
+lookup difference in this worktree is disclosed in the private review record.
+
+Final Chromium verification passed all 21 language/viewport combinations and
+140 localized players with native captions matching every rendered transcript
+cue. Checks covered intentional loading, keyboard playback, isolated players,
+speed controls, dialogs/focus, privacy, installation guides and versioned links.
+These fictional captures do not establish live-bank acceptance, physical-device
+visual quality, hardware gestures or native-speaker/legal certification.

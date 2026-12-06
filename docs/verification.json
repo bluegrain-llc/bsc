@@ -1032,5 +1032,31 @@
       "passed": true
     }
   },
-  "historicalEvidenceScope": "capture, captureTooling and android describe earlier native capture/release checks; no Android build, owner-account validation or production APK change was performed in the six website/media review passes."
+  "historicalEvidenceScope": "capture, captureTooling and android describe earlier native capture/release checks; no Android build, owner-account validation or production APK change was performed in the six website/media review passes.",
+  "unifiedHomeSignedCapture": {
+    "version": "1.14.0 (54)",
+    "sourceCommit": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+    "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+    "captureWorkflow": "https://github.com/bluegrain-llc/bsc/actions/runs/47684339173",
+    "nativeStates": 43,
+    "websiteImages": 8,
+    "unchangedOriginalPixels": true,
+    "nativeIndependentReview": "ship",
+    "signedUpgradeScenarios": 120,
+    "baselines": 20,
+    "siteContentLanguages": 7,
+    "mediaBoundary": "Current signed stills; six earlier-interface1.12.22videos keep original thumbnails and provenance",
+    "checks": {
+      "pythonTests": 402,
+      "staticAndMedia": "pass",
+      "responsiveHomeQrCases": 21,
+      "keyboardDialogs": "pass",
+      "backgroundMediaRequestsBeforePlay": 0,
+      "browserLanguageViewportCases": 21,
+      "browserLocalizedPlayers": 140,
+      "nativeCaptionsMatchTranscript": true,
+      "browserResult": "pass"
+    },
+    "publication": "Pending stable promotion; existing1.13.1download links retained until actual signed publisher import"
+  }
 }

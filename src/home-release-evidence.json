@@ -1,0 +1,755 @@
+{
+  "capture": {
+    "api": "35",
+    "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+    "caseManifestSha256": "89f9459c2b6e2e903df69f3ec0978e6f212c052d86f6378528f6d6d2310a07fc",
+    "certificates": [
+      "ee060319af55793ea750a3f9b0dc4f372a2ba072812d664416a704548f8f5ecd"
+    ],
+    "guestNetwork": "IPv4/IPv6 non-loopback OUTPUT REJECT verified before launch",
+    "harnessSha256": "830dc3c04ffb2a85c7233e28b018cd284898f14ccfe39d4d8eefc480aadd3f74",
+    "media": [
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/login-landing.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "58d2dd24bc7ced384f444ec7a3a447b1dd446d4575b4bff6882c0d613bda4fc4",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/home-expanded.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "4da1236081f3ca26f4332ade7313cbfd844d8fd3ed9107761178ae8b117ef2ce",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/account-qr.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "b28ac5bee1cbca6b0d5630a2ab80bb1c5c69a9eb8376d767bbb15a072ecaefee",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          820
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/login.png",
+        "pixels": [
+          780,
+          1640
+        ],
+        "sha256": "25a64a65efff83f9bc1c69efe4be678619121abb2cb99048186e62132e82a7a3",
+        "theme": "light",
+        "viewportDp": [
+          390,
+          844
+        ],
+        "viewportPixels": [
+          780,
+          1688
+        ],
+        "windowInsetsDp": [
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/home.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "7823ded3b79ba717d04f1eb736c1e069ffc879942875d7890c0833620058d9f9",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/payment-review.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "db36fccfd98717d1f8bf6c9fb88b8e72082ee9d402bc0ee2d5aa6fe1079f5bb9",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/transfer-review.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "334f4519305a05d9c32c14598b144421c7972badfab15a738d175ae98856d15b",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/receipt.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "05eaa8313a9cb0614fc51c4ef62e43eea954f7acce7d44b7134fa05a723d48c3",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-light/statements.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "0967b1b4d706bfcac09f13856bb2bc0ce2adc779d8feb7fbd4950ddf41dc64a2",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/login-landing.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "906029956733446189865bdb9c40aeec197fa505cddb80440428c8107f32122d",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/home-expanded.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "25ebe3fb96c8ced4022c2d7ffd64f5718101a9a13cf9e3f457fbceae120a8182",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/account-qr.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "fc102909657baf49f26c65a2d4313538c38c27a993450d8da39801554703d084",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          390,
+          820
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/login.png",
+        "pixels": [
+          780,
+          1640
+        ],
+        "sha256": "3bfc65e6e961e1df88477a2bb1be6bcd600fa0cfdcfb692d1f858fe0f345b6c1",
+        "theme": "dark",
+        "viewportDp": [
+          390,
+          844
+        ],
+        "viewportPixels": [
+          780,
+          1688
+        ],
+        "windowInsetsDp": [
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/home.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "c79a3e89e12ee6c0d5fceb955d47da6f62d9725656aef64606be3e5bf95e956a",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/payment-review.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "d39a169bb25f65e034875ff2a29458bf3ce40091610d6a10598f60ac34586188",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/transfer-review.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "6e0293e59bbcacf54ebb6f5c8fae31bd8a0f3d4baa1adf49e7ffc0dc32ca02a7",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/receipt.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "c7ecda5ae62b1587fb1323654ab39d3f660bbabcddae70739bad98db3ed84073",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          390,
+          844
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "phone-dark/statements.png",
+        "pixels": [
+          780,
+          1688
+        ],
+        "sha256": "df82b333856decf14410cc01d92bcf277ac89e27da285c7da0a89445ec43db95",
+        "theme": "dark"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/login-landing.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "fa4f3ae261c09bb40c708d8f61aaa53fa5bb4d533d6ca337c5e347793deca8ca",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/home-expanded.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "8b7676e075e4fed85ab88833966d0d23b927adabf8add5129345492e38d14572",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/account-qr.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "dab6e458cd1d470a0391f868b7379502b84092ebeda794c26a1752ede45c0af9",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          616
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/login.png",
+        "pixels": [
+          640,
+          1232
+        ],
+        "sha256": "6a36718f5fcff6bb762347822c8abd7f4a225c3335865d0675cc52243838ea67",
+        "theme": "light",
+        "viewportDp": [
+          320,
+          640
+        ],
+        "viewportPixels": [
+          640,
+          1280
+        ],
+        "windowInsetsDp": [
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/home.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "59646c554d0a61bf996cccf897cdbefb2cc04723c87b4a162545361dee45f195",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/payment-review.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "1be6c0544822ffd9edd4607f5000b6fab2de7509e24948d032bbc1f56dfa1bf5",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/transfer-review.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "5f3ec14e635c35b3a5731f2275d998545c0d61bb2253f6c09977ff86f179ce90",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/receipt.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "343b918fc9fe39cc9b0f817cf1a01303bf610e5f22e6ebb18bc38a12ca109d0f",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/statements.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "327cba3bf634b642415743c840e40b75078974a05a65848f91902b46f34b72fe",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          616
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/login-actions.png",
+        "pixels": [
+          640,
+          1232
+        ],
+        "sha256": "b1b4daa62a74437dc2636be52ca498ec5064ff35a23f73838de85366ca84a26b",
+        "theme": "light",
+        "viewportDp": [
+          320,
+          640
+        ],
+        "viewportPixels": [
+          640,
+          1280
+        ],
+        "windowInsetsDp": [
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/home-activity.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "3ebbbe403ffad23570ceedc4679a2d594e1716083a7bc765ff4aa17efd3afc1c",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/receipt-actions.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "32318de1c600e01146dc2fcfc2b6931095f03735e8c3a5c3798de42e2843f1aa",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/payment-review-total.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "7b994b932457b97409b435243514ba48a6b9c5c5b6d96bbae5d0528d9060e288",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/transfer-review-total.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "7fd284f17898b25a2307fcddc3a612568eef8386dcfdc987de929ecfe3009085",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/payment-review-amount.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "2baf418eea6418622243bf8ccf3f91ff3d91fa9042de3eb28492be5c8210ffbb",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          320,
+          640
+        ],
+        "fontScale": 1.5,
+        "language": "es-DO",
+        "path": "narrow-large/transfer-review-amount.png",
+        "pixels": [
+          640,
+          1280
+        ],
+        "sha256": "61008d35a16f7ae8237e89b17993d6c7753e0dc77beb75cba406c0348bb4d351",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/login-landing.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "1aeb2698563c11a531bf2d6e7f0f63532e2f41624ac31e1e269487e712a94b9c",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/home-expanded.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "4ec265fb7c63c62552820b64a21ba56c76d61e211715cfc249fefb2ed4a35274",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/account-qr.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "53dcea7affbf18a2848d5feb361a19a26540416d6f32a63b9cde711d7ad74d3f",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1256
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/login.png",
+        "pixels": [
+          1600,
+          2512
+        ],
+        "sha256": "9b26ed1837b500664dca3973000d4eccd37822d478b5796b0b150b8a54006736",
+        "theme": "light",
+        "viewportDp": [
+          800,
+          1280
+        ],
+        "viewportPixels": [
+          1600,
+          2560
+        ],
+        "windowInsetsDp": [
+          0,
+          0,
+          0,
+          24
+        ]
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/home.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "7f55a57ed7dbd065acc128f0671a7416cc31b257b0ecd0d51d447f763c3dc4d6",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/payment-review.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "60cc8066462b0f2d7bf4b4b9220cae9c29d043a0073162d7a3f4d3e04b023474",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/transfer-review.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "a00a29c259e3e06044d091e6b0d29732d5fe1e9612f0e716bbf6ecdd9fbf93c9",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/receipt.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "1ab79dbfb3d8a98b57ec9e59cca3073e5468c52c5c62e8c47da00303b4ad8072",
+        "theme": "light"
+      },
+      {
+        "dp": [
+          800,
+          1280
+        ],
+        "fontScale": 1.0,
+        "language": "es-DO",
+        "path": "tablet/statements.png",
+        "pixels": [
+          1600,
+          2560
+        ],
+        "sha256": "32db7152664bf7325f9a3b560962e40e4c033eeb116e768d1c76f8ccd9db683e",
+        "theme": "light"
+      }
+    ],
+    "package": "com.santacruz.modern",
+    "schema": 1,
+    "serial": "emulator-5582",
+    "sourceSha": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+    "status": "captured-awaiting-independent-review",
+    "version": {
+      "versionCode": 54,
+      "versionName": "1.14.0"
+    }
+  },
+  "workflowRunId": "47684339173",
+  "independentReview": {
+    "status": "pass",
+    "disposition": "ship",
+    "scope": "Full43-state exact signed-candidate native finish review",
+    "sourceSha": "5ed5832fc219e7407f49ad50762f91ba0059e6c1",
+    "candidateSha256": "e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6",
+    "captureEvidenceSha256": "10dd2ea449bdce91bde1d7a7759dfa58edf419b4156dd8d897c88e079f4f13dd",
+    "reviewReportSha256": "b83ea55757f667fe8b7d90b5320869dbd490ab0632d4c9b29163f68af9dcf32d",
+    "reviewer": "/root/signed_native_review",
+    "reviewedAt": "2026-12-06T18:28:38.018715+00:00",
+    "limitations": [
+      "Fictional API35 emulator evidence; no live-bank acceptance or physical-device visual certification",
+      "Static captures do not establish motion or hardware gesture quality"
+    ],
+    "report": "disposition: ship\n\nUnread: unrelated website sections and historical integration appendices of `.impeccable/design-full.md`, and source outside the sampled native UI and relevant tests. No required capture or current native direction input was missing.\n\n## persistence\n\nPass at the full signed-candidate finish-review scope: Santa Cruz Modern 1.14.0 (54), source `5ed5832fc219e7407f49ad50762f91ba0059e6c1`, candidate SHA256 `e82c24dbcdca7ee0853478e89063a0e249f20502e662c1b00d8e34dd256735e6`, sealed archive manifest SHA256 `2c1ae6d0be9b3625e39d21b0125e45f440d4ef868152b48e17be7e2c86337c11`. Current checkout HEAD matches the supplied source. This is a fresh review of signed evidence, not a development-preflight verdict.\n\n`PRODUCT.md`, `DESIGN.md`, the retained full design record and the native surface contract exist. Current DESIGN and the appended surface decisions describe the shipped unified Home, expandable details, task-scoped scanner, account-only QR sheet, three live destinations, tablet rail, softer light palette and separate dark scheme. The existing design files were preserved for this ordinary code-led native extension; no new comp-reproduction state, raster plate or pixel-diff gate is owed. The historical full record still contains obsolete four-destination/Home-Products descriptions alongside its current unified-Home clauses; this is pre-existing documentation drift, not a contradiction in the current concise design contract or native implementation. The retained seed reference is valid: `concept-seed --check-seed seed:f5b2dac20b052979` returned SEED KNOWN.\n\nEvidence check passed. I opened all 16 named comparison sheets, covering every one of the 43 required originals: login landing/manual/actions; Home collapsed/expanded/activity; account QR; transfer/payment review and narrow amount/total scroll positions; receipt/actions; statement PDF. Independently checked all 43 original file hashes and dimensions against `visual-evidence.json`. The sheets show their named content without malformed, blank, black or missing backing. Required coverage is phone 390×844 dp light/dark, narrow 320×640 dp at 150% text, and tablet 800×1280 dp. Manual-login captures retain their recorded native 24 dp shorter window; they are valid captures, not padded device frames. Tablet QR visibly overlays the actual retained Home beneath the modal scrim.\n\nThe packet identifies successful official capture workflow 47684339173 against the unchanged sealed APK, with a separate guarded distribution-certificate-matched harness. Exact-main checks and 120 successful signed upgrade reports are supplied release evidence, not checks rerun by this review. This review establishes visual finish across the captured emulator scope and source consistency for the named interactions. It does not establish live-bank acceptance, physical-device visual certification, hardware performance or motion/gesture quality.\n\n## fidelity\n\nFaithful. The browser Home/share/login images are critique references for this code-led native extension, not pixel or generated-asset obligations. Their salient composition is retained: forest bank identity and context; selected-account surface with prominent currency/value; disclosure immediately beneath the balance; four grouped task shortcuts; readable recent activity; three destinations; and a focused account-sharing sheet with one white QR card and four equal document actions. The later corrected QR icon and factual-data boundary in the HTML/README supersede the older image's sharing glyph and invented holder/type labels.\n\n- **THESIS:** The forest account/activity composition survives the consolidation. Home contains account reading and account tools; no redundant Products destination remains in `BankDestination`. Login has one bank-building identity, and the configured signed-out root omits the toolbar Back arrow. Manual entry retains Cancel.\n- **OWN-WORLD / TYPE:** Bundled Murecho's rounded, substantial lettering, role-based hierarchy and tabular financial presentation remain coherent across the inspected surfaces. Bold balance, quoted amount and total lead their respective facts; secondary labels remain quieter. Enlarged text wraps and scrolls without shrinking away the task or truncating the captured monetary values.\n- **OWN-WORLD / MATERIAL:** Native tonal surfaces, Material icons, fields, buttons, modal sheet, compact navigation bar and expanded rail carry the work. No imitation physical material, decorative glass, gradient lettering, glyph substitute or ornamental raster is required or present. The QR/PDF retain crisp black-on-white document material, including in dark mode.\n- **OWN-WORLD / GROUND:** Pixel samples from the signed originals match the committed schemes exactly: light Home canvas `#F2F5F1`, light forest `#174C3B`, dark canvas `#0D1813`, dark forest `#063C2D`. This follows the later palette authority rather than the superseded pure-white values. Paired dark foregrounds and tonal controls remain readable.\n- **STORY:** `BankHome.kt` opens the complete catalogue from the account selector, expands reveal/copy/QR below the balance, and includes every actual linked-card entry. `LiveBankScreen.kt` keeps the same remembered Home/list state and opens account-only sharing as a modal over it. Selected-account Transfer/Pay entry passes the selected funding context. Account sharing has no scanner or bank-write handler.\n- **STORY / task continuation:** `LiveTransferScreen.kt` and `LiveBeneficiariesScreen.kt` keep scanning within the invoking composable and return to its draft. Transfer resolves an existing bank-offered recipient or enters explicit beneficiary registration; it does not quote or submit automatically. Add-beneficiary fills the existing form without invoking validation or Save. The sampled `TransferBeneficiaryRoundTripTest` cases explicitly cover retained source/amount/memo, cancellation, and absence of quotes, validation and writes on scanner continuation. These are reviewed source/test contracts, not newly executed live-bank tests.\n- **FIRST VIEWPORT:** Phone Home reads account, currency, available balance, tools, actions and activity in that order. Reviews retain source/destination, quote, tax, commission, total debit and explicit send consequence. At narrow 150% text, two-column shortcuts and stacked financial rows are appropriate accessibility reflow; the supplementary scroll positions establish reachable activity, full amounts/totals, login recovery/security and receipt actions. Tablet uses the native rail and bounded task content rather than an enlarged phone bottom bar.\n- **FORM / truth:** No new banking identity, holder, account type, cross-currency aggregate or settlement assertion is invented. The live QR card uses the available exact `Account.name`, full account number and currency. The missing verified holder/type remain the documented factual boundary. `RecipientCodes.kt` shares `cardLines()` and the same readable-card renderer across Share, Print, Download and Open; Open and Share use a read-granted PNG URI, while account-only mode omits holder editing and payment-request controls. The sampled `RecipientShareScreenTest` checks the same readable PNG, exact account/currency, no payment payload and inclusion of the bank-authored name. The captured fixture data is explicitly fictional, and the receipt qualifies a recorded movement rather than promising final settlement.\n\nNative floor passed in the inspected captures: coherent icon family, purposeful hierarchy and grouping, no prohibited eyebrows/side stripes/hard-shadow decoration, no visible clipping in the required reachable states, and appropriate light/dark surfaces. Source confirms 48 dp reveal/copy/QR controls and native Material navigation. The approved icon-only document row remains supported by accessible names rather than adding visual labels that would contradict its contract.\n\n## ceiling\n\nReached for the reviewed native Operate visual scope. The signature is the forest account/task frame with quiet pale financial surfaces; additional ornament, texture, depth or image assets would compete with factual banking hierarchy. Android size adaptation, task context, monetary emphasis and repeated document actions are resolved at the supplied quality bar. Motion, physical gestures, refresh-rate behavior and assistive-technology runtime performance cannot be judged from static emulator captures; no failure is inferred from that evidence limit.\n\n## material_fixes\n\nNone.\n\n## keep\n\nKeep the incumbent forest balance/activity composition, exact account/currency context, factual account label boundary, explicit operation protections, task-scoped scanner continuation, readable account-only QR card and consistent Share / Print / Download / Open actions.\n"
+  }
+}

@@ -17,11 +17,21 @@ def digest(path):
 assert set(MANIFEST['clips']) == {'login','transfers','payments','tax','statements','history'}
 assert MANIFEST['captureVersion'] == '1.12.22 development debug builds'
 catalogue = load_catalog(ROOT / 'src/ux-copy.json')['languages']
+signed_visuals = ROOT / 'src/home-release-evidence.json'
 for shot in MANIFEST['screenshots']:
     assert shot['fictional'] and shot['type'] == 'emulator screenshot'
     path = ROOT / shot['file']
     assert digest(path) == shot['sha256'], (path, 'Screenshot provenance changed')
     assert digest(DOCS / path.name) == shot['sha256']
+    if 'releaseVisualCase' in shot:
+        evidence = json.loads(signed_visuals.read_text())
+        assert evidence['independentReview']['status'] == 'pass'
+        capture = evidence['capture']
+        assert shot['captureSource'] == capture['sourceSha']
+        assert shot['candidateSha256'] == capture['candidateSha256']
+        assert shot['captureVersion'] == capture['version']
+        original = next(item for item in capture['media'] if item['path'] == shot['releaseVisualCase'])
+        assert original['sha256'] == shot['sha256'], 'Website screenshot differs from signed-candidate capture'
 for clip, info in MANIFEST['clips'].items():
     evidence = json.loads((ROOT / info['evidence']).read_text())
     export = evidence['export']

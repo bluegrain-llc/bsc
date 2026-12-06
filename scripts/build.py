@@ -88,16 +88,21 @@ def showcase(lang,prefix):
     for name,chapter in shots:
         title=s['receiptTitle'] if chapter=='receipts' else UX[lang]['chapters'][chapter]['title']
         file=name+'-phone.png';url=prefix+'media/redesign/'+file+'?v='+redesign_digest(DOCS/'media/redesign'/file)[:12]
-        phones.append(f'<button type="button" class="showcase-phone phone-{name}" data-enlarge="{url}" aria-label="{E(title)} · {E(c["screenshotsLabel"])}"><img width="1080" height="2400" src="{url}" alt="{E(title)}"></button>')
+        phones.append(f'<button type="button" class="showcase-phone phone-{name}" data-enlarge="{url}" aria-label="{E(title)} · {E(c["screenshotsLabel"])}"><img width="780" height="1688" src="{url}" alt="{E(title)}"></button>')
     cards=[]
     for name,chapter,body in [('login','login','loginBody'),('payments','payments','payBody'),('transfers','transfers','transferBody'),('receipts','receipts','receiptBody'),('statements','statements','statementsBody')]:
         title=s['receiptTitle'] if chapter=='receipts' else s[{'login':'loginTitle','payments':'paymentsTitle','transfers':'transferTitle','statements':'statementsTitle'}[chapter]]
         cards.append(f'<a class="journey-card journey-{name}" href="#journey-{chapter}"><span class="journey-icon">{icon(name)}</span><h3>{E(title)}</h3><p>{E(s[name+"Card"])}</p>{icon("arrow")}</a>')
     receipt_url=prefix+'media/redesign/receipt-phone.png?v='+redesign_digest(DOCS/'media/redesign/receipt-phone.png')[:12]
+    home_images=[]
+    for name,title in [('home-expanded',s['homeDetails']),('account-qr',s['accountQr'])]:
+        file=name+'-phone.png';url=prefix+'media/redesign/'+file+'?v='+redesign_digest(DOCS/'media/redesign'/file)[:12]
+        home_images.append(f'<figure><button type="button" class="home-shot" data-enlarge="{url}" aria-label="{E(title)} · {E(c["screenshotsLabel"])}"><img loading="lazy" width="780" height="1688" src="{url}" alt="{E(title)}"></button><figcaption>{E(title)}</figcaption></figure>')
     return f'''<section class="classic-hero"><div class="wrap hero"><div class="hero-copy"><h1>{E(s['lead'])}<span>{E(s['accent'])}</span></h1><p class="lead">{E(s['intro'])}</p><div class="actions"><a class="button" href="#journeys">{icon('play')}{E(s['explore'])}</a><a class="button secondary" href="{prefix}{lang}/download/">{icon('download')}{E(s['download'])}</a></div><p class="demo-badge">{E(s['badge'])}</p></div><div class="phone-fan"><div class="green-sweep" aria-hidden="true"></div><div class="blue-sweep" aria-hidden="true"></div>{''.join(phones)}</div></div></section>
 <section class="wrap journey-index" id="journeys"><h2>{E(s['journeysTitle'])}</h2><p>{E(s['journeysIntro'])}</p><div class="journey-grid">{''.join(cards)}</div></section>
+<section class="home-spotlight" id="unified-home"><div class="wrap home-layout"><div class="home-copy"><h2>{E(s['homeTitle'])}</h2><p>{E(s['homeBody'])}</p><p>{E(s['qrBody'])}</p><p class="home-evidence">{E(s['homeEvidence'])}</p></div><div class="home-screens">{''.join(home_images)}</div></div></section>
 <section class="wrap section current-showcase"><div class="section-heading"><h2>{E(s['previewTitle'])}</h2><p>{E(s['previewNote'])}</p></div><div class="quick-grid">{''.join(quick_video(id,lang,prefix,c) for id in REDESIGN['clips'])}</div></section>
-<section class="receipt-spotlight" id="journey-receipts"><div class="wrap receipt-layout"><div><h2>{E(s['receiptTitle'])}</h2><p>{E(s['receiptBody'])}</p><a class="text-link" href="#journey-transfers">{E(UX[lang]['proofLabel'])} {icon('arrow')}</a></div><button type="button" class="receipt-shot" data-enlarge="{receipt_url}" aria-label="{E(s['receiptTitle'])} · {E(c['screenshotsLabel'])}"><img loading="lazy" width="1080" height="2400" src="{receipt_url}" alt="{E(s['receiptTitle'])}"></button></div></section>
+<section class="receipt-spotlight" id="journey-receipts"><div class="wrap receipt-layout"><div><h2>{E(s['receiptTitle'])}</h2><p>{E(s['receiptBody'])}</p><a class="text-link" href="#journey-transfers">{E(UX[lang]['proofLabel'])} {icon('arrow')}</a></div><button type="button" class="receipt-shot" data-enlarge="{receipt_url}" aria-label="{E(s['receiptTitle'])} · {E(c['screenshotsLabel'])}"><img loading="lazy" width="780" height="1688" src="{receipt_url}" alt="{E(s['receiptTitle'])}"></button></div></section>
 <section class="wrap archive-heading"><h2>{E(s['archiveTitle'])}</h2><p>{E(s['archiveNote'])}</p><a class="text-link" data-play-overview href="#overview">{E(UX[lang]['watchLabel'])}</a></section>'''
 
 

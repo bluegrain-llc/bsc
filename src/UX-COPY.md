@@ -147,3 +147,5 @@ Final tour cues after the two SMS sequences describe only the visible seven-seco
 interaction: language choice, registration re-entry, privacy, search, PDF paging,
 receipt, recipient review, masked copy, active token, QR review and SMS settings.
 Broader chapter features belong in the chapter introductions and full videos.
+
+The `showcase.home*`, `showcase.accountQr` and `showcase.qrBody` fields describe the unified Home screenshot section. Scanning starts inside Transfer or Add beneficiary; account QR sharing only exposes account identity and never sends money or saves recipients. `previewTitle` and `previewNote` identify the six retained videos as earlier 1.12.22 development captures. Updated screenshot provenance is independent of those clip versions.

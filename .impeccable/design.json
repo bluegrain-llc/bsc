@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T05:07:43.335270+00:00",
+  "generatedAt": "2026-12-06T11:12:17.152389+00:00",
   "title": "Design System: Santa Cruz Modern",
   "extensions": {
     "colorMeta": {
@@ -8,14 +8,14 @@
         "role": "primary",
         "displayName": "Primary",
         "tonalRamp": [
-          "oklch(15% 0.0412 155.65)",
-          "oklch(27% 0.0706 155.65)",
-          "oklch(39% 0.1000 155.65)",
-          "oklch(51% 0.1176 155.65)",
-          "oklch(63% 0.1176 155.65)",
-          "oklch(75% 0.1000 155.65)",
-          "oklch(87% 0.0647 155.65)",
-          "oklch(95% 0.0235 155.65)"
+          "oklch(15% 0.0292 161.28)",
+          "oklch(27% 0.0501 161.28)",
+          "oklch(39% 0.0710 161.28)",
+          "oklch(51% 0.0835 161.28)",
+          "oklch(63% 0.0835 161.28)",
+          "oklch(75% 0.0710 161.28)",
+          "oklch(87% 0.0459 161.28)",
+          "oklch(95% 0.0167 161.28)"
         ]
       },
       "on-primary": {
@@ -36,28 +36,28 @@
         "role": "primary",
         "displayName": "Primary Container",
         "tonalRamp": [
-          "oklch(15% 0.0173 154.29)",
-          "oklch(27% 0.0296 154.29)",
-          "oklch(39% 0.0419 154.29)",
-          "oklch(51% 0.0493 154.29)",
-          "oklch(63% 0.0493 154.29)",
-          "oklch(75% 0.0419 154.29)",
-          "oklch(87% 0.0271 154.29)",
-          "oklch(95% 0.0099 154.29)"
+          "oklch(15% 0.0097 150.41)",
+          "oklch(27% 0.0166 150.41)",
+          "oklch(39% 0.0235 150.41)",
+          "oklch(51% 0.0276 150.41)",
+          "oklch(63% 0.0276 150.41)",
+          "oklch(75% 0.0235 150.41)",
+          "oklch(87% 0.0152 150.41)",
+          "oklch(95% 0.0055 150.41)"
         ]
       },
       "on-primary-container": {
         "role": "primary",
         "displayName": "On Primary Container",
         "tonalRamp": [
-          "oklch(15% 0.0216 164.37)",
-          "oklch(27% 0.0371 164.37)",
-          "oklch(39% 0.0526 164.37)",
-          "oklch(51% 0.0618 164.37)",
-          "oklch(63% 0.0618 164.37)",
-          "oklch(75% 0.0526 164.37)",
-          "oklch(87% 0.0340 164.37)",
-          "oklch(95% 0.0124 164.37)"
+          "oklch(15% 0.0206 157.37)",
+          "oklch(27% 0.0352 157.37)",
+          "oklch(39% 0.0499 157.37)",
+          "oklch(51% 0.0587 157.37)",
+          "oklch(63% 0.0587 157.37)",
+          "oklch(75% 0.0499 157.37)",
+          "oklch(87% 0.0323 157.37)",
+          "oklch(95% 0.0117 157.37)"
         ]
       },
       "secondary": {
@@ -174,184 +174,184 @@
       },
       "background": {
         "role": "neutral",
-        "displayName": "White Canvas",
+        "displayName": "Background",
         "tonalRamp": [
-          "oklch(15% 0 0)",
-          "oklch(27% 0 0)",
-          "oklch(39% 0 0)",
-          "oklch(51% 0 0)",
-          "oklch(63% 0 0)",
-          "oklch(75% 0 0)",
-          "oklch(87% 0 0)",
-          "oklch(95% 0 0)"
+          "oklch(15% 0.0022 137.77)",
+          "oklch(27% 0.0037 137.77)",
+          "oklch(39% 0.0052 137.77)",
+          "oklch(51% 0.0062 137.77)",
+          "oklch(63% 0.0062 137.77)",
+          "oklch(75% 0.0052 137.77)",
+          "oklch(87% 0.0034 137.77)",
+          "oklch(95% 0.0012 137.77)"
         ]
       },
       "on-background": {
         "role": "neutral",
         "displayName": "On Background",
         "tonalRamp": [
-          "oklch(15% 0.0143 168.80)",
-          "oklch(27% 0.0245 168.80)",
-          "oklch(39% 0.0347 168.80)",
-          "oklch(51% 0.0408 168.80)",
-          "oklch(63% 0.0408 168.80)",
-          "oklch(75% 0.0347 168.80)",
-          "oklch(87% 0.0224 168.80)",
-          "oklch(95% 0.0082 168.80)"
+          "oklch(15% 0.0122 163.08)",
+          "oklch(27% 0.0210 163.08)",
+          "oklch(39% 0.0297 163.08)",
+          "oklch(51% 0.0350 163.08)",
+          "oklch(63% 0.0350 163.08)",
+          "oklch(75% 0.0297 163.08)",
+          "oklch(87% 0.0192 163.08)",
+          "oklch(95% 0.0070 163.08)"
         ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
         "tonalRamp": [
-          "oklch(15% 0.0000 89.88)",
-          "oklch(27% 0.0000 89.88)",
-          "oklch(39% 0.0000 89.88)",
-          "oklch(51% 0.0000 89.88)",
-          "oklch(63% 0.0000 89.88)",
-          "oklch(75% 0.0000 89.88)",
-          "oklch(87% 0.0000 89.88)",
-          "oklch(95% 0.0000 89.88)"
+          "oklch(15% 0.0016 134.85)",
+          "oklch(27% 0.0027 134.85)",
+          "oklch(39% 0.0038 134.85)",
+          "oklch(51% 0.0045 134.85)",
+          "oklch(63% 0.0045 134.85)",
+          "oklch(75% 0.0038 134.85)",
+          "oklch(87% 0.0025 134.85)",
+          "oklch(95% 0.0009 134.85)"
         ]
       },
       "on-surface": {
         "role": "neutral",
         "displayName": "On Surface",
         "tonalRamp": [
-          "oklch(15% 0.0143 168.80)",
-          "oklch(27% 0.0245 168.80)",
-          "oklch(39% 0.0347 168.80)",
-          "oklch(51% 0.0408 168.80)",
-          "oklch(63% 0.0408 168.80)",
-          "oklch(75% 0.0347 168.80)",
-          "oklch(87% 0.0224 168.80)",
-          "oklch(95% 0.0082 168.80)"
+          "oklch(15% 0.0122 163.08)",
+          "oklch(27% 0.0210 163.08)",
+          "oklch(39% 0.0297 163.08)",
+          "oklch(51% 0.0350 163.08)",
+          "oklch(63% 0.0350 163.08)",
+          "oklch(75% 0.0297 163.08)",
+          "oklch(87% 0.0192 163.08)",
+          "oklch(95% 0.0070 163.08)"
         ]
       },
       "surface-variant": {
         "role": "neutral",
         "displayName": "Surface Variant",
         "tonalRamp": [
-          "oklch(15% 0.0026 164.94)",
-          "oklch(27% 0.0045 164.94)",
-          "oklch(39% 0.0064 164.94)",
-          "oklch(51% 0.0075 164.94)",
-          "oklch(63% 0.0075 164.94)",
-          "oklch(75% 0.0064 164.94)",
-          "oklch(87% 0.0041 164.94)",
-          "oklch(95% 0.0015 164.94)"
+          "oklch(15% 0.0039 141.26)",
+          "oklch(27% 0.0068 141.26)",
+          "oklch(39% 0.0096 141.26)",
+          "oklch(51% 0.0113 141.26)",
+          "oklch(63% 0.0113 141.26)",
+          "oklch(75% 0.0096 141.26)",
+          "oklch(87% 0.0062 141.26)",
+          "oklch(95% 0.0023 141.26)"
         ]
       },
       "on-surface-variant": {
         "role": "neutral",
         "displayName": "On Surface Variant",
         "tonalRamp": [
-          "oklch(15% 0.0098 166.10)",
-          "oklch(27% 0.0169 166.10)",
-          "oklch(39% 0.0239 166.10)",
-          "oklch(51% 0.0281 166.10)",
-          "oklch(63% 0.0281 166.10)",
-          "oklch(75% 0.0239 166.10)",
-          "oklch(87% 0.0155 166.10)",
-          "oklch(95% 0.0056 166.10)"
+          "oklch(15% 0.0104 153.85)",
+          "oklch(27% 0.0179 153.85)",
+          "oklch(39% 0.0253 153.85)",
+          "oklch(51% 0.0298 153.85)",
+          "oklch(63% 0.0298 153.85)",
+          "oklch(75% 0.0253 153.85)",
+          "oklch(87% 0.0164 153.85)",
+          "oklch(95% 0.0060 153.85)"
         ]
       },
       "surface-container-lowest": {
         "role": "neutral",
         "displayName": "Surface Container Lowest",
         "tonalRamp": [
-          "oklch(15% 0.0000 89.88)",
-          "oklch(27% 0.0000 89.88)",
-          "oklch(39% 0.0000 89.88)",
-          "oklch(51% 0.0000 89.88)",
-          "oklch(63% 0.0000 89.88)",
-          "oklch(75% 0.0000 89.88)",
-          "oklch(87% 0.0000 89.88)",
-          "oklch(95% 0.0000 89.88)"
+          "oklch(15% 0.0016 134.85)",
+          "oklch(27% 0.0027 134.85)",
+          "oklch(39% 0.0038 134.85)",
+          "oklch(51% 0.0045 134.85)",
+          "oklch(63% 0.0045 134.85)",
+          "oklch(75% 0.0038 134.85)",
+          "oklch(87% 0.0025 134.85)",
+          "oklch(95% 0.0009 134.85)"
         ]
       },
       "surface-container-low": {
         "role": "neutral",
         "displayName": "Surface Container Low",
         "tonalRamp": [
-          "oklch(15% 0.0009 165.08)",
-          "oklch(27% 0.0015 165.08)",
-          "oklch(39% 0.0021 165.08)",
-          "oklch(51% 0.0025 165.08)",
-          "oklch(63% 0.0025 165.08)",
-          "oklch(75% 0.0021 165.08)",
-          "oklch(87% 0.0014 165.08)",
-          "oklch(95% 0.0005 165.08)"
+          "oklch(15% 0.0024 124.45)",
+          "oklch(27% 0.0041 124.45)",
+          "oklch(39% 0.0059 124.45)",
+          "oklch(51% 0.0069 124.45)",
+          "oklch(63% 0.0069 124.45)",
+          "oklch(75% 0.0059 124.45)",
+          "oklch(87% 0.0038 124.45)",
+          "oklch(95% 0.0014 124.45)"
         ]
       },
       "surface-container": {
         "role": "neutral",
         "displayName": "Surface Container",
         "tonalRamp": [
-          "oklch(15% 0.0029 157.09)",
-          "oklch(27% 0.0050 157.09)",
-          "oklch(39% 0.0070 157.09)",
-          "oklch(51% 0.0083 157.09)",
-          "oklch(63% 0.0083 157.09)",
-          "oklch(75% 0.0070 157.09)",
-          "oklch(87% 0.0045 157.09)",
-          "oklch(95% 0.0017 157.09)"
+          "oklch(15% 0.0042 133.38)",
+          "oklch(27% 0.0071 133.38)",
+          "oklch(39% 0.0101 133.38)",
+          "oklch(51% 0.0119 133.38)",
+          "oklch(63% 0.0119 133.38)",
+          "oklch(75% 0.0101 133.38)",
+          "oklch(87% 0.0065 133.38)",
+          "oklch(95% 0.0024 133.38)"
         ]
       },
       "surface-container-high": {
         "role": "neutral",
         "displayName": "Surface Container High",
         "tonalRamp": [
-          "oklch(15% 0.0038 158.84)",
-          "oklch(27% 0.0065 158.84)",
-          "oklch(39% 0.0092 158.84)",
-          "oklch(51% 0.0108 158.84)",
-          "oklch(63% 0.0108 158.84)",
-          "oklch(75% 0.0092 158.84)",
-          "oklch(87% 0.0059 158.84)",
-          "oklch(95% 0.0022 158.84)"
+          "oklch(15% 0.0053 136.08)",
+          "oklch(27% 0.0091 136.08)",
+          "oklch(39% 0.0130 136.08)",
+          "oklch(51% 0.0152 136.08)",
+          "oklch(63% 0.0152 136.08)",
+          "oklch(75% 0.0130 136.08)",
+          "oklch(87% 0.0084 136.08)",
+          "oklch(95% 0.0030 136.08)"
         ]
       },
       "surface-container-highest": {
         "role": "neutral",
         "displayName": "Surface Container Highest",
         "tonalRamp": [
-          "oklch(15% 0.0047 159.90)",
-          "oklch(27% 0.0080 159.90)",
-          "oklch(39% 0.0113 159.90)",
-          "oklch(51% 0.0133 159.90)",
-          "oklch(63% 0.0133 159.90)",
-          "oklch(75% 0.0113 159.90)",
-          "oklch(87% 0.0073 159.90)",
-          "oklch(95% 0.0027 159.90)"
+          "oklch(15% 0.0069 135.83)",
+          "oklch(27% 0.0119 135.83)",
+          "oklch(39% 0.0169 135.83)",
+          "oklch(51% 0.0198 135.83)",
+          "oklch(63% 0.0198 135.83)",
+          "oklch(75% 0.0169 135.83)",
+          "oklch(87% 0.0109 135.83)",
+          "oklch(95% 0.0040 135.83)"
         ]
       },
       "outline": {
         "role": "neutral",
         "displayName": "Outline",
         "tonalRamp": [
-          "oklch(15% 0.0105 160.36)",
-          "oklch(27% 0.0180 160.36)",
-          "oklch(39% 0.0256 160.36)",
-          "oklch(51% 0.0301 160.36)",
-          "oklch(63% 0.0301 160.36)",
-          "oklch(75% 0.0256 160.36)",
-          "oklch(87% 0.0165 160.36)",
-          "oklch(95% 0.0060 160.36)"
+          "oklch(15% 0.0107 150.12)",
+          "oklch(27% 0.0183 150.12)",
+          "oklch(39% 0.0260 150.12)",
+          "oklch(51% 0.0306 150.12)",
+          "oklch(63% 0.0306 150.12)",
+          "oklch(75% 0.0260 150.12)",
+          "oklch(87% 0.0168 150.12)",
+          "oklch(95% 0.0061 150.12)"
         ]
       },
       "outline-variant": {
         "role": "neutral",
         "displayName": "Outline Variant",
         "tonalRamp": [
-          "oklch(15% 0.0059 156.88)",
-          "oklch(27% 0.0101 156.88)",
-          "oklch(39% 0.0142 156.88)",
-          "oklch(51% 0.0168 156.88)",
-          "oklch(63% 0.0168 156.88)",
-          "oklch(75% 0.0142 156.88)",
-          "oklch(87% 0.0092 156.88)",
-          "oklch(95% 0.0034 156.88)"
+          "oklch(15% 0.0054 145.45)",
+          "oklch(27% 0.0093 145.45)",
+          "oklch(39% 0.0131 145.45)",
+          "oklch(51% 0.0154 145.45)",
+          "oklch(63% 0.0154 145.45)",
+          "oklch(75% 0.0131 145.45)",
+          "oklch(87% 0.0085 145.45)",
+          "oklch(95% 0.0031 145.45)"
         ]
       },
       "error": {
@@ -820,28 +820,28 @@
         "role": "primary",
         "displayName": "Brand Surface",
         "tonalRamp": [
-          "oklch(15% 0.0210 168.90)",
-          "oklch(27% 0.0360 168.90)",
-          "oklch(39% 0.0510 168.90)",
-          "oklch(51% 0.0600 168.90)",
-          "oklch(63% 0.0600 168.90)",
-          "oklch(75% 0.0510 168.90)",
-          "oklch(87% 0.0330 168.90)",
-          "oklch(95% 0.0120 168.90)"
+          "oklch(15% 0.0221 168.23)",
+          "oklch(27% 0.0379 168.23)",
+          "oklch(39% 0.0537 168.23)",
+          "oklch(51% 0.0632 168.23)",
+          "oklch(63% 0.0632 168.23)",
+          "oklch(75% 0.0537 168.23)",
+          "oklch(87% 0.0347 168.23)",
+          "oklch(95% 0.0126 168.23)"
         ]
       },
       "brand-accent": {
         "role": "primary",
         "displayName": "Brand Accent",
         "tonalRamp": [
-          "oklch(15% 0.0630 148.07)",
-          "oklch(27% 0.1080 148.07)",
-          "oklch(39% 0.1530 148.07)",
-          "oklch(51% 0.1800 148.07)",
-          "oklch(63% 0.1800 148.07)",
-          "oklch(75% 0.1530 148.07)",
-          "oklch(87% 0.0990 148.07)",
-          "oklch(95% 0.0360 148.07)"
+          "oklch(15% 0.0278 150.22)",
+          "oklch(27% 0.0477 150.22)",
+          "oklch(39% 0.0675 150.22)",
+          "oklch(51% 0.0794 150.22)",
+          "oklch(63% 0.0794 150.22)",
+          "oklch(75% 0.0675 150.22)",
+          "oklch(87% 0.0437 150.22)",
+          "oklch(95% 0.0159 150.22)"
         ]
       },
       "brand-on-surface": {
@@ -1025,6 +1025,48 @@
           "oklch(87% 0.0041 164.94)",
           "oklch(95% 0.0015 164.94)"
         ]
+      },
+      "dark-brand-surface": {
+        "role": "primary",
+        "displayName": "Dark Brand Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0210 168.90)",
+          "oklch(27% 0.0360 168.90)",
+          "oklch(39% 0.0510 168.90)",
+          "oklch(51% 0.0600 168.90)",
+          "oklch(63% 0.0600 168.90)",
+          "oklch(75% 0.0510 168.90)",
+          "oklch(87% 0.0330 168.90)",
+          "oklch(95% 0.0120 168.90)"
+        ]
+      },
+      "dark-brand-accent": {
+        "role": "primary",
+        "displayName": "Dark Brand Accent",
+        "tonalRamp": [
+          "oklch(15% 0.0653 148.07)",
+          "oklch(27% 0.1120 148.07)",
+          "oklch(39% 0.1586 148.07)",
+          "oklch(51% 0.1866 148.07)",
+          "oklch(63% 0.1866 148.07)",
+          "oklch(75% 0.1586 148.07)",
+          "oklch(87% 0.1026 148.07)",
+          "oklch(95% 0.0373 148.07)"
+        ]
+      },
+      "dark-brand-on-surface": {
+        "role": "primary",
+        "displayName": "Dark Brand On Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0000 89.88)",
+          "oklch(27% 0.0000 89.88)",
+          "oklch(39% 0.0000 89.88)",
+          "oklch(51% 0.0000 89.88)",
+          "oklch(63% 0.0000 89.88)",
+          "oklch(75% 0.0000 89.88)",
+          "oklch(87% 0.0000 89.88)",
+          "oklch(95% 0.0000 89.88)"
+        ]
       }
     },
     "typographyMeta": {
@@ -1178,7 +1220,7 @@
       "refersTo": "button-primary",
       "description": "Illustrative light-theme Material filled capsule; native states remain authoritative.",
       "html": "<button class=\"ds-primary\">Continuar</button>",
-      "css": ".ds-primary{background:#087443;color:#fff;border:0;border-radius:999px;padding:10px 24px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-primary:hover{background:#1c8055}.ds-primary:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-primary:active{background:#2c8b62}.ds-primary:disabled{background:#d6e2da;color:#50645b;cursor:default}"
+      "css": ".ds-primary{background:#2e7052;color:#fff;border:0;border-radius:999px;padding:10px 24px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-primary:hover{background:#1c8055}.ds-primary:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-primary:active{background:#2c8b62}.ds-primary:disabled{background:#dce5dc;color:#586a5d;cursor:default}"
     },
     {
       "name": "Large Task Button",
@@ -1186,7 +1228,7 @@
       "refersTo": "button-large",
       "description": "Shared LargeButton silhouette; 1px illustrates 1dp and does not model font scaling.",
       "html": "<button class=\"ds-large\">Revisar transferencia</button>",
-      "css": ".ds-large{background:#087443;color:#fff;border:0;border-radius:14px;min-height:56px;width:100%;padding:16px 20px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-large:hover{background:#1c8055}.ds-large:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-large:active{background:#2c8b62}.ds-large:disabled{background:#d6e2da;color:#50645b;cursor:default}"
+      "css": ".ds-large{background:#2e7052;color:#fff;border:0;border-radius:14px;min-height:56px;width:100%;padding:16px 20px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-large:hover{background:#1c8055}.ds-large:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-large:active{background:#2c8b62}.ds-large:disabled{background:#dce5dc;color:#586a5d;cursor:default}"
     },
     {
       "name": "Outlined Button",
@@ -1194,7 +1236,7 @@
       "refersTo": "button-outlined",
       "description": "Illustrative native outlined action.",
       "html": "<button class=\"ds-outlined\">Ver movimientos</button>",
-      "css": ".ds-outlined{background:transparent;color:#087443;border:1px solid #778c80;border-radius:999px;padding:10px 24px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-outlined:hover{background:#08744314}.ds-outlined:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-outlined:active{background:#0874431f}"
+      "css": ".ds-outlined{background:transparent;color:#2e7052;border:1px solid #788a7b;border-radius:999px;padding:10px 24px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-outlined:hover{background:#2e705214}.ds-outlined:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-outlined:active{background:#2e70521f}"
     },
     {
       "name": "Text Button",
@@ -1202,7 +1244,7 @@
       "refersTo": "button-text",
       "description": "Illustrative supporting Material text action.",
       "html": "<button class=\"ds-text\">Volver</button>",
-      "css": ".ds-text{background:transparent;color:#087443;border:0;border-radius:999px;padding:10px 12px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-text:hover{background:#08744314}.ds-text:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-text:active{background:#0874431f}"
+      "css": ".ds-text{background:transparent;color:#2e7052;border:0;border-radius:999px;padding:10px 12px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer;}.ds-text:hover{background:#2e705214}.ds-text:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-text:active{background:#2e70521f}"
     },
     {
       "name": "Outlined Field",
@@ -1210,7 +1252,7 @@
       "refersTo": "input-outlined",
       "description": "Native labeled-field appearance translated for the panel; no banking action.",
       "html": "<label class=\"ds-field\"><span>Usuario</span><input value=\"fictional-user\" autocomplete=\"off\" /></label>",
-      "css": ".ds-field{display:block;position:relative;border:1px solid #778c80;border-radius:16px;padding:16px;color:#102e24;font:400 16px/24px Murecho,\"Noto Sans\",sans-serif}.ds-field span{position:absolute;top:-10px;left:12px;background:#fff;padding:0 4px;color:#50645b;font:400 12px/18px Murecho,\"Noto Sans\",sans-serif}.ds-field input{font:400 16px/24px Murecho,\"Noto Sans\",sans-serif;color:#102e24;background:transparent;border:0;width:100%}.ds-field:hover{border-color:#102e24}.ds-field:focus-within{border:2px solid #087443;padding:15px}.ds-field:focus-within span{color:#087443}.ds-field input:focus-visible{outline:0}"
+      "css": ".ds-field{display:block;position:relative;border:1px solid #788a7b;border-radius:16px;padding:16px;color:#263d32;font:400 16px/24px Murecho,\"Noto Sans\",sans-serif}.ds-field span{position:absolute;top:-10px;left:12px;background:#fafcf9;padding:0 4px;color:#586a5d;font:400 12px/18px Murecho,\"Noto Sans\",sans-serif}.ds-field input{font:400 16px/24px Murecho,\"Noto Sans\",sans-serif;color:#263d32;background:transparent;border:0;width:100%}.ds-field:hover{border-color:#263d32}.ds-field:focus-within{border:2px solid #2e7052;padding:15px}.ds-field:focus-within span{color:#2e7052}.ds-field input:focus-visible{outline:0}"
     },
     {
       "name": "Selected Filter Chip",
@@ -1218,15 +1260,15 @@
       "refersTo": "chip-selected",
       "description": "Illustrative selected currency filter; this sample never converts money.",
       "html": "<button class=\"ds-chip\" aria-pressed=\"true\">DOP</button>",
-      "css": ".ds-chip{background:#e4f1ec;color:#123d30;border:0;border-radius:10px;padding:6px 16px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-chip:hover{background:#d5e4dd}.ds-chip:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-chip:active{background:#c7d9cf}"
+      "css": ".ds-chip{background:#e4f1ec;color:#123d30;border:0;border-radius:10px;padding:6px 16px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-chip:hover{background:#d5e4dd}.ds-chip:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-chip:active{background:#c7d9cf}"
     },
     {
       "name": "Account Card",
       "kind": "card",
       "refersTo": "account-card",
       "description": "Illustrative selected Home account summary; fictional data, native dp/sp and font scaling remain authoritative.",
-      "html": "<article class=\"ds-account\" tabindex=\"0\"><h3>Cuenta de ejemplo</h3><p class=\"ds-account-number\">•••• 3456</p><p class=\"ds-account-money\">RD$ 1.000,01</p><p>Disponible · DOP</p></article>",
-      "css": ".ds-account{background:#fff;color:#102e24;border-radius:14px;min-height:159px;padding:20px;font:400 14px/21px Murecho,\"Noto Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-account h3{margin:0;font:600 20px/27px Murecho,\"Noto Sans\",sans-serif}.ds-account p{margin:8px 0 0;color:#50645b}.ds-account .ds-account-number{font:400 12px/18px Murecho,\"Noto Sans\",sans-serif}.ds-account .ds-account-money{margin-top:8px;font:700 30px/38px Murecho,\"Noto Sans\",sans-serif;color:#102e24}.ds-account:hover{background:#f9fbfa}.ds-account:focus-visible{outline:2px solid #087443;outline-offset:3px}"
+      "html": "<article class=\"ds-account\" tabindex=\"0\"><h3>Cuenta de ejemplo</h3><p class=\"ds-account-number\">\u2022\u2022\u2022\u2022 3456</p><p class=\"ds-account-money\">RD$ 1.000,01</p><p>Disponible \u00b7 DOP</p></article>",
+      "css": ".ds-account{background:#fafcf9;color:#263d32;border-radius:14px;min-height:159px;padding:20px;font:400 14px/21px Murecho,\"Noto Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-account h3{margin:0;font:600 20px/27px Murecho,\"Noto Sans\",sans-serif}.ds-account p{margin:8px 0 0;color:#586a5d}.ds-account .ds-account-number{font:400 12px/18px Murecho,\"Noto Sans\",sans-serif}.ds-account .ds-account-money{margin-top:8px;font:700 30px/38px Murecho,\"Noto Sans\",sans-serif;color:#263d32}.ds-account:hover{background:#f6f8f3}.ds-account:focus-visible{outline:2px solid #2e7052;outline-offset:3px}"
     },
     {
       "name": "Financial Total",
@@ -1234,7 +1276,7 @@
       "refersTo": "money-summary",
       "description": "Complete label/value total using fictional money; never a confirmation of bank completion.",
       "html": "<section class=\"ds-total\"><span>Total a debitar</span><strong>RD$ 1.000,01</strong></section>",
-      "css": ".ds-total{background:#d5f8df;color:#073b29;border-radius:14px;padding:12px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-total strong{display:block;margin-top:4px;font:600 20px/27px Murecho,\"Noto Sans\",sans-serif;overflow-wrap:anywhere}"
+      "css": ".ds-total{background:#ddefe0;color:#264d37;border-radius:14px;padding:12px;font:600 14px/20px Murecho,\"Noto Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-total strong{display:block;margin-top:4px;font:600 20px/27px Murecho,\"Noto Sans\",sans-serif;overflow-wrap:anywhere}"
     },
     {
       "name": "Compact Task Header",
@@ -1242,15 +1284,15 @@
       "refersTo": "context-header",
       "description": "TaskHeader analogue with accessible icon Back action, minimum-height forest chrome and title-large default; native call-site title overrides and inset owners remain authoritative.",
       "html": "<header class=\"ds-context\"><button aria-label=\"Volver\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.42-1.41L7.83 13H20z\"/></svg></button><h2>Transferir</h2></header>",
-      "css": ".ds-context{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 8px;background:#063c2d;color:#fff}.ds-context h2{margin:0;padding:0 8px;font:600 20px/27px Murecho,\"Noto Sans\",sans-serif}.ds-context button{display:flex;align-items:center;gap:4px;background:transparent;border:0;color:#fff;min-width:48px;min-height:48px;padding:10px 8px;font:600 12px/18px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-context button:hover{background:#ffffff14}.ds-context button:focus-visible{outline:2px solid #70f58b;outline-offset:2px}.ds-context button:active{background:#ffffff1f}"
+      "css": ".ds-context{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 8px;background:#174c3b;color:#fff}.ds-context h2{margin:0;padding:0 8px;font:600 20px/27px Murecho,\"Noto Sans\",sans-serif}.ds-context button{display:flex;align-items:center;gap:4px;background:transparent;border:0;color:#fff;min-width:48px;min-height:48px;padding:10px 8px;font:600 12px/18px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-context button:hover{background:#ffffff14}.ds-context button:focus-visible{outline:2px solid #a4d8ae;outline-offset:2px}.ds-context button:active{background:#ffffff1f}"
     },
     {
       "name": "Selected Navigation",
       "kind": "nav",
       "refersTo": "navigation-selected",
       "description": "Selected live destination analogue; Home, Products, Services and More adapt to bottom bar/rail. Labels ellipsize visually on one line while Android semantics retain full localized text and user scaling.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Navegación de ejemplo\"><button aria-current=\"page\"><span class=\"ds-nav-indicator\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z\"/></svg></span><span>Inicio</span></button></nav>",
-      "css": ".ds-nav{background:#fff;padding:12px}.ds-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:#102e24;font:500 11px/16px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-nav-indicator{display:flex;justify-content:center;align-items:center;background:#d5f8df;color:#073b29;border-radius:999px;width:64px;height:32px}.ds-nav button:hover .ds-nav-indicator{background:#bfe9cb}.ds-nav button:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-nav button:active .ds-nav-indicator{background:#a9d9b6} .ds-nav button>span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navegaci\u00f3n de ejemplo\"><button aria-current=\"page\"><span class=\"ds-nav-indicator\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z\"/></svg></span><span>Inicio</span></button></nav>",
+      "css": ".ds-nav{background:#fafcf9;padding:12px}.ds-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:#263d32;font:500 11px/16px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-nav-indicator{display:flex;justify-content:center;align-items:center;background:#ddefe0;color:#264d37;border-radius:999px;width:64px;height:32px}.ds-nav button:hover .ds-nav-indicator{background:#bfe9cb}.ds-nav button:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-nav button:active .ds-nav-indicator{background:#a9d9b6} .ds-nav button>span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
     },
     {
       "name": "Credential Field",
@@ -1258,7 +1300,7 @@
       "refersTo": "input-credential",
       "description": "Tinted filled credential field with a small internal label and no indicator line. Light-theme browser analogue; Android uses paired system-dark roles, dp/sp, native focus and user font scaling.",
       "html": "<label class=\"ds-credential-field\"><span>Usuario</span><input value=\"fictional-user\" autocomplete=\"off\" /></label>",
-      "css": ".ds-credential-field{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:0 16px;background:#eef4f0;color:#102e24;border-radius:12px;font-family:Murecho,\"Noto Sans\",sans-serif}.ds-credential-field span{color:#50645b;font-size:12px;line-height:18px}.ds-credential-field input{width:100%;padding:0;background:transparent;color:#102e24;border:0;font:400 16px/24px Murecho,\"Noto Sans\",sans-serif;caret-color:#087443}.ds-credential-field input:focus-visible{outline:0}.ds-credential-field:focus-within{outline:2px solid #087443;outline-offset:2px}.ds-credential-field:hover{background:#e8f0eb}"
+      "css": ".ds-credential-field{display:flex;flex-direction:column;justify-content:center;min-height:64px;padding:0 16px;background:#ebf0e8;color:#263d32;border-radius:12px;font-family:Murecho,\"Noto Sans\",sans-serif}.ds-credential-field span{color:#586a5d;font-size:12px;line-height:18px}.ds-credential-field input{width:100%;padding:0;background:transparent;color:#263d32;border:0;font:400 16px/24px Murecho,\"Noto Sans\",sans-serif;caret-color:#2e7052}.ds-credential-field input:focus-visible{outline:0}.ds-credential-field:focus-within{outline:2px solid #2e7052;outline-offset:2px}.ds-credential-field:hover{background:#e6ede3}"
     },
     {
       "name": "Credential Action",
@@ -1266,7 +1308,7 @@
       "refersTo": "button-credential",
       "description": "Bright capsule credential action on the theme-aware login sheet; native minimum 56 dp, 18 sp semibold label and 12 dp padding. Native enabled, busy and biometric gates remain authoritative; browser hover/focus are illustrative analogues.",
       "html": "<button class=\"ds-login-button\">Acceder al banco</button>",
-      "css": ".ds-login-button{display:block;min-height:56px;width:100%;padding:12px;border:0;border-radius:999px;background:#70f58b;color:#063c2d;font:600 18px/26px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-login-button:hover{background:#7bf695}.ds-login-button:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-login-button:active{background:#87f69f}.ds-login-button:disabled{background:#70f58b73;cursor:default}"
+      "css": ".ds-login-button{display:block;min-height:56px;width:100%;padding:12px;border:0;border-radius:999px;background:#a4d8ae;color:#174c3b;font:600 18px/26px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-login-button:hover{background:#7bf695}.ds-login-button:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-login-button:active{background:#87f69f}.ds-login-button:disabled{background:#a4d8ae73;cursor:default}"
     },
     {
       "name": "Bank Reference Panel",
@@ -1274,7 +1316,7 @@
       "refersTo": "receipt-reference",
       "description": "Fictional bank-reference evidence, followed by qualification; no settlement assertion.",
       "html": "<section class=\"ds-reference-wrap\"><div class=\"ds-reference\"><svg viewBox=\"0 0 24 24\" width=\"30\" height=\"30\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z\"/></svg><div><span>Referencia bancaria</span><strong>DEMO-REFERENCE</strong></div></div><p>Consulta tus movimientos para verificar el resultado.</p></section>",
-      "css": ".ds-reference-wrap{font:400 12px/18px Murecho,\"Noto Sans\",sans-serif;color:#50645b}.ds-reference{display:flex;align-items:center;gap:12px;background:#d5f8df;color:#073b29;border-radius:14px;padding:14px}.ds-reference strong{display:block;margin-top:4px;font:600 16px/23px Murecho,\"Noto Sans\",sans-serif;overflow-wrap:anywhere}.ds-reference-wrap p{margin:12px 0 0}"
+      "css": ".ds-reference-wrap{font:400 12px/18px Murecho,\"Noto Sans\",sans-serif;color:#586a5d}.ds-reference{display:flex;align-items:center;gap:12px;background:#ddefe0;color:#264d37;border-radius:14px;padding:14px}.ds-reference strong{display:block;margin-top:4px;font:600 16px/23px Murecho,\"Noto Sans\",sans-serif;overflow-wrap:anywhere}.ds-reference-wrap p{margin:12px 0 0}"
     },
     {
       "name": "Website Primary Action",
@@ -1314,15 +1356,15 @@
       "refersTo": "document-action",
       "description": "Shared receipt/statement toolbar analogue. Ordered Share, Print, Download, Open; localized native names/tooltips and session checks remain authoritative. Browser pixels illustrate native dp.",
       "html": "<div class=\"ds-doc-actions\"><button aria-label=\"Share\" title=\"Share\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.27 3.27 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5c0 .24.03.47.09.7L8.04 9.81a3 3 0 1 0 0 4.38l7.12 4.16a3 3 0 1 0 2.84-2.27Z\"/></svg></button><button aria-label=\"Print\" title=\"Print\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3ZM16 19H8v-5h8Zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2ZM18 3H6v4h12Z\"/></svg></button><button aria-label=\"Download\" title=\"Download\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 9h-4V3H9v6H5l7 7ZM5 18v3h14v-3Z\"/></svg></button><button aria-label=\"Open\" title=\"Open\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2ZM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3Z\"/></svg></button></div>",
-      "css": ".ds-doc-actions{display:flex;gap:8px}.ds-doc-actions button{flex:1;min-width:48px;min-height:64px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:#d5f8df;color:#073b29;cursor:pointer}.ds-doc-actions button:hover{background:#bfe9cb}.ds-doc-actions button:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-doc-actions button:active{background:#a9d9b6}.ds-doc-actions button:disabled{opacity:.38;cursor:default}"
+      "css": ".ds-doc-actions{display:flex;gap:8px}.ds-doc-actions button{flex:1;min-width:48px;min-height:64px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:14px;background:#ddefe0;color:#264d37;cursor:pointer}.ds-doc-actions button:hover{background:#bfe9cb}.ds-doc-actions button:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-doc-actions button:active{background:#a9d9b6}.ds-doc-actions button:disabled{opacity:.38;cursor:default}"
     },
     {
       "name": "Review Total",
       "kind": "custom",
       "refersTo": "review-total",
       "description": "Illustrative normal-fact/bold-total hierarchy. Native ReviewLine measures complete values and stacks below 320 dp, above 1.2 font scale or on value overflow; browser wrapping is an analogue.",
-      "html": "<section class=\"ds-review-facts\"><div class=\"ds-review-fact\"><span>Comisión</span><span>DOP 0.00</span></div><div class=\"ds-review-total\"><strong>Total a debitar</strong><strong>DOP 5,000.00</strong></div></section>",
-      "css": ".ds-review-facts{container-type:inline-size;color:#102e24;background:#fff;font:400 16px/24px Murecho,\"Noto Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-review-fact,.ds-review-total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:7px 0}.ds-review-fact span:first-child,.ds-review-total strong:first-child{color:#50645b}.ds-review-total{border-top:1px solid #d6e2da}.ds-review-total strong:last-child{font:700 22px/28px Murecho,\"Noto Sans\",sans-serif;overflow-wrap:anywhere}@container(max-width:319px){.ds-review-fact,.ds-review-total{flex-direction:column}}"
+      "html": "<section class=\"ds-review-facts\"><div class=\"ds-review-fact\"><span>Comisi\u00f3n</span><span>DOP 0.00</span></div><div class=\"ds-review-total\"><strong>Total a debitar</strong><strong>DOP 5,000.00</strong></div></section>",
+      "css": ".ds-review-facts{container-type:inline-size;color:#263d32;background:#fff;font:400 16px/24px Murecho,\"Noto Sans\",sans-serif;font-variant-numeric:tabular-nums}.ds-review-fact,.ds-review-total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:7px 0}.ds-review-fact span:first-child,.ds-review-total strong:first-child{color:#586a5d}.ds-review-total{border-top:1px solid #dce5dc}.ds-review-total strong:last-child{font:700 22px/28px Murecho,\"Noto Sans\",sans-serif;overflow-wrap:anywhere}@container(max-width:319px){.ds-review-fact,.ds-review-total{flex-direction:column}}"
     },
     {
       "name": "Review Send",
@@ -1330,14 +1372,14 @@
       "refersTo": "button-review-send",
       "description": "Explicit review Send capsule in the centered 720 dp footer; native busy/consent checks remain authoritative.",
       "html": "<button class=\"ds-review-send\">Confirmar transferencia</button>",
-      "css": ".ds-review-send{width:100%;min-height:56px;padding:16px 20px;border:0;border-radius:999px;background:#087443;color:#fff;font:700 24px/32px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-review-send:hover{background:#1c8055}.ds-review-send:focus-visible{outline:2px solid #087443;outline-offset:3px}.ds-review-send:active{background:#2c8b62}.ds-review-send:disabled{background:#d6e2da;color:#50645b;cursor:default}"
+      "css": ".ds-review-send{width:100%;min-height:56px;padding:16px 20px;border:0;border-radius:999px;background:#2e7052;color:#fff;font:700 24px/32px Murecho,\"Noto Sans\",sans-serif;cursor:pointer}.ds-review-send:hover{background:#1c8055}.ds-review-send:focus-visible{outline:2px solid #2e7052;outline-offset:3px}.ds-review-send:active{background:#2c8b62}.ds-review-send:disabled{background:#dce5dc;color:#586a5d;cursor:default}"
     }
   ],
   "narrative": {
     "northStar": "Clear Native Banking",
-    "overview": "Forest entry and task chrome frame white account summaries, compact financial reviews and factual documents. The native implementation follows the approved compact alternative login and the five other classic page compositions while preserving actual bank data, explicit consent and qualified operation outcomes. Concept approval establishes visual direction; capture and implementation verification remain separate.",
+    "overview": "Forest entry and task chrome frame soft off-white account summaries, compact financial reviews and factual documents. The native implementation follows the approved compact alternative login and the five other classic page compositions while preserving actual bank data, explicit consent and qualified operation outcomes. Concept approval establishes visual direction; capture and implementation verification remain separate.",
     "keyCharacteristics": [
-      "Forest context, white light-theme canvas and explicit dark roles.",
+      "Calmer forest context, pale green-gray light canvas, soft off-white surfaces and explicit dark roles.",
       "Bundled offline Murecho and Noto Sans with tabular financial text.",
       "Four live destinations and shared icon-only document actions.",
       "Separate website expression and retained banking/integration requirements in the full record."
@@ -1345,7 +1387,7 @@
     "rules": [
       {
         "name": "The Paired Roles Rule",
-        "body": "Use each semantic container with its matching foreground; fixed brand surfaces keep their explicit brand foregrounds in both themes.",
+        "body": "Use each semantic container with its matching foreground; theme-aware brand surfaces keep their explicit brand foregrounds in both themes.",
         "section": "colors"
       },
       {

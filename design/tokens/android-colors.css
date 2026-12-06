@@ -4,10 +4,10 @@
  * as equivalent CSS hex values for Impeccable color inspection.
  */
 :root {
-  --android-primary: #087443;
+  --android-primary: #2E7052;
   --android-on-primary: #FFFFFF;
-  --android-primary-container: #D5F8DF;
-  --android-on-primary-container: #073B29;
+  --android-primary-container: #DDEFE0;
+  --android-on-primary-container: #264D37;
   --android-secondary: #315C50;
   --android-on-secondary: #FFFFFF;
   --android-secondary-container: #E4F1EC;
@@ -16,19 +16,19 @@
   --android-on-tertiary: #FFFFFF;
   --android-tertiary-container: #E5EDFF;
   --android-on-tertiary-container: #163E86;
-  --android-background: #FFFFFF;
-  --android-on-background: #102E24;
-  --android-surface: #FFFFFF;
-  --android-on-surface: #102E24;
-  --android-surface-variant: #EBF1EE;
-  --android-on-surface-variant: #50645B;
-  --android-surface-container-lowest: #FFFFFF;
-  --android-surface-container-low: #F9FBFA;
-  --android-surface-container: #EEF4F0;
-  --android-surface-container-high: #E8F0EB;
-  --android-surface-container-highest: #E2ECE6;
-  --android-outline: #778C80;
-  --android-outline-variant: #D6E2DA;
+  --android-background: #F2F5F1;
+  --android-on-background: #263D32;
+  --android-surface: #FAFCF9;
+  --android-on-surface: #263D32;
+  --android-surface-variant: #E9EFE8;
+  --android-on-surface-variant: #586A5D;
+  --android-surface-container-lowest: #FAFCF9;
+  --android-surface-container-low: #F6F8F3;
+  --android-surface-container: #EBF0E8;
+  --android-surface-container-high: #E6EDE3;
+  --android-surface-container-highest: #E0E9DC;
+  --android-outline: #788A7B;
+  --android-outline-variant: #DCE5DC;
   --android-error: #B32632;
   --android-on-error: #FFFFFF;
   --android-error-container: #FFE9E9;
@@ -62,7 +62,10 @@
   --android-dark-on-error: #640F1A;
   --android-dark-error-container: #72232D;
   --android-dark-on-error-container: #FFDADC;
-  --android-brand-surface: #063C2D;
-  --android-brand-accent: #70F58B;
+  --android-brand-surface: #174C3B;
+  --android-brand-accent: #A4D8AE;
   --android-brand-on-surface: #FFFFFF;
+  --android-dark-brand-surface: #063C2D;
+  --android-dark-brand-accent: #70F58B;
+  --android-dark-brand-on-surface: #FFFFFF;
 }

@@ -1051,7 +1051,11 @@
       "staticAndMedia": "pass",
       "responsiveHomeQrCases": 21,
       "keyboardDialogs": "pass",
-      "backgroundMediaRequestsBeforePlay": 0
+      "backgroundMediaRequestsBeforePlay": 0,
+      "browserLanguageViewportCases": 21,
+      "browserLocalizedPlayers": 140,
+      "nativeCaptionsMatchTranscript": true,
+      "browserResult": "pass"
     },
     "publication": "Pending stable promotion; existing1.13.1download links retained until actual signed publisher import"
   }

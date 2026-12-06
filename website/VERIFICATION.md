@@ -357,6 +357,9 @@ inspected all 25 supplied captures and approved the extension with no material
 fixes. The incumbent world and design files are preserved; a historical seed
 lookup difference in this worktree is disclosed in the private review record.
 
-Full browser media verification is recorded when completed before merging.
+Final Chromium verification passed all 21 language/viewport combinations and
+140 localized players with native captions matching every rendered transcript
+cue. Checks covered intentional loading, keyboard playback, isolated players,
+speed controls, dialogs/focus, privacy, installation guides and versioned links.
 These fictional captures do not establish live-bank acceptance, physical-device
 visual quality, hardware gestures or native-speaker/legal certification.

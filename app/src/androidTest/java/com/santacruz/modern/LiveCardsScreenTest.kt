@@ -134,12 +134,15 @@ class LiveCardsScreenTest {
         compose.onNodeWithTag("live-password").performTextInput("fictional-password")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed().performClick()
-        openFixtureProducts(compose)
-        try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isEmpty() } }
+        openFixtureCatalogue(compose)
+        try { compose.waitUntil(10_000) { compose.onAllNodesWithTag("bank-home").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isEmpty() } }
         catch (error: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("Fake paths: ${bank.paths}\n${compose.onAllNodes(isRoot()).fetchSemanticsNodes().size} UI roots", error) }
     }
     private fun scroll(matcher: SemanticsMatcher) {
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
+        if (compose.onAllNodes(matcher).fetchSemanticsNodes().isEmpty() &&
+            compose.onAllNodesWithTag("bank-home").fetchSemanticsNodes().isNotEmpty()) openFixtureCatalogue(compose)
+        if (compose.onAllNodesWithTag("home-catalogue").fetchSemanticsNodes().isEmpty())
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(matcher)
         compose.onNode(matcher).performScrollTo()
     }
     private fun back() { compose.onNodeWithContentDescription("Volver").performClick() }
@@ -260,17 +263,15 @@ class LiveCardsScreenTest {
         compose.onNodeWithTag(preview).assertHeightIsAtLeast(48.dp).performClick()
         compose.onNodeWithTag("live-card-details").assertExists()
         assertEquals(activityReads, bank.paths.count { it.endsWith("getRecentTransactions") || it.endsWith("searchTransactions") })
-        back(); compose.onNodeWithTag("live-accounts").assertExists()
-        scroll(hasTestTag("live-cards-more"))
-        compose.onNodeWithTag("live-cards-more").performScrollTo().assertWidthIsAtLeast(48.dp).performClick()
-        compose.onNodeWithTag("live-account-cards").assertExists()
-        compose.onNodeWithText("Tarjetas de esta cuenta (3)").assertIsDisplayed()
-        compose.onNodeWithTag(cardWidgetTag("card:debit-1")).performClick()
+        back(); compose.onNodeWithTag("bank-home").assertExists()
+        selectFixtureHomeAccount(compose, "Ahorros ficticios")
+        compose.onNodeWithText("Tarjetas de esta cuenta").performScrollTo().assertExists()
+        compose.onNodeWithTag("home-linked-card:debit-1").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
         compose.onNodeWithTag("live-card-details").assertExists()
-        back(); compose.onNodeWithTag("live-account-cards").assertExists()
-        back(); compose.onNodeWithTag("live-accounts").assertExists()
-        scroll(hasText("Otra tarjeta (1)"))
-        compose.onNodeWithTag("live-other-cards").assertExists()
+        back(); compose.onNodeWithTag("bank-home").assertExists()
+        compose.onNodeWithTag("live-account-reveal").assertExists()
+        openFixtureCatalogue(compose)
+        compose.onNodeWithTag(cardPreviewTag("cab:unlinked")).performScrollTo().assertExists()
     }
     @Test fun creditDetailsRespectPrivacyAndHistoryRequiresExplicitTap() {
         val bank = FakeBank(); launch(bank)
@@ -285,7 +286,7 @@ class LiveCardsScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Consumo ficticio").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, bank.paths.count { it.endsWith("getRecentTransactions") })
         back(); compose.onNodeWithTag("live-card-details").assertExists()
-        back(); compose.onNodeWithTag("live-accounts").assertExists()
+        back(); compose.onNodeWithTag("bank-home").assertExists()
     }
     @Test fun cardHistoryReceiptUsesSelectedCurrencyWithoutAdditionalReads() {
         val bank = FakeBank(); launch(bank)
@@ -365,7 +366,7 @@ class LiveCardsScreenTest {
         compose.waitUntil(10_000) { bank.paths.any { it.endsWith("getPayTaxInfo") } }
         compose.onNodeWithTag("live-tax-company").assertExists()
         back()
-        compose.onNodeWithTag("bank-tab-products").performClick()
+        compose.onNodeWithTag("bank-tab-home").performClick(); openFixtureCatalogue(compose)
         scroll(hasTestTag(cardPreviewTag("card:credit-plastic")))
         compose.onNodeWithTag(cardPreviewTag("card:credit-plastic")).performClick()
         compose.waitUntil(10_000) { bank.paths.any { it.endsWith("getCreditCardPayees") } }
@@ -424,21 +425,21 @@ class LiveCardsScreenTest {
         compose.onNodeWithText("Entendido").assertDoesNotExist()
         compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(0)
-        compose.onNodeWithText("Ahorros ficticios").performClick()
+        selectFixtureHomeAccount(compose, "Ahorros ficticios")
         compose.onNodeWithTag("live-account-cards").assertDoesNotExist()
-        compose.onNodeWithTag("live-account-actions").assertExists()
+        compose.onNodeWithTag("home-account-details").assertExists()
     }
     @Test fun delayedCatalogueDoesNotBlockAccountsOrShowPlaceholders() {
         val gate = CompletableDeferred<Unit>()
         val bank = FakeBank(catalogueGate = gate); launch(bank)
-        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(0)
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo) and hasAnyAncestor(hasTestTag("home-catalogue"))).assertCountEquals(0)
         compose.onAllNodesWithTag("live-compact-cards").assertCountEquals(0)
-        compose.onNodeWithText("Ahorros ficticios").performClick()
-        compose.onNodeWithTag("live-account-actions").assertExists()
+        selectFixtureHomeAccount(compose, "Ahorros ficticios")
+        compose.onNodeWithTag("home-account-details").assertExists()
         compose.onNodeWithTag("live-account-cards").assertDoesNotExist()
         gate.complete(Unit)
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-account-cards").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Tarjetas de esta cuenta (3)").assertExists()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Tarjetas de esta cuenta").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Tarjetas de esta cuenta").assertExists()
     }
     @Test fun detailReadIsSilentAndFailedFieldsNeverAppear() {
         val gate = CompletableDeferred<Unit>()
@@ -453,7 +454,7 @@ class LiveCardsScreenTest {
         compose.onNodeWithText("Entendido").assertDoesNotExist()
         compose.onNodeWithTag("live-card-retry").assertDoesNotExist()
         compose.onNodeWithText("Pago mínimo").assertDoesNotExist()
-        back(); compose.onNodeWithTag("live-accounts").assertExists()
+        back(); compose.onNodeWithTag("bank-home").assertExists()
     }
     @Test fun logoutCancelsBackgroundCatalogueAndLateDataCannotRestoreWidgets() {
         val gate = CompletableDeferred<Unit>()
@@ -464,7 +465,7 @@ class LiveCardsScreenTest {
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }
         gate.complete(Unit); compose.waitForIdle()
         compose.onAllNodesWithTag("live-compact-cards").assertCountEquals(0)
-        compose.onNodeWithTag("live-accounts").assertDoesNotExist()
+        compose.onNodeWithTag("bank-home").assertDoesNotExist()
     }
     @Test fun zeroAndLargeTextCompactLayoutsKeepAccessibleTouchTargets() {
         var cardTaps = 0; var moreTaps = 0

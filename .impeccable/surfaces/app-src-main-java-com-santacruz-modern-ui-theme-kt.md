@@ -51,3 +51,13 @@ The owner approved the revised document row with “perfect now implement it”.
 The owner subsequently preferred the alternative login and requested implementation, PR, merge and release. Login now follows `design/classic-pages/login-alternative/screen.html` and its approved `proposal.json`: compact horizontal forest identity above a rounded theme-aware sheet, earlier credentials and primary action, recovery and expandable security below. The original six-page login reference remains historical; other five page approvals remain binding.
 
 The owner subsequently requested lower light-mode contrast after using 1.13.1. Preserve the approved composition while using pale green-gray `#F2F5F1` page backgrounds, soft off-white `#FAFCF9` surfaces, reading green `#263D32`, calmer forest `#174C3B` headers and mint `#A4D8AE` credential actions. The dark palette and original PDF colors remain unchanged. This palette refinement supersedes the earlier pure-white/deep-forest color values only.
+
+The owner approved the unified Home study in `design/home-unified/` and requested
+implementation. It supersedes the separate Products destination: retain Home's
+forest balance card and activity, expand account number/reveal/copy/QR and linked
+cards in place, and expose the full product/card catalogue in the Home selector.
+Navigation is Home / Services / More. The account QR-code icon opens account-only
+sharing with the shared Share, Print, Download, Open row. Scanning belongs only
+inside the chosen Transfer or Add beneficiary flow and retains that draft.
+Configured signed-out root has one bank identity and no toolbar Back arrow;
+manual-entry Cancel and system Back behavior remain explicit.

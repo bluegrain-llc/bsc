@@ -1609,7 +1609,7 @@
     <string name="msg_your_other_cards">Your other cards</string>
     <!-- Context: Live card previews, details and usage controls. Display: Screen/dialog heading. Concise noun or question describing this step; no implied success. Source: ui/LiveCardsUi.kt:48. -->
     <string name="msg_other_cards_a00af">Other cards</string>
-    <!-- Context: Live card previews, details and usage controls. Display: Short heading/label within this screen; use the same terminology as its related actions. Source: ui/LiveCardsUi.kt:46. -->
+    <!-- Context: Live account card panel and expanded account details on Home. Display: Heading before cards linked by actual bank identities to this account; absent when no cards are available. Source: ui/LiveCardsUi.kt:46, ui/BankHome.kt:78. Args: none. -->
     <string name="msg_cards_in_this_account">Cards linked to this account</string>
     <!-- Context: Own-account choices in live/demo transfer, payment and history pickers, and the fixed funding account in live transfer/payment drafts. Display: Secondary result row, selected-field supporting text or fixed-account supporting text showing bank-reported available funds; equivalent full account numbers/currency aliases may obtain the amount from one loaded summary, never a suffix or ambiguous row. Privacy uses a separate mask and unknown amounts are not invented. Source: ui/AccountPicker.kt:193, ui/LiveTransferScreen.kt:506. Args: %1$s = formatted available amount and currency. -->
     <string name="msg_available_6649b">%1$s available</string>
@@ -1825,7 +1825,7 @@
     <string name="st_saving_progress">Saving PDF %1$d of %2$d…</string>
     <!-- Context: Live individual or batch statement saving, including failure or cancellation. Display: Numeric result counts provider writes after successful close and final session/selection validation, even when cancellation occurs during close or return to the UI; completed individual and batch periods are removed from selection and completed PDF copies remain at the chosen provider. For a single save both counts are 1; interrupted batches may have 0 or fewer completed than requested. Source: ui/LiveStatementsScreen.kt:104, ui/LiveStatementsScreen.kt:135. Args: %1$d = successfully saved PDF count; %2$d = requested count. -->
     <string name="st_saved">PDFs saved: %1$d of %2$d. Completed files are kept.</string>
-    <!-- Context: My QR in live or demo account-details mode. Display: Mode chip and exported PNG/text heading for receiving-account information. Contains account number, currency and optional owner name; never login credentials. Source: ui/RecipientCodes.kt:207, ui/RecipientCodes.kt:250. Args: none. -->
+    <!-- Context: Account QR screen mode and live Home account disclosure. Display: account-details choice or expand/collapse label beneath the selected balance. Source: ui/RecipientCodes.kt:203, ui/RecipientCodes.kt:224, ui/BankHome.kt:72. Args: none. -->
     <string name="qr_account_details">Account details</string>
     <!-- Context: My QR in live or demo payment-request mode. Display: Mode chip, exported PNG/text heading and Android share chooser/attachment label. Describes a request carrying receiving-account data, service/memo, currency and positive amount; does not initiate payment. Source: ui/RecipientCodes.kt:207, ui/RecipientCodes.kt:252, ui/RecipientCodes.kt:284, ui/RecipientCodes.kt:287. Args: none. -->
     <string name="qr_request_payment">Request payment</string>

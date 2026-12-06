@@ -190,7 +190,7 @@
     "LiveScreenTest#directAccountHistoryRetainsFiltersUntilRefresh",
     "LiveScreenTest#homeMoreOpensExistingSettingsWithoutReadingActivity",
     "LiveScreenTest#unknownTransferOpensFreshHistoryForExactReviewedPayer",
-    "LiveScreenTest#unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory",
+    "LiveScreenTest#homeTransferWithUnavailablePayerCannotQuoteOrSubstituteFunding",
     "LiveScreenTest#unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory",
     "LiveScreenTest#unknownTransferWithAmbiguousScopedPayerReturnsAccountsWithoutSubstituteHistory",
     "LiveScreenTest#restoredUnknownTransferFromAnotherAccountNeverSubstitutesHistory",
@@ -357,7 +357,15 @@
     "BankHomeScreenTest#failedAutomaticReadStaysInlineAndExplicitRetryLoadsActualRows",
     "DocumentActionsTest#bothDocumentSurfacesUseTheSameAccessibleSingleRowAtLargeText",
     "DocumentActionsTest#disabledDocumentsCannotDispatchAnyAction",
-    "BankHomeScreenTest#largeNavigationKeepsFullAccessibleNamesOnOneLine"
+    "BankHomeScreenTest#largeNavigationKeepsFullAccessibleNamesOnOneLine",
+    "BankHomeScreenTest#expandedAccountDetailsExposeQrAndReturnToTheSameHome",
+    "RecipientShareScreenTest#accountOnlyQrOpensTheSameReadablePngAndKeepsTheFourDocumentActions",
+    "TransferBeneficiaryRoundTripTest#cancellingTransferScannerRestoresSourceAmountAndMemo",
+    "TransferBeneficiaryRoundTripTest#transferScanSelectsOnlyExistingBankRecipientAndRetainsDraftWithoutQuoting",
+    "TransferBeneficiaryRoundTripTest#addBeneficiaryScanPrefillsTheSameFormWithoutValidationOrSaving",
+    "BankHomeScreenTest#signedOutLandingHasOneBrandAndNoToolbarBack",
+    "BankHomeScreenTest#refreshRemovingSelectedDepositClearsFundingWithoutSelectingAnotherAccount",
+    "BankHomeScreenTest#creditOnlyCatalogueRemainsReachableWithoutDepositFunding"
   ],
   "minimumApi": {
     "ExportAndGuardTest#cleanupPreservesDocumentsSavedThroughAndroidsDownloadProvider": 29,

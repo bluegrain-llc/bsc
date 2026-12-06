@@ -29,7 +29,7 @@ class BankHomeScreenTest {
                 Box(Modifier.width(320.dp)) { BankNavigation(selected.value, false, true, { selected.value = it }) }
             }
         } }
-        val labels = listOf("Inicio", "Productos", "Servicios", "Más")
+        val labels = listOf("Inicio", "Servicios", "Más")
         BankDestination.entries.zip(labels).forEach { (destination, label) ->
             val control = compose.onNodeWithTag("bank-tab-${destination.name.lowercase()}")
             control.assertTextEquals(label).assertHasClickAction()
@@ -48,15 +48,26 @@ class BankHomeScreenTest {
     private class Bank : BankTransport {
         val reads = CopyOnWriteArrayList<String>()
         @Volatile var failHistory = false
+        @Volatile var removeSelected = false
+        @Volatile var creditOnly = false
+        var catalogueReads = 0
         override suspend fun execute(request: BankRequest): BankHttpResponse {
             val path = java.net.URI(request.url).path
             fun ok(value: String) = BankHttpResponse(200, value)
             return when {
                 path.endsWith("initAnonymous") -> ok("""{"Code":"0000","Data":{"Token":"fake-public"}}""")
                 path.endsWith("/auth/api/auth/init/") -> ok("""{"Code":"0000","Data":{"Token":"fake-private","isDeviceSecure":true,"customerId":"fictional-customer","IsPersonalUser":true}}""")
-                path.endsWith("summary/accounts") -> ok("""[
-                  {"accountNumber":"1111","accountCurrency":"DOP","accountType":"SAVINGS","alias":"Ahorro ficticio","availableBalance":1500.25},
-                  {"accountNumber":"2222","accountCurrency":"USD","accountType":"CHECKING","alias":"Dólares ficticios","availableBalance":200}]""")
+                path.endsWith("summary/accounts") && creditOnly -> {
+                    catalogueReads++
+                    ok("""[{"accountNumber":"33333333","accountCurrency":"DOP","accountType":"CREDITCARD","alias":"Crédito ficticio","availableBalance":500}]""")
+                }
+                path.endsWith("summary/accounts") && removeSelected -> {
+                    catalogueReads++
+                    ok("""[{"accountNumber":"22222222","accountCurrency":"USD","accountType":"CHECKING","alias":"Dólares ficticios","availableBalance":200}]""")
+                }
+                path.endsWith("summary/accounts") -> { catalogueReads++; ok("""[
+                  {"accountNumber":"11111111","accountCurrency":"DOP","accountType":"SAVINGS","alias":"Ahorro ficticio","availableBalance":1500.25},
+                  {"accountNumber":"22222222","accountCurrency":"USD","accountType":"CHECKING","alias":"Dólares ficticios","availableBalance":200}]""") }
                 path.endsWith("searchTransactions") -> {
                     reads += android.net.Uri.parse(request.url).getQueryParameter("accountNumber")!!
                     if (failHistory) BankHttpResponse(500, """{"Code":"FAKE_OFFLINE","Message":"Historial ficticio no disponible"}""")
@@ -75,8 +86,9 @@ class BankHomeScreenTest {
         }
     }
     private fun waitFor(tag: String) = compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-    private fun launch(bank: Bank) {
+    private fun launch(bank: Bank, expectActivity: Boolean = true) {
         val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
+        compose.runOnUiThread { compose.activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
         compose.setFixtureContent { SpanishTestTheme { LiveBankScreen({}, clientFactory = { client }) } }
         openFixtureLogin(compose)
         compose.onNodeWithTag("live-username").performTextInput("fictional-user")
@@ -86,14 +98,48 @@ class BankHomeScreenTest {
             compose.onNodeWithTag("live-login-close").performScrollTo()
             captureClassicFixture(compose, "login", dialog = true)
             if (compose.activity.resources.configuration.fontScale > 1.2f) {
-                compose.onNodeWithTag("login-security-details").performScrollTo().assertIsDisplayed()
-                compose.onNodeWithText("Recuperar acceso en BSC en Línea").assertIsDisplayed()
+                compose.onNodeWithText("Recuperar acceso en BSC en Línea").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("login-security-details").performScrollTo()
                 captureClassicFixture(compose, "login-actions", dialog = true)
+                compose.onNodeWithTag("login-security-details").assertIsDisplayed()
             }
         }
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
         waitFor("bank-home")
-        compose.waitUntil(10_000) { bank.reads.isNotEmpty() && compose.onAllNodesWithTag("home-activity-loading").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(10_000) { (!expectActivity || bank.reads.isNotEmpty()) && compose.onAllNodesWithTag("home-activity-loading").fetchSemanticsNodes().isEmpty() }
+    }
+    @Test fun signedOutLandingHasOneBrandAndNoToolbarBack() {
+        val bank = Bank()
+        val client = MobileBankClient(ClientSigningConfiguration("fake-app", "fake-secret"), DeviceIdentity("fake-device", "Pixel", "Google", "Android"), bank)
+        compose.setFixtureContent { SpanishTestTheme { LiveBankScreen({}, clientFactory = { client }) } }
+        waitFor("live-login-entry")
+        compose.onAllNodesWithText("Santa Cruz\nModern").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Volver").assertDoesNotExist()
+        captureClassicFixture(compose, "login-landing")
+        compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
+        compose.onNodeWithTag("live-login-close").assertIsDisplayed().performClick()
+        waitFor("live-login-entry")
+    }
+    @Test fun refreshRemovingSelectedDepositClearsFundingWithoutSelectingAnotherAccount() {
+        val bank = Bank(); launch(bank)
+        bank.removeSelected = true
+        compose.onNodeWithTag("live-refresh").performClick()
+        compose.waitUntil(10_000) { bank.catalogueReads == 2 && compose.onAllNodesWithTag("home-balance").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("live-home-transfer").assertIsNotEnabled()
+        assertEquals(listOf("11111111"), bank.reads.toList())
+        compose.onNodeWithTag("home-account-selector").performScrollTo().performClick()
+        compose.onNodeWithTag("home-account-22222222-USD").performScrollTo().performClick()
+        compose.waitUntil(10_000) { bank.reads.toList() == listOf("11111111", "22222222") }
+        compose.onNodeWithTag("live-home-transfer").assertIsEnabled()
+    }
+    @Test fun creditOnlyCatalogueRemainsReachableWithoutDepositFunding() {
+        val bank = Bank().apply { creditOnly = true }; launch(bank, expectActivity = false)
+        compose.onNodeWithTag("live-home-transfer").assertIsNotEnabled()
+        assertTrue(bank.reads.isEmpty())
+        compose.onNodeWithTag("home-account-selector").performScrollTo().performClick()
+        compose.onNodeWithTag("home-account-33333333-DOP").performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("Cancelar").performClick()
+        compose.onNodeWithTag("bank-tab-services").assertIsEnabled()
     }
     @Test fun classicHomeAndReceiptKeepAllFourDocumentActions() {
         val bank = Bank(); launch(bank)
@@ -119,21 +165,23 @@ class BankHomeScreenTest {
         compose.onNodeWithText("Depósito ficticio").assertExists()
         compose.onNodeWithText("Servicio ficticio").assertExists()
         compose.onNodeWithText("Cuarta operación ficticia").assertDoesNotExist()
-        assertEquals(listOf("1111"), bank.reads.toList())
+        assertEquals(listOf("11111111"), bank.reads.toList())
         compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
         waitFor("live-history")
         compose.onNodeWithTag("bank-tab-home").assertDoesNotExist()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Cuarta operación ficticia"))
         compose.onNodeWithText("Cuarta operación ficticia").assertExists()
-        assertEquals(listOf("1111"), bank.reads.toList())
+        assertEquals(listOf("11111111"), bank.reads.toList())
     }
     @Test fun destinationsAndSystemBackReturnToHomeWithTheSelectedAccount() {
         val bank = Bank(); launch(bank)
         compose.onNodeWithTag("home-account-selector").performClick()
-        compose.onNodeWithTag("home-account-2222-USD").performClick()
-        compose.waitUntil(10_000) { bank.reads.toList() == listOf("1111", "2222") && compose.onAllNodesWithTag("home-activity-loading").fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithTag("bank-tab-products").performClick()
-        compose.onNodeWithTag("live-account-history-1111").assertExists()
+        compose.onNodeWithTag("home-account-22222222-USD").performClick()
+        compose.waitUntil(10_000) { bank.reads.toList() == listOf("11111111", "22222222") && compose.onAllNodesWithTag("home-activity-loading").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("bank-tab-products").assertDoesNotExist()
+        compose.onNodeWithTag("home-account-selector").performClick()
+        compose.onNodeWithTag("home-account-11111111-DOP").assertExists()
+        compose.onNodeWithContentDescription("Cancelar").performClick()
         compose.onNodeWithTag("bank-tab-services").performClick()
         compose.onNodeWithTag("service-entry-service").assertExists()
         compose.onNodeWithTag("service-entry-tax").assertExists()
@@ -145,26 +193,47 @@ class BankHomeScreenTest {
         waitFor("bank-home")
         compose.onNodeWithTag("home-account-selector").assertTextContains("Dólares ficticios", substring = true)
         compose.onNodeWithTag("home-balance").assertTextContains("US$", substring = true)
-        assertEquals(listOf("1111", "2222"), bank.reads.toList())
+        assertEquals(listOf("11111111", "22222222"), bank.reads.toList())
     }
     @Test fun changingAccountLoadsItsCurrencyAndPrivacyMasksActivity() {
         val bank = Bank(); launch(bank)
         compose.onNodeWithTag("home-account-selector").performClick()
-        compose.onNodeWithTag("home-account-2222-USD").performClick()
-        compose.waitUntil(10_000) { bank.reads.toList() == listOf("1111", "2222") && compose.onAllNodesWithTag("home-activity-loading").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("home-account-22222222-USD").performClick()
+        compose.waitUntil(10_000) { bank.reads.toList() == listOf("11111111", "22222222") && compose.onAllNodesWithTag("home-activity-loading").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithTag("home-balance").assertTextContains("US$", substring = true)
         compose.onNodeWithTag("home-balance-privacy").performClick()
         compose.onNodeWithTag("home-balance").assertTextEquals("••••••")
         compose.onAllNodesWithText("••••••").assertCountEquals(4)
         compose.onNodeWithTag("home-account-selector").performClick()
-        compose.onNodeWithTag("home-account-1111-DOP").performClick()
+        compose.onNodeWithTag("home-account-11111111-DOP").performClick()
         compose.waitForIdle()
         assertEquals(2, bank.reads.size)
+    }
+
+    @Test fun expandedAccountDetailsExposeQrAndReturnToTheSameHome() {
+        val bank = Bank(); launch(bank)
+        compose.onNodeWithTag("home-account-details").performScrollTo().performClick()
+        compose.onNodeWithTag("live-account-reveal").assertExists()
+        compose.onNodeWithTag("live-account-copy").assertExists()
+        compose.onNodeWithTag("live-account-scan-transfer").assertDoesNotExist()
+        compose.onNodeWithTag("live-account-share-qr").assertContentDescriptionEquals("Mostrar QR de la cuenta")
+        captureClassicFixture(compose, "home-expanded")
+        compose.onNodeWithTag("live-account-share-qr").performScrollTo().performClick()
+        waitFor("recipient-share-qr")
+        compose.onNodeWithTag("recipient-share-payment-mode").assertDoesNotExist()
+        listOf("share", "print", "save", "open").forEach {
+            compose.onNodeWithTag("recipient-share-$it").performScrollTo().assertIsDisplayed().assertIsEnabled()
+        }
+        captureClassicFixture(compose, "account-qr", modalWindow = true)
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor("bank-home")
+        compose.onNodeWithTag("live-account-share-qr").assertExists()
+        assertEquals(listOf("11111111"), bank.reads.toList())
     }
     @Test fun failedAutomaticReadStaysInlineAndExplicitRetryLoadsActualRows() {
         val bank = Bank().apply { failHistory = true }; launch(bank)
         waitFor("home-activity-retry")
-        compose.onNodeWithTag("bank-tab-products").assertIsEnabled()
+        compose.onNodeWithTag("bank-tab-services").assertIsEnabled()
         bank.failHistory = false
         compose.onNodeWithTag("home-activity-retry").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Última compra ficticia").fetchSemanticsNodes().isNotEmpty() }

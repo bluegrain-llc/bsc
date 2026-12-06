@@ -133,10 +133,10 @@ class LiveScreenTest {
                 path.endsWith("summary/summary/accounts") && emptyAccounts -> ok("[]")
                 path.endsWith("summary/summary/accounts") && unknownPayer != null -> {
                     val duplicate = if (unknownPayer == UnknownPayer.AMBIGUOUS)
-                        """,{"accountNumber":"00876543","alias":"Cuenta duplicada","accountCurrency":"DOP","availableBalance":900.00}""" else ""
-                    ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":1500.25},{"accountNumber":"00876543","alias":"Cuenta de origen","accountCurrency":"DOP","availableBalance":900.00}$duplicate]""")
+                        """,{"accountNumber":"00876543","alias":"Cuenta duplicada","accountCurrency":"DOP","accountType":"SAVINGS","availableBalance":900.00}""" else ""
+                    ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","accountType":"SAVINGS","availableBalance":1500.25},{"accountNumber":"00876543","alias":"Cuenta de origen","accountCurrency":"DOP","accountType":"SAVINGS","availableBalance":900.00}$duplicate]""")
                 }
-                path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","availableBalance":$accountBalance}]""")
+                path.endsWith("summary/summary/accounts") -> ok("""[{"accountNumber":"00123456","alias":"Cuenta del simulador","accountCurrency":"DOP","accountType":"SAVINGS","availableBalance":$accountBalance}]""")
                 path.endsWith("cab/creditcardsforactivateblock") -> ok("""{"CreditCards":[]}""")
                 path.endsWith("cab/getVisaCreditCards") -> ok("[]")
                 path.endsWith("digitalWallet/getCardListNonUI") -> ok("""{"Code":"0000","Data":[]}""")
@@ -239,7 +239,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-password").performTextInput("fake-password")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("native-token-enroll").assertDoesNotExist()
         compose.onNodeWithTag("native-token-signin").assertDoesNotExist()
         assertFalse(bank.paths.any { it.endsWith("TOTPEnroll") })
@@ -301,7 +301,7 @@ class LiveScreenTest {
         assertTrue(bank.paths.isEmpty())
         compose.onNodeWithTag("live-login-entry").performScrollTo().performClick()
         signIn()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("bank-tab-more").performClick()
         compose.onNodeWithTag("token-bsc-notice").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("native-token-unknown").assertDoesNotExist()
@@ -341,7 +341,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
         compose.onNodeWithTag("token-settings-active").assertDoesNotExist()
         compose.onNodeWithTag("token-settings-revoke").assertDoesNotExist()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onAllNodesWithText("Token BSC", substring = true).assertCountEquals(0)
         openSettings()
         compose.onNodeWithTag("token-settings-revoke").performScrollTo().performClick()
@@ -400,8 +400,9 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
     }
 
-    private fun assertReadableText(text: String) {
-        val target = compose.onNodeWithText(text, useUnmergedTree = true)
+    private fun assertReadableText(text: String, parentTag: String? = null) {
+        val target = if (parentTag == null) compose.onNodeWithText(text, useUnmergedTree = true)
+            else compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag(parentTag)), useUnmergedTree = true)
         val pixels = if (Build.VERSION.SDK_INT < 28 && compose.onAllNodesWithTag("live-login-dialog").fetchSemanticsNodes().isNotEmpty())
             captureFictionalLoginDialog(compose, target).asImageBitmap().toPixelMap()
         else target.captureToImage().toPixelMap()
@@ -424,7 +425,7 @@ class LiveScreenTest {
         val empty = "El banco no devolvió cuentas disponibles para esta sesión."
         waitForText(empty)
         assertReadableText(empty)
-        for (text in listOf("Transferir", "Pagar", "Comprobantes")) assertReadableText(text)
+        for (text in listOf("Transferir", "Pagar", "Movimientos")) assertReadableText(text)
         compose.onNodeWithTag("bank-tab-more").performClick()
         compose.onNodeWithTag("live-beneficiaries-entry").performScrollTo()
         assertReadableText("Beneficiarios")
@@ -434,15 +435,16 @@ class LiveScreenTest {
         launch(FakeBank(failAccounts = true, accountsFailureText = "Fallo ficticio del servicio de cuentas. ".repeat(40)))
         signIn()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-read-error").fetchSemanticsNodes().isNotEmpty() }
-        openFixtureProducts(compose)
-        compose.onNodeWithTag("live-accounts").performScrollToNode(hasText("Tus cuentas"))
-        compose.onNodeWithText("Tus cuentas").assertIsDisplayed()
-        assertReadableText("Tus cuentas")
+        openFixtureHome(compose)
+        val heading = hasText("Inicio") and hasAnyAncestor(hasTestTag("bank-home"))
+        scrollTo(heading)
+        compose.onNode(heading).assertIsDisplayed()
+        assertReadableText("Inicio", parentTag = "bank-home")
     }
 
     @Test fun fullScreenBeneficiaryBackClearsStatusInsets() {
         compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
-        launch(FakeBank()); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        launch(FakeBank()); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("bank-tab-more").performClick()
         compose.onNodeWithTag("live-beneficiaries-entry").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodes(hasText("Volver") or hasContentDescription("Volver")).fetchSemanticsNodes().isNotEmpty() }
@@ -453,15 +455,15 @@ class LiveScreenTest {
 
     @Test fun liveQrShareKeepsAccountAndRequestLabelsReadable() {
         compose.runOnUiThread { compose.activity.enableEdgeToEdge() }
-        launch(FakeBank()); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-        compose.onNodeWithText("Cuenta del simulador").performClick()
+        launch(FakeBank()); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
         compose.onNodeWithTag("live-account-share-qr").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("recipient-share-account").fetchSemanticsNodes().isNotEmpty() }
         assertReadableText("Banco Santa Cruz · DOP")
-        compose.onNodeWithTag("recipient-share-payment-mode").performClick()
-        compose.onNodeWithTag("recipient-share-service").assertIsDisplayed()
-        assertReadableText("Servicio o concepto")
-        assertReadableText("Monto (DOP)")
+        compose.onNodeWithTag("recipient-share-payment-mode").assertDoesNotExist()
+        listOf("share", "print", "save", "open").forEach {
+            compose.onNodeWithTag("recipient-share-$it").performScrollTo().assertIsDisplayed()
+        }
     }
 
     @Test fun moneyReconciliationNeedsLoadedHistoryAndFreshCheckedConfirmation() {
@@ -472,11 +474,11 @@ class LiveScreenTest {
         guard.begin()
         try {
             val bank = FakeBank(historyRead = gate)
-            launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+            launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
-            compose.onNodeWithText("Cuenta del simulador").performClick()
+            selectFixtureHomeAccount(compose, "Cuenta del simulador")
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
-            compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+            compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
             compose.waitUntil(10_000) { bank.paths.any { it.endsWith("account/searchTransactions") } }
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             assertTrue(guard.isOutstanding())
@@ -507,9 +509,9 @@ class LiveScreenTest {
         guard.acknowledgeReconciled(); guard.begin()
         try {
             val bank = FakeBank(failHistory = true)
-            launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-            compose.onNodeWithText("Cuenta del simulador").performClick()
-            compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+            launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+            selectFixtureHomeAccount(compose, "Cuenta del simulador")
+            compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
             waitForText("FIXTURE_HISTORY_FAILED")
             compose.onNodeWithTag("live-read-error").assertExists()
             compose.onNodeWithText("Entendido").assertDoesNotExist()
@@ -566,17 +568,18 @@ class LiveScreenTest {
             hideFixtureKeyboard(compose)
             compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed()
             accessibleAction("Entrar", click = true)
-            openFixtureProducts(compose); waitForText("Cuenta del simulador")
+            openFixtureHome(compose); waitForText("Cuenta del simulador")
             accessibleAction("Cuenta del simulador", click = true)
-            compose.onNodeWithTag("live-history-entry").performScrollTo()
-            accessibleAction("Ver movimientos", click = true)
+            compose.onNodeWithTag("home-account-00123456-DOP").performScrollTo().performClick()
+            compose.onNodeWithTag("home-receipts").performScrollTo()
+            accessibleAction("Movimientos", click = true)
             waitForText("1 visible · 1 cargado")
             accessibleAction("Volver", click = true)
-            compose.onNodeWithTag("live-account-transfer").performScrollTo()
+            compose.onNodeWithTag("live-home-transfer").performScrollTo()
             accessibleAction("Transferir", click = true)
             compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
             accessibleAction("Volver", click = true)
-            compose.onNodeWithTag("live-account-actions").assertExists()
+            compose.onNodeWithTag("home-account-details").assertExists()
             assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
         } finally {
             automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
@@ -594,7 +597,7 @@ class LiveScreenTest {
             java.io.File(directory, name).outputStream().use { crop.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
         capture("login-es.png")
-        signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         capture("accounts-es.png")
         assertTrue(bank.businessPosts.none { it.endsWith("submitTransaction") })
     }
@@ -627,7 +630,7 @@ class LiveScreenTest {
         compose.onNodeWithText("Entendido").performClick()
         compose.onNodeWithTag("live-challenge-answer").performTextInput("654321")
         submitChallenge()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithText("Entendido").assertDoesNotExist()
         compose.onNodeWithTag("live-refresh").performClick()
         compose.waitUntil(10_000) { bank.paths.count { it.endsWith("summary/summary/accounts") } == 2 }
@@ -646,7 +649,7 @@ class LiveScreenTest {
         fillSystemCode()
         compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
         submitChallenge()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals("042719", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
     }
     @Test fun systemSmsAutofillKeepsCombinedQuestionAndWaitsForVerify() {
@@ -658,7 +661,7 @@ class LiveScreenTest {
         fillSystemCode()
         compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
         submitChallenge()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals("azul", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
         assertEquals("042719", bank.answeredChallenge!!["__answerChallengeIdExt"]!!.jsonPrimitive.content)
     }
@@ -670,7 +673,7 @@ class LiveScreenTest {
         fillSystemCode()
         compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
         submitChallenge()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals("fake-delivered-code", bank.answeredChallenge!!["__challengeId"]!!.jsonPrimitive.content)
         assertEquals(1, bank.paths.count { it.endsWith("device/askToken") })
     }
@@ -686,7 +689,7 @@ class LiveScreenTest {
                 SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("••••••")))
             compose.runOnIdle { assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") }) }
             submitChallenge()
-            openFixtureProducts(compose); waitForText("Cuenta del simulador")
+            openFixtureHome(compose); waitForText("Cuenta del simulador")
             assertEquals("654321", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
         } catch (failure: Throwable) {
             // Only fictional fixture data; retain the failed state before Activity teardown.
@@ -790,7 +793,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-login-dialog").assertDoesNotExist()
         assertTrue(bank.paths.isEmpty())
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("live-login-dialog").assertDoesNotExist()
     }
 
@@ -806,7 +809,7 @@ class LiveScreenTest {
         assertEquals(0, saved.unlockRequests)
         assertTrue(bank.paths.isEmpty())
         signIn()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals(0, saved.unlockRequests)
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
     }
@@ -819,7 +822,7 @@ class LiveScreenTest {
         assertEquals(1, savedLogin.unlockRequests)
         assertTrue(bank.paths.isEmpty())
         compose.runOnIdle { savedLogin.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals(1, savedLogin.unlockRequests)
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
     }
@@ -902,7 +905,7 @@ class LiveScreenTest {
         compose.waitUntil(10_000) { consent.target != null }
         assertNull(bank.answeredChallenge)
         compose.runOnIdle { receiveApprovedLoginSms(consent) }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertNotNull(bank.answeredChallenge)
         assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.runOnIdle { consent.receive("Banco Santa Cruz: código 042719") }
@@ -950,7 +953,7 @@ class LiveScreenTest {
         assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals(0, exits)
         assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
     }
@@ -986,7 +989,7 @@ class LiveScreenTest {
         compose.onNodeWithText("Entendido").performClick()
         compose.onNodeWithTag("live-remember-access").assertIsOff()
         signIn()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals(1, savedLogin.unlockRequests)
     }
 
@@ -1001,7 +1004,7 @@ class LiveScreenTest {
         assertEquals("fake-user", savedLogin.credentialsToSave!!.username)
         assertEquals("fake-password", savedLogin.credentialsToSave!!.password)
         compose.runOnIdle { savedLogin.pendingSave!!.invoke() }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertTrue(savedLogin.saved)
     }
 
@@ -1012,7 +1015,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-remember-access").performScrollTo().performClick()
         compose.onNodeWithTag("live-remember-access").assertIsOff()
         signIn()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertFalse(savedLogin.saved)
         assertNull(savedLogin.credentialsToSave)
         assertNull(savedLogin.pendingSave)
@@ -1024,7 +1027,7 @@ class LiveScreenTest {
         launch(bank, savedLogin)
         compose.onNodeWithTag("live-remember-access").assertIsOff().assertIsNotEnabled()
         signIn()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertFalse(savedLogin.saved)
         assertNull(savedLogin.credentialsToSave)
     }
@@ -1048,10 +1051,10 @@ class LiveScreenTest {
         assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
         compose.onNodeWithTag("live-challenge-answer").performTextInput("azul")
         submitChallenge()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithText("Modo de prueba").assertDoesNotExist()
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
         waitForText("1 visible · 1 cargado")
         scrollTo(hasText("Compra del simulador"))
         compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
@@ -1075,7 +1078,7 @@ class LiveScreenTest {
         assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
         compose.runOnIdle { bank.failAccounts = false }
         compose.onNodeWithTag("live-read-retry").performClick()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("live-read-error").assertDoesNotExist()
         assertEquals(2, bank.paths.count { it.endsWith("summary/summary/accounts") })
         compose.onNodeWithText("Ahorro en pesos").assertDoesNotExist()
@@ -1086,9 +1089,9 @@ class LiveScreenTest {
     @Test fun accountRefreshRetryReplacesTheSelectedAccountWithItsFreshBankBalance() {
         val bank = FakeBank().apply { accountBalance = "10.25" }
         val oldBalance = hasText("RD$ 10.25") or hasText("RD$ 10,25")
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-account-actions").assertExists()
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("home-account-details").assertExists()
         compose.onNode(oldBalance).assertExists()
         compose.runOnIdle { bank.failAccounts = true }
         compose.onNodeWithTag("live-refresh").performClick()
@@ -1098,7 +1101,7 @@ class LiveScreenTest {
         compose.onNodeWithTag("live-read-retry").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-read-error").fetchSemanticsNodes().isEmpty() }
         assertEquals(3, bank.paths.count { it.endsWith("summary/summary/accounts") })
-        compose.onNodeWithTag("live-account-actions").assertExists()
+        compose.onNodeWithTag("home-account-details").assertExists()
         compose.onNode(hasText("RD$ 26.75") or hasText("RD$ 26,75")).assertExists()
         compose.onNode(oldBalance).assertDoesNotExist()
         compose.onNodeWithTag("live-account-number").assertTextContains("•••• 3456")
@@ -1123,14 +1126,14 @@ class LiveScreenTest {
                 compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
             }
             signIn()
-            openFixtureProducts(compose); waitForText("Cuenta del simulador")
+            openFixtureHome(compose); waitForText("Cuenta del simulador")
             openFixtureBankMenu(compose)
             compose.onNodeWithTag("live-settings").performClick()
             compose.waitUntil(30_000) { compose.onAllNodesWithTag("token-settings-revoke").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("token-settings-revoke").performScrollTo().performClick()
             compose.waitUntil(30_000) { compose.onAllNodesWithTag("native-token-disable-confirm").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("native-token-disable-confirm").performClick()
-            compose.waitUntil(30_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isEmpty() }
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("bank-home").fetchSemanticsNodes().isEmpty() }
             compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
             waitForText("La sesión del banco expiró. Vuelve a iniciar sesión.")
             compose.onNodeWithText("Entendido").performClick()
@@ -1142,13 +1145,13 @@ class LiveScreenTest {
         val now = java.util.concurrent.atomic.AtomicLong(0L)
         val bank = FakeBank()
         launch(bank, elapsedRealtimeMillis = now::get)
-        signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
         // Only elapsed realtime advances: the Handler/coroutine delay has not run.
         now.set(31 * 60_000L)
         compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         waitForText("Tu sesión se cerró por inactividad. Vuelve a acceder.")
-        compose.onNodeWithTag("live-accounts").assertDoesNotExist()
+        compose.onNodeWithTag("bank-home").assertDoesNotExist()
         compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
         assertEquals(1, bank.paths.count { it.endsWith("summary/summary/accounts") })
         assertEquals(1, bank.paths.count { it.endsWith("home/signOut") })
@@ -1158,12 +1161,12 @@ class LiveScreenTest {
         val now = java.util.concurrent.atomic.AtomicLong(0L)
         val bank = FakeBank()
         launch(bank, elapsedRealtimeMillis = now::get)
-        signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.runOnIdle { now.set(31 * 60_000L) }
         compose.onNodeWithText("Cuenta del simulador").performTouchInput { click() }
         waitForText("Tu sesión se cerró por inactividad. Vuelve a acceder.")
-        compose.onNodeWithTag("live-accounts").assertDoesNotExist()
-        compose.onNodeWithTag("live-account-actions").assertDoesNotExist()
+        compose.onNodeWithTag("bank-home").assertDoesNotExist()
+        compose.onNodeWithTag("home-account-details").assertDoesNotExist()
         assertTrue(bank.transferQuotes.isEmpty())
         assertTrue(bank.transferSubmissions.isEmpty())
     }
@@ -1176,16 +1179,16 @@ class LiveScreenTest {
             val expiredClockReads = java.util.concurrent.atomic.AtomicInteger()
             val bank = FakeBank()
             launch(bank, monotonicMillis = { if (now > 0L) expiredClockReads.incrementAndGet(); now })
-            signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-            compose.onNodeWithText("Cuenta del simulador").performClick()
-            compose.onNodeWithTag("live-account-actions").assertExists()
+            signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+            selectFixtureHomeAccount(compose, "Cuenta del simulador")
+            compose.onNodeWithTag("home-account-details").assertExists()
             val requestsBeforeExpiry = bank.paths.toList()
             compose.runOnIdle { now = 30 * 60_000L }
-            compose.onNodeWithContentDescription("Volver").performClick()
+            backFixtureToHome(compose)
             compose.onNodeWithTag("bank-tab-more").performClick()
             compose.waitUntil(10_000) { expiredClockReads.get() > 0 }
             assertEquals(requestsBeforeExpiry, bank.paths)
-            compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isEmpty() }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("bank-home").fetchSemanticsNodes().isEmpty() }
             compose.onNodeWithText("Cuenta del simulador").assertDoesNotExist()
             waitForText("La sesión del banco expiró. Vuelve a iniciar sesión.")
             compose.onNodeWithText("La sesión del banco expiró. Vuelve a iniciar sesión.", substring = true).assertExists()
@@ -1225,7 +1228,7 @@ class LiveScreenTest {
         val saved = FakeSavedLogin(saved = true)
         launch(bank, saved, onExit = { generation.value++ }, generation = generation)
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         confirmLogout()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-login-entry").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(0, generation.value)
@@ -1244,7 +1247,7 @@ class LiveScreenTest {
         assertEquals(3, saved.unlockRequests)
         assertEquals(1, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
         compose.runOnIdle { saved.pendingUnlock!!.invoke(BankCredentials("fake-user", "fake-password")) }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals(2, bank.paths.count { it.endsWith("/auth/api/auth/init/") })
     }
 
@@ -1272,7 +1275,7 @@ class LiveScreenTest {
         waitForText("Validando tu acceso con el banco…")
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
         compose.runOnIdle { gate.complete(Unit) }
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals(1, savedLogin.unlockRequests)
     }
 
@@ -1280,7 +1283,7 @@ class LiveScreenTest {
         val gate = CompletableDeferred<Unit>()
         val bank = FakeBank(logoutGate = gate)
         var exits = 0
-        launch(bank, onExit = { exits++ }); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        launch(bank, onExit = { exits++ }); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         confirmLogout()
         waitForText("Cerrando sesión con el banco…")
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertCountEquals(1)
@@ -1296,7 +1299,7 @@ class LiveScreenTest {
     @Test fun offlineLogoutShowsClosureNoticeAndKeepsLoginAfterAcknowledgement() {
         val bank = FakeBank(logoutFailure = IOException("simulated offline logout"))
         var exits = 0
-        launch(bank, onExit = { exits++ }); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        launch(bank, onExit = { exits++ }); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         confirmLogout()
         waitForText("Sesión cerrada en este dispositivo")
         compose.onNodeWithText("No se pudo completar la solicitud").assertDoesNotExist()
@@ -1318,7 +1321,7 @@ class LiveScreenTest {
         var exits = 0
         try {
             launch(bank, onExit = { exits++ }, revocationDispatcher = effectDispatcher)
-            signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+            signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
             confirmLogout()
             compose.waitUntil(5_000) { startedAt != null }
             compose.runOnUiThread {
@@ -1378,7 +1381,7 @@ class LiveScreenTest {
         assertFalse(bank.paths.any { it.endsWith("summary/summary/accounts") })
         compose.onNodeWithTag("live-challenge-token").performTextInput("654321")
         submitChallenge()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
         assertEquals("azul", bank.answeredChallenge!!["__answerChallengeId"]!!.jsonPrimitive.content)
         assertEquals("654321", bank.answeredChallenge!!["__answerChallengeIdExt"]!!.jsonPrimitive.content)
     }
@@ -1386,9 +1389,9 @@ class LiveScreenTest {
     @Test fun loadedHistorySearchDirectionAndAccountDetailsWorkWithoutExtraBankCalls() {
         val bank = FakeBank()
         launch(bank); signIn()
-        openFixtureProducts(compose); waitForText("Cuenta del simulador")
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        openFixtureHome(compose); waitForText("Cuenta del simulador")
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
         waitForText("1 visible · 1 cargado")
         compose.onNodeWithTag("live-account-number").assertTextContains("•••• 3456")
         compose.onNodeWithTag("live-account-reveal").performScrollTo().performClick()
@@ -1413,9 +1416,9 @@ class LiveScreenTest {
 
     @Test fun historyReceiptOpensWithoutBankRequestsAndBackRetainsFilters() {
         val bank = FakeBank()
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
         waitForText("1 visible · 1 cargado")
         compose.onNodeWithTag("live-history-search").performTextInput("compra")
         hideFixtureKeyboard(compose)
@@ -1443,9 +1446,9 @@ class LiveScreenTest {
         try {
             var now = 0L
             val bank = FakeBank()
-            launch(bank, monotonicMillis = { now }); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-            compose.onNodeWithText("Cuenta del simulador").performClick()
-            compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+            launch(bank, monotonicMillis = { now }); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+            selectFixtureHomeAccount(compose, "Cuenta del simulador")
+            compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
             waitForText("1 visible · 1 cargado")
             scrollTo(hasContentDescription("Ver comprobante"))
             if (openBeforeExpiry) {
@@ -1471,63 +1474,63 @@ class LiveScreenTest {
 
     @Test fun accountCardOpensActionsAndOnlyHistoryActionFetchesTransactions() {
         val bank = FakeBank()
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("live-transfer-entry").assertDoesNotExist()
         compose.onNodeWithTag("live-payment-entry").assertDoesNotExist()
         compose.onNodeWithTag("live-scan-transfer").assertDoesNotExist()
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-account-actions").assertExists()
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("home-account-details").assertExists()
         compose.onNodeWithTag("live-account-number").assertTextContains("•••• 3456")
         compose.onNodeWithTag("live-history").assertDoesNotExist()
-        assertFalse(bank.paths.any { it.endsWith("account/searchTransactions") })
-        compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+        assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
+        compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
         waitForText("1 visible · 1 cargado")
         scrollTo(hasText("Compra del simulador"))
         compose.onNodeWithText("Compra del simulador").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Volver").performClick()
-        compose.onNodeWithTag("live-account-actions").assertExists()
+        backFixtureToHome(compose)
+        compose.onNodeWithTag("home-account-details").assertExists()
         compose.onNodeWithTag("live-history").assertDoesNotExist()
         assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
-        compose.onNodeWithContentDescription("Volver").performClick()
-        compose.onNodeWithTag("live-accounts").assertExists()
+        backFixtureToHome(compose)
+        compose.onNodeWithTag("bank-home").assertExists()
     }
 
     @Test fun homeMoreOpensExistingSettingsWithoutReadingActivity() {
         val bank = FakeBank()
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("bank-tab-more").performClick()
         compose.onNodeWithTag("live-settings").assertIsDisplayed().performClick()
         compose.onNodeWithTag("sms-assistance-switch").assertExists()
         compose.onNode(hasText("Volver") or hasContentDescription("Volver")).performClick()
         compose.onNodeWithTag("bank-tab-more").assertIsSelected()
-        assertFalse(bank.paths.any { it.endsWith("account/searchTransactions") })
+        assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
         assertTrue(bank.transferQuotes.isEmpty())
         assertTrue(bank.transferSubmissions.isEmpty())
     }
 
     @Test fun directAccountHistoryRetainsFiltersUntilRefresh() {
         val bank = FakeBank()
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-        assertFalse(bank.paths.any { it.endsWith("account/searchTransactions") })
-        compose.onNodeWithTag("live-account-history-00123456").performScrollTo().performClick()
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+        assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
+        openFixtureHistory(compose, "00123456")
         waitForText("1 visible · 1 cargado")
         compose.onNodeWithTag("live-history-search").performTextInput("unmatched")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-history-OUT").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Volver").performClick()
-        compose.onNodeWithContentDescription("Volver").performClick()
-        compose.onNodeWithTag("live-account-history-00123456").performScrollTo().performClick()
+        backFixtureToHome(compose)
+        backFixtureToHome(compose)
+        openFixtureHistory(compose, "00123456")
         compose.onNodeWithTag("live-history-search").assertTextContains("unmatched")
         compose.onNodeWithTag("live-history-OUT").assertIsSelected()
         assertEquals(1, bank.paths.count { it.endsWith("account/searchTransactions") })
         compose.onNodeWithTag("live-refresh").performClick()
         compose.waitUntil(10_000) { bank.paths.count { it.endsWith("account/searchTransactions") } == 2 }
         waitForText("0 visibles · 1 cargado")
-        compose.onNodeWithContentDescription("Volver").performClick()
-        compose.onNodeWithContentDescription("Volver").performClick()
+        backFixtureToHome(compose)
+        backFixtureToHome(compose)
         compose.onNodeWithTag("live-refresh").performClick()
         compose.waitUntil(10_000) { bank.paths.count { it.endsWith("summary/summary/accounts") } == 2 }
-        compose.onNodeWithTag("live-account-history-00123456").performScrollTo().performClick()
+        openFixtureHistory(compose, "00123456")
         waitForText("1 visible · 1 cargado")
         assertEquals(3, bank.paths.count { it.endsWith("account/searchTransactions") })
         assertEquals("", compose.onNodeWithTag("live-history-search").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
@@ -1535,9 +1538,9 @@ class LiveScreenTest {
 
     @Test fun accountTransferPreselectsOnlyMatchingBankOfferedPayer() {
         val bank = FakeBank()
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-destination").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("live-transfer-source").assertDoesNotExist()
         assertTrue(bank.businessPosts.isEmpty())
@@ -1573,33 +1576,38 @@ class LiveScreenTest {
         guard.acknowledgeReconciled()
         try {
             val bank = FakeBank(unknownPayer = payer)
-            launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-            scrollTo(hasText("Cuenta de origen"))
-            compose.onNodeWithText("Cuenta de origen").assertExists()
+            launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+            selectFixtureHomeAccount(compose, "Cuenta de origen")
             if (payer == UnknownPayer.AVAILABLE) {
                 // Cache this account's history first: the uncertainty action must make a fresh read.
-                compose.onNodeWithTag("live-account-history-00876543").performScrollTo().performClick()
+                openFixtureHistory(compose, "00876543")
                 waitForText("1 visible · 1 cargado")
-                compose.onNodeWithContentDescription("Volver").performClick()
-                compose.onNodeWithContentDescription("Volver").performClick()
-                assertEquals(listOf("00876543"), bank.historyAccounts)
+                backFixtureToHome(compose)
+                backFixtureToHome(compose)
+                assertEquals(listOf("00876543"), bank.historyAccounts.filter { it == "00876543" })
             }
             val previousHistory = bank.historyAccounts.toList()
             if (scoped) {
-                scrollTo(hasText("Cuenta de origen"))
-                compose.onNodeWithText("Cuenta de origen").performClick()
-                compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+                selectFixtureHomeAccount(compose, "Cuenta de origen")
+                compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
             } else {
-                scrollTo(hasTestTag("live-general-transfer"))
-                compose.onNodeWithTag("live-general-transfer").performClick()
+                scrollTo(hasTestTag("live-home-transfer"))
+                compose.onNodeWithTag("live-home-transfer").performClick()
             }
-            submitUnknownTransfer(bank, chooseSource = !scoped)
+            if (payer == UnknownPayer.UNAVAILABLE) {
+                compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-next").fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithTag("live-transfer-source").assertDoesNotExist()
+                compose.onNodeWithTag("live-transfer-next").performScrollTo().assertIsNotEnabled()
+                assertTrue(bank.transferQuotes.isEmpty()); assertTrue(bank.transferSubmissions.isEmpty())
+                assertFalse(guard.isOutstanding())
+                return
+            }
+            submitUnknownTransfer(bank, chooseSource = false)
             assertTrue(guard.isOutstanding())
             if (restoreOnOtherAccount) {
                 compose.onNodeWithContentDescription("Volver").assertIsDisplayed().performClick()
-                scrollTo(hasText("Cuenta del simulador"))
-                compose.onNodeWithText("Cuenta del simulador").performClick()
-                compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+                selectFixtureHomeAccount(compose, "Cuenta del simulador")
+                compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
                 waitForText("Resultado por confirmar")
                 compose.onNodeWithText("Entendido").performClick()
                 compose.onNodeWithTag("live-transfer-submit").assertDoesNotExist()
@@ -1609,9 +1617,9 @@ class LiveScreenTest {
                 waitForText("1 visible · 1 cargado")
                 compose.onNodeWithTag("live-history").assertExists()
                 compose.onNodeWithText("Cuenta de origen").assertExists()
-                assertEquals(listOf("00876543", "00876543"), bank.historyAccounts)
+                assertEquals(listOf("00876543", "00876543"), bank.historyAccounts.filter { it == "00876543" })
             } else {
-                compose.onNodeWithTag("live-accounts").assertExists()
+                compose.onNodeWithTag("bank-home").assertExists()
                 compose.onNodeWithTag("live-history").assertDoesNotExist()
                 assertEquals(previousHistory, bank.historyAccounts)
             }
@@ -1624,7 +1632,7 @@ class LiveScreenTest {
     }
 
     @Test fun unknownTransferOpensFreshHistoryForExactReviewedPayer() = verifyUnknownTransferHistoryNavigation(UnknownPayer.AVAILABLE)
-    @Test fun unknownTransferWithUnavailablePayerReturnsAccountsWithoutSubstituteHistory() = verifyUnknownTransferHistoryNavigation(UnknownPayer.UNAVAILABLE)
+    @Test fun homeTransferWithUnavailablePayerCannotQuoteOrSubstituteFunding() = verifyUnknownTransferHistoryNavigation(UnknownPayer.UNAVAILABLE)
     @Test fun unknownTransferWithAmbiguousPayerReturnsAccountsWithoutSubstituteHistory() = verifyUnknownTransferHistoryNavigation(UnknownPayer.AMBIGUOUS)
     @Test fun unknownTransferWithAmbiguousScopedPayerReturnsAccountsWithoutSubstituteHistory() = verifyUnknownTransferHistoryNavigation(UnknownPayer.AMBIGUOUS, scoped = true)
     @Test fun restoredUnknownTransferFromAnotherAccountNeverSubstitutesHistory() = verifyUnknownTransferHistoryNavigation(UnknownPayer.AVAILABLE, restoreOnOtherAccount = true)
@@ -1635,34 +1643,30 @@ class LiveScreenTest {
         guard.acknowledgeReconciled()
         try {
             val bank = FakeBank(unknownPayer = UnknownPayer.AVAILABLE)
-            launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-            scrollTo(hasTestTag("live-account-history-00876543"))
-            compose.onNodeWithTag("live-account-history-00876543").performClick()
+            launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+            openFixtureHistory(compose, "00876543")
             waitForText("1 visible · 1 cargado")
-            compose.onNodeWithContentDescription("Volver").performClick()
+            backFixtureToHome(compose)
             compose.runOnIdle { bank.historyRead = freshHistory }
-            compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+            compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
             submitUnknownTransfer(bank, chooseSource = false)
             assertTrue(guard.isOutstanding())
             compose.onNodeWithContentDescription("Volver").assertIsDisplayed().performClick()
             waitForText("Hay una operación cuyo resultado debes comprobar.")
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
-            assertEquals(listOf("00876543"), bank.historyAccounts)
+            assertEquals(listOf("00876543"), bank.historyAccounts.filter { it == "00876543" })
             // Visiting B before returning to A also catches an old active snapshot being cached again.
-            compose.onNodeWithContentDescription("Volver").performClick()
-            scrollTo(hasText("Cuenta del simulador"))
-            compose.onNodeWithText("Cuenta del simulador").performClick()
-            compose.onNodeWithContentDescription("Volver").performClick()
+            backFixtureToHome(compose)
+            selectFixtureHomeAccount(compose, "Cuenta del simulador")
+            backFixtureToHome(compose)
             if (direct) {
-                scrollTo(hasTestTag("live-account-history-00876543"))
-                compose.onNodeWithTag("live-account-history-00876543").performClick()
+                openFixtureHistory(compose, "00876543")
             } else {
-                scrollTo(hasText("Cuenta de origen"))
-                compose.onNodeWithText("Cuenta de origen").performClick()
-                compose.onNodeWithTag("live-history-entry").performScrollTo().performClick()
+                selectFixtureHomeAccount(compose, "Cuenta de origen")
+                compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
             }
-            compose.waitUntil(10_000) { bank.historyAccounts.size == 2 }
-            assertEquals(listOf("00876543", "00876543"), bank.historyAccounts)
+            compose.waitUntil(10_000) { bank.historyAccounts.count { it == "00876543" } == 2 }
+            assertEquals(listOf("00876543", "00876543"), bank.historyAccounts.filter { it == "00876543" })
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             assertTrue(guard.isOutstanding())
             compose.runOnIdle { freshHistory.complete(Unit) }
@@ -1689,12 +1693,11 @@ class LiveScreenTest {
         guard.acknowledgeReconciled()
         try {
             val bank = FakeBank(unknownPayer = UnknownPayer.AVAILABLE)
-            launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-            scrollTo(hasTestTag("live-account-history-00876543"))
-            compose.onNodeWithTag("live-account-history-00876543").performClick()
+            launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+            openFixtureHistory(compose, "00876543")
             waitForText("1 visible · 1 cargado")
-            compose.onNodeWithContentDescription("Volver").performClick()
-            compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+            backFixtureToHome(compose)
+            compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
             submitUnknownTransfer(bank, chooseSource = false)
             compose.runOnIdle { bank.failHistory = true }
             compose.onNodeWithText("Volver a mis cuentas y revisar").performScrollTo().performClick()
@@ -1702,15 +1705,14 @@ class LiveScreenTest {
             compose.onNodeWithTag("live-read-error").assertExists()
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
-            assertEquals(listOf("00876543", "00876543"), bank.historyAccounts)
+            assertEquals(listOf("00876543", "00876543"), bank.historyAccounts.filter { it == "00876543" })
             assertTrue(guard.isOutstanding())
-            compose.onNodeWithContentDescription("Volver").performClick()
-            compose.onNodeWithContentDescription("Volver").performClick()
+            backFixtureToHome(compose)
+            backFixtureToHome(compose)
             compose.runOnIdle { bank.failHistory = false; bank.historyRead = retryHistory }
-            scrollTo(hasTestTag("live-account-history-00876543"))
-            compose.onNodeWithTag("live-account-history-00876543").performClick()
-            compose.waitUntil(10_000) { bank.historyAccounts.size == 3 }
-            assertEquals(listOf("00876543", "00876543", "00876543"), bank.historyAccounts)
+            openFixtureHistory(compose, "00876543")
+            compose.waitUntil(10_000) { bank.historyAccounts.count { it == "00876543" } == 3 }
+            assertEquals(listOf("00876543", "00876543", "00876543"), bank.historyAccounts.filter { it == "00876543" })
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
             assertTrue(guard.isOutstanding())
@@ -1729,13 +1731,12 @@ class LiveScreenTest {
         guard.acknowledgeReconciled()
         try {
             val bank = FakeBank(unknownPayer = UnknownPayer.AVAILABLE)
-            launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-            scrollTo(hasTestTag("live-account-history-00876543"))
-            compose.onNodeWithTag("live-account-history-00876543").performClick()
+            launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+            openFixtureHistory(compose, "00876543")
             waitForText("1 visible · 1 cargado")
-            compose.onNodeWithContentDescription("Volver").performClick()
+            backFixtureToHome(compose)
             compose.runOnIdle { bank.historyRead = freshHistory }
-            compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+            compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
             submitUnknownTransfer(bank, chooseSource = false)
             assertTrue(guard.isOutstanding())
             compose.onNodeWithTag("live-transfer-reconcile").performScrollTo().performClick()
@@ -1748,15 +1749,16 @@ class LiveScreenTest {
             assertEquals("", compose.onNodeWithTag("live-transfer-amount").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
             compose.onNodeWithContentDescription("Volver").assertIsDisplayed().performClick()
             compose.onNodeWithText("Hay una operación cuyo resultado debes comprobar.", substring = true).assertDoesNotExist()
-            // A different account selection must not cache the old active snapshot again after acknowledgment.
-            compose.onNodeWithContentDescription("Volver").performClick()
-            scrollTo(hasText("Cuenta del simulador"))
-            compose.onNodeWithText("Cuenta del simulador").performClick()
-            compose.onNodeWithContentDescription("Volver").performClick()
-            scrollTo(hasTestTag("live-account-history-00876543"))
-            compose.onNodeWithTag("live-account-history-00876543").performClick()
-            compose.waitUntil(10_000) { bank.historyAccounts.size == 2 }
-            assertEquals(listOf("00876543", "00876543"), bank.historyAccounts)
+            // Home resumes a fresh automatic read only after the marker is acknowledged.
+            compose.waitUntil(10_000) { bank.historyAccounts.count { it == "00876543" } == 2 }
+            compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
+            // Switching accounts cancels that pending read; it cannot restore old rows.
+            backFixtureToHome(compose)
+            selectFixtureHomeAccount(compose, "Cuenta del simulador")
+            backFixtureToHome(compose)
+            openFixtureHistory(compose, "00876543")
+            compose.waitUntil(10_000) { bank.historyAccounts.count { it == "00876543" } == 3 }
+            assertEquals(listOf("00876543", "00876543", "00876543"), bank.historyAccounts.filter { it == "00876543" })
             compose.onNodeWithText("Compra del simulador").assertDoesNotExist()
             compose.onNodeWithTag("live-history-reconcile").assertDoesNotExist()
             assertFalse(guard.isOutstanding())
@@ -1772,11 +1774,11 @@ class LiveScreenTest {
     @Test fun beneficiaryPreloadWaitsOnlyWhenPickerOpensAndSearchSelectsExactRecipient() {
         val gate = CompletableDeferred<Unit>()
         val bank = FakeBank(beneficiaryRead = gate)
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.waitUntil(10_000) { bank.paths.any { it.endsWith("payee/getAccountsThirdPartyPayees") } }
         compose.onNodeWithText("Espera la respuesta del banco.").assertDoesNotExist()
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-account-transfer").performScrollTo().performClick()
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
         compose.onNodeWithText("Banco Santa Cruz", substring = false).performClick()
         compose.onNodeWithText("Espera la respuesta del banco.").assertDoesNotExist()
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
@@ -1801,9 +1803,11 @@ class LiveScreenTest {
 
     @Test fun scannedOtherBankRecipientPrefillsBeneficiaryFormWithoutValidatingOrSavingAutomatically() {
         val bank = FakeBank()
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
-        compose.onNodeWithText("Cuenta del simulador").performClick()
-        compose.onNodeWithTag("live-account-scan-transfer").performScrollTo().performClick()
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
+        selectFixtureHomeAccount(compose, "Cuenta del simulador")
+        compose.onNodeWithTag("live-home-transfer").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-transfer-scan").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("live-transfer-scan").performScrollTo().performClick()
         val payload = PaymentRecipientCode.encode(ScannedRecipient("0000123456", BeneficiaryKind.OTHER_BANK,
             "Otro banco dominicano", Currency.USD, "Persona del simulador", false))
         compose.onNodeWithTag("recipient-scan-manual").performScrollTo().performClick()
@@ -1821,7 +1825,7 @@ class LiveScreenTest {
 
     @Test fun bankBeneficiaryDeletionRequiresReviewAndFinalConfirmationThenReloadsList() {
         val bank = FakeBank()
-        launch(bank); signIn(); openFixtureProducts(compose); waitForText("Cuenta del simulador")
+        launch(bank); signIn(); openFixtureHome(compose); waitForText("Cuenta del simulador")
         compose.onNodeWithTag("bank-tab-more").performClick()
         compose.onNodeWithTag("live-beneficiaries-entry").performScrollTo().performClick()
         waitForText("Rosa del simulador")

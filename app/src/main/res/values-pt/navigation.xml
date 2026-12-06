@@ -2,13 +2,13 @@
 <resources>
     <!-- Context: Home destination for selected account summary and recent activity. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/BankDestinations.kt:16, ui/BankHome.kt:38. -->
     <string name="nav_home">Início</string>
-    <!-- Context: Products destination for existing bank accounts and cards. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/BankDestinations.kt:17. -->
+    <!-- Context: Historical destination label retained for compatibility. Display: Unused resource; Home now owns account tools and history. Source: unused. -->
     <string name="nav_products">Produtos</string>
     <!-- Context: Services destination for service, tax and credit-card payment entries. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/LiveBankScreen.kt:1361, ui/BankDestinations.kt:18. -->
     <string name="nav_services">Serviços</string>
     <!-- Context: More destination for beneficiaries, settings, token, help and sign out. Display: Destination or section label. Navigation uses one line with ellipsis when needed, preserving the complete accessible text and user font scaling; full section headings may wrap. Source: ui/LiveBankScreen.kt:1377, ui/BankDestinations.kt:19. -->
     <string name="nav_more">Mais</string>
-    <!-- Context: Home shortcut opens selected account history for explicit transaction selection; never invents a receipt. Display: Short destination, section or action label; may wrap at large text. Source: ui/BankHome.kt:83. -->
+    <!-- Context: Historical destination label retained for compatibility. Display: Unused resource; Home now owns account tools and history. Source: unused. -->
     <string name="home_receipts">Comprovantes</string>
     <!-- Context: Home heading above up to three actual latest selected-account transactions. Display: Short destination, section or action label; may wrap at large text. Source: ui/BankHome.kt:99, ui/BankHome.kt:101. -->
     <string name="home_recent_activity">Transações recentes</string>
@@ -28,4 +28,20 @@
     <string name="ux_review_contract">Referência / contrato</string>
     <!-- Context: Live receipt for an explicitly selected bank-history row. Display: Factual status heading; confirms only presence in returned history, never final settlement or a successful new transfer. Adjacent receipt qualification remains visible. Source: ui/TransactionReceipt.kt:32. Args: none. -->
     <string name="history_receipt_status">Transação registrada</string>
+    <!-- Context: Home expanded account details. Display: Accessible name for the QR-code icon; opens account QR sharing, not scanning. Source: ui/LiveAccountTools.kt:82. Args: none. -->
+    <string name="home_show_qr">Mostrar QR da conta</string>
+    <!-- Context: Home full bank product and card selector, including no-deposit state. Display: Bottom-sheet heading and empty-selection catalogue action. Source: ui/BankHomeCatalogue.kt:29, ui/BankHome.kt:95. Args: none. -->
+    <string name="home_accounts_cards">Contas e cartões</string>
+    <!-- Context: Home account shortcut opening full history with filters, CSV and individual receipts. Display: Short shortcut label. Source: ui/BankHome.kt:102. Args: none. -->
+    <string name="home_history">Transações</string>
+    <!-- Context: Selected-account QR sheet. Display: Heading for sharing account identity only, without payment amount, balance or history. Source: ui/RecipientCodes.kt:225. Args: none. -->
+    <string name="home_share_account">Compartilhar dados da conta</string>
+    <!-- Context: Account QR external image viewer launch failure. Display: Inline error with explicit retry from Open; no bank request. Source: ui/RecipientCodes.kt:310. Args: none. -->
+    <string name="home_qr_open_failed">Não foi possível abrir o QR. Instale um visualizador de imagens e tente novamente.</string>
+    <!-- Context: Account-only QR sharing view after explicit opening. Display: Supporting text describing exported account identity and excluding financial history/balances. Source: ui/RecipientCodes.kt:312. Args: none. -->
+    <string name="home_qr_sharing_hint">Compartilhe estes dados para identificar sua conta. Saldos e transações não estão incluídos.</string>
+    <!-- Context: Scanner invoked inside a retained transfer draft. Display: Review guidance; unmatched recipient requires separate validation/registration before returning to transfer. Source: ui/RecipientCodes.kt:158. Args: none. -->
+    <string name="home_scan_transfer_hint">Confira o beneficiário antes de continuar a transferência. Se ele ainda não estiver cadastrado, valide e salve primeiro.</string>
+    <!-- Context: Reviewed scan within Transfer. Display: Continue action returns the scanned identity to transfer or its required beneficiary registration; never submits funds. Source: ui/RecipientCodes.kt:174. Args: none. -->
+    <string name="home_continue_transfer">Continuar transferência</string>
 </resources>

@@ -72,18 +72,18 @@ class StatementsScreenTest {
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
-        openFixtureProducts(compose)
-        waitFor("live-accounts")
-        compose.onNodeWithText("Cuenta ficticia").performScrollTo().performClick()
-        waitFor("live-account-actions")
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("live-statements-entry"))
-        compose.onNodeWithTag("live-statements-entry").performClick()
+        openFixtureHome(compose)
+        waitFor("bank-home")
+        selectFixtureHomeAccount(compose, "Cuenta ficticia")
+        waitFor("home-account-details")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("home-statements"))
+        compose.onNodeWithTag("home-statements").performClick()
         return client
     }
     private fun assertParentClosed() {
         waitFor("live-login-entry")
-        compose.onNodeWithTag("live-accounts").assertDoesNotExist()
-        compose.onNodeWithTag("live-account-actions").assertDoesNotExist()
+        compose.onNodeWithTag("bank-home").assertDoesNotExist()
+        compose.onNodeWithTag("home-account-details").assertDoesNotExist()
         compose.onNodeWithText("Cuenta ficticia").assertDoesNotExist()
         assertTrue(File(context.cacheDir, "statement-previews").listFiles().orEmpty().isEmpty())
     }
@@ -198,18 +198,18 @@ class StatementsScreenTest {
         compose.onNodeWithTag("live-username").performScrollTo().performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performScrollTo().performTextInput("fake-password")
         compose.onNodeWithTag("live-login").performScrollTo().performClick()
-        openFixtureProducts(compose)
-        waitFor("live-accounts")
+        openFixtureHome(compose)
+        waitFor("bank-home")
         assertFalse(bank.calls.any { it.url.contains("StatementDates") })
         compose.waitUntil(10_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         hideFixtureKeyboard(compose)
-        compose.onNodeWithText("Cuenta ficticia").performScrollTo().performClick()
-        compose.waitUntil(10_000) { compose.onAllNodesWithTag("live-accounts").fetchSemanticsNodes().isEmpty() }
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("live-statements-entry"))
-        compose.onNodeWithTag("live-statements-entry").performClick()
+        selectFixtureHomeAccount(compose, "Cuenta ficticia")
+        compose.onNodeWithTag("bank-home").assertExists()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("home-statements"))
+        compose.onNodeWithTag("home-statements").performClick()
         waitFor("statement-period-0")
         assertEquals(1, bank.calls.count { it.url.contains("StatementDates") })
         compose.onNodeWithTag("statements-back").performClick()
-        waitFor("live-account-actions")
+        waitFor("home-account-details")
     }
 }

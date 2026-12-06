@@ -37,8 +37,11 @@ identity flow must not claim that the destination account was verified. Explicit
 bank rejection, invalid documents, malformed lookup and unsupported currencies
 cannot stage a successful registration review.
 
-Scanned recipients can prefill a draft, preserving request details, but never
-validate/save automatically. On a successful bank-validated registration review, one explicit Save sends
+The Add beneficiary form contains its own Scan QR action. It retains the form
+while scanning; cancellation returns without input loss. Reviewed scanned
+recipients prefill that same draft, preserving optional owner inputs and request
+details, but never validate/save automatically. No generic scanner entry exists
+on account Home or the beneficiary list. On a successful bank-validated registration review, one explicit Save sends
 exactly the staged registration; registration has no redundant second dialog.
 Returning from review to edit cancels the old review, reloads bank catalogues and
 restores equal current bank/type/document catalogue rows and typed fields;

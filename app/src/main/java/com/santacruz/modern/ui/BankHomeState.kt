@@ -8,6 +8,7 @@ import com.santacruz.modern.data.Transaction
 /** One memory-only owner for destination and recent-activity presentation state. */
 @Stable
 internal class BankHomeState {
+    var detailsExpanded by mutableStateOf(false)
     var historyFromHome by mutableStateOf(false)
     var destination by mutableStateOf(BankDestination.HOME)
     var homeAccount by mutableStateOf<Account?>(null)
@@ -20,6 +21,7 @@ internal class BankHomeState {
     var accountsRefreshing by mutableStateOf(false)
 
     fun clear() {
+        detailsExpanded = false
         historyFromHome = false
         destination = BankDestination.HOME
         homeAccount = null

@@ -416,9 +416,9 @@ class LanguageIntegrationTest {
             saveEvidence(java.io.File(folder, "$tag-qr-payment-$scale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             for (fontScale in listOf(1f, 1.5f)) {
                 compose.runOnIdle { textScale = fontScale }
-                compose.onNodeWithTag("recipient-share-send").performScrollTo().assertIsDisplayed().assertIsEnabled()
-                compose.onNodeWithContentDescription(displayContext.getString(R.string.qr_save)).assertIsDisplayed().assertIsEnabled()
-                compose.onNodeWithContentDescription(displayContext.getString(R.string.qr_print)).assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithTag("recipient-share-share").performScrollTo().assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithContentDescription(displayContext.getString(R.string.document_download)).assertIsDisplayed().assertIsEnabled()
+                compose.onNodeWithContentDescription(displayContext.getString(R.string.document_print)).assertIsDisplayed().assertIsEnabled()
                 saveEvidence(java.io.File(folder, "$tag-qr-actions-$fontScale.png")) { compose.onRoot().captureToImage().asAndroidBitmap() }
             }
         }
@@ -614,14 +614,14 @@ class LanguageIntegrationTest {
     }
     @Test fun authenticatedAccountAndNavigationSurviveSwitching() {
         val bank = FakeBank(); bankScreen(bank); signIn()
-        openFixtureProducts(compose)
+        openFixtureHome(compose)
         compose.waitUntil(8_000) { compose.onAllNodesWithText("Nombre del banco sin traducir").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Nombre del banco sin traducir").performClick()
+        selectFixtureHomeAccount(compose, "Nombre del banco sin traducir")
         compose.waitForIdle()
         val requests = bank.requests.toList()
         for (tag in AppLanguage.supported.keys) {
             language(tag)
-            compose.onNodeWithTag("live-account-actions").assertExists()
+            compose.onNodeWithTag("home-account-details").assertExists()
             compose.onNodeWithText("Nombre del banco sin traducir").assertExists()
             compose.onNodeWithTag("live-account-reveal").performScrollTo().assertIsDisplayed()
             compose.onNodeWithContentDescription(message(R.string.msg_show_number).resolve(displayContext)).assertIsDisplayed()

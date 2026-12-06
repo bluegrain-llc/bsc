@@ -55,14 +55,42 @@ internal fun openFixtureBankMenu(compose: androidx.compose.ui.test.junit4.Compos
     } else compose.onNodeWithTag("live-more-actions").performClick()
 }
 
-/** Account-catalogue fixtures explicitly enter Products after authentication. */
-internal fun openFixtureProducts(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
+/** Banking fixtures wait for the unified Home rather than a removed Products tab. */
+internal fun openFixtureHome(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
     compose.waitUntil(10_000) {
-        compose.onAllNodesWithTag("bank-tab-products").fetchSemanticsNodes().isNotEmpty() ||
-            compose.onAllNodesWithTag("live-account-actions").fetchSemanticsNodes().isNotEmpty() ||
-            compose.onAllNodesWithTag("live-history").fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodesWithTag("bank-home").fetchSemanticsNodes().isNotEmpty() ||
+            compose.onAllNodesWithTag("live-history").fetchSemanticsNodes().isNotEmpty() ||
+            compose.onAllNodesWithTag("live-read-error").fetchSemanticsNodes().isNotEmpty()
     }
-    if (compose.onAllNodesWithTag("bank-tab-products").fetchSemanticsNodes().isNotEmpty()) {
-        compose.onNodeWithTag("bank-tab-products").performClick()
-    }
+}
+
+internal fun expandFixtureHomeDetails(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
+    if (compose.onAllNodesWithTag("live-account-reveal").fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithTag("home-account-details").performScrollTo().performClick()
+}
+
+internal fun openFixtureCatalogue(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
+    openFixtureHome(compose)
+    if (compose.onAllNodesWithTag("home-catalogue").fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithTag("home-account-selector").performScrollTo().performClick()
+    compose.waitUntil(5_000) { compose.onAllNodesWithTag("home-catalogue").fetchSemanticsNodes().isNotEmpty() }
+}
+
+internal fun selectFixtureHomeAccount(compose: androidx.compose.ui.test.junit4.ComposeTestRule, name: String) {
+    openFixtureCatalogue(compose)
+    compose.onNode(hasText(name) and hasAnyAncestor(hasTestTag("home-catalogue"))).performScrollTo().performClick()
+    expandFixtureHomeDetails(compose)
+}
+
+/** Child Back now returns directly to Home; there is no intermediate deposit page. */
+internal fun backFixtureToHome(compose: androidx.compose.ui.test.junit4.ComposeTestRule) {
+    if (compose.onAllNodesWithContentDescription("Volver").fetchSemanticsNodes().isNotEmpty())
+        compose.onNodeWithContentDescription("Volver").performClick()
+    else compose.onNodeWithTag("bank-home").assertExists()
+}
+
+internal fun openFixtureHistory(compose: androidx.compose.ui.test.junit4.ComposeTestRule, number: String) {
+    openFixtureCatalogue(compose)
+    compose.onNodeWithTag("home-account-$number-DOP").performScrollTo().performClick()
+    compose.onNodeWithTag("home-receipts").performScrollTo().performClick()
 }

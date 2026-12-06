@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-06",
+  "emulator": "emulator-5554",
+  "api": 35,
+  "debugApkSha256": "a2f8a7f07a726e57a3a1bc4bc90302c7c0ea1a70151ca0311023ca5694ac7211",
+  "focusedAndroidMethodsPassed": 164,
+  "finalLanguageHomeAndLoginRun": {
+    "tests": 47,
+    "failures": 0
+  },
+  "jvm": {
+    "tests": 374,
+    "failures": 0
+  },
+  "python312": {
+    "tests": 401,
+    "failures": 0
+  },
+  "translations": {
+    "entries": 1117,
+    "languages": 7
+  },
+  "featureSpecs": {
+    "features": 12,
+    "explicitGaps": 0
+  },
+  "variants": [
+    {
+      "name": "phone-light",
+      "pixels": "1080x2400",
+      "dpi": 420,
+      "fontScale": 1.0
+    },
+    {
+      "name": "phone-dark",
+      "pixels": "1080x2400",
+      "dpi": 420,
+      "fontScale": 1.0
+    },
+    {
+      "name": "phone-large-narrow",
+      "pixels": "1080x2400",
+      "dpi": 540,
+      "widthDp": 320,
+      "fontScale": 1.5
+    },
+    {
+      "name": "tablet-light",
+      "pixels": "1600x2560",
+      "dpi": 320,
+      "widthDp": 800,
+      "fontScale": 1.0
+    }
+  ],
+  "bankingData": "fictional only",
+  "ownerDeviceUpdated": false,
+  "liveBankVerified": false
+}

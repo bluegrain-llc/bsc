@@ -45,16 +45,44 @@ class RecipientShareScreenTest {
     @Test fun qrIsFirstContentAndShareActionIsVisible() {
         show()
         compose.onNodeWithTag("recipient-share-qr").assertIsDisplayed()
-        compose.onNodeWithTag("recipient-share-send").assertIsDisplayed()
+        compose.onNodeWithTag("recipient-share-share").assertIsDisplayed()
         compose.onNodeWithTag("recipient-share-save").assertIsDisplayed().assertIsEnabled()
         compose.onNodeWithTag("recipient-share-print").assertIsDisplayed().assertIsEnabled()
         val qr = compose.onNodeWithTag("recipient-share-qr").fetchSemanticsNode().boundsInRoot
         val details = compose.onNodeWithTag("recipient-share-account").fetchSemanticsNode().boundsInRoot
-        val action = compose.onNodeWithTag("recipient-share-send").fetchSemanticsNode().boundsInRoot
+        val action = compose.onNodeWithTag("recipient-share-share").fetchSemanticsNode().boundsInRoot
         assertTrue(qr.bottom <= details.top)
         assertTrue(details.bottom <= action.top)
         compose.onNodeWithTag("recipient-share-holder").assertDoesNotExist()
     }
+    @Test fun accountOnlyQrOpensTheSameReadablePngAndKeepsTheFourDocumentActions() {
+        var launched: android.content.Intent? = null
+        val context = object : android.content.ContextWrapper(compose.activity) {
+            override fun startActivity(intent: android.content.Intent) { launched = intent }
+        }
+        compose.setContent { CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides context) {
+            SantaCruzTheme { RecipientShareScreen(account, false, {}, accountOnly = true) }
+        } }
+        compose.onNodeWithTag("recipient-share-payment-mode").assertDoesNotExist()
+        val actions = listOf("share", "print", "save", "open").map {
+            compose.onNodeWithTag("recipient-share-$it").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        }
+        assertTrue(actions.zipWithNext().all { (left, right) -> left.right <= right.left })
+        compose.onNodeWithTag("recipient-share-open").performClick()
+        assertEquals(android.content.Intent.ACTION_VIEW, launched!!.action)
+        assertEquals("image/png", launched!!.type)
+        assertTrue(launched!!.flags and android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        val image = android.graphics.BitmapFactory.decodeStream(context.contentResolver.openInputStream(launched!!.data!!)!!)
+        val pixels = IntArray(image.width * image.height)
+        image.getPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
+        val payload = QRCodeReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(image.width, image.height, pixels)))).text
+        val decoded = PaymentRecipientCode.decode(payload, false)
+        assertEquals(account.number, decoded.accountNumber)
+        assertEquals(account.currency, decoded.currency)
+        assertNull(decoded.payment)
+        image.recycle()
+    }
+
     @Test fun optionalHolderUpdatesReadableQrWithoutChangingAccountOrCurrency() {
         show()
         compose.onNodeWithTag("recipient-share-edit-holder").performScrollTo().performClick()
@@ -74,7 +102,7 @@ class RecipientShareScreenTest {
     @Test fun paymentModeEncodesServiceAndExactAmountAndAccountModeClearsRequest() {
         show()
         compose.onNodeWithTag("recipient-share-payment-mode").performClick()
-        compose.onNodeWithTag("recipient-share-send").assertIsNotEnabled()
+        compose.onNodeWithTag("recipient-share-share").assertIsNotEnabled()
         compose.onNodeWithTag("recipient-share-save").assertIsNotEnabled()
         compose.onNodeWithTag("recipient-share-print").assertIsNotEnabled()
         compose.onNodeWithTag("recipient-share-service").performTextInput("Servicio ficticio")
@@ -106,7 +134,7 @@ class RecipientShareScreenTest {
         compose.onNodeWithTag("recipient-share-payment-mode").performClick()
         compose.onNodeWithTag("recipient-share-service").performTextInput("Servicio ficticio")
         compose.onNodeWithTag("recipient-share-amount").performTextInput("123.45")
-        compose.onNodeWithTag("recipient-share-send").performScrollTo().performClick()
+        compose.onNodeWithTag("recipient-share-share").performScrollTo().performClick()
         @Suppress("DEPRECATION") val share = sent!!.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)!!
         val uri = share.clipData!!.getItemAt(0).uri
         val image = android.graphics.BitmapFactory.decodeStream(context.contentResolver.openInputStream(uri)!!)
@@ -127,7 +155,7 @@ class RecipientShareScreenTest {
         val qr = compose.onNodeWithTag("recipient-share-qr").fetchSemanticsNode().boundsInRoot
         val details = compose.onNodeWithTag("recipient-share-account").fetchSemanticsNode().boundsInRoot
         assertTrue(qr.bottom <= details.top)
-        compose.onNodeWithTag("recipient-share-send").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("recipient-share-share").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("recipient-share-save").assertIsDisplayed()
         compose.onNodeWithTag("recipient-share-print").assertIsDisplayed()
     }

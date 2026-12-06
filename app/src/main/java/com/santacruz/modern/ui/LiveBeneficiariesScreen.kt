@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Lock
@@ -39,15 +40,18 @@ import kotlinx.serialization.json.*
 /** Real recipients stay in memory. Reads, identity checks and writes remain separate owner actions. */
 @Composable
 fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChanged: () -> Unit, onSessionExpired: (() -> Unit)? = null,
-    initialRecipient: com.santacruz.modern.data.ScannedRecipient? = null, onScan: (() -> Unit)? = null,
+    initialRecipient: com.santacruz.modern.data.ScannedRecipient? = null,
     onTransfer: ((BeneficiaryTransferTarget) -> Unit)? = null,
     onAdded: ((BeneficiaryTransferTarget) -> Unit)? = null,
+    scannerFactory: ((android.content.Context) -> RecipientScanner)? = null,
     startAdding: Boolean = false, initialKind: LiveBeneficiaryKind = LiveBeneficiaryKind.SAME_BANK) {
     val context = LocalContext.current
     val service = remember(client) { LiveBeneficiaryService(client, PersistentSubmissionGuard(context.applicationContext, scope = "beneficiaries")) }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val lifetime = remember(service) { BeneficiaryUiLifetime() }
+    var receivedRecipient by remember { mutableStateOf(initialRecipient) }
+    var scanning by remember { mutableStateOf(false) }
     var kind by remember { mutableStateOf(if (initialRecipient?.kind == com.santacruz.modern.data.BeneficiaryKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else initialKind) }
     var rows by remember { mutableStateOf<List<LiveBankBeneficiary>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
@@ -201,8 +205,8 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
         }
     }
 
-    LaunchedEffect(options, initialRecipient) {
-        val recipient = initialRecipient ?: return@LaunchedEffect
+    LaunchedEffect(options, receivedRecipient) {
+        val recipient = receivedRecipient ?: return@LaunchedEffect
         val catalogs = options ?: return@LaunchedEffect
         if (kind == LiveBeneficiaryKind.OTHER_BANK && bankKey.isBlank() && recipient.bankName.isNotBlank()) {
             val matches = catalogs.banks.withIndex().filter { (lookupLabel(it.value) as? String)?.equals(recipient.bankName, ignoreCase = true) == true }
@@ -262,6 +266,20 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
     val responseError = uncertain?.message ?: error?.takeIf { result is LiveBeneficiaryResult.Challenge || result is LiveBeneficiaryResult.Contract }
         ?: mediaError ?: rejected?.takeUnless { correctable }?.let { joinedText(plainBankText(it.message), " (${it.code})") }
         ?: if (partial) message(R.string.msg_the_bank_returned_different_responses_for_various_records_review) else null
+    if (scanning) {
+        RecipientScanScreen(false, onBack = { scanning = false }, scannerFactory = scannerFactory,
+            onRecipient = { recipient ->
+                scanning = false
+                receivedRecipient = recipient
+                contractNumber = recipient.accountNumber
+                if (alias.isBlank()) alias = recipient.holder
+                customerName = recipient.holder
+                kind = if (recipient.kind == com.santacruz.modern.data.BeneficiaryKind.OTHER_BANK) LiveBeneficiaryKind.OTHER_BANK else LiveBeneficiaryKind.SAME_BANK
+                bankKey = ""; accountTypeKey = ""; currencyKeys = emptySet(); error = null
+            })
+        return
+    }
+
     BankFeedbackHost(busy, busyLabel, responseError, generation,
         errorTitle = if (uncertain != null) message(R.string.msg_result_to_be_confirmed) else if (partial) message(R.string.msg_check_the_bank_s_response) else message(R.string.msg_the_request_could_not_be_completed)) {
     Column(Modifier.fillMaxSize().background(Ivory)) {
@@ -401,7 +419,13 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
             else -> {
                 if (adding) {
                     Page(message(R.string.msg_new_beneficiary), onBack = ::cancelAdding) {
-                        if (initialRecipient != null) InfoBanner(message(R.string.msg_data_received_from_a_code_check_bank_account_type))
+                        if (receivedRecipient != null) InfoBanner(message(R.string.msg_data_received_from_a_code_check_bank_account_type))
+                        OutlinedButton(onClick = { scanning = true }, enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("live-beneficiaries-scan")) {
+                            LocalizedIcon(Icons.Default.QrCodeScanner, null)
+                            Spacer(Modifier.width(8.dp))
+                            LocalizedText(message(R.string.msg_scan_qr))
+                        }
                         BeneficiaryKinds(kind, !busy) { selected ->
                             service.cancel(); result = service.snapshot(); kind = selected; options = null; bankKey = ""; accountTypeKey = ""; currencyKeys = emptySet(); identificationKey = ""; error = null
                         }
@@ -454,8 +478,6 @@ fun LiveBeneficiariesScreen(client: MobileBankClient, onBack: () -> Unit, onChan
                         BeneficiaryKinds(kind, !busy) { selected -> service.cancel(); result = service.snapshot(); kind = selected; search = ""; error = null }
                         OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth().testTag("live-beneficiaries-search"), label = { LocalizedText(message(R.string.msg_search_beneficiary)) }, singleLine = true, shape = RoundedCornerShape(17.dp), leadingIcon = { LocalizedIcon(Icons.Default.Search, null) })
                         LargeButton(message(R.string.msg_add_beneficiary), { adding = true; error = null }, Modifier.testTag("live-beneficiaries-add"), enabled = !busy)
-                        if (onScan != null) OutlinedButton(onClick = onScan, enabled = !busy,
-                            modifier = Modifier.fillMaxWidth().testTag("live-beneficiaries-scan")) { LocalizedText(message(R.string.msg_add_by_qr_or_barcode)) }
                         if (current is LiveBeneficiaryResult.Rejected) ErrorBanner(joinedText(plainBankText(current.message), " (${current.code})"))
                         ErrorBanner(error)
                         if (!loaded && !busy) OutlinedButton(onClick = { request { reloadList() } }, modifier = Modifier.fillMaxWidth()) { LocalizedText(message(R.string.msg_check_list_again)) }

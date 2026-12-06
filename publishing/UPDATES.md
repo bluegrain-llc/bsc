@@ -445,13 +445,13 @@ unchanged. Neither fixture hosts nor transports enter the application APK.
 
 The visual harness declares only `VisualCandidateRunner`. Before test discovery
 or Activity launch it requires an emulator, IPv4/IPv6 network isolation, the
-installed candidate hash and one of the four registered fixture methods. It uses
+installed candidate hash and one of the six registered fixture methods. It uses
 the shipping MainActivity as its host, replaces the fresh consent composition
 with fictional production-composable fixtures and enables screenshot protection.
 It does not accept terms or initiate a bank request. Captures are guarded and
 made in-process, including the complete tablet viewport.
 
-`scripts/ci/visual-cases.json` defines the 31 required Spanish states across
+`scripts/ci/visual-cases.json` defines the 43 required Spanish states, including unified Home, expanded account details, the account QR sheet and the signed-out landing, across
 390×844 dp light/dark, 320×640 dp at 150% text, and 800×1280 dp tablet views.
 Evidence binds the candidate, harness, case manifest, source, version, certificate,
 API, geometry, theme, language and media hashes. Missing states, wrong viewports,

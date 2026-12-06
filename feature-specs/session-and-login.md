@@ -14,7 +14,7 @@ alone grants nothing. Acceptance is versioned, independent of language. After ac
 choice is persisted independently from terms. Declining continues to bank login.
 Enabled assistance uses Android’s one-message User Consent, without broad SMS
 permissions or inbox access. After message approval an SMS-only login or Token BSC activation step can continue automatically once. Security questions, unlinking, transfers, payments and other changes retain explicit verification. Keyboard autofill alone never submits. Manual entry remains available. Normal launch opens the live home even if a demo session was previously stored.
-The normal configured home has a integrated forest-green welcome above the primary Log in
+The normal configured home has one bank identity in its integrated forest-green welcome; its root toolbar has no duplicate logo or Back arrow. It presents the welcome above the primary Log in
 action and optional other-account action. Token status and setup/recovery appear below the account catalogue and shortcuts after login, without a login-time warning modal. The three regions
 are measured to center the complete action group within the content viewport,
 reserving space for the bank-name heading and independent-app explanation. Content that exceeds the viewport scrolls at its natural text size. The account-home token notice retains its existing disclosure and help action; expanding it makes no bank request. Signed-out home and missing-configuration entry have no token notice or login shortcut.
@@ -81,6 +81,8 @@ check cannot hide recognized global session expiry/closure as enrollment
 unavailability: existing parent closure removes private UI and presents the
 actual session message while retaining the money marker. Token-specific
 eligibility failures remain local Unavailable status.
+
+The credential dialog respects system-bar and keyboard safe insets. At narrow widths and enlarged text, recovery and the security disclosure remain reachable by scrolling rather than ending behind Android navigation.
 
 ## User Flows
 
@@ -153,7 +155,7 @@ eligibility failures remain local Unavailable status.
 | login-settings | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Saved access](ui/glossary.md#c-saved); Configured client with saved access: request explicit biometric approval for login and remember the return to [native token management](ui/glossary.md#c-token-help). | [login-biometric](#login-biometric) |
 | login-settings | [Token sign-in handoff](ui/glossary.md#e-token-login) | — | [Connection configuration](ui/glossary.md#c-config); Missing integration: retain blocked home, without login, biometrics or enrollment. | [login-blocked](#login-blocked) |
 | login-blocked | [Open official channel](ui/glossary.md#a-portal) | [signed-out-portal](ui/layouts.md#signed-out-portal) | [Journey boundary](ui/glossary.md#c-boundary) · [Connection configuration](ui/glossary.md#c-config); Open official BSC En Línea in the browser; returning leaves this APK blocked. Missing browser or security failure shows a transient Android Toast [feedback](ui/glossary.md#c-feedback) without app acknowledgment; this does not configure the app or establish a native session. | [login-blocked](#login-blocked) |
-| login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
+| login-home | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); system Back with no subview/pending session closes local state and invokes Activity finish; no authenticated logout confirmation. | [login-exit](#login-exit) |
 | login-blocked | [Back](ui/glossary.md#a-back) | [signed-out-back](ui/layouts.md#signed-out-back) | [Activity exit](ui/glossary.md#c-app-exit); top-bar or system Back with no retained subview finishes the Activity despite unavailable integration. | [login-exit](#login-exit) |
 | login-blocked | [Open settings](ui/glossary.md#a-settings) | [signed-out-settings](ui/layouts.md#signed-out-settings) | [SMS assistance](ui/glossary.md#c-sms) · [Invoking context](ui/glossary.md#c-return-context); local settings open over the retained blocked home; closing settings restores that context without configuring integration. | [login-settings](#login-settings) |
 | login-blocked | [Open FAQ](ui/glossary.md#a-faq) | [signed-out-faq](ui/layouts.md#signed-out-faq) | [Connection configuration](ui/glossary.md#c-config); set FAQ-open flag, but failed setup leaves a null client, so no bank read occurs and setup guidance remains visible; disable FAQ; the signed-out entry has no token notice. | [login-blocked-faq](#login-blocked-faq) |

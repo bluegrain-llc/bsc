@@ -15,14 +15,28 @@ import androidx.core.app.ActivityOptionsCompat
 import com.santacruz.modern.network.*
 import com.santacruz.modern.ui.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 class StatementSavingScreenTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val effectDispatcher = StandardTestDispatcher()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>(effectContext = effectDispatcher)
+    @Before fun queueRecompositionOnMain() {
+        // Match the other IO-backed fixtures: Compose 1.7's default unconfined
+        // dispatcher can resume effects on a file worker. Drain queued work on
+        // Android main, including resumptions with no pending frame awaiter.
+        compose.registerIdlingResource(object : IdlingResource {
+            override val isIdleNow: Boolean
+                get() { effectDispatcher.scheduler.runCurrent(); return true }
+        })
+    }
     private class Picker : ActivityResultRegistry(), ActivityResultRegistryOwner {
         override val activityResultRegistry get() = this
         var code = 0
@@ -102,6 +116,7 @@ class StatementSavingScreenTest {
             val saving = compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isNotEmpty()
             files.completed.size == 2 && !saving
         }
+        compose.onNodeWithTag("statements-save-result").assertTextContains("2 de 2", substring = true)
         assertEquals(listOf("statement-1234-2026-Sep.pdf", "statement-1234-2026-Aug.pdf"), files.names)
         files.completed.values.forEach { assertArrayEquals(statementFixture(), it) }
         assertTrue(files.deleted.isEmpty())
@@ -164,6 +179,7 @@ class StatementSavingScreenTest {
             val saving = compose.onAllNodesWithTag("statements-cancel-save").fetchSemanticsNodes().isNotEmpty()
             files.completed.size == 2 && !saving
         }
+        compose.onNodeWithTag("statements-save-result").assertTextContains("1 de 1", substring = true)
         assertEquals(listOf("statement-1234-2026-Aug.pdf"), files.names)
         assertEquals(2, bank.calls.count { it.responseType == BankResponseType.PDF })
         compose.onNodeWithTag("statements-save-selected").assertIsNotEnabled()

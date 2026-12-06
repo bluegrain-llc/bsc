@@ -1364,6 +1364,13 @@ flowchart TD
 | <a id="hr-root"></a>hr-root | — | [History receipt](glossary.md#p-history-receipt) | [Page](glossary.md#w-page) | — | [History receipt](glossary.md#p-history-receipt); localized heading and unchanged bank description; signed amount/currency, masked account, localized date/time with explicit UTC for ISO instants (unchanged bank timestamp in PDF) and optional supplied reference. | always |
 | <a id="hr-back"></a>hr-back | hr-root | [Bank session](glossary.md#c-session) | [Button](glossary.md#w-button) | [Back](glossary.md#a-back) | [Back](glossary.md#a-back); toolbar and system variants. | always |
 | <a id="hr-record-status"></a>hr-record-status | hr-root | [Account activity](glossary.md#c-history) | [Text](glossary.md#w-text) | — | [Account activity](glossary.md#c-history); live selected-row status confirms only that this record was returned in bank history. It never certifies settlement or a new successful transfer. | always |
+| <a id="hr-facts"></a>hr-facts | hr-root | [Bank evidence](glossary.md#c-receipt) | [Section](glossary.md#w-section) | — | Native [bank-evidence](glossary.md#c-receipt) facts, in the following reading order; only values supplied by the selected history row/account. | always |
+| <a id="hr-amount"></a>hr-amount | hr-facts | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | Signed amount and explicit currency from the selected [account activity](glossary.md#c-history), emphasized without changing its value. | always |
+| <a id="hr-account"></a>hr-account | hr-facts | [Bank account](glossary.md#c-account) | [Text](glossary.md#w-text) | — | [Account name](glossary.md#c-party-label) and masked [account digits](glossary.md#c-number). | always |
+| <a id="hr-description"></a>hr-description | hr-facts | [Account activity](glossary.md#c-history) | [Text](glossary.md#w-text) | — | Unchanged bank description from the selected [history row](glossary.md#c-history). | always |
+| <a id="hr-date"></a>hr-date | hr-facts | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | Selected-row date/time: localized explicit UTC for an ISO instant, otherwise unchanged bank text; original precision/time-zone spelling remains in the [PDF](glossary.md#c-receipt-pdf). | always |
+| <a id="hr-reference"></a>hr-reference | hr-facts | [Bank evidence](glossary.md#c-receipt) | [Text](glossary.md#w-text) | — | Supplied reference only when nonblank; a reference never guarantees settlement of the [recorded activity](glossary.md#c-history). | always |
+| <a id="hr-qualification"></a>hr-qualification | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Text](glossary.md#w-text) | — | [History-copy qualification](glossary.md#c-receipt-pdf); this local copy of bank-returned activity is not a bank certification or settlement guarantee. | always |
 | <a id="hr-share"></a>hr-share | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Share bank evidence](glossary.md#a-share) | [Receipt PDF](glossary.md#c-receipt-pdf); first icon-only control in the shared document row, with localized accessible name and tooltip; enabled after preparation while no picker or export is pending. | always |
 | <a id="hr-print"></a>hr-print | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Print receipt](glossary.md#a-print-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); second icon-only control, same icon and localized accessible name/tooltip as statements; enabled after preparation while no picker or export is pending. | always |
 | <a id="hr-save"></a>hr-save | hr-root | [Receipt PDF](glossary.md#c-receipt-pdf) | [Button](glossary.md#w-button) | [Save receipt PDF](glossary.md#a-save-receipt) | [Receipt PDF](glossary.md#c-receipt-pdf); third icon-only control, download icon and shared localized accessible name/tooltip; enabled after preparation while no picker or export is pending. | always |
@@ -1377,20 +1384,34 @@ flowchart TD
     n0["History receipt"]
     n1["Bank session"]
     n2["Account activity"]
-    n3["Receipt PDF"]
-    n4["Receipt PDF"]
-    n5["Receipt PDF"]
-    n6["Receipt PDF"]
-    n7["Request feedback"]
-    n8["Request feedback"]
+    n3["Bank evidence"]
+    n4["Bank evidence"]
+    n5["Bank account"]
+    n6["Account activity"]
+    n7["Bank evidence"]
+    n8["Bank evidence"]
+    n9["Receipt PDF"]
+    n10["Receipt PDF"]
+    n11["Receipt PDF"]
+    n12["Receipt PDF"]
+    n13["Receipt PDF"]
+    n14["Request feedback"]
+    n15["Request feedback"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
-    n0 --> n4
-    n0 --> n5
-    n0 --> n6
-    n0 --> n7
-    n0 --> n8
+    n3 --> n4
+    n3 --> n5
+    n3 --> n6
+    n3 --> n7
+    n3 --> n8
+    n0 --> n9
+    n0 --> n10
+    n0 --> n11
+    n0 --> n12
+    n0 --> n13
+    n0 --> n14
+    n0 --> n15
 ```
 
 | Node | Reference |
@@ -1398,12 +1419,19 @@ flowchart TD
 | n0 | [hr-root](#hr-root) · [History receipt](glossary.md#p-history-receipt) · [Page](glossary.md#w-page) |
 | n1 | [hr-back](#hr-back) · [Bank session](glossary.md#c-session) · [Button](glossary.md#w-button) |
 | n2 | [hr-record-status](#hr-record-status) · [Account activity](glossary.md#c-history) · [Text](glossary.md#w-text) |
-| n3 | [hr-share](#hr-share) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n4 | [hr-print](#hr-print) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n5 | [hr-save](#hr-save) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n6 | [hr-open](#hr-open) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
-| n7 | [hr-status](#hr-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
-| n8 | [hr-feedback](#hr-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
+| n3 | [hr-facts](#hr-facts) · [Bank evidence](glossary.md#c-receipt) · [Section](glossary.md#w-section) |
+| n4 | [hr-amount](#hr-amount) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n5 | [hr-account](#hr-account) · [Bank account](glossary.md#c-account) · [Text](glossary.md#w-text) |
+| n6 | [hr-description](#hr-description) · [Account activity](glossary.md#c-history) · [Text](glossary.md#w-text) |
+| n7 | [hr-date](#hr-date) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n8 | [hr-reference](#hr-reference) · [Bank evidence](glossary.md#c-receipt) · [Text](glossary.md#w-text) |
+| n9 | [hr-qualification](#hr-qualification) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Text](glossary.md#w-text) |
+| n10 | [hr-share](#hr-share) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n11 | [hr-print](#hr-print) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n12 | [hr-save](#hr-save) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n13 | [hr-open](#hr-open) · [Receipt PDF](glossary.md#c-receipt-pdf) · [Button](glossary.md#w-button) |
+| n14 | [hr-status](#hr-status) · [Request feedback](glossary.md#c-feedback) · [Text](glossary.md#w-text) |
+| n15 | [hr-feedback](#hr-feedback) · [Request feedback](glossary.md#c-feedback) · [Feedback host](glossary.md#w-feedback) |
 <!-- ui-diagram:history-receipt:end -->
 
 ## home
@@ -1411,10 +1439,10 @@ flowchart TD
 | Element | Parent | Concept | Widget | Actions | Content | Visible in |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="home-root"></a>home-root | — | [p-home](glossary.md#p-banking-home) | [w-page](glossary.md#w-page) | — | [Home](glossary.md#p-banking-home). | always |
-| <a id="home-catalogue-error"></a>home-catalogue-error | home-root | [c-feedback](glossary.md#c-feedback) | [w-text](glossary.md#w-text) | — | [Catalogue read feedback](glossary.md#c-feedback); only after a failed catalogue read, distinct from recent-activity failure. | always |
-| <a id="home-catalogue-retry"></a>home-catalogue-retry | home-root | [c-feedback](glossary.md#c-feedback) | [w-button](glossary.md#w-button) | [a-retry-read](glossary.md#a-retry-read) | Retry the failed [catalogue read](glossary.md#c-account); visible with catalogue error and enabled while idle. | always |
 | <a id="home-brand"></a>home-brand | home-root | [c-app-brand](glossary.md#c-app-brand) | [w-text](glossary.md#w-text) | — | Retained [app identity](glossary.md#c-app-brand). | always |
 | <a id="home-refresh"></a>home-refresh | home-root | [c-account](glossary.md#c-account) | [w-button](glossary.md#w-button) | [a-refresh](glossary.md#a-refresh) | Reload catalogue, invalidate all activity; refresh the rematched [Home account](glossary.md#c-home-selection). | always |
+| <a id="home-catalogue-error"></a>home-catalogue-error | home-root | [c-feedback](glossary.md#c-feedback) | [w-text](glossary.md#w-text) | — | [Catalogue read feedback](glossary.md#c-feedback); only after a failed catalogue read, distinct from recent-activity failure. | always |
+| <a id="home-catalogue-retry"></a>home-catalogue-retry | home-root | [c-feedback](glossary.md#c-feedback) | [w-button](glossary.md#w-button) | [a-retry-read](glossary.md#a-retry-read) | Retry the failed [catalogue read](glossary.md#c-account); visible with catalogue error and enabled while idle. | always |
 | <a id="home-context"></a>home-context | home-root | [p-banking-home](glossary.md#p-banking-home) | [w-text](glossary.md#w-text) | — | [Home](glossary.md#p-banking-home) heading and account-section label before the selected summary. | always |
 | <a id="home-account"></a>home-account | home-root | [c-home-selection](glossary.md#c-home-selection) | [w-choice](glossary.md#w-choice) | [a-select](glossary.md#a-select) | [c-home-selection](glossary.md#c-home-selection); Bank-ordered deposit choices with masked digits/currency; one selected account. No selection disables scoped controls. | always |
 | <a id="home-privacy"></a>home-privacy | home-root | [c-balance](glossary.md#c-balance) | [w-button](glossary.md#w-button) | [a-toggle](glossary.md#a-toggle) | [Balance privacy](glossary.md#c-balance) masks summary and all activity amounts. | always |
@@ -1438,10 +1466,10 @@ flowchart TD
 ```mermaid
 flowchart TD
     n0["Home"]
-    n1["Request feedback"]
-    n2["Request feedback"]
-    n3["App identity"]
-    n4["Bank account"]
+    n1["App identity"]
+    n2["Bank account"]
+    n3["Request feedback"]
+    n4["Request feedback"]
     n5["Home"]
     n6["Home account selection"]
     n7["Balance privacy"]
@@ -1487,10 +1515,10 @@ flowchart TD
 | Node | Reference |
 | --- | --- |
 | n0 | [home-root](#home-root) · [p-home](glossary.md#p-banking-home) · [w-page](glossary.md#w-page) |
-| n1 | [home-catalogue-error](#home-catalogue-error) · [c-feedback](glossary.md#c-feedback) · [w-text](glossary.md#w-text) |
-| n2 | [home-catalogue-retry](#home-catalogue-retry) · [c-feedback](glossary.md#c-feedback) · [w-button](glossary.md#w-button) |
-| n3 | [home-brand](#home-brand) · [c-app-brand](glossary.md#c-app-brand) · [w-text](glossary.md#w-text) |
-| n4 | [home-refresh](#home-refresh) · [c-account](glossary.md#c-account) · [w-button](glossary.md#w-button) |
+| n1 | [home-brand](#home-brand) · [c-app-brand](glossary.md#c-app-brand) · [w-text](glossary.md#w-text) |
+| n2 | [home-refresh](#home-refresh) · [c-account](glossary.md#c-account) · [w-button](glossary.md#w-button) |
+| n3 | [home-catalogue-error](#home-catalogue-error) · [c-feedback](glossary.md#c-feedback) · [w-text](glossary.md#w-text) |
+| n4 | [home-catalogue-retry](#home-catalogue-retry) · [c-feedback](glossary.md#c-feedback) · [w-button](glossary.md#w-button) |
 | n5 | [home-context](#home-context) · [p-banking-home](glossary.md#p-banking-home) · [w-text](glossary.md#w-text) |
 | n6 | [home-account](#home-account) · [c-home-selection](glossary.md#c-home-selection) · [w-choice](glossary.md#w-choice) |
 | n7 | [home-privacy](#home-privacy) · [c-balance](glossary.md#c-balance) · [w-button](glossary.md#w-button) |
@@ -1516,9 +1544,11 @@ flowchart TD
 | Element | Parent | Concept | Widget | Actions | Content | Visible in |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="services-root"></a>services-root | — | [p-services](glossary.md#p-services) | [w-page](glossary.md#w-page) | — | [Services](glossary.md#p-services). | always |
+| <a id="services-brand"></a>services-brand | services-root | [App identity](glossary.md#c-app-brand) | [Text](glossary.md#w-text) | — | Retained bank-building mark and wordmark for [app identity](glossary.md#c-app-brand) in the shared forest toolbar. | always |
 | <a id="services-refresh"></a>services-refresh | services-root | [c-account](glossary.md#c-account) | [w-button](glossary.md#w-button) | [a-refresh](glossary.md#a-refresh) | Reload the [account catalogue](glossary.md#c-account), invalidate cached/pending activity; disabled while busy. | always |
 | <a id="services-catalogue-error"></a>services-catalogue-error | services-root | [c-feedback](glossary.md#c-feedback) | [w-text](glossary.md#w-text) | — | [Catalogue read feedback](glossary.md#c-feedback); only after a failed catalogue read, distinct from recent-activity failure. | always |
 | <a id="services-catalogue-retry"></a>services-catalogue-retry | services-root | [c-feedback](glossary.md#c-feedback) | [w-button](glossary.md#w-button) | [a-retry-read](glossary.md#a-retry-read) | Retry the failed [catalogue read](glossary.md#c-account); visible with catalogue error and enabled while idle. | always |
+| <a id="services-heading"></a>services-heading | services-root | [Services](glossary.md#p-services) | [Text](glossary.md#w-text) | — | Visible [Services](glossary.md#p-services) section heading. | always |
 | <a id="services-service"></a>services-service | services-root | [c-boundary](glossary.md#c-boundary) | [w-button](glossary.md#w-button) | [a-other](glossary.md#a-other) | [c-boundary](glossary.md#c-boundary); Explicit registered-service payment entry; bank selection, preflight, consent and authorization remain required. | always |
 | <a id="services-tax"></a>services-tax | services-root | [c-boundary](glossary.md#c-boundary) | [w-button](glossary.md#w-button) | [a-other](glossary.md#a-other) | [c-boundary](glossary.md#c-boundary); Explicit tax payment entry; bank selection, preflight, consent and authorization remain required. | always |
 | <a id="services-card"></a>services-card | services-root | [c-boundary](glossary.md#c-boundary) | [w-button](glossary.md#w-button) | [a-other](glossary.md#a-other) | [c-boundary](glossary.md#c-boundary); Explicit card payment entry; bank selection, preflight, consent and authorization remain required. | always |
@@ -1531,17 +1561,19 @@ flowchart TD
 ```mermaid
 flowchart TD
     n0["Services"]
-    n1["Bank account"]
-    n2["Request feedback"]
+    n1["App identity"]
+    n2["Bank account"]
     n3["Request feedback"]
-    n4["Journey boundary"]
-    n5["Journey boundary"]
+    n4["Request feedback"]
+    n5["Services"]
     n6["Journey boundary"]
-    n7["Banking destinations"]
-    n8["Banking destinations"]
+    n7["Journey boundary"]
+    n8["Journey boundary"]
     n9["Banking destinations"]
     n10["Banking destinations"]
     n11["Banking destinations"]
+    n12["Banking destinations"]
+    n13["Banking destinations"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -1553,22 +1585,26 @@ flowchart TD
     n0 --> n9
     n0 --> n10
     n0 --> n11
+    n0 --> n12
+    n0 --> n13
 ```
 
 | Node | Reference |
 | --- | --- |
 | n0 | [services-root](#services-root) · [p-services](glossary.md#p-services) · [w-page](glossary.md#w-page) |
-| n1 | [services-refresh](#services-refresh) · [c-account](glossary.md#c-account) · [w-button](glossary.md#w-button) |
-| n2 | [services-catalogue-error](#services-catalogue-error) · [c-feedback](glossary.md#c-feedback) · [w-text](glossary.md#w-text) |
-| n3 | [services-catalogue-retry](#services-catalogue-retry) · [c-feedback](glossary.md#c-feedback) · [w-button](glossary.md#w-button) |
-| n4 | [services-service](#services-service) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
-| n5 | [services-tax](#services-tax) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
-| n6 | [services-card](#services-card) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
-| n7 | [services-nav-home](#services-nav-home) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n8 | [services-nav-products](#services-nav-products) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n9 | [services-nav-services](#services-nav-services) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n10 | [services-nav-more](#services-nav-more) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n11 | [services-back](#services-back) · [Banking destinations](glossary.md#c-navigation) · [System surface](glossary.md#w-system) |
+| n1 | [services-brand](#services-brand) · [App identity](glossary.md#c-app-brand) · [Text](glossary.md#w-text) |
+| n2 | [services-refresh](#services-refresh) · [c-account](glossary.md#c-account) · [w-button](glossary.md#w-button) |
+| n3 | [services-catalogue-error](#services-catalogue-error) · [c-feedback](glossary.md#c-feedback) · [w-text](glossary.md#w-text) |
+| n4 | [services-catalogue-retry](#services-catalogue-retry) · [c-feedback](glossary.md#c-feedback) · [w-button](glossary.md#w-button) |
+| n5 | [services-heading](#services-heading) · [Services](glossary.md#p-services) · [Text](glossary.md#w-text) |
+| n6 | [services-service](#services-service) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
+| n7 | [services-tax](#services-tax) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
+| n8 | [services-card](#services-card) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
+| n9 | [services-nav-home](#services-nav-home) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n10 | [services-nav-products](#services-nav-products) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n11 | [services-nav-services](#services-nav-services) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n12 | [services-nav-more](#services-nav-more) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n13 | [services-back](#services-back) · [Banking destinations](glossary.md#c-navigation) · [System surface](glossary.md#w-system) |
 <!-- ui-diagram:services:end -->
 
 ## more
@@ -1576,9 +1612,11 @@ flowchart TD
 | Element | Parent | Concept | Widget | Actions | Content | Visible in |
 | --- | --- | --- | --- | --- | --- | --- |
 | <a id="more-root"></a>more-root | — | [p-more](glossary.md#p-more) | [w-page](glossary.md#w-page) | — | [More](glossary.md#p-more). | always |
+| <a id="more-brand"></a>more-brand | more-root | [App identity](glossary.md#c-app-brand) | [Text](glossary.md#w-text) | — | Retained bank-building mark and wordmark for [app identity](glossary.md#c-app-brand) in the shared forest toolbar. | always |
 | <a id="more-refresh"></a>more-refresh | more-root | [c-account](glossary.md#c-account) | [w-button](glossary.md#w-button) | [a-refresh](glossary.md#a-refresh) | Reload the [account catalogue](glossary.md#c-account), invalidate cached/pending activity; disabled while busy. | always |
 | <a id="more-catalogue-error"></a>more-catalogue-error | more-root | [c-feedback](glossary.md#c-feedback) | [w-text](glossary.md#w-text) | — | [Catalogue read feedback](glossary.md#c-feedback); only after a failed catalogue read, distinct from recent-activity failure. | always |
 | <a id="more-catalogue-retry"></a>more-catalogue-retry | more-root | [c-feedback](glossary.md#c-feedback) | [w-button](glossary.md#w-button) | [a-retry-read](glossary.md#a-retry-read) | Retry the failed [catalogue read](glossary.md#c-account); visible with catalogue error and enabled while idle. | always |
+| <a id="more-heading"></a>more-heading | more-root | [More](glossary.md#p-more) | [Text](glossary.md#w-text) | — | Visible [More](glossary.md#p-more) section heading. | always |
 | <a id="more-beneficiaries"></a>more-beneficiaries | more-root | [c-recipients](glossary.md#c-recipients) | [w-button](glossary.md#w-button) | [a-other](glossary.md#a-other) | [c-recipients](glossary.md#c-recipients); Explicit recipient management. | always |
 | <a id="more-settings"></a>more-settings | more-root | [c-sms](glossary.md#c-sms) | [w-button](glossary.md#w-button) | [a-settings](glossary.md#a-settings) | [c-sms](glossary.md#c-sms); Language, privacy, SMS and token settings. | always |
 | <a id="more-faq"></a>more-faq | more-root | [c-boundary](glossary.md#c-boundary) | [w-button](glossary.md#w-button) | [a-faq](glossary.md#a-faq) | [c-boundary](glossary.md#c-boundary); Explicit public FAQ read. | always |
@@ -1594,20 +1632,22 @@ flowchart TD
 ```mermaid
 flowchart TD
     n0["More"]
-    n1["Bank account"]
-    n2["Request feedback"]
+    n1["App identity"]
+    n2["Bank account"]
     n3["Request feedback"]
-    n4["Recipients"]
-    n5["SMS assistance"]
-    n6["Journey boundary"]
-    n7["Bank session"]
-    n8["Native token help"]
-    n9["Native token help"]
-    n10["Banking destinations"]
-    n11["Banking destinations"]
+    n4["Request feedback"]
+    n5["More"]
+    n6["Recipients"]
+    n7["SMS assistance"]
+    n8["Journey boundary"]
+    n9["Bank session"]
+    n10["Native token help"]
+    n11["Native token help"]
     n12["Banking destinations"]
     n13["Banking destinations"]
     n14["Banking destinations"]
+    n15["Banking destinations"]
+    n16["Banking destinations"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -1616,29 +1656,33 @@ flowchart TD
     n0 --> n6
     n0 --> n7
     n0 --> n8
-    n8 --> n9
+    n0 --> n9
     n0 --> n10
-    n0 --> n11
+    n10 --> n11
     n0 --> n12
     n0 --> n13
     n0 --> n14
+    n0 --> n15
+    n0 --> n16
 ```
 
 | Node | Reference |
 | --- | --- |
 | n0 | [more-root](#more-root) · [p-more](glossary.md#p-more) · [w-page](glossary.md#w-page) |
-| n1 | [more-refresh](#more-refresh) · [c-account](glossary.md#c-account) · [w-button](glossary.md#w-button) |
-| n2 | [more-catalogue-error](#more-catalogue-error) · [c-feedback](glossary.md#c-feedback) · [w-text](glossary.md#w-text) |
-| n3 | [more-catalogue-retry](#more-catalogue-retry) · [c-feedback](glossary.md#c-feedback) · [w-button](glossary.md#w-button) |
-| n4 | [more-beneficiaries](#more-beneficiaries) · [c-recipients](glossary.md#c-recipients) · [w-button](glossary.md#w-button) |
-| n5 | [more-settings](#more-settings) · [c-sms](glossary.md#c-sms) · [w-button](glossary.md#w-button) |
-| n6 | [more-faq](#more-faq) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
-| n7 | [more-logout](#more-logout) · [c-session](glossary.md#c-session) · [w-button](glossary.md#w-button) |
-| n8 | [more-token](#more-token) · [c-token-help](glossary.md#c-token-help) · [w-section](glossary.md#w-section) |
-| n9 | [more-token-expand](#more-token-expand) · [c-token-help](glossary.md#c-token-help) · [w-button](glossary.md#w-button) |
-| n10 | [more-nav-home](#more-nav-home) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n11 | [more-nav-products](#more-nav-products) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n12 | [more-nav-services](#more-nav-services) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n13 | [more-nav-more](#more-nav-more) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
-| n14 | [more-back](#more-back) · [Banking destinations](glossary.md#c-navigation) · [System surface](glossary.md#w-system) |
+| n1 | [more-brand](#more-brand) · [App identity](glossary.md#c-app-brand) · [Text](glossary.md#w-text) |
+| n2 | [more-refresh](#more-refresh) · [c-account](glossary.md#c-account) · [w-button](glossary.md#w-button) |
+| n3 | [more-catalogue-error](#more-catalogue-error) · [c-feedback](glossary.md#c-feedback) · [w-text](glossary.md#w-text) |
+| n4 | [more-catalogue-retry](#more-catalogue-retry) · [c-feedback](glossary.md#c-feedback) · [w-button](glossary.md#w-button) |
+| n5 | [more-heading](#more-heading) · [More](glossary.md#p-more) · [Text](glossary.md#w-text) |
+| n6 | [more-beneficiaries](#more-beneficiaries) · [c-recipients](glossary.md#c-recipients) · [w-button](glossary.md#w-button) |
+| n7 | [more-settings](#more-settings) · [c-sms](glossary.md#c-sms) · [w-button](glossary.md#w-button) |
+| n8 | [more-faq](#more-faq) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
+| n9 | [more-logout](#more-logout) · [c-session](glossary.md#c-session) · [w-button](glossary.md#w-button) |
+| n10 | [more-token](#more-token) · [c-token-help](glossary.md#c-token-help) · [w-section](glossary.md#w-section) |
+| n11 | [more-token-expand](#more-token-expand) · [c-token-help](glossary.md#c-token-help) · [w-button](glossary.md#w-button) |
+| n12 | [more-nav-home](#more-nav-home) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n13 | [more-nav-products](#more-nav-products) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n14 | [more-nav-services](#more-nav-services) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n15 | [more-nav-more](#more-nav-more) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
+| n16 | [more-back](#more-back) · [Banking destinations](glossary.md#c-navigation) · [System surface](glossary.md#w-system) |
 <!-- ui-diagram:more:end -->

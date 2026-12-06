@@ -1377,7 +1377,6 @@ private fun LiveBankContent(onExit: () -> Unit, clientFactory: (Context) -> Mobi
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionTitle(message(R.string.nav_more))
-                        TokenBscSettings(showHelp = false)
                         DestinationRow(message(R.string.msg_beneficiaries), Icons.Default.People, "live-beneficiaries-entry", !busy) { beneficiariesOpen = true }
                         DestinationRow(message(R.string.msg_settings), Icons.Default.Settings, "live-settings", !busy) { settingsOpen = true }
                         DestinationRow(message(R.string.msg_bank_faq), Icons.AutoMirrored.Filled.HelpOutline, "live-faq", !busy) { openFaq() }

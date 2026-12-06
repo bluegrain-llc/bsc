@@ -21,7 +21,7 @@ late responses. Inline loading, empty, retry and errors leave destination tabs
 usable. Refresh, completed/uncertain operations and logout invalidate cached data.
 Home shows the latest three actual records with View all, respecting balance
 privacy. Products retains account/card details. Services opens existing registered
-service, tax and card-payment forms; More owns recipients, settings, token, help
+service, tax and card-payment forms; More owns recipients, settings, pending token guidance, help
 and logout. These entries preserve their linked behavior boundaries.
 
 
@@ -38,7 +38,7 @@ balance and related product/card associations update together; if that account
 is absent, clear its selection rather than substitute another account. Refresh invalidates dependent
 transfer contexts and statement selections; logout clears private memory.
 
-Home presents one selected eligible deposit account, account-scoped shortcuts and the latest three actual transactions. Products presents the complete account/card catalogue with explicit details/history actions. Refresh remains in the root toolbar; Home balance privacy is on the selected account card and Products retains its toolbar control. More exposes beneficiaries, Settings, token management, Help and Logout. Nonurgent token guidance belongs in More. Read errors, session closure and money uncertainty retain prominent positions. No greeting or ledger values are invented.
+Home presents one selected eligible deposit account, account-scoped shortcuts and the latest three actual transactions. Products presents the complete account/card catalogue with explicit details/history actions. Refresh remains in the root toolbar; Home balance privacy is on the selected account card and Products retains its toolbar control. More exposes beneficiaries, Settings, pending token guidance, Help and Logout. Active-token status and revocation remain in Settings. Nonurgent token guidance belongs in More. Read errors, session closure and money uncertainty retain prominent positions. No greeting or ledger values are invented.
 
 Tapping an account opens details/actions. Details and history show the account
 name without a repeated masked-number/currency subtitle. The balance card shows
@@ -277,6 +277,18 @@ session before layout and during writes, with cancellation/local errors in Andro
 | accounts-more | [Back](ui/glossary.md#a-back) | [more-back](ui/layouts.md#more-back) | [Banking destinations](ui/glossary.md#c-navigation); return Home without submitting. | [accounts-home](#accounts-home) |
 | accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); originating accounts-home, current session only; dismiss without changing destination. | [accounts-home](#accounts-home) |
 | accounts-logout | [Back](ui/glossary.md#a-back) | [logout-cancel](ui/layouts.md#logout-cancel) | [Invoking context](ui/glossary.md#c-return-context); originating accounts-more, current session only; dismiss without changing destination. | [accounts-more](#accounts-more) |
+| accounts-home | [Retry read](ui/glossary.md#a-retry-read) | [home-catalogue-retry](ui/layouts.md#home-catalogue-retry) | [Catalogue failure](ui/glossary.md#c-feedback); retry only the failed read; no money submission. | [accounts-home](#accounts-home) |
+| accounts-home | [Request failure](ui/glossary.md#e-error) | — | [Catalogue feedback](ui/glossary.md#c-feedback); preserve destination and show inline error/retry. | [accounts-home](#accounts-home) |
+| accounts-home | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard private data and preserve independent [money uncertainty](ui/glossary.md#c-marker). | [login-home](session-and-login.md#login-home) |
+| accounts-services | [Refresh](ui/glossary.md#a-refresh) | [services-refresh](ui/layouts.md#services-refresh) | [Account catalogue](ui/glossary.md#c-account); clear cached/pending activity and reload while retaining destination. Success retains current session. | [accounts-services](#accounts-services) |
+| accounts-services | [Retry read](ui/glossary.md#a-retry-read) | [services-catalogue-retry](ui/layouts.md#services-catalogue-retry) | [Catalogue failure](ui/glossary.md#c-feedback); retry only the failed read; no money submission. | [accounts-services](#accounts-services) |
+| accounts-services | [Request failure](ui/glossary.md#e-error) | — | [Catalogue feedback](ui/glossary.md#c-feedback); preserve destination and show inline error/retry. | [accounts-services](#accounts-services) |
+| accounts-services | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard private data and preserve independent [money uncertainty](ui/glossary.md#c-marker). | [login-home](session-and-login.md#login-home) |
+| accounts-more | [Refresh](ui/glossary.md#a-refresh) | [more-refresh](ui/layouts.md#more-refresh) | [Account catalogue](ui/glossary.md#c-account); clear cached/pending activity and reload while retaining destination. Success retains current session. | [accounts-more](#accounts-more) |
+| accounts-more | [Retry read](ui/glossary.md#a-retry-read) | [more-catalogue-retry](ui/layouts.md#more-catalogue-retry) | [Catalogue failure](ui/glossary.md#c-feedback); retry only the failed read; no money submission. | [accounts-more](#accounts-more) |
+| accounts-more | [Request failure](ui/glossary.md#e-error) | — | [Catalogue feedback](ui/glossary.md#c-feedback); preserve destination and show inline error/retry. | [accounts-more](#accounts-more) |
+| accounts-more | [Session ended](ui/glossary.md#e-expired) | — | [Bank session](ui/glossary.md#c-session); discard private data and preserve independent [money uncertainty](ui/glossary.md#c-marker). | [login-home](session-and-login.md#login-home) |
+| accounts-more | [Toggle choice](ui/glossary.md#a-toggle) | [more-token-expand](ui/layouts.md#more-token-expand) | [Token guidance](ui/glossary.md#c-token-help); expand/collapse locally without bank request or enrollment. | [accounts-more](#accounts-more) |
 
 <!-- ui-diagram:accounts:start -->
 ```mermaid
@@ -456,6 +468,18 @@ flowchart TD
     n2 -->|"Back"| n0
     n9 -->|"Back"| n0
     n9 -->|"Back"| n2
+    n0 -->|"Retry read"| n0
+    n0 -->|"Request failure"| n0
+    n0 -->|"Session ended"| x1
+    n1 -->|"Refresh"| n1
+    n1 -->|"Retry read"| n1
+    n1 -->|"Request failure"| n1
+    n1 -->|"Session ended"| x1
+    n2 -->|"Refresh"| n2
+    n2 -->|"Retry read"| n2
+    n2 -->|"Request failure"| n2
+    n2 -->|"Session ended"| x1
+    n2 -->|"Toggle choice"| n2
 ```
 
 | Node | Reference |

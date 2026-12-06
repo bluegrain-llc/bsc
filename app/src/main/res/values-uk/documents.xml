@@ -20,4 +20,6 @@
     <string name="receipt_short_title">Квитанція</string>
     <!-- Context: Manual bank login with username and password. Display: Primary submit button on the rounded theme-aware login sheet below the compact forest identity; keeps current credential, remembering and biometric checks. Source: ui/LiveBankScreen.kt:1780 Args: none. -->
     <string name="login_submit">Увійти</string>
+    <!-- Context: Statement PDF print launch or Android print layout/write failure, including expired document access. Display: Error in the viewer or Android print system; retry explicitly from the document, with no bank operation submitted. Source: ui/LiveStatementsScreen.kt:300 Args: none. -->
+    <string name="document_print_failed">Не вдалося надрукувати документ. Повторіть спробу з документа.</string>
 </resources>

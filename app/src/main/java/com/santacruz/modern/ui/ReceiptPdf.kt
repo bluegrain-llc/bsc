@@ -237,7 +237,7 @@ fun ReceiptPdf(title: CharSequence, subtitle: CharSequence, fields: List<Pair<Ch
                 prepared?.let { pdf ->
                     try {
                         printError = false
-                        printReceiptPdf(context, pdf.bytes, pdf.pages, content.title, currentValidation)
+                        printReceiptPdf(context, pdf.bytes, pdf.pages, content.title, validate = currentValidation)
                     } catch (_: Exception) { printError = true }
                 }
             },

@@ -208,7 +208,9 @@ class BeneficiaryContinuationTest {
                 setLocale(java.util.Locale.forLanguageTag(tag)); fontScale = scale
             })
         compose.onNodeWithTag("live-beneficiaries-number").performScrollTo().performTextInput(number)
-        compose.onNodeWithTag("live-beneficiaries-additional-details").performScrollTo().performClick()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-beneficiaries-additional-details").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        waitForTag("live-beneficiaries-alias")
         compose.onNodeWithTag("live-beneficiaries-alias").performScrollTo().performTextInput(alias)
         compose.onNode(hasSetTextAction() and hasText(resources("es", 1f).getString(R.string.msg_comment_optional)))
             .performScrollTo().performTextInput(comment)

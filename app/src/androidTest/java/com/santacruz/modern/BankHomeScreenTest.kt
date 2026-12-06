@@ -129,6 +129,9 @@ class BankHomeScreenTest {
     }
     @Test fun destinationsAndSystemBackReturnToHomeWithTheSelectedAccount() {
         val bank = Bank(); launch(bank)
+        compose.onNodeWithTag("home-account-selector").performClick()
+        compose.onNodeWithTag("home-account-2222-USD").performClick()
+        compose.waitUntil(10_000) { bank.reads.toList() == listOf("1111", "2222") && compose.onAllNodesWithTag("home-activity-loading").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithTag("bank-tab-products").performClick()
         compose.onNodeWithTag("live-account-history-1111").assertExists()
         compose.onNodeWithTag("bank-tab-services").performClick()
@@ -140,7 +143,9 @@ class BankHomeScreenTest {
         compose.onNodeWithTag("live-beneficiaries-entry").assertExists()
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitFor("bank-home")
-        assertEquals(1, bank.reads.size)
+        compose.onNodeWithTag("home-account-selector").assertTextContains("Dólares ficticios", substring = true)
+        compose.onNodeWithTag("home-balance").assertTextContains("US$", substring = true)
+        assertEquals(listOf("1111", "2222"), bank.reads.toList())
     }
     @Test fun changingAccountLoadsItsCurrencyAndPrivacyMasksActivity() {
         val bank = Bank(); launch(bank)

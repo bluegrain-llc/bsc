@@ -323,6 +323,8 @@ class LiveScreenTest {
         launch(bank, FakeSavedLogin(saved = false, biometricsAvailable = false), openLogin = false, tokenStore = store)
         fun openSettings() {
             openFixtureBankMenu(compose)
+            compose.onNodeWithTag("token-settings-active").assertDoesNotExist()
+            compose.onNodeWithTag("token-settings-revoke").assertDoesNotExist()
             compose.onNodeWithTag("live-settings").performClick()
             compose.waitUntil(5000) { compose.onAllNodesWithTag("token-settings-active").fetchSemanticsNodes().isNotEmpty() }
         }
@@ -335,6 +337,10 @@ class LiveScreenTest {
         assertTrue(bank.paths.isEmpty())
         openFixtureLogin(compose)
         signIn()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("bank-home").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("token-bsc-notice").assertDoesNotExist()
+        compose.onNodeWithTag("token-settings-active").assertDoesNotExist()
+        compose.onNodeWithTag("token-settings-revoke").assertDoesNotExist()
         openFixtureProducts(compose); waitForText("Cuenta del simulador")
         compose.onAllNodesWithText("Token BSC", substring = true).assertCountEquals(0)
         openSettings()

@@ -90,7 +90,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
         }
         error = if (failure is BankApiException) plainText(failure.displayMessage) else fallback
     }
-    fun request(progress: CharSequence, action: suspend () -> Unit) {
+    fun request(progress: CharSequence, failureMessage: CharSequence? = null, action: suspend () -> Unit) {
         if (busy) return
         busy = true; label = progress; revision++; error = null
         val generation = ++requestGeneration
@@ -98,7 +98,7 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
             try { action() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: Exception) {
-                handleFailure(failure, message(if (saving) R.string.st_save_failed else R.string.st_download_failed))
+                handleFailure(failure, failureMessage ?: message(if (saving) R.string.st_save_failed else R.string.st_download_failed))
             } finally { if (generation == requestGeneration) { busy = false; saving = false } }
         }
     }
@@ -297,12 +297,12 @@ fun LiveStatementsScreen(client: MobileBankClient, account: Account, onBack: () 
                     }
                     DocumentActions("statement", !busy && !pickerOpen && foreground,
                         onShare = { exportDocument(preview, period, open = false) },
-                        onPrint = { request(message(R.string.document_preparing)) {
+                        onPrint = { request(message(R.string.document_preparing), message(R.string.document_print_failed)) {
                             client.validateStatement(account, period)
                             val bytes = withContext(Dispatchers.IO) { preview.printBytes() }
                             currentCoroutineContext().ensureActive(); client.validateStatement(account, period)
                             printReceiptPdf(context, bytes, preview.pageCount.takeIf { it > 0 } ?: android.print.PrintDocumentInfo.PAGE_COUNT_UNKNOWN,
-                                statementFileName(account.number, period.end)) { client.validateStatement(account, period) }
+                                statementFileName(account.number, period.end), failureMessage = message(R.string.document_print_failed).resolve(context)) { client.validateStatement(account, period) }
                         } },
                         onDownload = {
                             pendingSave = period to preview; pickerOpen = true

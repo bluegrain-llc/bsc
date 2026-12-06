@@ -346,9 +346,10 @@ fun LiveTransferScreen(client: MobileBankClient, onBack: () -> Unit, onCommitted
                 Page(if (paymentMode) message(R.string.msg_review_payment) else message(R.string.msg_review_transfer), onBack = ::leave, sectionTitle = if (paymentMode) message(R.string.review_payment_title) else message(R.string.review_transfer_title), footer = {
                         details.getOrNull()?.let { display ->
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        LocalizedText(message(R.string.review_debit_consequence,
-                            display.totalDebit?.let { display.money(it, display.currencyFrom) } ?: message(R.string.msg_the_quoted_amount)),
-                            Modifier.testTag("$tagPrefix-review-consequence"), style = MaterialTheme.typography.bodyMedium, color = Muted)
+                        display.totalDebit?.let { total ->
+                            LocalizedText(message(R.string.review_debit_consequence, display.money(total, display.currencyFrom)),
+                                Modifier.testTag("$tagPrefix-review-consequence"), style = MaterialTheme.typography.bodyMedium, color = Muted)
+                        }
                         LargeButton(if (paymentMode) message(R.string.msg_send_payment) else message(R.string.msg_send_transfer), {
                             request(if (paymentMode) message(R.string.msg_sending_payment_to_bank) else message(R.string.msg_sending_transfer_to_bank)) { reviewedSource = quote.draft.source; service.submit(quote.id) }
                         }, Modifier.testTag("$tagPrefix-submit"),

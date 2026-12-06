@@ -1243,7 +1243,7 @@
     <string name="msg_failed_to_delete_saved_access_try_again">Não foi possível excluir o acesso salvo. Tente novamente.</string>
     <!-- Context: Live login, accounts and history. Display: Feedback after a local action (copy, saved-login deletion, logout or reconciliation). Do not claim an additional bank-side result. Source: ui/LiveBankScreen.kt:1551. -->
     <string name="msg_saved_access_removed_from_this_device">Acesso salvo removido deste dispositivo.</string>
-    <!-- Context: Live manual credential dialog after explicit username/password entry. Display: Login button submits the entered credentials; biometric approval precedes submission when remembering access is enabled and available. Not a required-security-setup heading. Source: ui/LiveBankScreen.kt:1769. Args: none. -->
+    <!-- Context: Retained legacy login label; unused in production and retained by a language-integration fixture heading. Display: No current production call site; the credential button uses login_submit. Source: unused in production. Args: none. -->
     <string name="msg_access_the_bank">Acessar o banco</string>
     <!-- Context: Live login form when the remember-username-and-password checkbox is disabled because strong Android biometrics are unavailable. Display: Help below the checkbox points to device Settings, not app Settings; configure a supported strong biometric method, such as fingerprint. Does not promise every phone supports it or that setup itself authorizes bank access. Source: ui/LiveBankScreen.kt:1532. Args: none. -->
     <string name="msg_set_up_a_secure_fingerprint_or_biometric_in_settings_95d41">Configure uma impressão digital ou biometria segura nas Configurações para ativar esta opção.</string>

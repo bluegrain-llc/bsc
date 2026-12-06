@@ -827,7 +827,8 @@ class AccountSourceScreenTest {
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
         assertTrue(bank.quotes.isEmpty())
         hideFixtureKeyboard(compose)
-        compose.onNodeWithText("Todos los destinos").performScrollTo().performClick()
+        compose.onNodeWithText("Todos los destinos").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        compose.onNodeWithText("Todos los destinos").assertIsSelected()
         pickerInput("live-transfer-destination").assertTextContains("Fictional destination")
         compose.onNodeWithText("Banco Santa Cruz · •••• 2222 · RD$").assertExists()
         compose.onNodeWithTag("live-transfer-next").performScrollTo().performClick()
@@ -967,6 +968,7 @@ class AccountSourceScreenTest {
         compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
         review("live-transfer")
         compose.onNodeWithText("Faltan cargos cotizados por el banco").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("live-transfer-review-consequence").assertDoesNotExist()
         compose.onNodeWithTag("live-transfer-submit").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("live-transaction-code").assertDoesNotExist()
         assertEquals(1, bank.quotes.size)

@@ -429,9 +429,11 @@ It contains no private configuration or credentials. The manifest hash printed b
 the trusted job is the explicit promotion input.
 
 Before promoting a presentation change, run **Signed candidate visuals** on `main`
-with the sealed candidate tag and manifest SHA-256. Current `main` must still be
-that candidate's source; run this gate before website publication advances it.
-The job verifies the existing schema-1 archive without modifying it, compiles a
+with the sealed candidate tag and manifest SHA-256. The workflow runs from `main`
+but checks out the immutable candidate tag, so a workflow-only repair can inspect
+the sealed bytes without rebuilding the application or changing its source.
+Repository-writer access is required to read private draft archives; the capture
+job does not modify the archive. It verifies the existing schema-1 archive, compiles a
 separate unconfigured visual instrumentation APK and signs only that harness with
 the retained distribution certificate. The restricted upgrade instrumentation is
 unchanged. Neither fixture hosts nor transports enter the application APK.

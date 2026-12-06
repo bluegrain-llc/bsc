@@ -1579,12 +1579,12 @@ flowchart TD
 | <a id="more-refresh"></a>more-refresh | more-root | [c-account](glossary.md#c-account) | [w-button](glossary.md#w-button) | [a-refresh](glossary.md#a-refresh) | Reload the [account catalogue](glossary.md#c-account), invalidate cached/pending activity; disabled while busy. | always |
 | <a id="more-catalogue-error"></a>more-catalogue-error | more-root | [c-feedback](glossary.md#c-feedback) | [w-text](glossary.md#w-text) | — | [Catalogue read feedback](glossary.md#c-feedback); only after a failed catalogue read, distinct from recent-activity failure. | always |
 | <a id="more-catalogue-retry"></a>more-catalogue-retry | more-root | [c-feedback](glossary.md#c-feedback) | [w-button](glossary.md#w-button) | [a-retry-read](glossary.md#a-retry-read) | Retry the failed [catalogue read](glossary.md#c-account); visible with catalogue error and enabled while idle. | always |
-| <a id="more-token"></a>more-token | more-root | [c-token-help](glossary.md#c-token-help) | [w-section](glossary.md#w-section) | [a-other](glossary.md#a-other) | Pending/unavailable [token guidance](glossary.md#c-token-help) with explicit setup/recovery action. Hidden while checking or active; active status/revocation remain in Settings. No automatic enrollment or revocation. | always |
-| <a id="more-token-expand"></a>more-token-expand | more-token | [c-token-help](glossary.md#c-token-help) | [w-button](glossary.md#w-button) | [a-toggle](glossary.md#a-toggle) | Expand/collapse the local [token guidance](glossary.md#c-token-help); available only with the nonactive notice. | always |
 | <a id="more-beneficiaries"></a>more-beneficiaries | more-root | [c-recipients](glossary.md#c-recipients) | [w-button](glossary.md#w-button) | [a-other](glossary.md#a-other) | [c-recipients](glossary.md#c-recipients); Explicit recipient management. | always |
 | <a id="more-settings"></a>more-settings | more-root | [c-sms](glossary.md#c-sms) | [w-button](glossary.md#w-button) | [a-settings](glossary.md#a-settings) | [c-sms](glossary.md#c-sms); Language, privacy, SMS and token settings. | always |
 | <a id="more-faq"></a>more-faq | more-root | [c-boundary](glossary.md#c-boundary) | [w-button](glossary.md#w-button) | [a-faq](glossary.md#a-faq) | [c-boundary](glossary.md#c-boundary); Explicit public FAQ read. | always |
 | <a id="more-logout"></a>more-logout | more-root | [c-session](glossary.md#c-session) | [w-button](glossary.md#w-button) | [a-logout](glossary.md#a-logout) | [c-session](glossary.md#c-session); Request logout confirmation; never clear token or uncertainty markers. | always |
+| <a id="more-token"></a>more-token | more-root | [c-token-help](glossary.md#c-token-help) | [w-section](glossary.md#w-section) | [a-other](glossary.md#a-other) | Pending/unavailable [token guidance](glossary.md#c-token-help) with explicit setup/recovery action. Hidden while checking or active; active status/revocation remain in Settings. No automatic enrollment or revocation. | always |
+| <a id="more-token-expand"></a>more-token-expand | more-token | [c-token-help](glossary.md#c-token-help) | [w-button](glossary.md#w-button) | [a-toggle](glossary.md#a-toggle) | Expand/collapse the local [token guidance](glossary.md#c-token-help); available only with the nonactive notice. | always |
 | <a id="more-nav-home"></a>more-nav-home | more-root | [c-navigation](glossary.md#c-navigation) | [w-button](glossary.md#w-button) | [a-home](glossary.md#a-home) | [Banking destinations](glossary.md#c-navigation); enabled while idle. | always |
 | <a id="more-nav-products"></a>more-nav-products | more-root | [c-navigation](glossary.md#c-navigation) | [w-button](glossary.md#w-button) | [a-products](glossary.md#a-products) | [Banking destinations](glossary.md#c-navigation); enabled while idle. | always |
 | <a id="more-nav-services"></a>more-nav-services | more-root | [c-navigation](glossary.md#c-navigation) | [w-button](glossary.md#w-button) | [a-services](glossary.md#a-services) | [Banking destinations](glossary.md#c-navigation); enabled while idle. | always |
@@ -1597,12 +1597,12 @@ flowchart TD
     n1["Bank account"]
     n2["Request feedback"]
     n3["Request feedback"]
-    n4["Native token help"]
-    n5["Native token help"]
-    n6["Recipients"]
-    n7["SMS assistance"]
-    n8["Journey boundary"]
-    n9["Bank session"]
+    n4["Recipients"]
+    n5["SMS assistance"]
+    n6["Journey boundary"]
+    n7["Bank session"]
+    n8["Native token help"]
+    n9["Native token help"]
     n10["Banking destinations"]
     n11["Banking destinations"]
     n12["Banking destinations"]
@@ -1612,11 +1612,11 @@ flowchart TD
     n0 --> n2
     n0 --> n3
     n0 --> n4
-    n4 --> n5
+    n0 --> n5
     n0 --> n6
     n0 --> n7
     n0 --> n8
-    n0 --> n9
+    n8 --> n9
     n0 --> n10
     n0 --> n11
     n0 --> n12
@@ -1630,12 +1630,12 @@ flowchart TD
 | n1 | [more-refresh](#more-refresh) · [c-account](glossary.md#c-account) · [w-button](glossary.md#w-button) |
 | n2 | [more-catalogue-error](#more-catalogue-error) · [c-feedback](glossary.md#c-feedback) · [w-text](glossary.md#w-text) |
 | n3 | [more-catalogue-retry](#more-catalogue-retry) · [c-feedback](glossary.md#c-feedback) · [w-button](glossary.md#w-button) |
-| n4 | [more-token](#more-token) · [c-token-help](glossary.md#c-token-help) · [w-section](glossary.md#w-section) |
-| n5 | [more-token-expand](#more-token-expand) · [c-token-help](glossary.md#c-token-help) · [w-button](glossary.md#w-button) |
-| n6 | [more-beneficiaries](#more-beneficiaries) · [c-recipients](glossary.md#c-recipients) · [w-button](glossary.md#w-button) |
-| n7 | [more-settings](#more-settings) · [c-sms](glossary.md#c-sms) · [w-button](glossary.md#w-button) |
-| n8 | [more-faq](#more-faq) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
-| n9 | [more-logout](#more-logout) · [c-session](glossary.md#c-session) · [w-button](glossary.md#w-button) |
+| n4 | [more-beneficiaries](#more-beneficiaries) · [c-recipients](glossary.md#c-recipients) · [w-button](glossary.md#w-button) |
+| n5 | [more-settings](#more-settings) · [c-sms](glossary.md#c-sms) · [w-button](glossary.md#w-button) |
+| n6 | [more-faq](#more-faq) · [c-boundary](glossary.md#c-boundary) · [w-button](glossary.md#w-button) |
+| n7 | [more-logout](#more-logout) · [c-session](glossary.md#c-session) · [w-button](glossary.md#w-button) |
+| n8 | [more-token](#more-token) · [c-token-help](glossary.md#c-token-help) · [w-section](glossary.md#w-section) |
+| n9 | [more-token-expand](#more-token-expand) · [c-token-help](glossary.md#c-token-help) · [w-button](glossary.md#w-button) |
 | n10 | [more-nav-home](#more-nav-home) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
 | n11 | [more-nav-products](#more-nav-products) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |
 | n12 | [more-nav-services](#more-nav-services) · [c-navigation](glossary.md#c-navigation) · [w-button](glossary.md#w-button) |

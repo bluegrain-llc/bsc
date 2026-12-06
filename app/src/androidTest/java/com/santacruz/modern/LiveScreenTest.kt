@@ -554,13 +554,17 @@ class LiveScreenTest {
         }
         compose.onNodeWithTag("live-username").performTextInput("fake-user")
         compose.onNodeWithTag("live-password").performTextInput("fake-password")
-        compose.onNodeWithTag("live-login").performScrollTo()
+        hideFixtureKeyboard(compose)
+        compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed()
         val originalFlags = automation.serviceInfo.flags
         automation.serviceInfo = automation.serviceInfo.apply {
             flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
         }
         try {
             compose.waitUntil(5000) { compose.activity.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled }
+            // Enabling touch exploration can relayout the keyboard-inset viewport.
+            hideFixtureKeyboard(compose)
+            compose.onNodeWithTag("live-login").performScrollTo().assertIsDisplayed()
             accessibleAction("Entrar", click = true)
             openFixtureProducts(compose); waitForText("Cuenta del simulador")
             accessibleAction("Cuenta del simulador", click = true)

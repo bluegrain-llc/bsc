@@ -1057,6 +1057,13 @@
       "nativeCaptionsMatchTranscript": true,
       "browserResult": "pass"
     },
-    "publication": "Pending stable promotion; existing1.13.1download links retained until actual signed publisher import"
+    "publication": {
+      "status": "published",
+      "tag": "website-v1.14.0",
+      "websiteCommit": "0d83ded0d26f9d1e363bf0c4b48b4c6156970c20",
+      "anonymousVerification": "pass",
+      "deployedFilesMatched": 460,
+      "publicManifestSHA256": "76dee2f194c714541173f45544fdbbd8d10cdf66f87e8b05d87281ba2a484a08"
+    }
   }
 }

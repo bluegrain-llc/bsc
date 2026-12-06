@@ -625,7 +625,7 @@ class AccountSourceScreenTest {
         compose.onNodeWithText("Entre mis cuentas").performScrollTo().performClick()
         compose.onNodeWithTag("live-transfer-destination").performScrollTo().performClick()
         compose.onNode(hasText("Fictional destination", substring = true) and hasClickAction()).performClick()
-        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        toggleFixtureDetails(compose, "live-transfer-additional-details")
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional memo")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-transfer-add-beneficiary").performScrollTo().assertIsDisplayed()
@@ -941,7 +941,7 @@ class AccountSourceScreenTest {
         val bank = Bank(); launch(bank)
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("25.00")
-        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        toggleFixtureDetails(compose, "live-transfer-additional-details")
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional other-bank memo")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-transfer-category-OTHER_BANK").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }

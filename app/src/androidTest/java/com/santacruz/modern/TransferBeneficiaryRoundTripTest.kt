@@ -143,7 +143,7 @@ class TransferBeneficiaryRoundTripTest {
         } }
         waitFor("live-transfer-amount")
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("17.25")
-        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        toggleFixtureDetails(compose, "live-transfer-additional-details")
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Keep this memo")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("live-transfer-scan").performScrollTo().performClick()
@@ -188,7 +188,7 @@ class TransferBeneficiaryRoundTripTest {
         compose.onNode(hasText("Existing fictional recipient") and hasClickAction()).performClick()
         input("live-transfer-destination").assertTextContains("Existing fictional recipient")
         compose.onNodeWithTag("live-transfer-amount").performScrollTo().performTextInput("25.50")
-        compose.onNodeWithTag("live-transfer-additional-details").performScrollTo().performClick()
+        toggleFixtureDetails(compose, "live-transfer-additional-details")
         compose.onNodeWithTag("live-transfer-note").performScrollTo().performTextInput("Fictional saved memo")
         hideFixtureKeyboard(compose)
         if (switchToOwnBeforeAdding) {

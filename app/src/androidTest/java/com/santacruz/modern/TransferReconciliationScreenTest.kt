@@ -132,8 +132,7 @@ class TransferReconciliationScreenTest {
             compose.onNode(hasText("Fictional recipient", substring = true) and hasClickAction()).performClick()
         }
         compose.onNodeWithTag("$prefix-amount").performScrollTo().performTextInput("10.00")
-        hideFixtureKeyboard(compose)
-        compose.onNodeWithTag("$prefix-additional-details").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        toggleFixtureDetails(compose, "$prefix-additional-details")
         compose.onNodeWithTag("$prefix-note").performScrollTo().performTextInput("Fictional reconciliation memo")
         hideFixtureKeyboard(compose)
         compose.onNodeWithTag("$prefix-next").performScrollTo().assertIsDisplayed().assertIsEnabled()
